@@ -25,8 +25,17 @@
 			</control>
 		</definition>
 	</include>
+	<include name="WidgetPosterFocusZoom">
+		<animation type="Focus">
+			<effect type="zoom" start="100" end="110" time="200" tween="sine" easing="inout" center="230,130" />
+		</animation>
+		<animation type="Unfocus">
+			<effect type="zoom" start="110" end="100" time="200" tween="sine" easing="inout" center="230,130" />
+		</animation>
+	</include>
 	<include name="WidgetListPoster">
 		<param name="onclick_condition">false</param>
+		<param name="spike_poster">false</param>
 		<param name="browse_mode">auto</param>
 		<definition>
 			<include content="CategoryLabel">
@@ -51,7 +60,10 @@
 					<control type="group">
 						<left>68</left>
 						<top>10</top>
-						<include content="InfoWallMovieLayout">
+						<include content="InfoWallMovieLayout" condition="!$PARAM[spike_poster]">
+							<param name="focused" value="false" />
+						</include>
+						<include content="SpikePosterCard" condition="$PARAM[spike_poster]">
 							<param name="focused" value="false" />
 						</include>
 					</control>
@@ -61,13 +73,12 @@
 						<depth>DepthContentPopout</depth>
 						<left>68</left>
 						<top>10</top>
-						<animation type="Focus">
-							<effect type="zoom" start="100" end="110" time="200" tween="sine" easing="inout" center="230,130" />
-						</animation>
-						<animation type="Unfocus">
-							<effect type="zoom" start="110" end="100" time="200" tween="sine" easing="inout" center="230,130" />
-						</animation>
-						<include content="InfoWallMovieLayout">
+						<include condition="!$PARAM[spike_poster]">WidgetPosterFocusZoom</include>
+						<include condition="$PARAM[spike_poster]">SpikePosterFocusZoom</include>
+						<include content="InfoWallMovieLayout" condition="!$PARAM[spike_poster]">
+							<param name="focused" value="true" />
+						</include>
+						<include content="SpikePosterCard" condition="$PARAM[spike_poster]">
 							<param name="focused" value="true" />
 						</include>
 					</control>

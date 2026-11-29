@@ -121,4 +121,109 @@
 			</control>
 		</control>
 	</include>
+	<!-- Rounded posters for Home's poster rows: the poster drawn through a diffuse
+	     mask, a 4 px ring in the focus colour hugging it, and Estuary's status strip
+	     masked to the same corners. Masks come from tools/brand/build_masks.sh at
+	     the poster's on-screen size (250x375), so nothing is scaled at 1080p. -->
+	<include name="SpikePosterCard">
+		<param name="focused">false</param>
+		<definition>
+			<!-- No poster: Estuary's card as is. -->
+			<control type="group">
+				<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+				<include content="InfoWallMovieLayout">
+					<param name="focused" value="$PARAM[focused]" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>!String.IsEmpty(ListItem.Art(poster))</visible>
+				<control type="image">
+					<left>31</left>
+					<top>6</top>
+					<width>258</width>
+					<height>383</height>
+					<texture colordiffuse="button_focus">next/poster_ring.png</texture>
+					<visible>$PARAM[focused]</visible>
+					<include condition="$PARAM[focused]">Animation_FocusTextureFade</include>
+				</control>
+				<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly and
+				     the corners shrink. -->
+				<control type="image">
+					<left>35</left>
+					<top>10</top>
+					<width>250</width>
+					<height>375</height>
+					<texture background="true" diffuse="next/poster_mask.png">$INFO[ListItem.Art(poster)]</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(ListItem.DBtype,tvshow) | String.IsEqual(ListItem.DBType,season) | ListItem.IsRecording | ListItem.HasReminder | ListItem.HasTimer | ListItem.IsCollection | ListItem.HasVideoVersions | ListItem.IsPlaying | ListItem.IsResumable | ListItem.HasVideoExtras | ListItem.HasArchive | Integer.IsGreater(ListItem.Playcount,0)</visible>
+					<control type="image">
+						<left>35</left>
+						<top>335</top>
+						<width>250</width>
+						<height>50</height>
+						<texture colordiffuse="CCFFFFFF" diffuse="next/poster_mask_strip.png">overlays/overlayfade.png</texture>
+					</control>
+					<control type="image">
+						<left>40</left>
+						<top>358</top>
+						<width>24</width>
+						<height>24</height>
+						<texture>$VAR[ItemTypeIconVar]</texture>
+					</control>
+					<control type="image">
+						<left>70</left>
+						<top>358</top>
+						<width>24</width>
+						<height>24</height>
+						<texture>overlays/extras.png</texture>
+						<visible>ListItem.HasVideoVersions + ListItem.HasVideoExtras</visible>
+					</control>
+					<control type="label">
+						<left>105</left>
+						<top>355</top>
+						<width>145</width>
+						<label>$VAR[WatchedStatusVar]</label>
+						<font>font20_title</font>
+						<shadowcolor>text_shadow</shadowcolor>
+						<align>right</align>
+						<visible>String.IsEqual(ListItem.DBtype,tvshow) | String.IsEqual(ListItem.DBtype,set) | String.IsEqual(ListItem.DBType,season)</visible>
+					</control>
+					<control type="image">
+						<left>254</left>
+						<top>358</top>
+						<width>24</width>
+						<height>24</height>
+						<texture>$VAR[ItemStatusIconVar]</texture>
+					</control>
+				</control>
+				<control type="group">
+					<left>135</left>
+					<top>-8</top>
+					<include condition="Skin.HasSetting(circle_rating) | Skin.HasSetting(circle_userrating)">RatingCircle</include>
+				</control>
+				<control type="progress">
+					<left>35</left>
+					<top>365</top>
+					<width>250</width>
+					<height>1</height>
+					<texturebg></texturebg>
+					<midtexture colordiffuse="button_focus" border="3">progress/texturebg_alt_white.png</midtexture>
+					<info>ListItem.PercentPlayed</info>
+					<visible>!Integer.IsEqual(ListItem.PercentPlayed,0)</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- Focus zoom 100 to 108 over 240 ms, cubic out, about the poster's centre
+	     (in the item layout's coordinates), so the ring zooms with it. -->
+	<include name="SpikePosterFocusZoom">
+		<animation type="Focus">
+			<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="228,207" />
+		</animation>
+		<animation type="Unfocus">
+			<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="228,207" />
+		</animation>
+	</include>
 </includes>

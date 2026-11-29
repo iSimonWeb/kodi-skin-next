@@ -57,6 +57,14 @@ All notable changes to this project are documented here. The format follows
   Estuary's default backdrop returns, the same one the main menu shows. We
   tuned the look live: an opaque black base, glows from the top-right and
   bottom-left corners (out from under the side menu), and fanart at 30%.
+- The rounded poster spike on Home's movie rows: posters drawn through a
+  rounded `diffuse` mask (radius 14), a 4 px ring in the focus colour hugging
+  the focused one, and a 100→108 zoom over 240 ms, cubic out.
+  `tools/brand/build_masks.sh` builds the masks with signed-distance edges, so
+  the poster's edge and the ring's inner edge meet without a seam. We found that
+  a `diffuse` mask on an image with `aspectratio` scale shrinks the corners to
+  about a quarter, so the spike stretches posters instead. Scrolling held
+  120 fps.
 
 ### Changed
 

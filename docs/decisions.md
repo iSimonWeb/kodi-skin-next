@@ -120,3 +120,59 @@ includes.
 | The look working (The Big Lebowski) | Bright fanart still wins (Envy) | No fanart: Estuary's backdrop |
 | --- | --- | --- |
 | ![lebowski](decisions/spike-colour-service-lebowski.jpg) | ![envy](decisions/spike-colour-service-envy.jpg) | ![fallback](decisions/spike-colour-service-fallback.jpg) |
+
+## Rounded posters, accent ring and focus zoom
+
+**Yes.** The corners are clean, the ring stays on the poster through the zoom,
+nothing clips, and scrolling holds 120 fps. One catch: the mask needs posters
+drawn with `aspectratio` stretch.
+
+How it works (`SpikePosterCard` and `SpikePosterFocusZoom` in
+`xml/Includes_Spike.xml`, switched on per row with `spike_poster` on Home's
+movie rows; masks from `tools/brand/build_masks.sh`):
+
+- The poster is a 250×375 image with `diffuse="next/poster_mask.png"`, a white
+  rounded rect (radius 14) at exactly that size, so at 1080p the mask is drawn
+  1:1.
+- The focused card adds `next/poster_ring.png`, 258×383 and 4 px wide (inner
+  radius 14, outer 18), tinted with `button_focus`. Its alpha comes from the
+  same signed distance as the mask, so the poster's edge and the ring's inner
+  edge are exact complements: no seam and no halo.
+- Poster and ring sit in one group with one zoom (100→108, 240 ms, cubic out,
+  centred on the poster), so they can't drift apart.
+- Estuary's status strip along the bottom edge gets its own mask, cut from the
+  bottom of the poster mask, so its corners follow the poster's.
+- The spiked rows drop Estuary's `overlays/shadow.png` around the poster. Items
+  without a poster keep Estuary's card but now zoom 100→108 about the poster's
+  centre, instead of Estuary's 110.
+
+Kodi 22's screenshots here come out dim (white tops out near 143/255 while the
+screen itself looks normal), so the shots understate brightness. Capture under
+Windows HDR is the likely cause, unconfirmed.
+
+What we measured (laptop panel at 2560×1600, so the skin draws at 4/3 scale):
+
+- Edges: antialiased over one to two pixels, with no stair-stepping, on the
+  focused and unfocused cards. The ring draws 5–6 px wide and meets the poster
+  with one blended pixel. We couldn't look at a true 1080p screen; there the
+  textures draw unscaled, which can only be cleaner.
+- `diffuse` with `aspectratio` scale maps the mask wrongly: the corners came
+  out about 5 px on screen instead of about 19. With stretch the radius is
+  right. We didn't try a poster off the 2:3 ratio; stretch will squash one.
+- Through the zoom the ring hugs the poster on every frame we caught,
+  including one early in the zoom. The card that loses focus shrinks back
+  without its ring.
+- Clipping: none. At 108% the card plus ring grows about 14 px each side into
+  the 60 px gap between posters, `DepthContentPopout` keeps it above its
+  neighbours, and the top of the ring stays inside the row.
+- Fast scrolling (about 12 moves a second for 6 s along a 15-poster row):
+  `System.FPS` held at 120 throughout.
+
+Still to settle in the real includes: the ring fades in over Estuary's 200 ms
+focus fade, so it is faint early in the 240 ms zoom; it could fade with the
+zoom instead. Estuary's resume progress line draws just below the card, not
+inside it, and needs a place on the rounded card.
+
+| The focused card on a home row | Corners at 6×: focused, bottom with status strip, unfocused | Early in the zoom |
+| --- | --- | --- |
+| ![row](decisions/spike-poster-row.jpg) | ![corners](decisions/spike-poster-corners.jpg) | ![zoom](decisions/spike-poster-zoom.jpg) |
