@@ -37,6 +37,18 @@ removes deleted files) and `tools/dev/tail-log.sh` in a second terminal.
 It needs the `KODI_DB_*` values in `.env` and `mariadb-client`. Run it while
 the other Kodi devices are idle.
 
+### Kodi 21 test install
+
+A portable Kodi 21.3 lives in `C:\Kodi21`. It's extracted from the official
+installer with `7z x`, without the installer's own files, so it has no Start
+menu entry or uninstaller. Start it with `C:\Kodi21\kodi.exe -p`; its
+profile is `C:\Kodi21\portable_data`. Its own `advancedsettings.xml` names the
+databases `Kodi21TestVideos` and `Kodi21TestMusic`, so Kodi opens the copies
+`clone-db.sh` makes (it appends the schema number). Never give it the NAS
+settings with the live `KodiVideos`/`KodiMusic` names. Close Kodi 22 first,
+since both want the same web server and EventServer ports. The dev scripts
+reach it with `KODI_HOME=/mnt/c/Kodi21/portable_data`.
+
 ## Credits
 
 Derived from Estuary by phil65 and Ichabod Fletchman, and released under

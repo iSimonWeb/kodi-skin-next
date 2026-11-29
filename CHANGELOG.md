@@ -26,6 +26,9 @@ All notable changes to this project are documented here. The format follows
   only drop databases named `Kodi21Test*`, and a failed run removes its
   half-built copy. The copies matched the originals row for row (92 films,
   2,135 episodes, 15,327 artwork rows), and a full copy took about a minute.
+- A portable Kodi 21.3 test install, documented in the README. On first start
+  it opened `Kodi21TestVideos131` and `Kodi21TestMusic83`, and the only
+  connection to the live databases came from another device.
 
 ### Changed
 
