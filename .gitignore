@@ -1,0 +1,16 @@
+# Reference material, kept out of git
+.assets/
+
+# Local scratch
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Build output
+dist/
+skin.next/media/*.xbt
+
+# Prototype: personal library snapshot and dependencies
+prototype/data/
+node_modules/
