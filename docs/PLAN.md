@@ -126,9 +126,9 @@ The prototype stays "Kodi-honest", so nothing we design is untranslatable:
   `LocalCache/Roaming/Kodi/addons/skin.next/` (loose PNGs, no XBT during
   development).
 - `tools/dev/reload.sh`: reload the skin remotely. JSON-RPC has no generic
-  builtin call, so we use either EventServer (`kodi-send -a ReloadSkin`) or a
-  tiny bundled helper script invoked with `Addons.ExecuteAddon`. Phase 0
-  picks one of the two.
+  builtin call, so the helper's service runs `ReloadSkin()` when it gets a
+  `JSONRPC.NotifyAll` from `reload.sh` (Phase 0 chose this; `Addons.ExecuteAddon`
+  stopped reaching the script entry once the helper gained a plugin entry).
 - `debugging="true"` in `addon.xml` while developing (Kodi's on-screen control
   inspector), turned off for release.
 - `kodi.log` is tailed for skin errors after each reload.
@@ -333,7 +333,7 @@ Phase 0 spike dropped it, see `docs/decisions.md`.)
 | Clearlogos, extra artwork, ratings, trailers | The library, as filled by the installed scrapers (TMDb, fanart.tv) | No add-on; typed title when an item has no clearlogo |
 | Mixed "recently added" hero feed (movies + episodes + albums in one list) | **Our helper add-on**: a plugin path merging JSON-RPC results into one directory, sorted by date added | **Required**, ours |
 | Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (NOAA algorithm) from a location, setting the mode at each transition and on start-up | Ours |
-| Dev skin reload | Our helper add-on, a `ReloadSkin()` entry point callable with `Addons.ExecuteAddon` | Ours, dev only |
+| Dev skin reload | Our helper add-on: its service runs the script entry's actions, `ReloadSkin()` among them, sent with `JSONRPC.NotifyAll` | Ours, dev only |
 | Home row customisation | **Deferred.** Phase 2 ships fixed rows toggled in skin settings. Later: script.skinshortcuts 2.0.3 (in both Omega and Piers repos). The v3 rewrite is Piers-only. | Optional, later |
 | Accent colour picker | **Skin XML only**: a custom dialog of swatches plus hex entry, writing `Skin.String(Next.Accent)` | No add-on |
 

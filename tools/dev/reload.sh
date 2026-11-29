@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Sync, then have Kodi reload the skin through our helper's script entry
-# (JSON-RPC can't call the ReloadSkin builtin directly).
+# Sync, then have Kodi reload the skin through our helper's service, which runs
+# the script entry's actions sent with JSONRPC.NotifyAll (JSON-RPC can't call
+# the ReloadSkin builtin directly, and Addons.ExecuteAddon now reaches the
+# helper's plugin entry instead of its script).
 set -euo pipefail
 dev="$(dirname "$0")"
 source "$dev/lib.sh"
@@ -23,5 +25,5 @@ if [[ "$active" == true ]]; then
   rpc Input.ExecuteAction '{"action":"noop"}' >/dev/null
   echo "woke the screensaver"
 fi
-rpc Addons.ExecuteAddon '{"addonid":"script.next.helper","params":["reload"]}' >/dev/null
+rpc JSONRPC.NotifyAll '{"sender":"script.next.helper","message":"run","data":["reload"]}' >/dev/null
 echo "reloaded"

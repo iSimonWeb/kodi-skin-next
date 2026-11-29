@@ -308,3 +308,71 @@ mid-browse rules out the reload on its own.
 | The spike window: light theme on the left, $VARs still dark on the right | A theme switch on Home: blank, spinners, refill | `button_focus` repointed at a pink `Next.Accent` |
 | --- | --- | --- |
 | ![window](decisions/spike-modes-window.jpg) | ![reload](decisions/spike-modes-theme-reload.jpg) | ![accent](decisions/spike-modes-accent.jpg) |
+
+## The mixed recently-added feed from our helper
+
+**Yes.** A plugin path in our helper serves movies, episodes and albums as one
+list, the existing poster row shows it with art, the colour service colours
+its items like any library row, and the row reloads after library changes
+without reloading the skin. It takes 2–6 times as long as a native row to
+load, which we accept for a row that isn't the first thing on screen, and which a cache in
+the service can cut later.
+
+How it works (`script.next.helper/plugin.py`, `resources/lib/recent.py`, the
+`5700` row in `xml/Home.xml`):
+
+- `plugin://script.next.helper/?info=recent` asks JSON-RPC for the newest
+  movies, episodes and albums in parallel, merges them by `dateadded` and
+  keeps the first 15. Items carry their library ids, media type, playcount
+  and resume point through the InfoTag API (no `setInfo`), so Kodi treats
+  them as library items: Home shows their stream details, the info dialog
+  opens with the full library entry, and watched overlays work.
+- Episodes of one show added in a row collapse into one show item that opens
+  the show, with "watched / total" counted over the new episodes. Without
+  this, one season pack fills the whole row: our newest 25 episodes are all
+  The Handmaid's Tale.
+- Episodes get the show's poster and fanart (the episode still stays as
+  `thumb`); the art already comes with the episode, so it needs no extra
+  calls. Albums take the artist's fanart; each album whose art lacks it costs
+  one more call, made one after another.
+- Albums open through the plugin, which activates the Music window, because
+  the row opens folders in the videos window. The album item is a plain
+  file item (not a folder, not playable); this path is untested.
+- The service listens for `VideoLibrary`/`AudioLibrary` `OnUpdate`,
+  `OnRemove`, `OnScanFinished` and `OnCleanFinished`, and once they have been
+  quiet for 2 s bumps `Window(Home).Property(Next.Recent.Stamp)`. The row's
+  path carries the stamp, so the new path reloads the row and nothing else.
+- The pluginsource has no `<provides>`, so the helper stays out of Kodi's
+  add-on menus.
+
+What we measured, on the shared MySQL library:
+
+- The plugin spends about 470 ms in JSON-RPC with the three calls in
+  parallel (580 ms one after another), and about 890 ms when it loads at skin
+  load with every other row. The episodes query costs about 340 ms on its own,
+  whatever the limit, the same as Kodi's own `videodb://recentlyaddedepisodes/`
+  row. Starting the plugin at all costs about 290 ms.
+- End to end over JSON-RPC the directory takes 0.78 s, against 0.13 s for
+  the native recently-added movies row and 0.34 s for the episodes one. On
+  Home the row fills a beat after the native rows, behind Estuary's busy
+  spinner.
+- Three library notifications in a row moved the stamp once, and the row
+  reloaded in place with focus kept.
+
+What we found on the way: with a pluginsource beside the script entry,
+`Addons.ExecuteAddon` stops reaching the script. Kodi's `RunAddon` prefers the
+plugin and, as it provides no media type, runs nothing, silently. The dev
+actions now go to the service through `JSONRPC.NotifyAll` (sender
+`script.next.helper`, message `run`, data `[action, arg]`), and
+`tools/dev/reload.sh` uses that. `RunScript` from the skin is unaffected.
+
+Still open: our Kodi 22 music library is empty, so the album path is untested
+on real data. We didn't play from the row, since playback writes resume
+points into the shared library. Kodi 21 is untested; everything used is in
+the Kodi 20 InfoTag API. If the load time shows, the service can keep the
+feed built in a window property, refreshed on the same notifications, and the
+plugin would only read it.
+
+| The mixed row, the grouped show focused | A movie from the feed, coloured, with its stream details |
+| --- | --- |
+| ![row](decisions/spike-mixed-row.jpg) | ![movie](decisions/spike-mixed-movie.jpg) |

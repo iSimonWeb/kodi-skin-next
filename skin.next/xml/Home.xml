@@ -59,6 +59,15 @@
 							<param name="widget_target" value="videos"/>
 							<param name="list_id" value="5900"/>
 						</include>
+						<!-- Phase 0 mixed-feed spike: our helper's plugin path. The service bumps
+						     Next.Recent.Stamp after library changes, which changes the path. -->
+						<include content="WidgetListPoster" condition="Library.HasContent(movies)">
+							<param name="spike_poster" value="true"/>
+							<param name="content_path" value="plugin://script.next.helper/?info=recent&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]"/>
+							<param name="widget_header" value="Recently added, mixed (spike)"/>
+							<param name="widget_target" value="videos"/>
+							<param name="list_id" value="5700"/>
+						</include>
 						<include content="WidgetListPoster" condition="Library.HasContent(movies)">
 							<param name="spike_poster" value="true"/>
 							<param name="content_path" value="special://skin/playlists/inprogress_movies.xsp"/>

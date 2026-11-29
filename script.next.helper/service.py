@@ -4,9 +4,15 @@
 Watches the focused item's fanart on Home and publishes a colour pair as
 window properties. It reads only textures Kodi has already cached and never
 downloads, so an uncached image is retried briefly and then skipped.
+
+It also bumps Next.Recent.Stamp after library changes, so Home rows whose
+plugin path carries the stamp reload, and runs the script entry's actions
+sent with JSONRPC.NotifyAll (see run_actions).
 """
+import importlib
 import json
 import os
+import threading
 import time
 import urllib.parse
 from collections import OrderedDict
@@ -15,9 +21,11 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+import default
 from resources.lib.colours import pair_from_bytes
 
 SKIN = "skin.next"
+ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
 FANART = "Container.ListItem.Art(fanart)"
 
@@ -39,6 +47,15 @@ THUMBS = "special://thumbnails/"
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
+PROP_RECENT = "Next.Recent.Stamp"
+
+# A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
+LIBRARY_QUIET_S = 2.0
+LIBRARY_EVENTS = {
+    "VideoLibrary.OnUpdate", "VideoLibrary.OnRemove", "VideoLibrary.OnScanFinished",
+    "VideoLibrary.OnCleanFinished", "AudioLibrary.OnUpdate", "AudioLibrary.OnRemove",
+    "AudioLibrary.OnScanFinished", "AudioLibrary.OnCleanFinished",
+}
 
 
 def log(msg, level=xbmc.LOGDEBUG):
@@ -155,8 +172,51 @@ def publish(pair, ms, url):
     win.setProperty(PROP_SLOT, slot)
 
 
+class Monitor(xbmc.Monitor):
+    def __init__(self):
+        super().__init__()
+        self.library_changed = 0.0   # monotonic time of the last library event
+        self.lock = threading.Lock()  # onNotification runs on another thread
+        self.actions = []
+
+    def onNotification(self, sender, method, data):
+        if method in LIBRARY_EVENTS:
+            with self.lock:
+                self.library_changed = time.monotonic()
+        elif sender == ADDON_ID and method == "Other.run":
+            try:
+                args = json.loads(data)
+            except ValueError:
+                args = None
+            if isinstance(args, list) and all(isinstance(a, str) for a in args):
+                self.actions.append(args)
+
+
+def run_actions(monitor):
+    """Script actions sent as JSONRPC.NotifyAll {"sender": ADDON_ID,
+    "message": "run", "data": [action, arg]}: Addons.ExecuteAddon now reaches
+    the plugin entry, which runs nothing."""
+    while monitor.actions:
+        args = monitor.actions.pop(0)
+        try:
+            importlib.reload(default)   # a sync may have changed it
+            default.main(["default.py", *args])
+        except Exception as e:
+            log(f"action {args!r} failed: {e}", xbmc.LOGWARNING)
+
+
+def bump_recent(monitor):
+    with monitor.lock:
+        changed = monitor.library_changed
+        if not changed or time.monotonic() - changed < LIBRARY_QUIET_S:
+            return
+        monitor.library_changed = 0.0
+    xbmcgui.Window(HOME_WINDOW_ID).setProperty(PROP_RECENT, str(int(time.time() * 1000)))
+    log("library changed, recent feeds reload")
+
+
 def main():
-    monitor = xbmc.Monitor()
+    monitor = Monitor()
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the fanart URL we are tracking
@@ -221,6 +281,8 @@ def main():
                 if done:
                     last_pub = time.monotonic()
 
+        run_actions(monitor)
+        bump_recent(monitor)
         since_save = time.monotonic() - last_save
         if (since_save >= SAVE_EVERY_S
                 or (store.dirty and wait != POLL_S and since_save >= IDLE_SAVE_MIN_S)):

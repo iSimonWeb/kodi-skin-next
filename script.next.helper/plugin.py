@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Plugin entry for the Next skin: plugin://script.next.helper/?info=<feed>.
+
+Feeds are read-only directories for Home rows. Items carry their library ids
+through the InfoTag API (Kodi 20+), so watched state and resume work as on
+library items.
+"""
+import sys
+import time
+import urllib.parse
+
+import xbmc
+import xbmcgui
+import xbmcplugin
+
+from resources.lib import recent
+
+BASE = "plugin://script.next.helper/"
+
+
+def log(msg, level=xbmc.LOGDEBUG):
+    xbmc.log(f"script.next.helper: {msg}", level)
+
+
+def _video_item(label, art, dbid, mediatype, data):
+    li = xbmcgui.ListItem(label, offscreen=True)
+    li.setArt(art)
+    tag = li.getVideoInfoTag()
+    tag.setMediaType(mediatype)
+    tag.setDbId(dbid)
+    tag.setTitle(data.get("title", label))
+    tag.setPlot(data.get("plot", ""))
+    tag.setDateAdded(data.get("dateadded", ""))
+    if "playcount" in data:
+        tag.setPlaycount(data["playcount"])
+    resume = data.get("resume") or {}
+    if resume.get("position"):
+        tag.setResumePoint(resume["position"], resume.get("total", 0))
+    if data.get("runtime"):
+        tag.setDuration(data["runtime"])
+    return li
+
+
+def movie_item(m):
+    li = _video_item(m["title"], m.get("art", {}), m["movieid"], "movie", m)
+    tag = li.getVideoInfoTag()
+    if m.get("year"):
+        tag.setYear(m["year"])
+    if m.get("rating"):
+        tag.setRating(m["rating"])
+    tag.setFilenameAndPath(m["file"])
+    li.setProperty("IsPlayable", "true")
+    return m["file"], li, False
+
+
+def episode_item(e):
+    label = f"{e['season']}x{e['episode']:02d}. {e['title']}"
+    li = _video_item(label, recent.episode_art(e.get("art", {})),
+                     e["episodeid"], "episode", e)
+    tag = li.getVideoInfoTag()
+    tag.setTvShowTitle(e["showtitle"])
+    tag.setSeason(e["season"])
+    tag.setEpisode(e["episode"])
+    if e.get("firstaired"):
+        tag.setFirstAired(e["firstaired"])
+    tag.setFilenameAndPath(e["file"])
+    li.setLabel2(e["showtitle"])
+    li.setProperty("IsPlayable", "true")
+    return e["file"], li, False
+
+
+def show_item(episodes):
+    """Several new episodes of one show: open the show."""
+    first = episodes[0]
+    art = recent.episode_art(first.get("art", {}))
+    art["thumb"] = art["poster"]
+    li = _video_item(first["showtitle"], art, first["tvshowid"], "tvshow",
+                     {"title": first["showtitle"], "dateadded": first["dateadded"]})
+    li.getVideoInfoTag().setTvShowTitle(first["showtitle"])
+    li.setLabel2(f"{len(episodes)} {xbmc.getLocalizedString(20360)}")
+    # Counted over the new episodes only, for the card's watched / total.
+    watched = sum(1 for e in episodes if e.get("playcount"))
+    li.setProperties({"TotalEpisodes": str(len(episodes)),
+                      "WatchedEpisodes": str(watched),
+                      "UnWatchedEpisodes": str(len(episodes) - watched)})
+    return f"videodb://tvshows/titles/{first['tvshowid']}/", li, True
+
+
+def album_item(a):
+    artist = " / ".join(a.get("artist", []))
+    li = xbmcgui.ListItem(a["title"], artist, offscreen=True)
+    li.setArt(recent.album_art(a))
+    tag = li.getMusicInfoTag()
+    tag.setMediaType("album")
+    tag.setDbId(a["albumid"], "album")
+    tag.setTitle(a["title"])
+    tag.setAlbum(a["title"])
+    tag.setArtist(artist)
+    if a.get("year"):
+        tag.setYear(a["year"])
+    # The rows open folders in the videos window, so an album goes through us.
+    query = urllib.parse.urlencode({"info": "open_album", "id": a["albumid"]})
+    return f"{BASE}?{query}", li, False
+
+
+BUILDERS = {"movie": movie_item, "episode": episode_item,
+            "show": show_item, "album": album_item}
+
+
+def list_recent(handle):
+    started = time.monotonic()
+    entries = recent.group(recent.fetch())
+    fetched = time.monotonic()
+    items = [BUILDERS[kind](data) for kind, data in entries]
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.setContent(handle, "movies")
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    log(f"recent: {len(items)} items, rpc {round((fetched - started) * 1000)} ms, "
+        f"total {round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
+
+
+def main(argv):
+    handle = int(argv[1])
+    params = dict(urllib.parse.parse_qsl(argv[2].lstrip("?")))
+    info = params.get("info", "")
+    if info == "recent":
+        try:
+            list_recent(handle)
+        except Exception as e:
+            log(f"recent failed: {e}", xbmc.LOGERROR)
+            xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif info == "open_album" and params.get("id", "").isascii() and params["id"].isdigit():
+        xbmc.executebuiltin(f"ActivateWindow(Music,musicdb://albums/{params['id']}/,return)")
+    else:
+        log(f"unknown feed {info!r}", xbmc.LOGWARNING)
+        xbmcplugin.endOfDirectory(handle, succeeded=False)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

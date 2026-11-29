@@ -87,12 +87,22 @@ All notable changes to this project are documented here. The format follows
   when it is on. When the spike ends, `colors/dark.xml` and `light.xml` go
   with it (they show up as pickable themes in Kodi's Colours setting), and
   its skin strings (`Next.Accent`, `Next.SpikeStress`) need a `Skin.Reset`.
+- Phase 0 mixed-feed spike: `plugin://script.next.helper/?info=recent`
+  merges the newest movies, episodes and albums by date added, with episodes
+  of one show collapsed into one item, and Home shows it as a poster row in
+  the movies group that the colour service colours like any other. The row
+  reloads after library changes through a stamp the service bumps. It loads
+  in about 0.8 s against 0.13–0.34 s for the native rows on our shared MySQL
+  library; details in `docs/decisions.md`.
 
 ### Changed
 
 - `sync.sh` copies only files changed since the last sync, which takes a
   no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
   removes deleted files. It now syncs the helper add-on too.
+- `reload.sh` reaches the helper through `JSONRPC.NotifyAll`, which the
+  service turns into the script entry's actions: with the plugin entry beside
+  it, `Addons.ExecuteAddon` silently runs nothing.
 
 ### Fixed
 

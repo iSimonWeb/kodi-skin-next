@@ -8,7 +8,8 @@ and open questions.
 
 - `skin.next/`: the Kodi add-on
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
-- `script.next.helper/`: our helper add-on (for now, the dev reload action)
+- `script.next.helper/`: our helper add-on (colour service, the mixed
+  recently-added feed, and dev actions such as the skin reload)
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
