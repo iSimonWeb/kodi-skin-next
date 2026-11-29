@@ -1,13 +1,28 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions will live in
-`skin.next/addon.xml` once the add-on exists.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
+`skin.next/addon.xml`.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Added
 
+- `skin.next`: Estuary forked from Kodi's Omega branch (xbmc/xbmc f8815ee4),
+  first imported verbatim and then renamed, so every later change reads as a
+  diff against upstream. It still imports `xbmc.gui` 5.17.0 and loads cleanly
+  on Kodi 22 RC2. The add-on metadata is ours: the translated Estuary blurbs,
+  its "default skin" disclaimer (also dropped from every language file),
+  screenshots and old changelog are gone, and the description credits phil65
+  and Ichabod Fletchman.
+- `tools/dev/sync.sh` mirrors `skin.next/` into Kodi's addons folder. It
+  finds the Microsoft Store build's virtualised profile on its own, and
+  stops with an error if rsync fails. Over the WSL mount
+  the first copy took 21 s and a no-change sync 4.2 s. Kodi registers a
+  hand-copied add-on as disabled, so it has to be enabled once under
+  Add-ons → My add-ons before it shows up as a skin.
 - Licence files: GPL-2.0 for code and CC BY-SA 4.0 for artwork, as Estuary
   has them. `LICENSE.md` says which covers what, and notes that fonts keep
   their own licences and that the Kodi mark is a trademark outside both.

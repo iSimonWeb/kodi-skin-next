@@ -1,7 +1,9 @@
 # Licence
 
-Next is derived from Estuary by phil65 and Ichabod Fletchman (Team Kodi) and
-keeps Estuary's two licences:
+Copyright (C) 2026 Simone Lazzari. Estuary, on which Next is based, is by
+phil65 and Ichabod Fletchman (Team Kodi).
+
+Next keeps Estuary's two licences:
 
 - **Code** (skin XML, Python add-ons, tools and the web prototype) is licensed
   under the GNU General Public License, version 2.0. See

@@ -8,6 +8,9 @@ and open questions.
 
 - `skin.next/`: the Kodi add-on
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
+- `tools/dev/sync.sh`: copies `skin.next/` into Kodi's addons folder
+  (it finds the Store build's profile; `KODI_HOME` overrides it). Enable the add-on
+  once in Kodi after the first sync.
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
 - `docs/`: plan and research notes
