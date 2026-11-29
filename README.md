@@ -8,13 +8,29 @@ and open questions.
 
 - `skin.next/`: the Kodi add-on
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
-- `tools/dev/sync.sh`: copies `skin.next/` into Kodi's addons folder
-  (it finds the Store build's profile; `KODI_HOME` overrides it). Enable the add-on
-  once in Kodi after the first sync.
+- `script.next.helper/`: our helper add-on (for now, the dev reload action)
+- `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
 - `docs/`: plan and research notes
 - `.assets/`: reference images, not in git
+
+## Dev loop
+
+Works against the Microsoft Store build of Kodi from WSL.
+
+1. In Kodi, Settings → Services → Control: allow remote control via HTTP
+   (set a password) and from applications on other systems. WSL counts as
+   another system. Kodi then listens on every interface, over plain HTTP:
+   use a password you use nowhere else, and allow Kodi through the Windows
+   firewall on private networks only.
+2. Copy `tools/dev/.env.example` to `tools/dev/.env` and set `KODI_PASS`.
+3. `tools/dev/sync.sh`, restart Kodi, and enable Next under Add-ons → My
+   add-ons → Look and feel → Skin.
+
+Then `tools/dev/reload.sh` after each edit (it syncs first; `--full` also
+removes deleted files) and `tools/dev/tail-log.sh` in a second terminal.
+`KODI_HOME` overrides the Kodi profile folder the scripts find.
 
 ## Credits
 

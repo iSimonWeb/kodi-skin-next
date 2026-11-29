@@ -1,0 +1,46 @@
+# Shared by the dev scripts: Kodi's profile folder and a JSON-RPC client.
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+addons=(skin.next script.next.helper)
+
+find_kodi_home() {
+  if [[ -z "${KODI_HOME:-}" ]]; then
+    local d
+    for d in /mnt/c/Users/*/AppData/Local/Packages/XBMCFoundation.Kodi_*/LocalCache/Roaming/Kodi; do
+      [[ -d "$d/addons" ]] && KODI_HOME="$d" && break
+    done
+  fi
+  : "${KODI_HOME:?set KODI_HOME to the Kodi profile folder}"
+  [[ -d "$KODI_HOME/addons" ]] || { echo "no addons folder under $KODI_HOME" >&2; exit 1; }
+}
+
+load_env() {
+  local env="$repo/tools/dev/.env"
+  [[ -f "$env" ]] || { echo "missing $env (copy .env.example)" >&2; exit 1; }
+  set -a; source "$env"; set +a
+  : "${KODI_PASS:?KODI_PASS is empty in $env}"
+  KODI_USER="${KODI_USER:-kodi}"
+  KODI_PORT="${KODI_PORT:-8080}"
+  # Under WSL's NAT networking, Windows is the default gateway.
+  [[ -n "${KODI_HOST:-}" ]] || KODI_HOST="$(ip route show default | awk '{print $3; exit}')"
+}
+
+# rpc METHOD [PARAMS_JSON]: prints the result, or the error and fails.
+rpc() {
+  local body reply
+  body="$(jq -nc --arg m "$1" --argjson p "${2:-{\}}" '{jsonrpc:"2.0",id:1,method:$m,params:$p}')"
+  # Credentials go through a config file descriptor, not argv.
+  if ! reply="$(curl -sS --fail-with-body --max-time 5 \
+      -K <(printf 'user = "%s:%s"\n' "$KODI_USER" "$KODI_PASS") \
+      -H 'Content-Type: application/json' -d "$body" \
+      "http://$KODI_HOST:$KODI_PORT/jsonrpc")"; then
+    echo "$1: request to $KODI_HOST:$KODI_PORT failed${reply:+: ${reply:0:200}}" >&2
+    return 1
+  fi
+  if jq -e 'has("result")' <<<"$reply" >/dev/null 2>&1; then
+    jq -c .result <<<"$reply"
+  else
+    echo "$1: $(jq -c '.error // .' <<<"$reply" 2>/dev/null || echo "${reply:0:200}")" >&2
+    return 1
+  fi
+}

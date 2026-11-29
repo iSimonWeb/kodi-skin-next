@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The dev loop: `tools/dev/reload.sh` syncs and then has Kodi reload the skin
+  over JSON-RPC, in about 0.2 s from the command to the reloaded skin.
+  JSON-RPC can't call the `ReloadSkin()` builtin, so a first, minimal
+  `script.next.helper` add-on runs it from a script entry. The web server
+  credentials live in a gitignored `tools/dev/.env`. Under WSL's NAT
+  networking Kodi sees WSL as another machine, so it needs both HTTP control
+  and control from other systems switched on.
+- `tools/dev/tail-log.sh` follows `kodi.log` filtered to errors, warnings and
+  skin loading. It polls, because inotify never fires on the Windows mount.
+
+### Changed
+
+- `sync.sh` copies only files changed since the last sync, which takes a
+  no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
+  removes deleted files. It now syncs the helper add-on too.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
@@ -19,10 +37,10 @@ All notable changes to this project are documented here. The format follows
   and Ichabod Fletchman.
 - `tools/dev/sync.sh` mirrors `skin.next/` into Kodi's addons folder. It
   finds the Microsoft Store build's virtualised profile on its own, and
-  stops with an error if rsync fails. Over the WSL mount
-  the first copy took 21 s and a no-change sync 4.2 s. Kodi registers a
-  hand-copied add-on as disabled, so it has to be enabled once under
-  Add-ons → My add-ons before it shows up as a skin.
+  stops with an error if rsync fails. Over the WSL mount the first copy took
+  21 s and a no-change sync 4.2 s. Kodi registers a hand-copied add-on as
+  disabled, so it has to be enabled once under Add-ons → My add-ons before it
+  shows up as a skin.
 - Licence files: GPL-2.0 for code and CC BY-SA 4.0 for artwork, as Estuary
   has them. `LICENSE.md` says which covers what, and notes that fonts keep
   their own licences and that the Kodi mark is a trademark outside both.
