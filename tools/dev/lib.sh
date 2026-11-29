@@ -44,3 +44,25 @@ rpc() {
     return 1
   fi
 }
+
+# The NAS MariaDB, for clone-db.sh. Credentials reach the client through a
+# defaults file descriptor, not argv.
+load_db_env() {
+  local env="$repo/tools/dev/.env"
+  [[ -f "$env" ]] || { echo "missing $env (copy .env.example)" >&2; exit 1; }
+  set -a; source "$env"; set +a
+  : "${KODI_DB_HOST:?KODI_DB_HOST is empty in $env}"
+  : "${KODI_DB_USER:?KODI_DB_USER is empty in $env}"
+  : "${KODI_DB_PASS:?KODI_DB_PASS is empty in $env}"
+  KODI_DB_PORT="${KODI_DB_PORT:-3306}"
+}
+
+db_cnf() {
+  local pass="${KODI_DB_PASS//\\/\\\\}"
+  pass="${pass//\"/\\\"}"
+  printf '[client]\nuser=%s\npassword="%s"\nhost=%s\nport=%s\n' \
+    "$KODI_DB_USER" "$pass" "$KODI_DB_HOST" "$KODI_DB_PORT"
+}
+# --defaults-file, not -extra-file: no other option file may redirect us.
+sql()  { mariadb      --defaults-file=<(db_cnf) --connect-timeout=10 "$@"; }
+dump() { mariadb-dump --defaults-file=<(db_cnf) "$@"; }

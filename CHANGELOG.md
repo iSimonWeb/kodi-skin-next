@@ -17,6 +17,15 @@ All notable changes to this project are documented here. The format follows
   and control from other systems switched on.
 - `tools/dev/tail-log.sh` follows `kodi.log` filtered to errors, warnings and
   skin loading. It polls, because inotify never fires on the Windows mount.
+- `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS
+  (`KodiVideos131`, `KodiMusic83`) into `Kodi21TestVideos131` and
+  `Kodi21TestMusic83` for the Kodi 21 test install, so that install never
+  opens the databases the Android devices use. The live databases are only
+  read, one consistent snapshot each (every table is InnoDB). View, trigger
+  and routine bodies are repointed at the copy and checked afterwards. It can
+  only drop databases named `Kodi21Test*`, and a failed run removes its
+  half-built copy. The copies matched the originals row for row (92 films,
+  2,135 episodes, 15,327 artwork rows), and a full copy took about a minute.
 
 ### Changed
 

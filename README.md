@@ -32,6 +32,11 @@ Then `tools/dev/reload.sh` after each edit (it syncs first; `--full` also
 removes deleted files) and `tools/dev/tail-log.sh` in a second terminal.
 `KODI_HOME` overrides the Kodi profile folder the scripts find.
 
+`tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS into
+`Kodi21Test*` copies for the Kodi 21 test install (`--replace` rebuilds them).
+It needs the `KODI_DB_*` values in `.env` and `mariadb-client`. Run it while
+the other Kodi devices are idle.
+
 ## Credits
 
 Derived from Estuary by phil65 and Ichabod Fletchman, and released under
