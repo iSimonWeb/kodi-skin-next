@@ -16,6 +16,6 @@ and open questions.
 ## Credits
 
 Derived from Estuary by phil65 and Ichabod Fletchman, and released under
-Estuary's licences (CC BY-SA 4.0 for artwork, GPL-2.0 for code). The licence
-files arrive with the Estuary import in Phase 0. Kodi® and the Kodi logo are
+Estuary's licences (CC BY-SA 4.0 for artwork, GPL-2.0 for code); see
+[LICENSE.md](LICENSE.md) for what each covers. Kodi® and the Kodi logo are
 trademarks of the XBMC Foundation.

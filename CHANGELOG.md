@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Licence files: GPL-2.0 for code and CC BY-SA 4.0 for artwork, as Estuary
+  has them. `LICENSE.md` says which covers what, and notes that fonts keep
+  their own licences and that the Kodi mark is a trademark outside both.
 - Kodi brand assets built from the original horizontal and vertical logos:
   negative versions with the logotype and ™ in white, an all-white mono set,
   and the mark on its own, cropped square. Kodi can't load SVG, so the skin
