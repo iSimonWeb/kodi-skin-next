@@ -1,0 +1,552 @@
+# Kodi skin "Next": plan
+
+Status: agreed direction, 2026-11-29. Working name **Next**, addon id
+`skin.next`, renamed before the first public release (see §10).
+
+We are revamping Estuary, Kodi's default skin since v17, into a modern,
+content-driven skin for **Kodi 21 "Omega" and Kodi 22 "Piers"**. The library is
+the star: the chrome stays neutral and the artwork brings the colour.
+
+Companion notes:
+
+- [research/kodi-skinning-capabilities.md](research/kodi-skinning-capabilities.md):
+  what the engine can and cannot do, and the helper add-ons that fill the gaps.
+- [research/estuary-map.md](research/estuary-map.md): how stock Estuary 22 is
+  built (windows, widgets, colours, OSD, settings, fonts).
+
+---
+
+## 1. What we are building
+
+| | |
+| --- | --- |
+| Subject | A 10-foot media-centre UI driven by a remote (D-pad, OK, Back, Info, Menu). |
+| Audience | People on a sofa, 2–4 m from a TV, browsing their own library. |
+| Primary job | Get to something worth watching in as few presses as possible, and make the library feel alive. |
+| Targets | Kodi 21.x (`xbmc.gui` 5.17.0) and Kodi 22 (5.18.0, ABI-compatible with 5.17.0). |
+| Must have | Hero of recently added items, horizontal rows by category, minimal player with bottom gradient, light and dark modes, a user-picked accent that also recolours the Kodi mark, smooth and meaningful motion. |
+
+### What we know about the dev machine
+
+- Kodi **22.0-RC2** from the Microsoft Store on Windows 11, driven from WSL.
+- Userdata is virtualised by the Store package at
+  `/mnt/c/Users/<you>/AppData/Local/Packages/XBMCFoundation.Kodi_4n2hpmxwrvr6p/LocalCache/Roaming/Kodi/`
+  (`addons/`, `userdata/`, `kodi.log`). Kodi reports it as
+  `C:\Users\<you>\AppData\Roaming\Kodi\`.
+- The app (stock Estuary included) is readable at
+  `/mnt/c/Program Files/WindowsApps/XBMCFoundation.Kodi_21.90.952.0_x64__4n2hpmxwrvr6p/`.
+- The video and music libraries live in a **shared MariaDB server on the NAS**
+  (`userdata/advancedsettings.xml`). That gives us a real, populated library to
+  design against. It also means userdata never goes into this repo: it holds
+  database credentials.
+- TMDb (movies and TV) scrapers are installed. No skin helper add-ons yet.
+- Node 26 is installed through nvm (`~/.nvm/versions/node/v26.13.1/bin`).
+  Non-interactive shells don't load it, so tools call it by path.
+
+### The live v21 database must stay untouched
+
+Android devices in the house still run Kodi 21 against the same NAS. Kodi
+suffixes database names with the schema version and migrates by **copying**:
+on first start, Kodi 22 here copied `KodiVideos131` → `KodiVideos150` and
+`KodiMusic83` → `KodiMusic84` (from `kodi.log`). The v21 databases
+(`KodiVideos131`, `KodiMusic83`) are the live ones the Android devices use.
+
+So **a Kodi 21 test install must never get the NAS `advancedsettings.xml` as
+is**: it would connect straight to the live databases, and library scans,
+clean-ups or watched-state changes made while testing would land on every
+device. Safe options, in order of preference:
+
+1. Point the test install at a **cloned schema** under a different name
+   (`<name>KodiVideosSkinTest</name>` → Kodi uses `KodiVideosSkinTest131`),
+   created with a dump of `KodiVideos131` restored under the new name. The
+   clone is a one-off write on the NAS, done only after we've agreed on it
+   together.
+2. No MySQL at all: local SQLite, populated from a library export.
+
+Either way, the test install's `advancedsettings.xml` is written by us and
+checked before Kodi 21 first starts.
+
+---
+
+## 2. What a Kodi skin can and can't do
+
+The short version of the research note, and what each point means for us.
+
+| Engine fact | Consequence for the design |
+| --- | --- |
+| Everything is XML on a fixed 1920×1080 coordinate canvas, plus PNG/JPG textures. **No SVG**, and no CSS-like layout. | Every visual is either a texture, a solid fill, or a label. We pre-render gradients, masks, glows and logos as PNGs (see `tools/brand/`). |
+| Animations: fade, slide, zoom, rotate, with tween curves (cubic, sine, back, elastic…) and easing, on focus, visibility, window open/close and conditions. | Smooth motion is possible. We have to choreograph it explicitly per control, so the motion spec (§4.5) has to be precise. |
+| `colordiffuse` tints a texture with any colour, including `$INFO[Skin.String(...)]` and window properties. | A user accent is cheap: white PNG + tint. The Kodi mark is already split into a tintable icon layer and a text layer. |
+| No blur, no backdrop filter, no dominant-colour infolabel. | Colour-from-content and frosted panels need a helper service. **TMDb Helper** provides both (`TMDbHelper.ListItem.Colors.Main` / `.Comp` and a blur monitor). |
+| A colour change through `colordiffuse` is instant; only alpha and geometry tween. | Colour transitions need a crossfade trick (two layers, alternating). This is a Phase 0 spike. |
+| Rounded corners via `diffuse` masks on textures. | Rounded posters and cards are fine. Rounded *outlines* need their own border textures per radius. |
+| Labels: font, size, colour, shadow, scroll, alignment, upper/lower case. **No letter-spacing, no per-word styling, no variable-font axes.** | Type personality comes from the typeface and size, not from tracking tricks. We bundle static weights. |
+| A window must exist in the skin for Kodi to open it: there is no fallback to another skin. | We start from a complete skin (Estuary) and replace it screen by screen, so nothing is ever unreachable (§6). |
+| Home widgets can come straight from library paths (`videodb://`, smart playlists) without add-ons. | Most rows need nothing extra. The add-ons we require (§5) add colour and the mixed hero feed, and the screen never waits on them. |
+
+**Verdict:** we can customise the whole UI. Every screen is ours to redraw. The
+limits are about how we draw (pre-rendered textures, explicit animation), not
+about what we can put on screen.
+
+---
+
+## 3. How we work: a "Kodi-honest" web prototype first, then Kodi
+
+We recommend **both, in that order, for the first screens only.**
+
+1. **Web prototype** (`prototype/`) for Home, the player OSD, light/dark and
+   the accent picker. Iterating on design takes minutes in a browser and
+   minutes-per-change in Kodi. It also gives us something to review together
+   and share.
+2. **Kodi itself** for everything after that. Once a screen is built in XML,
+   Kodi is the source of truth and the prototype is only a sandbox for screens
+   we haven't designed yet.
+
+The prototype stays "Kodi-honest", so nothing we design is untranslatable:
+
+- A fixed 1920×1080 stage, scaled to the browser window, with overscan-safe
+  margins.
+- Keyboard D-pad navigation (arrows, Enter, Backspace for Back, `i` for Info,
+  `c` for Context menu). No mouse-only affordances.
+- Only Kodi primitives: images, solid fills, PNG masks, pre-rendered gradients
+  and glows, labels without letter-spacing. CSS blur is allowed only to *stand
+  in for* TMDb Helper's pre-blurred images.
+- Animations limited to fade, slide, zoom and rotate, using easing curves
+  matched to Kodi's tweens. Each animation is noted with its Kodi equivalent.
+- Real data: a small Python script pulls the library over Kodi's JSON-RPC
+  (webserver enabled in Kodi settings) into `prototype/data/library.json`,
+  with artwork cached locally. The prototype then works offline, and
+  personal library data stays out of git (the cache is gitignored).
+- **Vite with vanilla JS/CSS, no framework.** Hot reload keeps the review
+  loop fast while we iterate together. No component library: the prototype
+  has to stay as close to Kodi's primitives as the skin itself.
+
+### Kodi dev loop (Phase 0 sets this up)
+
+- `tools/dev/sync.sh`: rsync `skin.next/` into the Store package's
+  `LocalCache/Roaming/Kodi/addons/skin.next/` (loose PNGs, no XBT during
+  development).
+- `tools/dev/reload.sh`: reload the skin remotely. JSON-RPC has no generic
+  builtin call, so we use either EventServer (`kodi-send -a ReloadSkin`) or a
+  tiny bundled helper script invoked with `Addons.ExecuteAddon`. Phase 0
+  picks one of the two.
+- `debugging="true"` in `addon.xml` while developing (Kodi's on-screen control
+  inspector), turned off for release.
+- `kodi.log` is tailed for skin errors after each reload.
+
+---
+
+## 4. Design direction: "Bias light"
+
+**The idea.** Home-theatre people put a soft light behind the TV so the picture
+seems to spill onto the wall. Our skin does the same with the library: the
+focused artwork spills its colour onto the UI. The interface itself is quiet,
+neutral and typographic. All colour comes from the content, plus one accent
+the user picks for interactive state.
+
+This is the one bold thing. Everything else stays disciplined.
+
+### 4.1 Colour tokens
+
+Neutral bases, cool rather than warm, so artwork colour reads true over them.
+
+| Token | Dark | Light | Use |
+| --- | --- | --- | --- |
+| `room` | `#14151B` | `#EDEFF3` | Window background |
+| `seat` | `#1E2029` | `#FFFFFF` | Raised surfaces: dialogs, OSD panels, cards without art |
+| `screen` | `#F2F3F6` | `#15161C` | Primary text |
+| `dim` | `#9A9DAB` | `#5D6070` | Secondary text, inactive icons |
+| `line` | `#2C2F3A` | `#D5D8E0` | Hairlines, unfilled progress track |
+| `accent` | user pick, default `#30AEE0` | same hue, darkened to keep 4.5:1 on `room` | Focus, progress fill, toggles, the Kodi icon |
+| `bias` | `TMDbHelper.ListItem.Colors.Main`, falls back to `accent` | same, at lower opacity | The glow behind focused content, hero wash |
+
+- **Accent choices**: a curated set adapted from Estuary's 13 colour themes
+  (Kodi blue as the default, plus teal, violet, rose, gold, chartreuse and
+  others) and a free hex entry. Each preset carries a light-mode variant, so
+  contrast holds in both modes.
+- **The player is always dark**, in both modes. Video owns the screen.
+- **Mode switch**: Dark, Light, or Auto. Auto goes light at local sunrise and
+  dark at local sunset. Kodi has no OS dark-mode signal, so our helper add-on
+  computes the solar times offline from a location (taken from the weather
+  location or set by hand) and flips the mode (§5).
+
+### 4.2 Typography
+
+Kodi bundles its own fonts, and legibility at 3 m decides everything.
+
+- **Display: Bricolage Grotesque** (OFL). A grotesque with real character in
+  the heavier weights. Used for row titles, hero fallback titles, window
+  headings and big clock digits. Static SemiBold and ExtraBold cuts.
+- **UI and body: Atkinson Hyperlegible Next** (OFL, 2025). Designed by the
+  Braille Institute for distinguishable letterforms. Used for metadata, plots,
+  settings and lists. Regular, Medium and Bold cuts.
+- **Titles prefer artwork over type**: the hero and info screens show the
+  item's **clearlogo** where one exists, and fall back to Bricolage. The
+  library's own lettering is the most characteristic type we can show.
+- **Second fontset** "Arial-based" falls back to the system font for CJK and
+  other scripts, as Estuary does.
+- **Scale** (px on the 1080 canvas), roughly a 1.25 ratio: 22 small meta ·
+  26 body · 32 list item · 40 row title · 56 window heading · 88 hero fallback
+  title · 120 clock/OSD time. Line length capped near 60 characters for plots.
+
+### 4.3 Layout
+
+Canvas 1920×1080. Safe margins: **120 px** left and right, 72 px top and
+bottom. Content is left-aligned on one vertical axis at x=120.
+
+Home, at rest:
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ ◆KODI   Home  Movies  TV shows  Music  Live TV  Add-ons      ⌕  ⚙ 18:22 │ top bar, 96px
+│                                                                        │
+│  [ clearlogo ]                                  full-bleed fanart,     │
+│  2024   2 h 12 m   ★ 7.8   4K  HDR              slow push-in, bias     │
+│  Two lines of plot at most, never more                light behind it  │
+│  than sixty characters per line…                                       │
+│  ( ▶ Play )  ( Details )                                               │
+│  ▬ ▭ ▭ ▭ ▭    slideshow progress                                       │
+│                                                                        │
+│  Continue watching                                                     │
+│  [▮▮▮▮▮▮▮] [▮▮▮▮▮▮▮] [▮▮▮▮▮▮▮] [▮▮▮▮▮▮▮]   ← first row peeks in         │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+Home, after pressing Down into the rows. The hero hands off: it slides away,
+the top bar compacts, and the background becomes the focused item's blurred
+fanart lit by its own bias colour.
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ ◆  Movies                                                         18:22 │ compact bar
+│                                                                        │
+│  Recently added movies                                                 │
+│  ╔═══════╗ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌──                  │
+│  ║ focus ║ │     │ │     │ │     │ │     │ │     │ │                    │ posters 2:3
+│  ║ ×1.08 ║ │     │ │     │ │     │ │     │ │     │ │                    │ 216×324
+│  ╚═══════╝ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └──                  │
+│  Title of focused item · only the focused card is labelled             │
+│                                                                        │
+│  TV shows                                                              │
+│  ┌───────────┐ ┌───────────┐ ┌───────────┐ ┌───────────┐ ┌──            │ landscape 16:9
+│  └───────────┘ └───────────┘ └───────────┘ └───────────┘ └──            │ 400×225
+│  Radio                                                                 │
+│  ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐                      │ square 1:1
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Top navigation, not a side rail.** The hero gets the full width, and Left
+  and Right stay free for moving along rows.
+- **Card shapes follow the content**: posters for films, landscape for
+  episodes and continue-watching, square for albums, radio and channels. Each
+  shape has its own corner radius (posters 14, landscape 18, square 14,
+  buttons fully round, panels 28). One radius on everything is a template
+  tell.
+- **No drop shadows.** Depth comes from the bias glow and from scale.
+- **Metadata as discrete tokens** (year, runtime, rating, media flags such as
+  4K, HDR and Atmos from Kodi's stream info), spaced apart rather than joined
+  with separators.
+- Row titles in sentence case, with no eyebrow labels or all-caps.
+
+**Player OSD** (always dark):
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                                                                  18:22 │ clock only while OSD is up
+│                                                                        │
+│                         (video)                                        │
+│░░░░░░░░░░░░░░░░░░░░░░░░░ bottom gradient, 0→80% black over 440px ░░░░░░│
+│  [ clearlogo / title ]                                                 │
+│  S02 E05  The episode title                                            │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━●───────────────────────────────────────────  │ accent fill
+│  00:42:27                      ⏮  ⏸  ⏭                      ⌨ ★ ⚙  -1:12:03 │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+- Pause shows the same layout plus the plot, dimming the video slightly.
+- The seek bar alone (DialogSeekBar) appears for quick skips without the full
+  OSD.
+
+**Other screens** borrow their layout, not their look, from the references:
+settings as a few large category tiles over a soft background (settings-inspo; the reference images live in `.assets/`, outside git),
+and Live TV as three columns: groups, channels, now playing with fanart and a
+progress bar (livetv-inspo).
+
+### 4.4 Focus: the most-used element
+
+- **Focused card**: zooms to 1.08, gets a 4 px accent outline (a rounded
+  border texture per card shape), and casts its bias glow. Its title fades in
+  beneath it. Unfocused cards show no labels at all.
+- **Buttons and pills**: an accent fill with `room` text when focused, a
+  `seat` fill when not.
+- **Lists** (settings, menus): an accent bar at the left edge plus a `seat`
+  highlight, sliding between items with the list's scroll animation.
+
+### 4.5 Motion
+
+One orchestrated moment, the **hero-to-rows handoff**. Everything else is
+quick, functional feedback.
+
+| Event | Animation (Kodi terms) | Timing |
+| --- | --- | --- |
+| Focus a card | zoom 100→108, tween cubic, easing out | 240 ms |
+| Row scroll | container `scrolltime`, cubic out | 300 ms |
+| Hero slide change | fanart crossfade (`fadetime`); clearlogo slides 40 px from the left and fades in | 900 ms; 450 ms after a 150 ms delay |
+| Hero push-in | zoom 100→106 on fanart, sine, `pulse` | 14 s |
+| Hero → rows handoff | hero slides up 420 px and fades out, rows slide up, top bar compacts | 450 ms, cubic in-out |
+| Bias colour change | glow fades out, colour swaps, glow fades in (two-layer crossfade) | 120 + 360 ms |
+| Window open/close | fade, plus zoom 98→100 | 200 ms |
+| OSD in/out | gradient fades; controls slide 24 px up and fade | 220 ms |
+
+- **Reduce motion** skin setting: removes push-in, zooms and slides, and
+  keeps short fades.
+- **Lite mode** skin setting for low-power boxes (Fire TV, Raspberry Pi): no
+  blur, no glow, fewer layered textures.
+
+### 4.6 Review against the brief (what we changed and why)
+
+- **Typed hero title, Netflix-style → clearlogo artwork.** A big typed title
+  over fanart is what every streaming clone does. The library already contains
+  better lettering.
+- **Dark navy with one bright accent → neutral base, colour from content.** A
+  fixed accent-on-dark scheme is a common default, and it would fight the
+  artwork. The accent is limited to interactive state.
+- **Warm cream light mode → cool daylight neutral (`#EDEFF3`).** Cream bases
+  are a cliché of generated design, and they shift poster colours warm.
+- **Uniform rounded cards with grey shadows → radius by content shape, no
+  shadows, glow-lit depth.**
+- **Left side rail (Estuary, and the category-sections reference) → top bar.** It gives the hero the
+  whole width and frees Left and Right for the rows.
+
+---
+
+## 5. Add-ons: use the gold ones, build only what's missing
+
+**Two hard dependencies**: TMDb Helper (it drives the colouring, which is the
+core of the design) and our own helper add-on. Everything else is optional.
+Until TMDb Helper has computed a colour for the focused item, `bias` falls back
+to the accent, so the screen never waits on the service.
+
+| Need | Choice | Status |
+| --- | --- | --- |
+| Colour from artwork, pre-blurred fanart | **TMDb Helper** (jurialmunkey): `TMDbHelper.ListItem.Colors.Main/Comp`, blur monitor | **Required** import |
+| Clearlogos, extra artwork, ratings, trailers | TMDb Helper (+ fanart.tv via the scrapers already installed) | Comes with the above; typed title when an item has no clearlogo |
+| Mixed "recently added" hero feed (movies + episodes + albums in one list) | **Our helper add-on**: a plugin path merging JSON-RPC results into one directory, sorted by date added | **Required**, ours |
+| Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (NOAA algorithm) from a location, setting the mode at each transition and on start-up | Ours |
+| Dev skin reload | Our helper add-on, a `ReloadSkin()` entry point callable with `Addons.ExecuteAddon` | Ours, dev only |
+| Home row customisation | **Deferred.** Phase 2 ships fixed rows toggled in skin settings. Later: script.skinshortcuts 2.0.3 (in both Omega and Piers repos). The v3 rewrite is Piers-only. | Optional, later |
+| Accent colour picker | **Skin XML only**: a custom dialog of swatches plus hex entry, writing `Skin.String(Next.Accent)` | No add-on |
+
+**Our helper add-on** (working id `script.next.helper`, renamed with the skin)
+lives in this repo next to the skin, is versioned with it, and is a single
+Python add-on with three entry points: the plugin (feeds), the service (solar
+mode switch), and the script (dev actions). It targets the Python API shipped
+with Kodi 21 and 22 (`xbmc.python` 3.0.1, to verify in Phase 0).
+
+---
+
+## 6. Strategy: fork Estuary, replace screen by screen
+
+- **Base**: Estuary from the **Omega (v21) branch** of `xbmc/xbmc`
+  (`addons/skin.estuary`), not the 22 RC copy. It targets 5.17.0, so v21
+  compatibility comes for free. Kodi 22-only additions are added behind
+  version conditions (for example `String.StartsWith(System.BuildVersion,22)`).
+  The Estuary map lists what the 22 copy does differently.
+- **Licence**: Estuary is CC BY-SA 4.0 (artwork) and GPL-2.0 (code). Our fork
+  keeps both licences, credits the original authors in `addon.xml` and the
+  README, and states that it is derived from Estuary.
+- **Replace in priority order** (§7). Untouched windows keep working with
+  Estuary's look, recoloured to our tokens early on, so the seams don't jar.
+- **Shared foundations first**: tokens (`colors/`), fonts, the focus system,
+  card includes and animation includes. The new screens are built only from
+  these.
+
+### What the Estuary map tells us
+
+- **Accent today** is the colour name `button_focus` (plus `button_alt_focus`,
+  `selected`), applied as `colordiffuse` on white textures throughout. Our
+  first move is to point those names, and our own `accent`, at
+  `Skin.String(Next.Accent)` via `$VAR`s. That recolours every untouched
+  Estuary window at once.
+- **Colour themes** are picked by Kodi's core setting
+  `lookandfeel.skincolors`, which layers `colors/<theme>.xml` on top of
+  `defaults.xml`. Two ways to do light and dark: ship `dark.xml` and
+  `light.xml` as colour themes, or switch colour names with `$VAR`s on
+  `Skin.HasSetting(Next.Light)`. Phase 0 tries both. Themes are cleaner but
+  live in a core setting; `$VAR`s let our own settings screen flip the mode.
+- **Widgets** are parameterised includes (`WidgetListPoster`, `…Episodes`,
+  `…Square`, `…Categories`, `…PVR`) fed by `content_path`. We keep that
+  pattern, with our own card layouts, so a row is one include call.
+- **Home** is a vertical main menu (`fixedlist 9000`) switching widget groups.
+  Ours becomes a horizontal top bar driving one vertical stack of rows, so
+  Home.xml is a rewrite, not an edit.
+- **The OSD is spread** over DialogSeekBar, Custom_1109_TopBarOverlay,
+  VideoOSD, Custom_1101 and Timers.xml. The minimal player redesign touches
+  all five together.
+- **22-only constructs** in the RC copy: `<map>`/`$MAP[]` lookup tables,
+  RetroAchievements and other game dialogs, and video extras/assets. Our
+  Omega-branch base avoids them. We add them back later behind version
+  conditions, if they're worth it.
+
+### Repo layout
+
+```
+kodi-skin-next/
+├─ .assets/            reference images and original logos (gitignored)
+├─ brand/              Kodi mark: SVG masters (src/) and generated variants
+├─ docs/               this plan, research notes, decision log
+├─ prototype/          Kodi-honest web prototype (Vite, vanilla JS/CSS)
+├─ script.next.helper/ our helper add-on: mixed feeds, solar mode, dev actions
+├─ skin.next/          the Kodi add-on itself
+│  ├─ addon.xml
+│  ├─ colors/          dark.xml, light.xml (+ accent presets)
+│  ├─ fonts/
+│  ├─ language/
+│  ├─ media/           loose PNGs in development, packed to .xbt for release
+│  │  └─ logo/         generated by tools/brand/build_logos.py
+│  ├─ resources/       icon, fanart, screenshots
+│  └─ xml/
+└─ tools/
+   ├─ brand/           build_logos.py
+   ├─ dev/             sync.sh, reload.sh, tail-log.sh
+   └─ release/         TexturePacker + zip packaging
+```
+
+---
+
+## 7. Phases
+
+Each phase ends with something we can look at. Each step is one commit.
+
+### Phase 0: foundations and spikes (prove the risky parts first)
+
+1. `git init`, README, CHANGELOG, licence files.
+2. Import Estuary (Omega branch) as `skin.next`, rename the id, and install it
+   on Kodi 22 RC2 via the sync script. It must load cleanly.
+3. Dev loop: `sync.sh`, `reload.sh`, log tail. Target: under 5 s from save to
+   seeing the change.
+4. **Kodi 21 test install**: the Windows Kodi 21.x build in portable mode
+   (`kodi.exe -p`) next to the Store build, with its own userdata. **Never with
+   the NAS `advancedsettings.xml` as is**: it would open the live v21
+   databases the Android devices use (§1). We agree on a cloned schema or
+   local SQLite before it first starts.
+5. Spikes, each answered in `docs/decisions.md` with a yes/no and a
+   screenshot:
+   - TMDb Helper colours and blur on home rows and the hero, and their cost
+     while scrolling fast.
+   - The bias-colour crossfade with two layers. Does it look smooth?
+   - Rounded mask + accent outline + zoom on a focused poster.
+   - Bricolage and Atkinson Next rendering in Kodi at our sizes.
+   - Light/dark as core colour themes versus `$VAR` switching, and repointing
+     `button_focus` at `Skin.String(Next.Accent)`.
+   - Helper add-on skeleton: the mixed recently-added plugin path, listed as
+     a home row, with artwork and TMDb Helper colours working on its items.
+   - Solar times: the location source (weather add-on location versus a
+     manual setting) and switching the mode without a visible flash.
+   - Confirm the unverified facts in the research note.
+
+### Phase 1: design in the web prototype
+
+1. Library snapshot script (JSON-RPC → `prototype/data/`, gitignored).
+2. Tokens, type and the focus system on a test page.
+3. Home: hero, handoff, rows, top bar, dark and light.
+4. Player OSD, pause state, seek bar.
+5. Accent picker and mode switch.
+6. Review together, adjust, and **freeze the design** for Home and the player.
+
+### Phase 2: skin core and Home
+
+Colours and modes, accent system, fonts, includes (cards, focus, animations),
+top bar, hero on the helper add-on's mixed feed, rows with fixed widgets, the
+logo pair tinted by the accent, skin settings for mode (Light, Dark, Auto by
+sunrise and sunset), accent, reduce motion and lite mode.
+
+### Phase 3: player
+
+VideoOSD, DialogSeekBar, VideoFullScreen info, pause, a basic music OSD and
+visualisation overlay, subtitle and audio selection dialogs styled to match.
+
+### Phase 4: library browsing and info
+
+MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
+(content-tinted, cast row, seasons), music library views and album info.
+
+### Phase 5: everything else
+
+Settings (tile layout), Live TV and radio (three-column layout, guide), the
+add-on browser, search, and system dialogs (select, context menu, keyboard,
+busy, notifications, yes/no, progress), plus profiles, weather, screensaver
+and shutdown menu.
+
+### Phase 6: polish and release
+
+Text-size setting, translations (`strings.po`), a full Kodi 21 pass, XBT
+packaging, screenshots, icon and fanart, and releases from our own GitHub
+repository (a Kodi repository add-on so installs update themselves). The
+official repository comes later (§10).
+
+---
+
+## 8. Brand assets (done)
+
+Built by `python3 -I tools/brand/build_logos.py` from the masters in
+`brand/src/`.
+
+| File | What it is |
+| --- | --- |
+| `brand/kodi-logo-{horizontal,vertical}.svg` | Original colours (ink logotype) |
+| `brand/kodi-logo-{horizontal,vertical}-negative.svg` | Logotype and ™ in white, icon in Kodi blue |
+| `brand/kodi-logo-{horizontal,vertical}-mono.svg` | All white, for tinting |
+| `brand/kodi-icon.svg`, `kodi-icon-mono.svg` | Standalone mark, cropped square |
+| `skin.next/media/logo/logo-*-icon.png` + `logo-*-type.png` | **Tintable pair** on a shared canvas: stack them at the same rect; tint the icon with `accent` and the type with `screen` |
+| `skin.next/media/logo/logo-*.png`, `logo-*-negative.png` | Fixed-colour renders (splash, credits) |
+| `skin.next/media/logo/icon.png`, `icon-color.png` | 512 px mark, white (tintable) and Kodi blue |
+
+The vertical logo is meant for the splash, about and credits screens; the
+horizontal one for the top bar and everywhere else.
+
+---
+
+## 9. Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Colour crossfades or blur stutter on low-end boxes | Lite mode; Phase 0 spike measures it; never block navigation on the helper service |
+| A 5.18-only construct sneaks in and breaks Kodi 21 | Fork from the Omega branch; Kodi 21 portable install in the test loop from Phase 0 |
+| The Kodi 21 test install writes to the live v21 databases on the NAS | Cloned schema or local SQLite only; its `advancedsettings.xml` is reviewed before first start (§1) |
+| TMDb Helper changes or stalls (it is now required) | Pin a known-good minimum version; `bias` falls back to the accent whenever no colour is set; our helper add-on can take over colour extraction if ever needed |
+| Estuary's 100+ XML files are a lot of surface | Shared includes first; recolour untouched windows early so the seams don't show |
+| Fonts lack CJK and other scripts | Arial-based fallback fontset, as Estuary does |
+
+---
+
+## 10. Decisions and the one open question
+
+Decided on 2026-11-29:
+
+1. **Name**: we start as "Next" (`skin.next`, `script.next.helper`) and rename
+   before the first public release. See the shortlist below.
+2. **TMDb Helper is required.** It drives the colouring (§5).
+3. **Distribution**: our own GitHub repository first. We propose it to the
+   official Kodi repository later, once it's stable. That brings their review
+   rules and the Kodi trademark policy for the logo into scope then.
+4. **Auto light/dark** follows local sunrise and sunset, alongside fixed
+   Light and Dark (§4.1, §5).
+5. **The hero feed is mixed** (movies, episodes, albums), served by our helper
+   add-on (§5).
+
+### Name shortlist: an offspring of Estuary
+
+Estuary is where a river meets the sea. These follow that water, and lean
+towards cinema where they can:
+
+| Name | Why |
+| --- | --- |
+| **Lido** | The sandbar between the Venice lagoon and the sea, and home of the Venice Film Festival. Water and cinema in one short, friendly word. Our pick. |
+| **Delta** | Where a river fans out into many channels, like a library fanning into rows. Also "change", which suits a revamp. Common word, so harder to own. |
+| **Foce** | Italian for a river mouth: Estuary's sibling. Distinctive, though English speakers will guess at the pronunciation. |
+| **Tide** | The rhythm of the sea. Fits the sunrise/sunset mode switch. Short, but a crowded name in software. |
+| **Lagoon** | The calm water behind the Lido. Gentle and visual, a little long for a skin name. |
+
+Before choosing, check that the name isn't already taken by a skin in the
+official repository or on the Kodi forum.

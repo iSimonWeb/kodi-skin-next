@@ -15,3 +15,14 @@ All notable changes to this project are documented here. The format follows
   canvas, so `colordiffuse` can tint the mark with the user's accent and the
   logotype with the current text colour. `tools/brand/build_logos.py`
   rebuilds everything with Python and ImageMagick.
+- The plan (`docs/PLAN.md`): target Kodi 21 and 22, with one `addon.xml`
+  importing `xbmc.gui` 5.17.0, which Kodi 22 still accepts. We fork Estuary
+  from its Omega branch and replace it screen by screen. The design direction
+  is "Bias light": artwork colour from TMDb Helper tints the UI. A web
+  prototype runs on real library data before the XML work starts.
+- Research notes on what the Kodi 21/22 skinning engine can and can't do,
+  and a structural map of the stock Estuary shipped with Kodi 22 RC2.
+- We found that Kodi 22 migrates a shared MySQL library by copying it to new
+  version-suffixed databases (`KodiVideos131` → `KodiVideos150`), so the
+  Kodi 21 databases other devices use stay live and must be kept out of any
+  test install.
