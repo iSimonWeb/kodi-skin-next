@@ -5,7 +5,11 @@ automated fetches, so items marked **[unverified]** come from background
 knowledge and must be confirmed in Phase 0 of the plan (on the real Kodi 22 RC2
 install, and on a Kodi 21 install).
 
-## 1. Engine primitives [unverified, but long-standing]
+**Status:** checked in Phase 0. The answers, and three corrections, are in
+[decisions.md](../decisions.md#the-research-notes-unverified-facts); the
+markers below now say confirmed or corrected.
+
+## 1. Engine primitives [confirmed on 21 and 22]
 
 - Animation triggers: `Conditional`, `WindowOpen`/`WindowClose`,
   `Visible`/`Hidden`, `Focus`/`Unfocus`. Effects: `fade`, `slide`, `zoom`,
@@ -29,7 +33,8 @@ install, and on a Kodi 21 install).
   https://raw.githubusercontent.com/xbmc/xbmc/master/addons/xbmc.gui/addon.xml
 - Kodi 22 additions seen in secondary sources: PVR multi-client infolabels,
   `VideoPlayer.ParentalRatingSource`, image-fade changes, XBT v3 read support,
-  a Weather skinning API. No removed controls found. **[verify]** against
+  a Weather skinning API. No removed controls found. **[confirmed for the
+  22 additions; the wiki page lists Kodi 22 only]** See
   https://kodi.wiki/view/Changes_To_The_Skinning_Engine in a browser.
 - Stock Estuary in Kodi 22 RC2 requires 5.18.0 (read from the installed
   `addon.xml`), so its XML may use 22-only bits: check before borrowing.
@@ -50,7 +55,7 @@ install, and on a Kodi 21 install).
   forum thread found (https://forum.kodi.tv/printthread.php?tid=303846);
   maintenance status unknown.
 - script.embuary.helper, script.skin.helper.service, script.skinvariables:
-  status **[unverified]**.
+  status **[checked: only script.skinvariables is maintained]**.
 
 ## 4. Widgets and home customisation
 
@@ -61,12 +66,13 @@ install, and on a Kodi 21 install).
   "kodi-piers+" badge, v2→v3 porting guide; templates, widgets, per-item
   backgrounds, view locking, custom-property pickers). **Piers-only**, so a
   v21+v22 skin either uses 2.0.3 or makes shortcuts optional.
-- **[unverified]** Arctic Fuse / Horizon skins depend on skinshortcuts,
+- **[corrected: Arctic Fuse 2 needs skinvariables, texturemaker and TMDb
+  Helper, not skinshortcuts]** Arctic Fuse / Horizon skins depend on skinshortcuts,
   TMDb Helper and script.skinvariables.
 - Native widget sources need no add-on: `videodb://`, `musicdb://`, smart
   playlists (`special://skin/playlists/*.xsp`), plugin paths.
 
-## 5. Light/dark and accent [unverified]
+## 5. Light/dark and accent [answered by the modes spike: $VARs, not themes]
 
 - Common pattern: colour themes in `colors/*.xml` (switched by
   `lookandfeel.skincolors`) plus `Skin.String` values set from a picker
@@ -82,14 +88,15 @@ install, and on a Kodi 21 install).
 - JSON-RPC has no documented generic builtin call
   (https://forum.kodi.tv/showthread.php?tid=365098). `Addons.ExecuteAddon`
   of a tiny helper script that calls `xbmc.executebuiltin('ReloadSkin()')` is
-  a workaround **[verify]**.
-- **[unverified]** Loose PNGs in `media/` work during development; `.xbt` via
+  a workaround **[corrected: it stops working once the add-on has a plugin
+  entry; we use `JSONRPC.NotifyAll`]**.
+- **[confirmed on 22, no SVG in either]** Loose PNGs in `media/` work during development; `.xbt` via
   TexturePacker is for release. Kodi does not load SVG textures.
-- **[unverified]** `VideoLibrary.GetMovies` / `GetTVShows` /
+- **[confirmed on 22; no Content-Type header]** `VideoLibrary.GetMovies` / `GetTVShows` /
   `GetRecentlyAddedMovies` with `art` properties; artwork served at
   `http://<host>:<port>/image/<urlencoded image://...>`.
 
-## 7. Fonts [unverified]
+## 7. Fonts [confirmed by the fonts spike]
 
 - TTF/OTF in `fonts/`, declared per fontset in `xml/Font.xml`. Variable-font
   axes are not addressable: bundle static weights. Prefer OFL-licensed faces.

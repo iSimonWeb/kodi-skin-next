@@ -468,3 +468,54 @@ already right when playback stops. Kodi 21 is untested.
 | The modes spike window just before a computed sunset | 1.3 s after it, recoloured in place |
 | --- | --- |
 | ![before](decisions/spike-solar-before.jpg) | ![after](decisions/spike-solar-after.jpg) |
+
+## The research note's unverified facts
+
+**Mostly confirmed, with three corrections.** We checked the
+[research note](research/kodi-skinning-capabilities.md) against both installs:
+`strings` on each `kodi.exe`, greps of both stock Estuarys, read-only JSON-RPC
+and HTTP calls against Kodi 22, and the Kodi wiki's API and the xbmc sources on
+GitHub. Facts the earlier spikes already settled (the diffuse mask,
+`colordiffuse` from `$VAR`, static font cuts, `$VAR` modes, loose PNGs on 22)
+are not repeated here.
+
+Confirmed:
+
+- An add-on that requires `xbmc.gui` 5.17.0 loads on both: Kodi 22 ships 5.18.0
+  with `backwards-compatibility abi="5.17.0"`, Kodi 21 ships 5.17.0.
+- Every animation trigger, effect, tween and easing in the note, and
+  `reversible`, is in both binaries. Estuary itself only uses fade, slide and
+  zoom with back, cubic, quadratic and sine. `videowindow` on Home is in
+  Estuary 21.
+- No blur and no SVG in either version: no SVG library in either binary (the
+  one `.svg` string is in curl's MIME table), no imagedecoder add-ons, and
+  nothing on the wiki's Kodi 22 changes page. Icons stay PNG.
+- The library calls the prototype snapshot needs work on 22: `GetMovies`,
+  `GetTVShows` and `GetRecentlyAddedMovies` return full `art`, and
+  `/image/<urlencoded image://…>` serves the image (401 without credentials).
+  Kodi sends no `Content-Type` on these, so the snapshot script names files by
+  sniffing the bytes, not the header.
+- Kodi 22 only: `$MAP`/`<map>`, the `ChapterOrSceneOrBigStepForward/Back`
+  actions, `VideoPlayer.ParentalRatingSource` and
+  `Container.Content(videoextras|videoassets)`. Forking from the Omega
+  Estuary avoids all four.
+- Arctic Fuse 2 (Omega branch) needs script.skinvariables, script.texturemaker
+  and TMDb Helper, but not skinshortcuts.
+
+Corrections:
+
+- `Skin.SetNumeric` and `Skin.Numeric()` are already in Kodi 21 (Estuary 21
+  uses both, `SkinSettings.xml` and `Timers.xml`), as is video extras
+  management (`managevideoextras`, `ListItem.HasVideoExtras`). The Estuary map
+  listed them as possibly 22-only.
+- `Addons.ExecuteAddon` stopped reaching the script entry once the helper
+  gained a plugin entry; dev actions go through `JSONRPC.NotifyAll` instead.
+- Of the helper add-ons, only script.skinvariables is maintained (the
+  official mirrors trail its GitHub releases). script.skin.helper.service has
+  had no work since Nexus and isn't in the Omega mirror; embuary.helper's last
+  Omega build is from 2023; colorbox isn't in the mirrors. Our own helper
+  stays the plan.
+
+Still open, for the Kodi 21 session (next step): `colordiffuse` from `$INFO`
+and loose `media/` PNGs on 21. The wiki's changes page covers Kodi 22 only, so
+"no removed controls" for 21 → 22 rests on the strings and Estuary diff above.

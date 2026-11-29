@@ -104,6 +104,12 @@ All notable changes to this project are documented here. The format follows
   NOAA keep in their own settings: Kodi's weather API carries only names. A
   mode gone stale while Kodi was off showed on Home for 1.08 s at start-up,
   0.50 s once the first check ran ahead of the service's heavy imports.
+- The research note's unverified facts are checked against both installs and
+  the running Kodi 22, in `docs/decisions.md`. Most held. Three were wrong:
+  `Skin.SetNumeric` and video extras management are already in Kodi 21,
+  `Addons.ExecuteAddon` can't reach a script once an add-on has a plugin
+  entry, and Arctic Fuse 2 doesn't need skinshortcuts. Neither version loads
+  SVG textures, and Kodi's `/image/` endpoint sends no `Content-Type`.
 
 ### Changed
 
