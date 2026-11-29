@@ -17,7 +17,11 @@ find_kodi_home() {
 load_env() {
   local env="$repo/tools/dev/.env"
   [[ -f "$env" ]] || { echo "missing $env (copy .env.example)" >&2; exit 1; }
+  # Values already in the environment win, so KODI_PORT=8081 reaches Kodi 21.
+  local -A pre=(); local v
+  for v in KODI_USER KODI_PASS KODI_PORT KODI_HOST; do [[ -v $v ]] && pre[$v]=${!v}; done
   set -a; source "$env"; set +a
+  for v in "${!pre[@]}"; do printf -v "$v" %s "${pre[$v]}"; done
   : "${KODI_PASS:?KODI_PASS is empty in $env}"
   KODI_USER="${KODI_USER:-kodi}"
   KODI_PORT="${KODI_PORT:-8080}"
