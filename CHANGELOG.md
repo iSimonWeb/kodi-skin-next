@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format follows
   credentials live in a gitignored `tools/dev/.env`. Under WSL's NAT
   networking Kodi sees WSL as another machine, so it needs both HTTP control
   and control from other systems switched on.
+- `tools/dev/snapshot.py` snapshots the Kodi library over JSON-RPC into the
+  gitignored `prototype/data/`: the rows the home screen needs, without file
+  paths, and the artwork they use, cached by a hash of its URL so reruns only
+  fetch what is new and drop what the snapshot no longer references.
 - `tools/dev/tail-log.sh` follows `kodi.log` filtered to errors, warnings and
   skin loading. It polls, because inotify never fires on the Windows mount.
 - `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS
