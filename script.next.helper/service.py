@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Colour service for the Next skin.
+
+Watches the focused item's fanart on Home and publishes a colour pair as
+window properties. It reads only textures Kodi has already cached and never
+downloads, so an uncached image is retried briefly and then skipped.
+"""
+import json
+import os
+import time
+import urllib.parse
+from collections import OrderedDict
+
+import xbmc
+import xbmcgui
+import xbmcvfs
+
+from resources.lib.colours import pair_from_bytes
+
+SKIN = "skin.next"
+HOME_WINDOW_ID = 10000
+FANART = "Container.ListItem.Art(fanart)"
+
+POLL_S = 0.1
+IDLE_S = 1.0          # another skin is active
+AWAY_S = 0.3          # Home is not the active window
+SETTLE_S = 0.15       # the fanart must hold this long before we extract
+RETRY_S = 0.3         # between looks at the texture cache
+RETRIES = 5
+SAVE_EVERY_S = 300
+CACHE_MAX = 4000
+CACHE_DIR = "special://profile/addon_data/script.next.helper/"
+CACHE_FILE = CACHE_DIR + "colours.json"
+THUMBS = "special://thumbnails/"
+
+PROP_SLOT = "Next.Bias.Slot"
+PROP_MS = "Next.Bias.Ms"
+
+
+def log(msg, level=xbmc.LOGDEBUG):
+    xbmc.log(f"script.next.helper: {msg}", level)
+
+
+def cached_texture(url):
+    """Bytes of Kodi's cached copy of url, or None when it isn't cached."""
+    raw = url.replace("image://", "")
+    unquoted = urllib.parse.unquote(raw).rstrip("/")
+    for source in (unquoted, url):
+        name = xbmc.getCacheThumbName(source)
+        stem = name.rsplit(".", 1)[0]
+        for path in (f"{THUMBS}{name[0]}/{stem}.jpg", f"{THUMBS}{name[0]}/{stem}.png"):
+            if xbmcvfs.exists(path):
+                f = xbmcvfs.File(path)
+                try:
+                    return bytes(f.readBytes())
+                finally:
+                    f.close()
+    return None
+
+
+class Store:
+    def __init__(self):
+        self.items = OrderedDict()
+        self.dirty = False
+        try:
+            f = xbmcvfs.File(CACHE_FILE)
+            try:
+                text = f.read()
+            finally:
+                f.close()
+            if text:
+                self.items.update((k, tuple(v)) for k, v in json.loads(text).items())
+        except Exception as e:
+            log(f"cache load failed: {e}", xbmc.LOGWARNING)
+
+    def get(self, url):
+        pair = self.items.get(url)
+        if pair:
+            self.items.move_to_end(url)
+        return pair
+
+    def put(self, url, pair):
+        self.items[url] = pair
+        self.items.move_to_end(url)
+        while len(self.items) > CACHE_MAX:
+            self.items.popitem(last=False)
+        self.dirty = True
+
+    def save(self):
+        if not self.dirty:
+            return
+        try:
+            xbmcvfs.mkdirs(CACHE_DIR)
+            f = xbmcvfs.File(CACHE_FILE, "w")
+            try:
+                f.write(json.dumps(self.items))
+            finally:
+                f.close()
+            self.dirty = False
+        except Exception as e:
+            log(f"cache save failed: {e}", xbmc.LOGWARNING)
+
+
+def publish(pair, ms):
+    win = xbmcgui.Window(HOME_WINDOW_ID)
+    slot = "B" if win.getProperty(PROP_SLOT) == "A" else "A"
+    win.setProperty(f"Next.Bias.{slot}", pair[0])
+    win.setProperty(f"Next.Bias2.{slot}", pair[1])
+    win.setProperty(PROP_MS, ms)
+    win.setProperty(PROP_SLOT, slot)
+
+
+def main():
+    monitor = xbmc.Monitor()
+    store = Store()
+    seen = None          # the fanart URL we are tracking
+    seen_at = 0.0
+    tries = 0
+    next_try = 0.0
+    done = True
+    last_save = time.monotonic()
+
+    while True:
+        if xbmc.getSkinDir() != SKIN:
+            wait = IDLE_S
+        elif not xbmc.getCondVisibility("Window.IsActive(home)"):
+            wait = AWAY_S
+        else:
+            wait = POLL_S
+            now = time.monotonic()
+            url = xbmc.getInfoLabel(FANART)
+            if url != seen:
+                seen, seen_at, tries, next_try, done = url, now, 0, 0.0, not url
+            elif (not done and now - seen_at >= SETTLE_S and now >= next_try
+                  and not xbmc.getCondVisibility("Container.Scrolling")):
+                try:
+                    pair = store.get(url)
+                    if pair:
+                        publish(pair, "cache")
+                        done = True
+                    else:
+                        started = time.monotonic()
+                        data = cached_texture(url)
+                        if data is not None:
+                            pair = pair_from_bytes(data)
+                            ms = round((time.monotonic() - started) * 1000)
+                            store.put(url, pair)
+                            publish(pair, str(ms))
+                            log(f"{ms} ms {pair[0]} {pair[1]} {url[-60:]}")
+                            done = True
+                        else:
+                            tries += 1
+                            next_try = now + RETRY_S
+                            done = tries >= RETRIES
+                except Exception as e:
+                    log(f"extract failed for {url[-60:]}: {e}", xbmc.LOGWARNING)
+                    done = True
+
+        if time.monotonic() - last_save >= SAVE_EVERY_S:
+            store.save()
+            last_save = time.monotonic()
+        if monitor.waitForAbort(wait):
+            break
+
+    store.save()
+
+
+if __name__ == "__main__":
+    main()

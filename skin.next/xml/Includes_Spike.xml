@@ -1,30 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Phase 0 spikes. Throwaway: what survives moves into the real includes. -->
 <includes>
-	<!-- TMDb Helper: blurred backdrop and colour wash behind the home rows. -->
-	<include name="SpikeTMDbBackdrop">
-		<control type="image">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<fadetime>400</fadetime>
-			<texture background="true">$INFO[Window(Home).Property(TMDbHelper.ListItem.BlurImage)]</texture>
-			<visible>ControlGroup(2000).HasFocus + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.BlurImage))</visible>
-			<animation effect="fade" time="300">VisibleChange</animation>
-		</control>
+	<!-- Gradient backdrop in the helper's colours, under translucent fanart. Two
+	     slots crossfade: the helper writes the idle one, then flips Bias.Slot. -->
+	<include name="SpikeBackdrop">
 		<control type="group">
-			<depth>DepthBackground</depth>
-			<animation effect="fade" start="40" end="40" time="0" condition="true">Conditional</animation>
+			<visible>ControlGroup(2000).HasFocus</visible>
+			<animation effect="fade" time="300">VisibleChange</animation>
+			<control type="group">
+				<depth>DepthBackground</depth>
+				<visible>String.IsEqual(Window(Home).Property(Next.Bias.Slot),A)</visible>
+				<animation effect="fade" time="400">VisibleChange</animation>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.A)]">next/bias_glow_tl.png</texture>
+				</control>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.A)]">next/bias_glow_br.png</texture>
+				</control>
+			</control>
+			<control type="group">
+				<depth>DepthBackground</depth>
+				<visible>String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)</visible>
+				<animation effect="fade" time="400">VisibleChange</animation>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.B)]">next/bias_glow_tl.png</texture>
+				</control>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.B)]">next/bias_glow_br.png</texture>
+				</control>
+			</control>
 			<control type="image">
+				<depth>DepthBackground</depth>
 				<include>FullScreenDimensions</include>
-				<texture colordiffuse="$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]">colors/white.png</texture>
-				<visible>ControlGroup(2000).HasFocus + !String.IsEmpty(Window(Home).Property(TMDbHelper.ListItem.Colors.Main))</visible>
+				<aspectratio>scale</aspectratio>
+				<fadetime>400</fadetime>
+				<colordiffuse>73FFFFFF</colordiffuse>
+				<texture background="true">$INFO[Container.ListItem.Art(fanart)]</texture>
 			</control>
 		</control>
 	</include>
 
-	<!-- TMDb Helper: swatches and raw values, bottom right. -->
-	<include name="SpikeTMDbPanel">
+	<!-- Swatches, hex values and extraction time for the active slot, bottom right. -->
+	<include name="SpikePanel">
 		<control type="group">
 			<depth>DepthBars</depth>
 			<right>40</right>
@@ -34,28 +59,57 @@
 			<control type="image">
 				<texture colordiffuse="CC000000">colors/white.png</texture>
 			</control>
-			<control type="image">
-				<left>15</left>
-				<top>15</top>
-				<width>120</width>
-				<height>120</height>
-				<texture colordiffuse="$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)]">colors/white.png</texture>
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(Next.Bias.Slot),A)</visible>
+				<control type="image">
+					<left>15</left>
+					<top>15</top>
+					<width>120</width>
+					<height>120</height>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.A)]">colors/white.png</texture>
+				</control>
+				<control type="image">
+					<left>145</left>
+					<top>15</top>
+					<width>60</width>
+					<height>120</height>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.A)]">colors/white.png</texture>
+				</control>
+				<control type="textbox">
+					<left>220</left>
+					<top>12</top>
+					<width>290</width>
+					<height>130</height>
+					<font>font12</font>
+					<textcolor>white</textcolor>
+					<label>Bias $INFO[Window(Home).Property(Next.Bias.A)][CR]Bias2 $INFO[Window(Home).Property(Next.Bias2.A)][CR]Extract $INFO[Window(Home).Property(Next.Bias.Ms)] ms[CR]$INFO[Container.ListItem.Label]</label>
+				</control>
 			</control>
-			<control type="image">
-				<left>145</left>
-				<top>15</top>
-				<width>60</width>
-				<height>120</height>
-				<texture colordiffuse="$INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Comp)]">colors/white.png</texture>
-			</control>
-			<control type="textbox">
-				<left>220</left>
-				<top>12</top>
-				<width>290</width>
-				<height>130</height>
-				<font>font12</font>
-				<textcolor>white</textcolor>
-				<label>Main $INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Main)][CR]Comp $INFO[Window(Home).Property(TMDbHelper.ListItem.Colors.Comp)][CR]Row $INFO[Window(Home).Property(TMDbHelper.WidgetContainer)]  FPS $INFO[System.FPS][CR]$INFO[Container.ListItem.Label]</label>
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)</visible>
+				<control type="image">
+					<left>15</left>
+					<top>15</top>
+					<width>120</width>
+					<height>120</height>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.B)]">colors/white.png</texture>
+				</control>
+				<control type="image">
+					<left>145</left>
+					<top>15</top>
+					<width>60</width>
+					<height>120</height>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.B)]">colors/white.png</texture>
+				</control>
+				<control type="textbox">
+					<left>220</left>
+					<top>12</top>
+					<width>290</width>
+					<height>130</height>
+					<font>font12</font>
+					<textcolor>white</textcolor>
+					<label>Bias $INFO[Window(Home).Property(Next.Bias.B)][CR]Bias2 $INFO[Window(Home).Property(Next.Bias2.B)][CR]Extract $INFO[Window(Home).Property(Next.Bias.Ms)] ms[CR]$INFO[Container.ListItem.Label]</label>
+				</control>
 			</control>
 		</control>
 	</include>

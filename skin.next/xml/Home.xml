@@ -2,13 +2,6 @@
 <window>
 	<defaultcontrol>9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
-	<onload>Skin.SetBool(TMDbHelper.EnableColors)</onload>
-	<onload>Skin.SetBool(TMDbHelper.EnableBlur)</onload>
-	<onload>SetProperty(TMDbHelper.Colors.SourceImage,fanart,home)</onload>
-	<onload>Skin.SetString(TMDbHelper.Colors.Luminance,0.35)</onload>
-	<onload>Skin.SetString(TMDbHelper.Colors.Saturation,0.55)</onload>
-	<onload>SetProperty(TMDbHelper.Blur.SourceImage,fanart,home)</onload>
-	<onunload>ClearProperty(TMDbHelper.WidgetContainer,home)</onunload>
 	<controls>
 		<control type="button" id="20000">
 			<include>HiddenObject</include>
@@ -37,7 +30,7 @@
 			<imagepath background="true" colordiffuse="bg_overlay">$VAR[HomeFanartVar]</imagepath>
 			<visible>!Player.HasMedia</visible>
 		</control>
-		<include>SpikeTMDbBackdrop</include>
+		<include>SpikeBackdrop</include>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
 			<control type="group" id="2000">
@@ -1146,7 +1139,7 @@
 					<texture>special://xbmc/media/vendor_logo.png</texture>
 				</control>
 			</control>
-			<include>SpikeTMDbPanel</include>
+			<include>SpikePanel</include>
 		</control>
 	</controls>
 </window>

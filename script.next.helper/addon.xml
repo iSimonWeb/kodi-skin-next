@@ -2,12 +2,14 @@
 <addon id="script.next.helper" version="0.1.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
+		<import addon="script.module.pil" version="1.1.7"/>
 	</requires>
 	<extension point="xbmc.python.script" library="default.py"/>
+	<extension point="xbmc.service" library="service.py"/>
 	<extension point="xbmc.addon.metadata">
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<description lang="en_GB">Feeds and actions for the Next skin. For now it only reloads the skin during development.</description>
+		<description lang="en_GB">Colour service and actions for the Next skin. It picks a colour pair from the focused fanart for the Home backdrop, and reloads the skin during development.</description>
 	</extension>
 </addon>

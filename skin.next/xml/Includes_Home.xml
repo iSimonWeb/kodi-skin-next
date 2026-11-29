@@ -1023,8 +1023,6 @@
 		<onunfocus>SetProperty(listposition,$INFO[Container($PARAM[list_id]).Position],home)</onunfocus>
 		<onfocus>Control.Move($PARAM[list_id],-$INFO[Container($PARAM[list_id]).Position])</onfocus>
 		<onfocus>Control.Move($PARAM[list_id],$INFO[Window(home).Property(listposition)])</onfocus>
-		<onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[list_id],home)</onfocus>
-		<onunfocus>ClearProperty(TMDbHelper.WidgetContainer,home)</onunfocus>
 		<onback>SetFocus($PARAM[list_id],0,absolute)</onback>
 		<preloaditems>2</preloaditems>
 	</include>

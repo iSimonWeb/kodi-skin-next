@@ -38,6 +38,16 @@ All notable changes to this project are documented here. The format follows
   films came out the same yellow-green. The spike lives on the `phase-0`
   branch only. Home writes four TMDb Helper skin settings on load, and they
   outlive the spike: they need a `Skin.Reset` when it goes.
+- Our own colour service replaces the TMDb Helper spike. `script.next.helper`
+  now runs a service that waits for focus to settle on a Home item, reads the
+  fanart Kodi has already cached (it never downloads), and extracts a dominant
+  hue and a second hue at least 40° away, ignoring grey, very dark and very
+  bright pixels. Results are cached per image. Each new pair goes to the
+  inactive of two slots, and the skin crossfades the slots, so the backdrop is
+  two tinted glows under the fanart at about 45% opacity. Extraction took
+  3–5 ms per film here, and the hues varied sensibly across a row (blue, amber,
+  orange, rose, green). The TMDb Helper skin settings from the first spike were
+  reset. A `rescan` dev action makes Kodi re-read changed add-on manifests.
 
 ### Changed
 

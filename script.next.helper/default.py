@@ -6,9 +6,7 @@ import xbmc
 
 ACTIONS = {
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
-    # Phase 0 spike: pause TMDb Helper's poller for a baseline measurement.
-    "spike-pause": lambda: xbmc.executebuiltin("SetProperty(TMDbHelper.ServicePause,1,home)"),
-    "spike-resume": lambda: xbmc.executebuiltin("ClearProperty(TMDbHelper.ServicePause,home)"),
+    "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
 }
 
 
