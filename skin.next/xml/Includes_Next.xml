@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Next's own includes and variables, alongside Estuary's. -->
+<includes>
+	<!-- Gradient backdrop in the helper's colours, under translucent fanart. Two
+	     slots crossfade: the helper writes the idle one, then flips Bias.Slot (empty
+	     reads as A). While the backdrop is hidden it refills the active slot instead,
+	     so showing or hiding it runs only the group's fade. -->
+	<include name="ColourBackdrop">
+		<control type="group">
+			<visible>ControlGroup(2000).HasFocus + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
+			<animation effect="fade" time="300">VisibleChange</animation>
+			<!-- Opaque base: Estuary's background and fanart don't show through. -->
+			<control type="image">
+				<depth>DepthBackground</depth>
+				<include>FullScreenDimensions</include>
+				<texture colordiffuse="background">colors/white.png</texture>
+			</control>
+			<control type="group">
+				<depth>DepthBackground</depth>
+				<animation effect="fade" start="100" end="0" time="400" condition="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)">Conditional</animation>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.A)]">next/bias_glow_tr.png</texture>
+				</control>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.A)]">next/bias_glow_bl.png</texture>
+				</control>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<colordiffuse>4DFFFFFF</colordiffuse>
+					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.A)]</texture>
+				</control>
+			</control>
+			<control type="group">
+				<depth>DepthBackground</depth>
+				<animation effect="fade" start="100" end="0" time="400" condition="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)">Conditional</animation>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.B)]">next/bias_glow_tr.png</texture>
+				</control>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.B)]">next/bias_glow_bl.png</texture>
+				</control>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<colordiffuse>4DFFFFFF</colordiffuse>
+					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.B)]</texture>
+				</control>
+			</control>
+		</control>
+	</include>
+
+	<!-- Rounded posters for Home's poster rows: the poster drawn through a diffuse
+	     mask, a 4 px ring in the focus colour hugging it, and Estuary's status strip
+	     masked to the same corners. Masks come from tools/brand/build_masks.sh at
+	     the poster's on-screen size (250x375), so nothing is scaled at 1080p. -->
+	<include name="RoundedPosterCard">
+		<param name="focused">false</param>
+		<definition>
+			<!-- No poster: Estuary's card as is. -->
+			<control type="group">
+				<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+				<include content="InfoWallMovieLayout">
+					<param name="focused" value="$PARAM[focused]" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>!String.IsEmpty(ListItem.Art(poster))</visible>
+				<control type="image">
+					<left>31</left>
+					<top>6</top>
+					<width>258</width>
+					<height>383</height>
+					<texture colordiffuse="button_focus">next/poster_ring.png</texture>
+					<visible>$PARAM[focused]</visible>
+					<include condition="$PARAM[focused]">Animation_FocusTextureFade</include>
+				</control>
+				<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly and
+				     the corners shrink. -->
+				<control type="image">
+					<left>35</left>
+					<top>10</top>
+					<width>250</width>
+					<height>375</height>
+					<texture background="true" diffuse="next/poster_mask.png">$INFO[ListItem.Art(poster)]</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(ListItem.DBtype,tvshow) | String.IsEqual(ListItem.DBType,season) | ListItem.IsRecording | ListItem.HasReminder | ListItem.HasTimer | ListItem.IsCollection | ListItem.HasVideoVersions | ListItem.IsPlaying | ListItem.IsResumable | ListItem.HasVideoExtras | ListItem.HasArchive | Integer.IsGreater(ListItem.Playcount,0)</visible>
+					<control type="image">
+						<left>35</left>
+						<top>335</top>
+						<width>250</width>
+						<height>50</height>
+						<texture colordiffuse="CCFFFFFF" diffuse="next/poster_mask_strip.png">overlays/overlayfade.png</texture>
+					</control>
+					<control type="image">
+						<left>40</left>
+						<top>358</top>
+						<width>24</width>
+						<height>24</height>
+						<texture>$VAR[ItemTypeIconVar]</texture>
+					</control>
+					<control type="image">
+						<left>70</left>
+						<top>358</top>
+						<width>24</width>
+						<height>24</height>
+						<texture>overlays/extras.png</texture>
+						<visible>ListItem.HasVideoVersions + ListItem.HasVideoExtras</visible>
+					</control>
+					<control type="label">
+						<left>105</left>
+						<top>355</top>
+						<width>145</width>
+						<label>$VAR[WatchedStatusVar]</label>
+						<font>font20_title</font>
+						<shadowcolor>text_shadow</shadowcolor>
+						<align>right</align>
+						<visible>String.IsEqual(ListItem.DBtype,tvshow) | String.IsEqual(ListItem.DBtype,set) | String.IsEqual(ListItem.DBType,season)</visible>
+					</control>
+					<control type="image">
+						<left>254</left>
+						<top>358</top>
+						<width>24</width>
+						<height>24</height>
+						<texture>$VAR[ItemStatusIconVar]</texture>
+					</control>
+				</control>
+				<control type="group">
+					<left>135</left>
+					<top>-8</top>
+					<include condition="Skin.HasSetting(circle_rating) | Skin.HasSetting(circle_userrating)">RatingCircle</include>
+				</control>
+				<control type="progress">
+					<left>35</left>
+					<top>365</top>
+					<width>250</width>
+					<height>1</height>
+					<texturebg></texturebg>
+					<midtexture colordiffuse="button_focus" border="3">progress/texturebg_alt_white.png</midtexture>
+					<info>ListItem.PercentPlayed</info>
+					<visible>!Integer.IsEqual(ListItem.PercentPlayed,0)</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- Focus zoom 100 to 108 over 240 ms, cubic out, about the poster's centre
+	     (in the item layout's coordinates), so the ring zooms with it. -->
+	<include name="RoundedPosterFocusZoom">
+		<animation type="Focus">
+			<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="228,207" />
+		</animation>
+		<animation type="Unfocus">
+			<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="228,207" />
+		</animation>
+	</include>
+
+	<!-- Next tokens as $VARs: they follow Skin.HasSetting(Next.Light), and the
+	     accent follows Skin.String(Next.Accent) when set. -->
+	<variable name="NextRoom">
+		<value condition="Skin.HasSetting(Next.Light)">FFEDEFF3</value>
+		<value>FF14151B</value>
+	</variable>
+	<variable name="NextSeat">
+		<value condition="Skin.HasSetting(Next.Light)">FFFFFFFF</value>
+		<value>FF1E2029</value>
+	</variable>
+	<variable name="NextScreen">
+		<value condition="Skin.HasSetting(Next.Light)">FF15161C</value>
+		<value>FFF2F3F6</value>
+	</variable>
+	<variable name="NextDim">
+		<value condition="Skin.HasSetting(Next.Light)">FF5D6070</value>
+		<value>FF9A9DAB</value>
+	</variable>
+	<variable name="NextLine">
+		<value condition="Skin.HasSetting(Next.Light)">FFD5D8E0</value>
+		<value>FF2C2F3A</value>
+	</variable>
+	<variable name="NextAccent">
+		<value condition="!String.IsEmpty(Skin.String(Next.Accent))">$INFO[Skin.String(Next.Accent)]</value>
+		<value condition="Skin.HasSetting(Next.Light)">FF16729C</value>
+		<value>FF30AEE0</value>
+	</variable>
+</includes>

@@ -1,13 +1,204 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions will live in
-`skin.next/addon.xml` once the add-on exists.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
+`skin.next/addon.xml`.
 
 ## [Unreleased]
 
 ### Added
 
+- The dev loop: `tools/dev/reload.sh` syncs and then has Kodi reload the skin
+  over JSON-RPC, in about 0.2 s from the command to the reloaded skin.
+  JSON-RPC can't call the `ReloadSkin()` builtin, so a first, minimal
+  `script.next.helper` add-on runs it from a script entry. The web server
+  credentials live in a gitignored `tools/dev/.env`. Under WSL's NAT
+  networking Kodi sees WSL as another machine, so it needs both HTTP control
+  and control from other systems switched on.
+- `tools/dev/tail-log.sh` follows `kodi.log` filtered to errors, warnings and
+  skin loading. It polls, because inotify never fires on the Windows mount.
+- `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS
+  (`KodiVideos131`, `KodiMusic83`) into `Kodi21TestVideos131` and
+  `Kodi21TestMusic83` for the Kodi 21 test install, so that install never
+  opens the databases the Android devices use. The live databases are only
+  read, one consistent snapshot each (every table is InnoDB). View, trigger
+  and routine bodies are repointed at the copy and checked afterwards. It can
+  only drop databases named `Kodi21Test*`, and a failed run removes its
+  half-built copy. The copies matched the originals row for row (92 films,
+  2,135 episodes, 15,327 artwork rows), and a full copy took about a minute.
+- A portable Kodi 21.3 test install, documented in the README. On first start
+  it opened `Kodi21TestVideos131` and `Kodi21TestMusic83`, and the only
+  connection to the live databases came from another device.
+- The TMDb Helper spike: home rows tell TMDb Helper which row has focus, and
+  a throwaway overlay (`Includes_Spike.xml`) shows the blurred fanart, a
+  colour wash and the raw values. The answer is in `docs/decisions.md`: the
+  timing and cost hold up (blur in 15–90 ms on a seen item, +0.3–0.8 s of
+  Kodi CPU over a 24-key fast scroll on this laptop), but `.Main` is a mean
+  colour. Raw, it is muddy. With luminance and saturation pinned, six of eight
+  films came out the same yellow-green. The spike lives on the `phase-0`
+  branch only. Home writes four TMDb Helper skin settings on load, and they
+  outlive the spike: they need a `Skin.Reset` when it goes.
+- Our own colour service replaces the TMDb Helper spike. `script.next.helper`
+  now runs a service that waits for focus to settle on a Home item, reads the
+  fanart Kodi has already cached (it never downloads), and extracts a dominant
+  hue and a second hue at least 40° away, ignoring grey, very dark and very
+  bright pixels. Results are cached per image. Each new pair goes to the
+  inactive of two slots, and the skin crossfades the slots, so the backdrop is
+  two tinted glows under the fanart at about 45% opacity. Extraction took
+  3–5 ms per film here, and the hues varied sensibly across a row (blue, amber,
+  orange, rose, green). The TMDb Helper skin settings from the first spike were
+  reset. A `rescan` dev action makes Kodi re-read changed add-on manifests.
+- The backdrop's fanart now travels with its colours. The service writes the
+  fanart path into the same slot as the glow pair, so both fade in together.
+  Before, the skin showed the fanart as soon as focus moved, and the glows
+  followed a beat later. The service publishes only when Kodi's texture cache
+  still holds the image, and it never swaps slots while a fade is running.
+  On items without fanart (genres, categories) the spike steps aside, and
+  Estuary's default backdrop returns, the same one the main menu shows. We
+  tuned the look live: an opaque black base, glows from the top-right and
+  bottom-left corners (out from under the side menu), and fanart at 30%.
+- The rounded poster spike on Home's movie rows: posters drawn through a
+  rounded `diffuse` mask (radius 14), a 4 px ring in the focus colour hugging
+  the focused one, and a 100→108 zoom over 240 ms, cubic out.
+  `tools/brand/build_masks.sh` builds the masks with signed-distance edges, so
+  the poster's edge and the ring's inner edge meet without a seam. We found that
+  a `diffuse` mask on an image with `aspectratio` scale shrinks the corners to
+  about a quarter, so the spike stretches posters instead. Scrolling held
+  120 fps.
+- The type spike: static Bricolage Grotesque (SemiBold, ExtraBold) and
+  Atkinson Hyperlegible Next (Regular, Medium, Bold) ship in `skin.next/fonts`
+  with their OFL licences, registered as `next_display*` and `next_body*` in
+  the Default fontset, with a two-page specimen window
+  (`RunScript(script.next.helper,spike_fonts)`). Both faces stay sharp at
+  22 and 26 px and centre in labels and buttons within a few pixels. Kodi
+  falls back to no other font: missing glyphs draw as boxes, and neither face
+  has ★, Cyrillic or CJK, so ratings need an icon and the Arial fontset stays.
+- The light and dark spike: `colors/dark.xml` and `light.xml` with our tokens
+  against the same tokens as `$VAR`s on `Skin.HasSetting(Next.Light)`, in a
+  comparison window (`RunScript(script.next.helper,spike_modes)`). A colour
+  theme switch reloads the whole skin, and Home blanks and refills its rows
+  over about 0.6 s; the `$VAR` recolours in place. Colour entries take only
+  literal hex, so the accent becomes `$VAR[NextAccent]` on
+  `Skin.String(Next.Accent)`: rewriting Estuary's 450 `button_focus` uses to it
+  worked everywhere we looked and held 120 fps on Home. The helper gains
+  `toggle_light`, an `accent` action that accepts only six hex digits, and
+  `spike_stress`, which sets the cost grid on Home (tinted with `$VAR`s,
+  plain names, or off) and reloads the skin, since Home builds the grid only
+  when it is on. When the spike ends, `colors/dark.xml` and `light.xml` go
+  with it (they show up as pickable themes in Kodi's Colours setting), and
+  its skin strings (`Next.Accent`, `Next.SpikeStress`) need a `Skin.Reset`.
+- Phase 0 mixed-feed spike: `plugin://script.next.helper/?info=recent`
+  merges the newest movies, episodes and albums by date added, with episodes
+  of one show collapsed into one item, and Home shows it as a poster row in
+  the movies group that the colour service colours like any other. The row
+  reloads after library changes through a stamp the service bumps. It loads
+  in about 0.8 s against 0.13–0.34 s for the native rows on our shared MySQL
+  library; details in `docs/decisions.md`.
+- Phase 0 solar spike: auto light/dark. `solar.py` computes sunrise and sunset
+  offline after NOAA, within a minute of public references across DST
+  changes, polar day and night (`tools/dev/check_solar.py` runs it on the
+  host). With `Skin.String(Next.Mode)` at `auto` (the new `mode` action) the
+  service flips `Next.Light` at each event, about 1.3 s after it, with windows
+  and dialogs left open. The location is a latitude and longitude in the
+  helper's first settings, or the coordinates Open-Meteo, Multi Weather or
+  NOAA keep in their own settings: Kodi's weather API carries only names. A
+  mode gone stale while Kodi was off showed on Home for 1.08 s at start-up,
+  0.50 s once the first check ran ahead of the service's heavy imports.
+- The research note's unverified facts are checked against both installs and
+  the running Kodi 22, in `docs/decisions.md`. Most held. Three were wrong:
+  `Skin.SetNumeric` and video extras management are already in Kodi 21,
+  `Addons.ExecuteAddon` can't reach a script once an add-on has a plugin
+  entry, and Arctic Fuse 2 doesn't need skinshortcuts. Neither version loads
+  SVG textures, and Kodi's `/image/` endpoint sends no `Content-Type`.
+- Skin.next and the helper run unchanged on Kodi 21.3: the skin loads clean,
+  the mixed feed fills its row, colour extraction works on Kodi 21's Pillow
+  6.2.1, and the fonts and the `$VAR` modes behave as on 22. Kodi 21's own
+  screenshots kept showing Home after a custom window opened, so we capture
+  the screen from Windows instead. The README now gives Kodi 21's web port.
+- `tools/dev/grab.sh` captures the Windows screen through PowerShell, at the
+  display's native resolution or scaled down, as PNG or JPEG. Unlike Kodi's
+  own screenshots, it shows what is really on screen, and isn't dim.
+
+### Changed
+
+- `sync.sh` copies only files changed since the last sync, which takes a
+  no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
+  removes deleted files. It now syncs the helper add-on too.
+- `reload.sh` reaches the helper through `JSONRPC.NotifyAll`, which the
+  service turns into the script entry's actions: with the plugin entry beside
+  it, `Addons.ExecuteAddon` silently runs nothing.
+
+### Removed
+
+- The Phase 0 spike scaffolding, now that every spike has its answer in
+  `docs/decisions.md`: the font specimen and modes windows, the `$VAR` stress
+  grid, the debug panel of swatches and timings, the `colors/dark.xml` and
+  `light.xml` themes (they showed up as pickable colour themes), the synthetic
+  bold fonts, and the dev actions only those used. What Phase 2 builds on
+  stays, renamed off "spike": the colour backdrop, the rounded poster card and
+  its zoom, the mixed "Recently added" row, the `$VAR` modes and accent, and
+  the helper's service and plugin (`Includes_Spike.xml` is now
+  `Includes_Next.xml`). The pieces we took out are kept locally under the
+  gitignored `.scratch/phase-0/`, and in this branch's history.
+
+### Fixed
+
+- `reload.sh` wakes Kodi's screensaver before reloading. We found that a
+  `ReloadSkin()` during the built-in Dim screensaver clears Kodi's screensaver
+  flag but leaves the dim layer drawn: input no longer lifts it, each such
+  reload stacks another layer, and only a restart clears them. We reproduced
+  it on Kodi 22 with a one-minute screensaver and confirmed the wake-up
+  prevents it.
+- The colour cache is sturdier. A save writes a temporary file first and
+  replaces the old cache only once that write succeeded; if the service dies
+  between the two steps, the next start reads the temporary file. Kodi on
+  Windows refuses to rename over an existing file, which we confirmed live, so
+  the old file is deleted just before the rename. The cache is also saved a
+  few seconds after the service goes idle, not only on its five-minute timer.
+  The file now carries a format version, and entries that aren't a pair of
+  colours are dropped on load.
+- The Home backdrop fades once between items with and without fanart. It used
+  to dip through dark in both directions: hiding it faded the group, both
+  slots and Estuary's backdrop beneath on three timers at once, and Estuary's
+  backdrop also started its own fade the moment focus moved, before the
+  service had decided anything. We captured the transition one frame per
+  trial at fixed delays: before the fix the backdrop region fell about a
+  quarter below both end states mid-fade, after it moves straight from one
+  to the other. Now clearing only hides the group and leaves the slots as
+  they are, a publish over a hidden backdrop refills the active slot instead
+  of crossfading, and Estuary's backdrop stays up and still underneath. On
+  Home's widgets it shows only fanart the service hands back in
+  `Next.Fallback` (images it can't colour, set on the first cache miss so
+  Kodi fetches them for a retry). Leaving the widgets for the main menu now
+  clears the backdrop too, so coming back fades in once instead of showing
+  the last item's colours first.
+- Colour extraction is back to 3–7 ms per new image. The 90–113 ms we saw was
+  the first extraction after each service start: Pillow imports its format
+  plugins on the first `Image.open`, which cost 80–98 ms of CPU here, and we
+  restarted the service after every change. The service now pays that once
+  at startup. The pixel loop itself was never the cost: `tobytes()` and
+  `getdata()` both take about 0.1 ms on a 64 px thumbnail.
+
+## [0.1.0] - 2026-11-29
+
+### Added
+
+- `skin.next`: Estuary forked from Kodi's Omega branch (xbmc/xbmc f8815ee4),
+  first imported verbatim and then renamed, so every later change reads as a
+  diff against upstream. It still imports `xbmc.gui` 5.17.0 and loads cleanly
+  on Kodi 22 RC2. The add-on metadata is ours: the translated Estuary blurbs,
+  its "default skin" disclaimer (also dropped from every language file),
+  screenshots and old changelog are gone, and the description credits phil65
+  and Ichabod Fletchman.
+- `tools/dev/sync.sh` mirrors `skin.next/` into Kodi's addons folder. It
+  finds the Microsoft Store build's virtualised profile on its own, and
+  stops with an error if rsync fails. Over the WSL mount the first copy took
+  21 s and a no-change sync 4.2 s. Kodi registers a hand-copied add-on as
+  disabled, so it has to be enabled once under Add-ons → My add-ons before it
+  shows up as a skin.
+- Licence files: GPL-2.0 for code and CC BY-SA 4.0 for artwork, as Estuary
+  has them. `LICENSE.md` says which covers what, and notes that fonts keep
+  their own licences and that the Kodi mark is a trademark outside both.
 - Kodi brand assets built from the original horizontal and vertical logos:
   negative versions with the logotype and ™ in white, an all-white mono set,
   and the mark on its own, cropped square. Kodi can't load SVG, so the skin

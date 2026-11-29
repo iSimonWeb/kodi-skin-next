@@ -1,0 +1,43 @@
+# Kodi Media Center language file
+# Addon Name: Next Helper
+# Addon id: script.next.helper
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en_GB\n"
+
+msgctxt "#32000"
+msgid "Auto mode"
+msgstr ""
+
+msgctxt "#32001"
+msgid "Location for sunrise and sunset"
+msgstr ""
+
+msgctxt "#32002"
+msgid "Location source"
+msgstr ""
+
+msgctxt "#32003"
+msgid "Where auto mode takes its location from. The weather add-on is read only when it is one we know, and our own coordinates stand in when it has none."
+msgstr ""
+
+msgctxt "#32004"
+msgid "These coordinates"
+msgstr ""
+
+msgctxt "#32005"
+msgid "Weather add-on"
+msgstr ""
+
+msgctxt "#32006"
+msgid "Latitude"
+msgstr ""
+
+msgctxt "#32007"
+msgid "Longitude"
+msgstr ""
+
+msgctxt "#32008"
+msgid "Decimal degrees, north and east positive. Two decimals (about a kilometre) are plenty for sunrise and sunset."
+msgstr ""

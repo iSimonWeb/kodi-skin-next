@@ -1,0 +1,564 @@
+# Decisions from the Phase 0 spikes
+
+Each spike from [PLAN.md](PLAN.md) §7 Phase 0 step 5 gets a yes/no, what we
+measured, and a screenshot. Measured on Kodi 22.0-RC2 (Windows laptop), skin.next
+0.1.0 with the spike wiring in `xml/Includes_Spike.xml`, TMDb Helper 5.4.16.
+
+The spike scaffolding has since been removed. The records below name its
+files as they were; the removed ones are kept locally under the gitignored
+`.scratch/phase-0/` and in the `phase-0` branch history. The pieces we kept
+were renamed: `Includes_Spike.xml` is `Includes_Next.xml`, `SpikeBackdrop`
+is `ColourBackdrop`, `SpikePosterCard` and `SpikePosterFocusZoom` are
+`RoundedPosterCard` and `RoundedPosterFocusZoom`, and the `spike_poster`
+param is `rounded_poster`.
+
+## TMDb Helper colours and blur on home rows
+
+**Timing and cost: yes. Colour quality as shipped: no.**
+
+How it works (read from `resources/tmdbhelper/lib/monitor/images.py`):
+
+- The skin turns it on with `Skin.SetBool(TMDbHelper.EnableColors)` and
+  `TMDbHelper.EnableBlur`, and picks the source art with
+  `Window(Home).Property(TMDbHelper.Colors.SourceImage)` / `Blur.SourceImage`
+  (`fanart`, `poster`, `landscape` or an `Art(...)|Art(...)` list).
+- Home is not a media window, so the poller ignores it unless the skin sets
+  `Window(Home).Property(TMDbHelper.WidgetContainer)` to the focused row's id.
+  We do that in `WidgetListCommon`'s `onfocus`/`onunfocus`, which covers every
+  home row at once.
+- Output lands on Home: `TMDbHelper.ListItem.Colors.Main` / `.Comp` as
+  `FFrrggbb`, and `TMDbHelper.ListItem.BlurImage` as a cached file path.
+- `.Main` is the **mean RGB** of a 128 px thumbnail, not a dominant colour.
+  `.Comp` is its hue shifted by a third. `Skin.String(TMDbHelper.Colors.Luminance)`
+  and `.Saturation` replace L and S and keep only the hue.
+- Colour changes are already animated: the service steps the property from the
+  old to the new value, 20 steps 50 ms apart.
+
+What we measured, sampling the properties over JSON-RPC while driving input:
+
+- Items the service has seen: blur swaps 15–90 ms after focus, colour starts
+  moving within ~150 ms, the gradient takes ~1.1 s. A cold item took 3.9 s; the
+  fanart here is remote (TMDb and fanart.tv originals), so the first colour waits
+  on a full-size download.
+- Fast scrolling (~8 keys/s): no thrash. Each new target interrupts the running
+  gradient, so the colour drifts behind focus; blur keeps swapping per item.
+- Kodi's CPU time over one run of 24 keys (about 3 s of key presses, then 2 s
+  of settling): ~1.1 s with the service paused, 1.4–1.9 s active (three rounds
+  each), so +0.3–0.8 s per run on this laptop. Low-end ARM boxes will pay
+  several times that.
+- The gradient snaps at its end (integer steps leave a residual jump, e.g.
+  `FF957968 → FFa28c6e`). Small, but visible on a large wash.
+- On Hot Milk the screen twice drew `.Main` and `.Comp` swapped (swatches,
+  hex labels and wash), while JSON-RPC read the correct values at the same moment
+  (pinned screenshot below). The GUI and JSON-RPC disagreed about the same window
+  property; we haven't found why. Other films looked right.
+
+Colour quality:
+
+- Raw mean colours are muddy: olive, mauve, near-black (`FFa5a073`, `FF816568`,
+  `FF110d08` for Pirates of the Caribbean). A 40% wash of them just greys the screen.
+- Pinning L 0.35 / S 0.55 makes them vivid but collapses the hue: six of eight
+  films in a row came out acid yellow-green (`FF558a28`, `FF5e8a28`, `FF378a28`…).
+  The hue of a mostly neutral average is noise, and pinning S amplifies it.
+
+So `bias` can't take `.Main` as is. Options for the next step:
+
+1. Our helper computes a saturation-weighted dominant hue (ignore near-grey
+   pixels, then pin L/S), reading TMDb Helper's own 128 px thumbnails from its
+   `colors_v2` cache, so we don't download anything twice. TMDb Helper stays for
+   blur, art and timing.
+2. Keep TMDb Helper's colour, unpinned, at low opacity only (subtle, often
+   muddy).
+3. Take the hue from the poster instead of the fanart (not yet tried).
+
+**Decision (2026-11-29): we write our own colour service and drop TMDb Helper.**
+The look we're after is a colour gradient backdrop under slightly transparent
+fanart, so we no longer need blur, and the colour pair is all we'd take from
+TMDb Helper. Getting a usable colour means replacing its algorithm anyway. Our
+helper extracts a dominant hue from the fanart Kodi has already cached, once
+focus settles, caches it per image, and sets one property per change. Kodi
+crossfades the layers itself instead of us streaming property values. It
+imports `script.module.pil` from Kodi's repo, as TMDb Helper does. The swap
+glitch above is about how Kodi displays window properties, so it stays on our
+list.
+
+| Raw mean colour, 40% wash | Pinned L 0.35 / S 0.55, showing the swap (JSON-RPC: Main `FF628a28`) |
+| --- | --- |
+| ![raw](decisions/spike-tmdb-colours-raw.jpg) | ![pinned](decisions/spike-tmdb-colours-pinned.jpg) |
+
+## Our colour service on home rows
+
+**Yes.** The look holds up across the library, timing is fine, and the cost is
+a few milliseconds per new image.
+
+How it works (`script.next.helper/service.py`, `resources/lib/colours.py`,
+`SpikeBackdrop` in `xml/Includes_Spike.xml`):
+
+- Once focus has held on a Home item for 0.15 s, the service reads the fanart
+  from Kodi's texture cache. It never downloads. It extracts a dominant hue
+  plus a second hue at least 40° away, pins lightness and saturation, and
+  caches the pair per image.
+- Each publish writes the colour pair *and* the fanart path into the idle one
+  of two slots, then flips `Next.Bias.Slot`. Each slot is an opaque black base,
+  a glow from the top-right corner, a glow from the bottom-left corner and the
+  fanart at 30%. The slots crossfade over 0.4 s with conditional animations,
+  so the incoming fanart is already loaded at the flip and arrives together
+  with its colours.
+- On items without fanart (genres, categories) the service clears
+  `Next.Backdrop`, and Estuary's default backdrop returns.
+- Showing or hiding the backdrop runs a single fade. Estuary's backdrop stays
+  up and still under ours, so ours fades straight into it; over a hidden
+  backdrop a publish refills the active slot rather than crossfading. On the
+  widgets Estuary's backdrop shows only fanart the service can't colour
+  (`Next.Fallback`); an item reached from a no-fanart item while its fanart
+  is still downloading still shows two steps, Estuary's fanart and then ours.
+
+What we measured:
+
+- Extraction takes 3–7 ms per new image, and a cached pair publishes at once.
+  The service waits out a running fade (0.5 s minimum between swaps).
+- The hues follow the art: rust and purple for The Big Lebowski, indigo and
+  gold for Alice in Wonderland, rust and blue for Civil War.
+- Corners matter. The first glow sat top-left, under Estuary's side menu, and
+  barely showed. At reach 1100 px and power 1.0 the two glows merged into a
+  flat tint over the whole screen. Reach 750 / power 1.3 leaves a dark middle
+  so the posters stand out.
+- At 45% the fanart buried the glows. At 30% the colours lead.
+
+Still weak: very bright, pale fanart (Envy's white background and a big face)
+still beats the glows at 30%. The service already reads the image, so it can
+publish the image's brightness, and the skin can lower the fanart's opacity
+for bright images. We'll decide that when the backdrop moves into the real
+includes.
+
+| The look working (The Big Lebowski) | Bright fanart still wins (Envy) | No fanart: Estuary's backdrop |
+| --- | --- | --- |
+| ![lebowski](decisions/spike-colour-service-lebowski.jpg) | ![envy](decisions/spike-colour-service-envy.jpg) | ![fallback](decisions/spike-colour-service-fallback.jpg) |
+
+## Rounded posters, accent ring and focus zoom
+
+**Yes.** The corners are clean, the ring stays on the poster through the zoom,
+nothing clips, and scrolling holds 120 fps. One catch: the mask needs posters
+drawn with `aspectratio` stretch.
+
+How it works (`SpikePosterCard` and `SpikePosterFocusZoom` in
+`xml/Includes_Spike.xml`, switched on per row with `spike_poster` on Home's
+movie rows; masks from `tools/brand/build_masks.sh`):
+
+- The poster is a 250×375 image with `diffuse="next/poster_mask.png"`, a white
+  rounded rect (radius 14) at exactly that size, so at 1080p the mask is drawn
+  1:1.
+- The focused card adds `next/poster_ring.png`, 258×383 and 4 px wide (inner
+  radius 14, outer 18), tinted with `button_focus`. Its alpha comes from the
+  same signed distance as the mask, so the poster's edge and the ring's inner
+  edge are exact complements: no seam and no halo.
+- Poster and ring sit in one group with one zoom (100→108, 240 ms, cubic out,
+  centred on the poster), so they can't drift apart.
+- Estuary's status strip along the bottom edge gets its own mask, cut from the
+  bottom of the poster mask, so its corners follow the poster's.
+- The spiked rows drop Estuary's `overlays/shadow.png` around the poster. Items
+  without a poster keep Estuary's card but now zoom 100→108 about the poster's
+  centre, instead of Estuary's 110.
+
+Kodi 22's screenshots here come out dim (white tops out near 143/255 while the
+screen itself looks normal), so the shots understate brightness. Capture under
+Windows HDR is the likely cause, unconfirmed.
+
+What we measured (laptop panel at 2560×1600, so the skin draws at 4/3 scale):
+
+- Edges: antialiased over one to two pixels, with no stair-stepping, on the
+  focused and unfocused cards. The ring draws 5–6 px wide and meets the poster
+  with one blended pixel. We couldn't look at a true 1080p screen; there the
+  textures draw unscaled, which can only be cleaner.
+- `diffuse` with `aspectratio` scale maps the mask wrongly: the corners came
+  out about 5 px on screen instead of about 19. With stretch the radius is
+  right. We didn't try a poster off the 2:3 ratio; stretch will squash one.
+- Through the zoom the ring hugs the poster on every frame we caught,
+  including one early in the zoom. The card that loses focus shrinks back
+  without its ring.
+- Clipping: none. At 108% the card plus ring grows about 14 px each side into
+  the 60 px gap between posters, `DepthContentPopout` keeps it above its
+  neighbours, and the top of the ring stays inside the row.
+- Fast scrolling (about 12 moves a second for 6 s along a 15-poster row):
+  `System.FPS` held at 120 throughout.
+
+Still to settle in the real includes: the ring fades in over Estuary's 200 ms
+focus fade, so it is faint early in the 240 ms zoom; it could fade with the
+zoom instead. Estuary's resume progress line draws just below the card, not
+inside it, and needs a place on the rounded card.
+
+| The focused card on a home row | Corners at 6×: focused, bottom with status strip, unfocused | Early in the zoom |
+| --- | --- | --- |
+| ![row](decisions/spike-poster-row.jpg) | ![corners](decisions/spike-poster-corners.jpg) | ![zoom](decisions/spike-poster-zoom.jpg) |
+
+## Bricolage and Atkinson Next at our sizes
+
+**Yes.** Both faces render sharp down to 22 px, sit centred in labels and
+buttons, and the real Bold beats Kodi's synthetic one. The catch is coverage:
+Kodi falls back to nothing, so a missing glyph draws as a box.
+
+How it works (`xml/Font.xml`, `Custom_1190_SpikeFonts.xml`, `SpikeFontSpecimen`
+in `xml/Includes_Spike.xml`, opened with `RunScript(script.next.helper,spike_fonts)`):
+
+- Static TTFs from upstream, since Kodi reads no variable axes: Bricolage
+  Grotesque 1.001 SemiBold and ExtraBold from `ateliertriay/bricolage`
+  (`fonts/ttf`, commit `84745e5`, the default optical size), and Atkinson
+  Hyperlegible Next 2.001 Regular, Medium and Bold from
+  `googlefonts/atkinson-hyperlegible-next` (`fonts/ttf`, commit `7925f50`).
+  Their OFL texts sit next to them in `skin.next/fonts`.
+- They join the Default fontset as `next_display<size>`, `next_display_xb<size>`,
+  `next_body<size>`, `next_body_medium<size>` and `next_body_bold<size>`.
+  `next_body_fakebold<size>` is the Regular cut with `<style>bold</style>`, for
+  the comparison only. Estuary's fonts and the Arial fontset are untouched.
+- The specimen has two pages, picked by the tab in focus. Every label sits on a
+  faint box of its own height with `aligny` center, so an off-centre face
+  shows against the box.
+
+What we measured (panel at 2560×1600, so the skin draws at 4/3; offsets below
+are screen pixels):
+
+- Sharpness: at 22 and 26 px both faces are crisp, accents included
+  (àèéìòù), with no smeared stems at 3× zoom. As with the posters we couldn't
+  check a true 1080p screen, where 22 px draws at 22.
+- Vertical alignment: Atkinson lands within 3 px of the box centre at every
+  step from 22 to 120. Bricolage sits low, 2–5 px at 22–88 and 9 px at 120
+  (about 7 px on the 1080 canvas), so the big clock wants a small upward nudge.
+  Neither face trips Kodi's ascent and descent handling: nothing clips, and
+  button labels centre within 1–4 px at heights 64 and 80.
+- Bold: the real Bold has heavier stems at the Regular's widths. Kodi's
+  synthetic bold thickens the outline evenly, sets wider and still reads
+  lighter than the Bold. We use the shipped cuts and never `<style>bold</style>`.
+- Missing glyphs: boxes, not a fallback. Neither face has ★, Cyrillic or CJK;
+  Atkinson also lacks ← and →, and has only a few Greek letters (Ω, μ). The
+  rating star in PLAN.md §4.3 needs an icon, and the Arial fontset stays for
+  other scripts.
+- Plot length: 700 px of Regular 26 holds 57–62 characters per line.
+
+Also worth knowing: Atkinson Next draws a slashed zero, so years and runtimes
+in metadata show `2024` with a slash. Bricolage's zero is plain, which suits
+the clock. A first try with plain `System.Time` followed the region's 12-hour
+format and the AM/PM suffix overflowed a 400 px clock at 120 px, so the
+specimen uses `System.Time(HH:mm)`; the real clock still needs its format and
+width settled together.
+
+| The scale, Bricolage left and Atkinson right | Bold vs synthetic bold, missing glyphs, plot, buttons |
+| --- | --- |
+| ![scale](decisions/spike-fonts-scale.jpg) | ![weights](decisions/spike-fonts-weights.jpg) |
+
+## Light and dark: colour themes or $VARs, and the accent
+
+**$VARs, for both.** A colour theme switch reloads the whole skin: Home blanks,
+its rows spin and refill, and the focused row jumps back to its first item.
+A `$VAR` on `Skin.HasSetting(Next.Light)` recolours on the next frame with
+nothing reloaded. Colour entries take only literal hex, so the accent has to be
+a `$VAR` anyway, and repointing Estuary's `button_focus` at one works everywhere
+we looked at no measurable cost.
+
+How it works (`Custom_1191_SpikeModes.xml` and `SpikeModes` in
+`xml/Includes_Spike.xml`, opened with `RunScript(script.next.helper,spike_modes)`):
+
+- `colors/dark.xml` and `light.xml` carry our tokens (`room`, `seat`, `screen`,
+  `dim`, `line`, `accent`) and remap five of Estuary's names onto them
+  (`background`, `dialog_tint`, `white`, `grey`, `button_focus`). The tokens
+  also join `defaults.xml` with their dark values, so they resolve under the
+  default theme; Estuary's own names are untouched there.
+- The same tokens as `$VAR`s (`NextRoom` … `NextAccent`), switched on
+  `Skin.HasSetting(Next.Light)`. `NextAccent` reads `Skin.String(Next.Accent)`
+  and falls back to `#30AEE0`, or `#16729C` in light mode (4.65:1 on `room`).
+- The window shows both columns side by side, three colour entries that try to
+  hold a reference, `[COLOR]` tags fed three ways, and buttons tinted each way.
+- JSON-RPC can't call skin builtins, so the helper gains three narrow actions:
+  `toggle_light`, `accent,<hex>` (six hex digits only, stored as `FF` + hex;
+  anything else is logged and dropped) and `spike_stress,<off|var|plain>`.
+  Home builds the stress grid only when `Skin.String(Next.SpikeStress)` is
+  `var` or `plain`, an include condition that resolves at skin load, so
+  `spike_stress` reloads the skin after setting the string.
+  The theme itself is set straight from JSON-RPC with
+  `Settings.SetSettingValue` on `lookandfeel.skincolors`, as the helper would.
+
+What we measured:
+
+- Theme switch: no dialog, and the reload itself is quick (40–55 ms from
+  "Unloaded skin" to "skin loaded" in the log), but it is a full `ReloadSkin`.
+  Kodi keeps the window and the focused control, and nothing else: every
+  container reloads, so Home shows an empty backdrop, then busy spinners, and
+  its three movie rows are full again 0.56–0.64 s after the call. The focused
+  row lands back on item 1, and our backdrop panel was empty in the frames we
+  caught. The rows emptied on every one of four switches.
+- `$VAR` switch: `toggle_light` through the helper takes about 80 ms from the
+  call to the condition flipping, most of it the script starting. The window
+  recolours in place: no reload, focus and list positions untouched.
+- Colour entries hold literal hex only. An entry of
+  `$INFO[Skin.String(Next.Accent)]` or `$VAR[NextAccent]` draws as plain white,
+  and one naming another colour (`accent`) draws nothing.
+- `[COLOR $INFO[Skin.String(Next.Accent)]]` and `[COLOR $VAR[NextAccent]]` in a
+  label both draw in the accent.
+- Repointing `button_focus`: Estuary uses it 450 times in 62 files (239
+  `colordiffuse` attributes, 37 `textcolor`, 6 `controllerdiffuse`, 1
+  `titlecolor`, 166 `[COLOR]` tags, and one `$VAR` value). We rewrote them all
+  to `$VAR[NextAccent]` in Kodi's copy of the skin with one `sed`, not in the
+  repo: no log warnings, and with `Next.Accent` set to a pink, the poster ring,
+  resume bars, settings focus rows and help text all followed.
+- Cost: scrolling a 15-poster Home row, median `System.FPS` was 119.5 with the
+  plain names and 119.5 with the rewrite. A worst case on top, a full-screen
+  grid of 864 tinted images and 864 tinted labels over Home, ran at a median
+  135–136 fps with plain names and 129–129.5 with `$VAR`s, about 5% slower at
+  many times the colour count of any real screen. (The grid's fade keeps the
+  whole screen repainting, so its numbers don't compare with the plain Home
+  run.)
+
+Also worth knowing: the light remap shows how far colour names reach in
+Estuary. Remapping `white` to dark text turns the side menu's labels dark on a
+sidebar drawn from a texture file, which no colour name controls. That holds
+for either approach: light mode needs our own surfaces, not a recolour.
+
+Recommendation: tokens as `$VAR`s defined once, our includes using them, and
+Estuary's `button_focus` (with `button_alt_focus` and `selected`) rewritten to
+`$VAR[NextAccent]` in one mechanical commit. Keep `lookandfeel.skincolors` at
+the skin default and drop Estuary's 13 colour themes once the accent presets
+exist, so the core setting can't fight our own. Auto mode flipping at sunset
+mid-browse rules out the reload on its own.
+
+| The spike window: light theme on the left, $VARs still dark on the right | A theme switch on Home: blank, spinners, refill | `button_focus` repointed at a pink `Next.Accent` |
+| --- | --- | --- |
+| ![window](decisions/spike-modes-window.jpg) | ![reload](decisions/spike-modes-theme-reload.jpg) | ![accent](decisions/spike-modes-accent.jpg) |
+
+## The mixed recently-added feed from our helper
+
+**Yes.** A plugin path in our helper serves movies, episodes and albums as one
+list, the existing poster row shows it with art, the colour service colours
+its items like any library row, and the row reloads after library changes
+without reloading the skin. It takes 2–6 times as long as a native row to
+load, which we accept for a row that isn't the first thing on screen, and which a cache in
+the service can cut later.
+
+How it works (`script.next.helper/plugin.py`, `resources/lib/recent.py`, the
+`5700` row in `xml/Home.xml`):
+
+- `plugin://script.next.helper/?info=recent` asks JSON-RPC for the newest
+  movies, episodes and albums in parallel, merges them by `dateadded` and
+  keeps the first 15. Items carry their library ids, media type, playcount
+  and resume point through the InfoTag API (no `setInfo`), so Kodi treats
+  them as library items: Home shows their stream details, the info dialog
+  opens with the full library entry, and watched overlays work.
+- Episodes of one show added in a row collapse into one show item that opens
+  the show, with "watched / total" counted over the new episodes. Without
+  this, one season pack fills the whole row: our newest 25 episodes are all
+  The Handmaid's Tale.
+- Episodes get the show's poster and fanart (the episode still stays as
+  `thumb`); the art already comes with the episode, so it needs no extra
+  calls. Albums take the artist's fanart; each album whose art lacks it costs
+  one more call, made one after another.
+- Albums open through the plugin, which activates the Music window, because
+  the row opens folders in the videos window. The album item is a plain
+  file item (not a folder, not playable); this path is untested.
+- The service listens for `VideoLibrary`/`AudioLibrary` `OnUpdate`,
+  `OnRemove`, `OnScanFinished` and `OnCleanFinished`, and once they have been
+  quiet for 2 s bumps `Window(Home).Property(Next.Recent.Stamp)`. The row's
+  path carries the stamp, so the new path reloads the row and nothing else.
+- The pluginsource has no `<provides>`, so the helper stays out of Kodi's
+  add-on menus.
+
+What we measured, on the shared MySQL library:
+
+- The plugin spends about 470 ms in JSON-RPC with the three calls in
+  parallel (580 ms one after another), and about 890 ms when it loads at skin
+  load with every other row. The episodes query costs about 340 ms on its own,
+  whatever the limit, the same as Kodi's own `videodb://recentlyaddedepisodes/`
+  row. Starting the plugin at all costs about 290 ms.
+- End to end over JSON-RPC the directory takes 0.78 s, against 0.13 s for
+  the native recently-added movies row and 0.34 s for the episodes one. On
+  Home the row fills a beat after the native rows, behind Estuary's busy
+  spinner.
+- Three library notifications in a row moved the stamp once, and the row
+  reloaded in place with focus kept.
+
+What we found on the way: with a pluginsource beside the script entry,
+`Addons.ExecuteAddon` stops reaching the script. Kodi's `RunAddon` prefers the
+plugin and, as it provides no media type, runs nothing, silently. The dev
+actions now go to the service through `JSONRPC.NotifyAll` (sender
+`script.next.helper`, message `run`, data `[action, arg]`), and
+`tools/dev/reload.sh` uses that. `RunScript` from the skin is unaffected.
+
+Still open: our Kodi 22 music library is empty, so the album path is untested
+on real data. We didn't play from the row, since playback writes resume
+points into the shared library. Kodi 21 is untested; everything used is in
+the Kodi 20 InfoTag API. If the load time shows, the service can keep the
+feed built in a window property, refreshed on the same notifications, and the
+plugin would only read it.
+
+| The mixed row, the grouped show focused | A movie from the feed, coloured, with its stream details |
+| --- | --- |
+| ![row](decisions/spike-mixed-row.jpg) | ![movie](decisions/spike-mixed-movie.jpg) |
+
+## Solar times: where the location comes from, and switching without a flash
+
+**Yes, with our own coordinates as the source.** The helper's service computes
+sunrise and sunset offline and flips `Next.Light` at each one, in place, with
+windows and dialogs left open. Kodi's weather API carries no coordinates, only
+location names, so the weather add-on can't be our source in general; we
+recommend a latitude and longitude in the helper's settings, with the weather
+add-on read as a convenience for the few add-ons whose settings we know. A
+mode that went stale while Kodi was off shows on Home for about half a second
+at start-up, and only on the first start after a missed sunrise or sunset.
+
+How it works (`resources/lib/solar.py`, `resources/lib/auto_mode.py`, the
+helper's new `resources/settings.xml`):
+
+- `solar.py` is NOAA's solar calculator in pure Python, no Kodi imports, all in
+  UTC epoch seconds. Comparing instants needs no time zone, so DST never
+  enters, and neither does the tz database some Kodi platforms lack. It
+  evaluates the sun at the event itself rather than at noon, which matters at
+  high latitudes (below). `next_change` looks for the next sunrise or sunset
+  from yesterday's solar day to two days past today's, and returns `None` in
+  a long polar day or night.
+- `tools/dev/check_solar.py` runs it on the host against public places:
+  Greenwich, New York, Sydney and Auckland on DST changes (Auckland next to
+  the date line), Quito, Tokyo, Reykjavik at midsummer (sunset after UTC midnight), and Tromsø in
+  midnight sun, polar night and mid-May.
+- Auto mode is `Skin.String(Next.Mode)` set to `auto` (the new `mode,<dark|light|auto>`
+  action sets it; dark and light also set the bool). The service checks at
+  start-up, a second after each sunrise and sunset, every ten minutes against
+  clock jumps, and after a settings change, and sets the bool only when it
+  differs.
+- Location: `location_source` picks our `latitude`/`longitude` or the weather
+  add-on. For the latter we read Kodi's `weather.addon` and
+  `weather.currentlocation`, then that add-on's own settings: Open-Meteo's
+  `loc<n>lat`/`loc<n>lon`, Multi Weather's `loc<n>_lat`/`loc<n>_lon`, NOAA's
+  `Location<n>LatLong`. Anything else, or an empty slot, falls back to ours.
+
+What we found:
+
+- No weather add-on is installed on our Kodi 22, so we read the five in the
+  Kodi repository instead. `Weather.Location` and `Window(Weather)` carry the
+  location's name; some add-ons also publish `Today.Sunrise` and
+  `Today.Sunset`, but as formatted text and only once a forecast has been
+  fetched over the network. Coordinates exist only in each add-on's private
+  settings, under ids of its own choosing. Reading them works through
+  `xbmcaddon.Addon(id)`, but any update can rename them, and the path is
+  untested against a live add-on.
+- Against the references, every sunrise and sunset came within a minute. The
+  web API we took most references from was six minutes off in Tromsø in May,
+  where timeanddate.com agreed with us: it takes the sun's declination at
+  noon.
+- A real sunset, with a placeholder location chosen to put one two minutes
+  ahead and the modes spike window open: the bool flipped 1.3 s after the
+  computed sunset (a second of margin plus the service's poll) and the window
+  recoloured in place. A flip with Kodi's shutdown menu open over that window
+  left the dialog open and recoloured the window behind it.
+- Start-up: skin bools persist, so on most starts the mode is already right
+  and nothing flips (we saw this). After a sunset missed while Kodi was off,
+  Home draws in the stale mode until the service runs. The service starts
+  70 ms after "initialize done", but its imports (PIL among them) took 0.85 s
+  before its first check, 1.08 s from Home loading to the flip. Running the
+  first check before those imports cut it to 0.50 s.
+- Near the polar circles (from about 66.5° of latitude) the days either side
+  of a polar day or night have events that one solar day's calculation can
+  miss or misplace, so the scheduled flip there can be off by up to about
+  45 minutes. The ten-minute recheck bounds it: `is_light` reads the sun's
+  elevation directly, so the mode is never wrong for longer than that.
+- Kodi stores skin bools lowercased (`next.light` in `settings.xml`).
+
+Recommendation: our own latitude and longitude as the source of truth, with a
+"take it from the weather add-on" button that copies the coordinates once
+from the add-ons we know, rather than following them live; two decimals are
+plenty and say less about where someone lives. Keep the first check ahead of
+the service's heavy imports. To hide the remaining half second, Home can fade
+in on first open at start-up. With no location, auto leaves the mode as it
+was.
+
+Still open: playback. We didn't play anything (the shared library records
+resume points), and no player window uses the mode `$VAR`s yet. We'd keep the
+player's windows (`VideoOSD`, `VideoFullScreen`, `DialogSeekBar`) on the dark
+tokens directly, so a sunset mid-film changes nothing on screen and Home is
+already right when playback stops. Kodi 21 is untested.
+
+| The modes spike window just before a computed sunset | 1.3 s after it, recoloured in place |
+| --- | --- |
+| ![before](decisions/spike-solar-before.jpg) | ![after](decisions/spike-solar-after.jpg) |
+
+## The research note's unverified facts
+
+**Mostly confirmed, with three corrections.** We checked the
+[research note](research/kodi-skinning-capabilities.md) against both installs:
+`strings` on each `kodi.exe`, greps of both stock Estuarys, read-only JSON-RPC
+and HTTP calls against Kodi 22, and the Kodi wiki's API and the xbmc sources on
+GitHub. Facts the earlier spikes already settled (the diffuse mask,
+`colordiffuse` from `$VAR`, static font cuts, `$VAR` modes, loose PNGs on 22)
+are not repeated here.
+
+Confirmed:
+
+- An add-on that requires `xbmc.gui` 5.17.0 loads on both: Kodi 22 ships 5.18.0
+  with `backwards-compatibility abi="5.17.0"`, Kodi 21 ships 5.17.0.
+- Every animation trigger, effect, tween and easing in the note, and
+  `reversible`, is in both binaries. Estuary itself only uses fade, slide and
+  zoom with back, cubic, quadratic and sine. `videowindow` on Home is in
+  Estuary 21.
+- No blur and no SVG in either version: no SVG library in either binary (the
+  one `.svg` string is in curl's MIME table), no imagedecoder add-ons, and
+  nothing on the wiki's Kodi 22 changes page. Icons stay PNG.
+- The library calls the prototype snapshot needs work on 22: `GetMovies`,
+  `GetTVShows` and `GetRecentlyAddedMovies` return full `art`, and
+  `/image/<urlencoded image://…>` serves the image (401 without credentials).
+  Kodi sends no `Content-Type` on these, so the snapshot script names files by
+  sniffing the bytes, not the header.
+- Kodi 22 only: `$MAP`/`<map>`, the `ChapterOrSceneOrBigStepForward/Back`
+  actions, `VideoPlayer.ParentalRatingSource` and
+  `Container.Content(videoextras|videoassets)`. Forking from the Omega
+  Estuary avoids all four.
+- Arctic Fuse 2 (Omega branch) needs script.skinvariables, script.texturemaker
+  and TMDb Helper, but not skinshortcuts.
+
+Corrections:
+
+- `Skin.SetNumeric` and `Skin.Numeric()` are already in Kodi 21 (Estuary 21
+  uses both, `SkinSettings.xml` and `Timers.xml`), as is video extras
+  management (`managevideoextras`, `ListItem.HasVideoExtras`). The Estuary map
+  listed them as possibly 22-only.
+- `Addons.ExecuteAddon` stopped reaching the script entry once the helper
+  gained a plugin entry; dev actions go through `JSONRPC.NotifyAll` instead.
+- Of the helper add-ons, only script.skinvariables is maintained (the
+  official mirrors trail its GitHub releases). script.skin.helper.service has
+  had no work since Nexus and isn't in the Omega mirror; embuary.helper's last
+  Omega build is from 2023; colorbox isn't in the mirrors. Our own helper
+  stays the plan.
+
+The wiki's changes page covers Kodi 22 only, so "no removed controls" for
+21 → 22 rests on the strings and Estuary diff above.
+
+## The skin and helper on Kodi 21
+
+**Yes: skin.next 0.1.0 and the helper run unchanged on Kodi 21.3.** We synced
+both into the portable install, enabled them once by hand and restarted Kodi.
+
+- The skin loads with no errors or warnings of its own in `kodi.log`: includes,
+  `Font.xml`, `Timers.xml` and the custom windows. The loose `media/` PNGs draw
+  (category icons, the poster mask and the glows), so no `.xbt` is needed on
+  21 either.
+- The helper's service starts and builds the mixed feed (15 items in under
+  a second), and its plugin path fills Home's row.
+- Colour extraction works on Kodi 21's Pillow 6.2.1: moving along the row
+  published pairs into both slots, and the glows and swatches drew them
+  through `colordiffuse="$INFO[Window(Home).Property(…)]"`. The first item
+  got nothing within 2.5 s, which fits a fresh texture cache: the service only
+  reads art Kodi has already cached.
+- Fonts: the specimen window renders Atkinson Hyperlegible Next and Bricolage
+  Grotesque, accents included, at every size, and missing glyphs show as boxes,
+  as on 22.
+- Modes: dark, light and the accent switch in place, as on 22. The `$VAR`
+  column follows `Next.Light`, the accent reaches `[COLOR]` tags and the
+  focused button, and colour entries still take literal hex only.
+
+What we found about the tooling:
+
+- Kodi 21's own screenshot (`Input.ExecuteAction screenshot`) kept returning
+  Home after a custom window opened, though the screen and Kodi's own state
+  showed the window. A Windows-side grab (PowerShell `CopyFromScreen`) shows
+  the real screen, and isn't dim the way Kodi 22's captures are.
+- Kodi 21 serves its web server on 8081 (Kodi 22 on 8080) but shares
+  EventServer's port with 22, so only one runs at a time.
+
+| Fonts on Kodi 21 | Light mode with a new accent, on Kodi 21 |
+| --- | --- |
+| ![fonts](decisions/kodi21-fonts-weights.jpg) | ![modes](decisions/kodi21-modes-accent.jpg) |

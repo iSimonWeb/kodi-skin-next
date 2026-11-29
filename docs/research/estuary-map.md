@@ -142,17 +142,21 @@ Paths below are relative to that folder.
 
 ## 7. Porting to Kodi 21 (5.17.0): constructs to check
 
-Inferred from source, not yet verified against Kodi 21:
+Inferred from source, then checked against the Kodi 21 binary and Estuary
+(see [decisions.md](../decisions.md#the-research-notes-unverified-facts)):
 
 - **`<map>` / `$MAP[]`** lookup tables (`Includes_Maps.xml`, used in
-  `Variables.xml:777-786` and `Includes_DialogSelect.xml`). Likely new in 22.
+  `Variables.xml:777-786` and `Includes_DialogSelect.xml`). Confirmed new in 22.
   Replace with `<variable>` value lists.
 - **RetroAchievements**, leaderboards, cheats and indicators dialogs
   (`DialogGameControllers.xml:13-22`, `Includes_Games.xml`). Drop for 21.
 - **Video extras and assets** (`Container.Content(videoassets|videoextras)`,
-  `managevideoextras`). Kodi 21 has video versions; extras may be newer.
-- To verify: `Skin.Numeric()` / `Skin.SetNumeric`, and the
-  `ChapterOrSceneOrBigStepForward/Back` actions.
+  `managevideoextras`). Corrected: extras management and
+  `ListItem.HasVideoExtras` are in 21; only the `videoextras`/`videoassets`
+  container contents are new in 22.
+- `Skin.Numeric()` / `Skin.SetNumeric` are in 21 (Estuary 21 uses both). The
+  `ChapterOrSceneOrBigStepForward/Back` actions are new in 22: map them to
+  `ChapterOrBigStepForward/Back` for 21.
 - Already present in 20–21: Timers.xml, `Skin.SelectBool`, `ranges`, the
   `lighten` font style, MyPVRProviders.
 

@@ -1,0 +1,13 @@
+Next, derived from Estuary by phil65 and Ichabod Fletchman (Team Kodi)
+Copyright (C) 2026 Simone Lazzari
+
+Artwork is licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License.
+You can find the license details here: <https://creativecommons.org/licenses/by-sa/4.0/>.
+
+Code is licensed under the
+GNU General Public License (GPL), Version 2.0.
+You can find the license details here: <https://www.gnu.org/licenses/gpl-2.0>.
+
+Fonts keep their own licences, found next to them in fonts/.
+Kodi and the Kodi logo are trademarks of the XBMC Foundation.
