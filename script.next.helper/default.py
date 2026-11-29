@@ -7,6 +7,8 @@ import xbmc
 ACTIONS = {
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
+    # Phase 0 font spike: the specimen window (Custom_1190_SpikeFonts.xml).
+    "spike_fonts": lambda: xbmc.executebuiltin("ActivateWindow(1190)"),
 }
 
 

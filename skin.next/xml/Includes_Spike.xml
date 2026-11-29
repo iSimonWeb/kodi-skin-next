@@ -226,4 +226,182 @@
 			<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="228,207" />
 		</animation>
 	</include>
+
+	<!-- Font specimen (Custom_1190_SpikeFonts.xml, opened with
+	     RunScript(script.next.helper,spike_fonts)). Every label sits on a faint
+	     box of its own height, so off-centre glyphs show. The tab in focus picks
+	     the page: Scala, or Pesi e testo (left/right, down to the buttons). -->
+	<include name="SpikeFontRow">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<control type="image">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture colordiffuse="1AFFFFFF">colors/white.png</texture>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<aligny>center</aligny>
+					<font>$PARAM[font]</font>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="SpikeFontHead">
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>800</width>
+				<height>30</height>
+				<font>next_body22</font>
+				<textcolor>FF9A9A9A</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+	<include name="SpikeFontSpecimen">
+		<param name="plot_width" default="700" />
+		<definition>
+			<control type="image">
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="FF000000">colors/white.png</texture>
+			</control>
+			<control type="button" id="101">
+				<left>1420</left>
+				<top>16</top>
+				<width>180</width>
+				<height>44</height>
+				<font>next_body_medium22</font>
+				<label>Scala</label>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+				<texturenofocus colordiffuse="30FFFFFF">colors/white.png</texturenofocus>
+				<onleft>102</onleft>
+				<onright>102</onright>
+				<ondown>101</ondown>
+			</control>
+			<control type="button" id="102">
+				<left>1620</left>
+				<top>16</top>
+				<width>180</width>
+				<height>44</height>
+				<font>next_body_medium22</font>
+				<label>Pesi e testo</label>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+				<texturenofocus colordiffuse="30FFFFFF">colors/white.png</texturenofocus>
+				<onleft>101</onleft>
+				<onright>101</onright>
+				<ondown>201</ondown>
+			</control>
+			<control type="group">
+				<visible>Control.HasFocus(101)</visible>
+				<include content="SpikeFontHead"><param name="left" value="120" /><param name="top" value="70" /><param name="label" value="Bricolage Grotesque SemiBold" /></include>
+				<include content="SpikeFontHead"><param name="left" value="1000" /><param name="top" value="70" /><param name="label" value="Atkinson Hyperlegible Next Regular" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="110" /><param name="width" value="840" /><param name="height" value="40" /><param name="font" value="next_display22" /><param name="label" value="22 · Ultimi aggiunti · àèéìòù 0123456789" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="110" /><param name="width" value="800" /><param name="height" value="40" /><param name="font" value="next_body22" /><param name="label" value="22 · Ultimi aggiunti · àèéìòù 0123456789" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="160" /><param name="width" value="840" /><param name="height" value="46" /><param name="font" value="next_display26" /><param name="label" value="26 · Perché è così? Sì, però più tardi" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="160" /><param name="width" value="800" /><param name="height" value="46" /><param name="font" value="next_body26" /><param name="label" value="26 · Perché è così? Sì, però più tardi" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="216" /><param name="width" value="840" /><param name="height" value="54" /><param name="font" value="next_display32" /><param name="label" value="32 · Continua a guardare · àèéìòù" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="216" /><param name="width" value="800" /><param name="height" value="54" /><param name="font" value="next_body32" /><param name="label" value="32 · Continua a guardare · àèéìòù" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="280" /><param name="width" value="840" /><param name="height" value="66" /><param name="font" value="next_display40" /><param name="label" value="40 · Film più votati · 18:22" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="280" /><param name="width" value="800" /><param name="height" value="66" /><param name="font" value="next_body40" /><param name="label" value="40 · Film più votati · 18:22" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="356" /><param name="width" value="840" /><param name="height" value="88" /><param name="font" value="next_display56" /><param name="label" value="56 · Serie TV · Città" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="356" /><param name="width" value="800" /><param name="height" value="88" /><param name="font" value="next_body56" /><param name="label" value="56 · Serie TV · Città" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="454" /><param name="width" value="840" /><param name="height" value="130" /><param name="font" value="next_display88" /><param name="label" value="88 · Città 2024" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="454" /><param name="width" value="800" /><param name="height" value="130" /><param name="font" value="next_body88" /><param name="label" value="88 · Città 2024" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="594" /><param name="width" value="840" /><param name="height" value="170" /><param name="font" value="next_display120" /><param name="label" value="120 · 18:22" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="594" /><param name="width" value="800" /><param name="height" value="170" /><param name="font" value="next_body120" /><param name="label" value="120 · 18:22" /></include>
+				<include content="SpikeFontHead"><param name="left" value="120" /><param name="top" value="774" /><param name="label" value="Bricolage Grotesque ExtraBold" /></include>
+				<include content="SpikeFontHead"><param name="left" value="1000" /><param name="top" value="774" /><param name="label" value="Atkinson Hyperlegible Next Medium" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="804" /><param name="width" value="840" /><param name="height" value="66" /><param name="font" value="next_display_xb40" /><param name="label" value="40 · Film più votati · 18:22" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="880" /><param name="width" value="840" /><param name="height" value="88" /><param name="font" value="next_display_xb56" /><param name="label" value="56 · Serie TV · Città" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="804" /><param name="width" value="800" /><param name="height" value="40" /><param name="font" value="next_body_medium22" /><param name="label" value="22 · Ultimi aggiunti · àèéìòù 0123456789" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="854" /><param name="width" value="800" /><param name="height" value="46" /><param name="font" value="next_body_medium26" /><param name="label" value="26 · Perché è così? Sì, però più tardi" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="910" /><param name="width" value="800" /><param name="height" value="54" /><param name="font" value="next_body_medium32" /><param name="label" value="32 · Continua a guardare · àèéìòù" /></include>
+			</control>
+			<control type="group">
+				<visible>!Control.HasFocus(101)</visible>
+				<include content="SpikeFontHead"><param name="left" value="120" /><param name="top" value="70" /><param name="label" value="Atkinson Next: Bold vero e Bold sintetico di Kodi" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="110" /><param name="width" value="840" /><param name="height" value="46" /><param name="font" value="next_body_bold26" /><param name="label" value="Bold 26 · La vita è bella, àèéìòù" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="166" /><param name="width" value="840" /><param name="height" value="46" /><param name="font" value="next_body_fakebold26" /><param name="label" value="Sintetico 26 · La vita è bella, àèéìòù" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="222" /><param name="width" value="840" /><param name="height" value="54" /><param name="font" value="next_body_bold32" /><param name="label" value="Bold 32 · La vita è bella, àèéìòù" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="286" /><param name="width" value="840" /><param name="height" value="54" /><param name="font" value="next_body_fakebold32" /><param name="label" value="Sintetico 32 · La vita è bella, àèéìòù" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="350" /><param name="width" value="840" /><param name="height" value="66" /><param name="font" value="next_body_bold40" /><param name="label" value="Bold 40 · La vita è bella, àèéìòù" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="426" /><param name="width" value="840" /><param name="height" value="66" /><param name="font" value="next_body_fakebold40" /><param name="label" value="Sintetico 40 · La vita è bella, àèéìòù" /></include>
+				<include content="SpikeFontHead"><param name="left" value="120" /><param name="top" value="502" /><param name="label" value="Glifi mancanti: Bricolage, poi Atkinson" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="532" /><param name="width" value="840" /><param name="height" value="54" /><param name="font" value="next_display32" /><param name="label" value="★ 7.8 · ← → · Москва · Ωμέγα · 東京" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="596" /><param name="width" value="840" /><param name="height" value="54" /><param name="font" value="next_body32" /><param name="label" value="★ 7.8 · ← → · Москва · Ωμέγα · 東京" /></include>
+				<include content="SpikeFontRow"><param name="left" value="120" /><param name="top" value="670" /><param name="width" value="400" /><param name="height" value="170" /><param name="font" value="next_display_xb120" /><param name="label" value="$INFO[System.Time(HH:mm)]" /></include>
+				<include content="SpikeFontRow"><param name="left" value="540" /><param name="top" value="670" /><param name="width" value="420" /><param name="height" value="170" /><param name="font" value="next_display120" /><param name="label" value="$INFO[System.Time(HH:mm)]" /></include>
+				<include content="SpikeFontHead"><param name="left" value="1000" /><param name="top" value="70" /><param name="label" value="Trama · Regular 26 · circa 60 caratteri per riga" /></include>
+				<control type="label">
+					<left>1000</left>
+					<top>110</top>
+					<width>$PARAM[plot_width]</width>
+					<height>260</height>
+					<font>next_body26</font>
+					<wrapmultiline>true</wrapmultiline>
+					<label>Napoli, 1983. Fabietto ha diciassette anni e una famiglia rumorosa che lo protegge da tutto, finché un incidente gli porta via ogni certezza. Tra le partite di Maradona, le estati a Capri e i primi amori, cerca la sua strada e scopre che il cinema può raccontare ciò che lui non riesce ancora a dire. Però è già tardi, e la città non aspetta nessuno.</label>
+				</control>
+				<include content="SpikeFontHead"><param name="left" value="1000" /><param name="top" value="390" /><param name="label" value="Pulsanti: etichetta centrata in verticale" /></include>
+				<control type="button" id="201">
+					<left>1000</left>
+					<top>430</top>
+					<width>220</width>
+					<height>64</height>
+					<font>next_body_medium26</font>
+					<label>Riproduci</label>
+					<align>center</align>
+					<aligny>center</aligny>
+					<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="30FFFFFF">colors/white.png</texturenofocus>
+					<onleft>203</onleft>
+					<onright>202</onright>
+					<onup>102</onup>
+				</control>
+				<control type="button" id="202">
+					<left>1240</left>
+					<top>430</top>
+					<width>220</width>
+					<height>64</height>
+					<font>next_body_bold26</font>
+					<label>Dettagli</label>
+					<align>center</align>
+					<aligny>center</aligny>
+					<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="30FFFFFF">colors/white.png</texturenofocus>
+					<onleft>201</onleft>
+					<onright>203</onright>
+					<onup>102</onup>
+				</control>
+				<control type="button" id="203">
+					<left>1480</left>
+					<top>430</top>
+					<width>300</width>
+					<height>80</height>
+					<font>next_display40</font>
+					<label>Più tardi</label>
+					<align>center</align>
+					<aligny>center</aligny>
+					<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="30FFFFFF">colors/white.png</texturenofocus>
+					<onleft>202</onleft>
+					<onright>201</onright>
+					<onup>102</onup>
+				</control>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="540" /><param name="width" value="800" /><param name="height" value="40" /><param name="font" value="next_body_medium22" /><param name="label" value="Medium 22 · 2024 · 2 h 12 min · 4K HDR · Dolby Vision" /></include>
+				<include content="SpikeFontRow"><param name="left" value="1000" /><param name="top" value="590" /><param name="width" value="800" /><param name="height" value="130" /><param name="font" value="next_display_xb88" /><param name="label" value="Città" /></include>
+			</control>
+		</definition>
+	</include>
 </includes>

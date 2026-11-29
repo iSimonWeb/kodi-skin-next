@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Phase 0 font spike: the specimen lives in Includes_Spike.xml. -->
+<window id="1190">
+	<defaultcontrol always="true">101</defaultcontrol>
+	<controls>
+		<include>SpikeFontSpecimen</include>
+	</controls>
+</window>

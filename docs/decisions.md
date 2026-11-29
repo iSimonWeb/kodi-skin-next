@@ -176,3 +176,57 @@ inside it, and needs a place on the rounded card.
 | The focused card on a home row | Corners at 6×: focused, bottom with status strip, unfocused | Early in the zoom |
 | --- | --- | --- |
 | ![row](decisions/spike-poster-row.jpg) | ![corners](decisions/spike-poster-corners.jpg) | ![zoom](decisions/spike-poster-zoom.jpg) |
+
+## Bricolage and Atkinson Next at our sizes
+
+**Yes.** Both faces render sharp down to 22 px, sit centred in labels and
+buttons, and the real Bold beats Kodi's synthetic one. The catch is coverage:
+Kodi falls back to nothing, so a missing glyph draws as a box.
+
+How it works (`xml/Font.xml`, `Custom_1190_SpikeFonts.xml`, `SpikeFontSpecimen`
+in `xml/Includes_Spike.xml`, opened with `RunScript(script.next.helper,spike_fonts)`):
+
+- Static TTFs from upstream, since Kodi reads no variable axes: Bricolage
+  Grotesque 1.001 SemiBold and ExtraBold from `ateliertriay/bricolage`
+  (`fonts/ttf`, commit `84745e5`, the default optical size), and Atkinson
+  Hyperlegible Next 2.001 Regular, Medium and Bold from
+  `googlefonts/atkinson-hyperlegible-next` (`fonts/ttf`, commit `7925f50`).
+  Their OFL texts sit next to them in `skin.next/fonts`.
+- They join the Default fontset as `next_display<size>`, `next_display_xb<size>`,
+  `next_body<size>`, `next_body_medium<size>` and `next_body_bold<size>`.
+  `next_body_fakebold<size>` is the Regular cut with `<style>bold</style>`, for
+  the comparison only. Estuary's fonts and the Arial fontset are untouched.
+- The specimen has two pages, picked by the tab in focus. Every label sits on a
+  faint box of its own height with `aligny` center, so an off-centre face
+  shows against the box.
+
+What we measured (panel at 2560×1600, so the skin draws at 4/3; offsets below
+are screen pixels):
+
+- Sharpness: at 22 and 26 px both faces are crisp, accents included
+  (àèéìòù), with no smeared stems at 3× zoom. As with the posters we couldn't
+  check a true 1080p screen, where 22 px draws at 22.
+- Vertical alignment: Atkinson lands within 3 px of the box centre at every
+  step from 22 to 120. Bricolage sits low, 2–5 px at 22–88 and 9 px at 120
+  (about 7 px on the 1080 canvas), so the big clock wants a small upward nudge.
+  Neither face trips Kodi's ascent and descent handling: nothing clips, and
+  button labels centre within 1–4 px at heights 64 and 80.
+- Bold: the real Bold has heavier stems at the Regular's widths. Kodi's
+  synthetic bold thickens the outline evenly, sets wider and still reads
+  lighter than the Bold. We use the shipped cuts and never `<style>bold</style>`.
+- Missing glyphs: boxes, not a fallback. Neither face has ★, Cyrillic or CJK;
+  Atkinson also lacks ← and →, and has only a few Greek letters (Ω, μ). The
+  rating star in PLAN.md §4.3 needs an icon, and the Arial fontset stays for
+  other scripts.
+- Plot length: 700 px of Regular 26 holds 57–62 characters per line.
+
+Also worth knowing: Atkinson Next draws a slashed zero, so years and runtimes
+in metadata show `2024` with a slash. Bricolage's zero is plain, which suits
+the clock. A first try with plain `System.Time` followed the region's 12-hour
+format and the AM/PM suffix overflowed a 400 px clock at 120 px, so the
+specimen uses `System.Time(HH:mm)`; the real clock still needs its format and
+width settled together.
+
+| The scale, Bricolage left and Atkinson right | Bold vs synthetic bold, missing glyphs, plot, buttons |
+| --- | --- |
+| ![scale](decisions/spike-fonts-scale.jpg) | ![weights](decisions/spike-fonts-weights.jpg) |

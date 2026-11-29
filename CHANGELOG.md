@@ -65,6 +65,14 @@ All notable changes to this project are documented here. The format follows
   a `diffuse` mask on an image with `aspectratio` scale shrinks the corners to
   about a quarter, so the spike stretches posters instead. Scrolling held
   120 fps.
+- The type spike: static Bricolage Grotesque (SemiBold, ExtraBold) and
+  Atkinson Hyperlegible Next (Regular, Medium, Bold) ship in `skin.next/fonts`
+  with their OFL licences, registered as `next_display*` and `next_body*` in
+  the Default fontset, with a two-page specimen window
+  (`RunScript(script.next.helper,spike_fonts)`). Both faces stay sharp at
+  22 and 26 px and centre in labels and buttons within a few pixels. Kodi
+  falls back to no other font: missing glyphs draw as boxes, and neither face
+  has ★, Cyrillic or CJK, so ratings need an icon and the Arial fontset stays.
 
 ### Changed
 
