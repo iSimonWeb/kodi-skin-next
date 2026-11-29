@@ -77,3 +77,46 @@ list.
 | Raw mean colour, 40% wash | Pinned L 0.35 / S 0.55, showing the swap (JSON-RPC: Main `FF628a28`) |
 | --- | --- |
 | ![raw](decisions/spike-tmdb-colours-raw.jpg) | ![pinned](decisions/spike-tmdb-colours-pinned.jpg) |
+
+## Our colour service on home rows
+
+**Yes.** The look holds up across the library, timing is fine, and the cost is
+a few milliseconds per new image.
+
+How it works (`script.next.helper/service.py`, `resources/lib/colours.py`,
+`SpikeBackdrop` in `xml/Includes_Spike.xml`):
+
+- Once focus has held on a Home item for 0.15 s, the service reads the fanart
+  from Kodi's texture cache. It never downloads. It extracts a dominant hue
+  plus a second hue at least 40° away, pins lightness and saturation, and
+  caches the pair per image.
+- Each publish writes the colour pair *and* the fanart path into the idle one
+  of two slots, then flips `Next.Bias.Slot`. Each slot is an opaque black base,
+  a glow from the top-right corner, a glow from the bottom-left corner and the
+  fanart at 30%. The slots crossfade over 0.4 s with conditional animations,
+  so the incoming fanart is already loaded at the flip and arrives together
+  with its colours.
+- On items without fanart (genres, categories) the service clears
+  `Next.Backdrop`, and Estuary's default backdrop returns.
+
+What we measured:
+
+- Extraction takes 3–5 ms per new image, and a cached pair publishes at once.
+  The service waits out a running fade (0.5 s minimum between swaps).
+- The hues follow the art: rust and purple for The Big Lebowski, indigo and
+  gold for Alice in Wonderland, rust and blue for Civil War.
+- Corners matter. The first glow sat top-left, under Estuary's side menu, and
+  barely showed. At reach 1100 px and power 1.0 the two glows merged into a
+  flat tint over the whole screen. Reach 750 / power 1.3 leaves a dark middle
+  so the posters stand out.
+- At 45% the fanart buried the glows. At 30% the colours lead.
+
+Still weak: very bright, pale fanart (Envy's white background and a big face)
+still beats the glows at 30%. The service already reads the image, so it can
+publish the image's brightness, and the skin can lower the fanart's opacity
+for bright images. We'll decide that when the backdrop moves into the real
+includes.
+
+| The look working (The Big Lebowski) | Bright fanart still wins (Envy) | No fanart: Estuary's backdrop |
+| --- | --- | --- |
+| ![lebowski](decisions/spike-colour-service-lebowski.jpg) | ![envy](decisions/spike-colour-service-envy.jpg) | ![fallback](decisions/spike-colour-service-fallback.jpg) |
