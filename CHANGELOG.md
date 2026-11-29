@@ -55,6 +55,15 @@ All notable changes to this project are documented here. The format follows
   no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
   removes deleted files. It now syncs the helper add-on too.
 
+### Fixed
+
+- `reload.sh` wakes Kodi's screensaver before reloading. We found that a
+  `ReloadSkin()` during the built-in Dim screensaver clears Kodi's screensaver
+  flag but leaves the dim layer drawn: input no longer lifts it, each such
+  reload stacks another layer, and only a restart clears them. We reproduced
+  it on Kodi 22 with a one-minute screensaver and confirmed the wake-up
+  prevents it.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
