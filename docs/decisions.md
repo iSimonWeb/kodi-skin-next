@@ -63,7 +63,16 @@ So `bias` can't take `.Main` as is. Options for the next step:
    muddy).
 3. Take the hue from the poster instead of the fanart (not yet tried).
 
-The blur property and the WidgetContainer wiring work as needed and stay.
+**Decision (2026-11-29): we write our own colour service and drop TMDb Helper.**
+The look we're after is a colour gradient backdrop under slightly transparent
+fanart, so we no longer need blur, and the colour pair is all we'd take from
+TMDb Helper. Getting a usable colour means replacing its algorithm anyway. Our
+helper extracts a dominant hue from the fanart Kodi has already cached, once
+focus settles, caches it per image, and sets one property per change. Kodi
+crossfades the layers itself instead of us streaming property values. It
+imports `script.module.pil` from Kodi's repo, as TMDb Helper does. The swap
+glitch above is about how Kodi displays window properties, so it stays on our
+list.
 
 | Raw mean colour, 40% wash | Pinned L 0.35 / S 0.55, showing the swap (JSON-RPC: Main `FF628a28`) |
 | --- | --- |

@@ -77,7 +77,7 @@ The short version of the research note, and what each point means for us.
 | Everything is XML on a fixed 1920×1080 coordinate canvas, plus PNG/JPG textures. **No SVG**, and no CSS-like layout. | Every visual is either a texture, a solid fill, or a label. We pre-render gradients, masks, glows and logos as PNGs (see `tools/brand/`). |
 | Animations: fade, slide, zoom, rotate, with tween curves (cubic, sine, back, elastic…) and easing, on focus, visibility, window open/close and conditions. | Smooth motion is possible. We have to choreograph it explicitly per control, so the motion spec (§4.5) has to be precise. |
 | `colordiffuse` tints a texture with any colour, including `$INFO[Skin.String(...)]` and window properties. | A user accent is cheap: white PNG + tint. The Kodi mark is already split into a tintable icon layer and a text layer. |
-| No blur, no backdrop filter, no dominant-colour infolabel. | Colour-from-content and frosted panels need a helper service. **TMDb Helper** provides both (`TMDbHelper.ListItem.Colors.Main` / `.Comp` and a blur monitor). |
+| No blur, no backdrop filter, no dominant-colour infolabel. | Colour-from-content needs a helper service: **our helper add-on** extracts a colour pair from the fanart Kodi has already cached. We design around blur: the backdrop is a colour gradient under translucent fanart. |
 | A colour change through `colordiffuse` is instant; only alpha and geometry tween. | Colour transitions need a crossfade trick (two layers, alternating). This is a Phase 0 spike. |
 | Rounded corners via `diffuse` masks on textures. | Rounded posters and cards are fine. Rounded *outlines* need their own border textures per radius. |
 | Labels: font, size, colour, shadow, scroll, alignment, upper/lower case. **No letter-spacing, no per-word styling, no variable-font axes.** | Type personality comes from the typeface and size, not from tracking tricks. We bundle static weights. |
@@ -109,8 +109,7 @@ The prototype stays "Kodi-honest", so nothing we design is untranslatable:
 - Keyboard D-pad navigation (arrows, Enter, Backspace for Back, `i` for Info,
   `c` for Context menu). No mouse-only affordances.
 - Only Kodi primitives: images, solid fills, PNG masks, pre-rendered gradients
-  and glows, labels without letter-spacing. CSS blur is allowed only to *stand
-  in for* TMDb Helper's pre-blurred images.
+  and glows, labels without letter-spacing. No CSS blur: Kodi has none.
 - Animations limited to fade, slide, zoom and rotate, using easing curves
   matched to Kodi's tweens. Each animation is noted with its Kodi equivalent.
 - Real data: a small Python script pulls the library over Kodi's JSON-RPC
@@ -158,7 +157,7 @@ Neutral bases, cool rather than warm, so artwork colour reads true over them.
 | `dim` | `#9A9DAB` | `#5D6070` | Secondary text, inactive icons |
 | `line` | `#2C2F3A` | `#D5D8E0` | Hairlines, unfilled progress track |
 | `accent` | user pick, default `#30AEE0` | same hue, darkened to keep 4.5:1 on `room` | Focus, progress fill, toggles, the Kodi icon |
-| `bias` | `TMDbHelper.ListItem.Colors.Main`, falls back to `accent` | same, at lower opacity | The glow behind focused content, hero wash |
+| `bias` | the fanart's dominant colour from our helper (`Window(Home).Property(Next.Bias)`), falls back to `accent` | same, at lower opacity | The gradient behind focused content, hero wash |
 
 - **Accent choices**: a curated set adapted from Estuary's 13 colour themes
   (Kodi blue as the default, plus teal, violet, rose, gold, chartreuse and
@@ -213,8 +212,8 @@ Home, at rest:
 ```
 
 Home, after pressing Down into the rows. The hero hands off: it slides away,
-the top bar compacts, and the background becomes the focused item's blurred
-fanart lit by its own bias colour.
+the top bar compacts, and the background becomes a gradient in the focused
+item's bias colours under its fanart, slightly transparent.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -301,7 +300,7 @@ quick, functional feedback.
 - **Reduce motion** skin setting: removes push-in, zooms and slides, and
   keeps short fades.
 - **Lite mode** skin setting for low-power boxes (Fire TV, Raspberry Pi): no
-  blur, no glow, fewer layered textures.
+  colour crossfade, no glow, fewer layered textures.
 
 ### 4.6 Review against the brief (what we changed and why)
 
@@ -322,15 +321,16 @@ quick, functional feedback.
 
 ## 5. Add-ons: use the gold ones, build only what's missing
 
-**Two hard dependencies**: TMDb Helper (it drives the colouring, which is the
-core of the design) and our own helper add-on. Everything else is optional.
-Until TMDb Helper has computed a colour for the focused item, `bias` falls back
-to the accent, so the screen never waits on the service.
+**One hard dependency**: our own helper add-on, which drives the colouring,
+the core of the design. Everything else is optional. Until the helper has
+computed a colour for the focused item, `bias` falls back to the accent, so the
+screen never waits on the service. (TMDb Helper was the first choice; the
+Phase 0 spike dropped it, see `docs/decisions.md`.)
 
 | Need | Choice | Status |
 | --- | --- | --- |
-| Colour from artwork, pre-blurred fanart | **TMDb Helper** (jurialmunkey): `TMDbHelper.ListItem.Colors.Main/Comp`, blur monitor | **Required** import |
-| Clearlogos, extra artwork, ratings, trailers | TMDb Helper (+ fanart.tv via the scrapers already installed) | Comes with the above; typed title when an item has no clearlogo |
+| Colour from artwork | **Our helper add-on**: a service that extracts a dominant colour pair from the focused item's cached fanart once focus settles, cached per image (needs `script.module.pil`) | **Required**, ours |
+| Clearlogos, extra artwork, ratings, trailers | The library, as filled by the installed scrapers (TMDb, fanart.tv) | No add-on; typed title when an item has no clearlogo |
 | Mixed "recently added" hero feed (movies + episodes + albums in one list) | **Our helper add-on**: a plugin path merging JSON-RPC results into one directory, sorted by date added | **Required**, ours |
 | Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (NOAA algorithm) from a location, setting the mode at each transition and on start-up | Ours |
 | Dev skin reload | Our helper add-on, a `ReloadSkin()` entry point callable with `Addons.ExecuteAddon` | Ours, dev only |
@@ -339,9 +339,10 @@ to the accent, so the screen never waits on the service.
 
 **Our helper add-on** (working id `script.next.helper`, renamed with the skin)
 lives in this repo next to the skin, is versioned with it, and is a single
-Python add-on with three entry points: the plugin (feeds), the service (solar
-mode switch), and the script (dev actions). It targets the Python API shipped
-with Kodi 21 and 22 (`xbmc.python` 3.0.1, to verify in Phase 0).
+Python add-on with three entry points: the plugin (feeds), the service
+(colour extraction, solar mode switch), and the script (dev actions). It
+targets the Python API shipped with Kodi 21 and 22 (`xbmc.python` 3.0.1, to
+verify in Phase 0).
 
 ---
 
@@ -433,14 +434,16 @@ Each phase ends with something we can look at. Each step is one commit.
 5. Spikes, each answered in `docs/decisions.md` with a yes/no and a
    screenshot:
    - TMDb Helper colours and blur on home rows and the hero, and their cost
-     while scrolling fast.
+     while scrolling fast. (Answered: dropped for our own colour service.)
+   - Our helper's colour service: gradient backdrop under translucent fanart,
+     and its cost while scrolling fast.
    - The bias-colour crossfade with two layers. Does it look smooth?
    - Rounded mask + accent outline + zoom on a focused poster.
    - Bricolage and Atkinson Next rendering in Kodi at our sizes.
    - Light/dark as core colour themes versus `$VAR` switching, and repointing
      `button_focus` at `Skin.String(Next.Accent)`.
    - Helper add-on skeleton: the mixed recently-added plugin path, listed as
-     a home row, with artwork and TMDb Helper colours working on its items.
+     a home row, with artwork and our colours working on its items.
    - Solar times: the location source (weather add-on location versus a
      manual setting) and switching the mode without a visible flash.
    - Confirm the unverified facts in the research note.
@@ -511,10 +514,10 @@ horizontal one for the top bar and everywhere else.
 
 | Risk | Mitigation |
 | --- | --- |
-| Colour crossfades or blur stutter on low-end boxes | Lite mode; Phase 0 spike measures it; never block navigation on the helper service |
+| Colour crossfades stutter on low-end boxes | Lite mode; Phase 0 spike measures it; never block navigation on the helper service |
 | A 5.18-only construct sneaks in and breaks Kodi 21 | Fork from the Omega branch; Kodi 21 portable install in the test loop from Phase 0 |
 | The Kodi 21 test install writes to the live v21 databases on the NAS | Cloned schema or local SQLite only; its `advancedsettings.xml` is reviewed before first start (§1) |
-| TMDb Helper changes or stalls (it is now required) | Pin a known-good minimum version; `bias` falls back to the accent whenever no colour is set; our helper add-on can take over colour extraction if ever needed |
+| Our colour service is slow on ARM boxes | Extract only once focus settles, from the small cached thumbnails, and cache per image; `bias` falls back to the accent whenever no colour is set; Lite mode |
 | Estuary's 100+ XML files are a lot of surface | Shared includes first; recolour untouched windows early so the seams don't show |
 | Fonts lack CJK and other scripts | Arial-based fallback fontset, as Estuary does |
 
@@ -526,7 +529,8 @@ Decided on 2026-11-29:
 
 1. **Name**: we start as "Next" (`skin.next`, `script.next.helper`) and rename
    before the first public release. See the shortlist below.
-2. **TMDb Helper is required.** It drives the colouring (§5).
+2. **Our helper drives the colouring** (§5). Revised the same day: TMDb Helper
+   was required at first, and the Phase 0 spike dropped it (`docs/decisions.md`).
 3. **Distribution**: our own GitHub repository first. We propose it to the
    official Kodi repository later, once it's stable. That brings their review
    rules and the Kodi trademark policy for the logo into scope then.
