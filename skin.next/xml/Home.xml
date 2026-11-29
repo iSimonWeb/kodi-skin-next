@@ -1145,6 +1145,7 @@
 				</control>
 			</control>
 			<include>SpikePanel</include>
+			<include condition="String.IsEqual(Skin.String(Next.SpikeStress),var) | String.IsEqual(Skin.String(Next.SpikeStress),plain)">SpikeStress</include>
 		</control>
 	</controls>
 </window>

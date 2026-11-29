@@ -230,3 +230,81 @@ width settled together.
 | The scale, Bricolage left and Atkinson right | Bold vs synthetic bold, missing glyphs, plot, buttons |
 | --- | --- |
 | ![scale](decisions/spike-fonts-scale.jpg) | ![weights](decisions/spike-fonts-weights.jpg) |
+
+## Light and dark: colour themes or $VARs, and the accent
+
+**$VARs, for both.** A colour theme switch reloads the whole skin: Home blanks,
+its rows spin and refill, and the focused row jumps back to its first item.
+A `$VAR` on `Skin.HasSetting(Next.Light)` recolours on the next frame with
+nothing reloaded. Colour entries take only literal hex, so the accent has to be
+a `$VAR` anyway, and repointing Estuary's `button_focus` at one works everywhere
+we looked at no measurable cost.
+
+How it works (`Custom_1191_SpikeModes.xml` and `SpikeModes` in
+`xml/Includes_Spike.xml`, opened with `RunScript(script.next.helper,spike_modes)`):
+
+- `colors/dark.xml` and `light.xml` carry our tokens (`room`, `seat`, `screen`,
+  `dim`, `line`, `accent`) and remap five of Estuary's names onto them
+  (`background`, `dialog_tint`, `white`, `grey`, `button_focus`). The tokens
+  also join `defaults.xml` with their dark values, so they resolve under the
+  default theme; Estuary's own names are untouched there.
+- The same tokens as `$VAR`s (`NextRoom` … `NextAccent`), switched on
+  `Skin.HasSetting(Next.Light)`. `NextAccent` reads `Skin.String(Next.Accent)`
+  and falls back to `#30AEE0`, or `#16729C` in light mode (4.65:1 on `room`).
+- The window shows both columns side by side, three colour entries that try to
+  hold a reference, `[COLOR]` tags fed three ways, and buttons tinted each way.
+- JSON-RPC can't call skin builtins, so the helper gains three narrow actions:
+  `toggle_light`, `accent,<hex>` (six hex digits only, stored as `FF` + hex;
+  anything else is logged and dropped) and `spike_stress,<off|var|plain>`.
+  Home builds the stress grid only when `Skin.String(Next.SpikeStress)` is
+  `var` or `plain`, an include condition that resolves at skin load, so
+  `spike_stress` reloads the skin after setting the string.
+  The theme itself is set straight from JSON-RPC with
+  `Settings.SetSettingValue` on `lookandfeel.skincolors`, as the helper would.
+
+What we measured:
+
+- Theme switch: no dialog, and the reload itself is quick (40–55 ms from
+  "Unloaded skin" to "skin loaded" in the log), but it is a full `ReloadSkin`.
+  Kodi keeps the window and the focused control, and nothing else: every
+  container reloads, so Home shows an empty backdrop, then busy spinners, and
+  its three movie rows are full again 0.56–0.64 s after the call. The focused
+  row lands back on item 1, and our backdrop panel was empty in the frames we
+  caught. The rows emptied on every one of four switches.
+- `$VAR` switch: `toggle_light` through the helper takes about 80 ms from the
+  call to the condition flipping, most of it the script starting. The window
+  recolours in place: no reload, focus and list positions untouched.
+- Colour entries hold literal hex only. An entry of
+  `$INFO[Skin.String(Next.Accent)]` or `$VAR[NextAccent]` draws as plain white,
+  and one naming another colour (`accent`) draws nothing.
+- `[COLOR $INFO[Skin.String(Next.Accent)]]` and `[COLOR $VAR[NextAccent]]` in a
+  label both draw in the accent.
+- Repointing `button_focus`: Estuary uses it 450 times in 62 files (239
+  `colordiffuse` attributes, 37 `textcolor`, 6 `controllerdiffuse`, 1
+  `titlecolor`, 166 `[COLOR]` tags, and one `$VAR` value). We rewrote them all
+  to `$VAR[NextAccent]` in Kodi's copy of the skin with one `sed`, not in the
+  repo: no log warnings, and with `Next.Accent` set to a pink, the poster ring,
+  resume bars, settings focus rows and help text all followed.
+- Cost: scrolling a 15-poster Home row, median `System.FPS` was 119.5 with the
+  plain names and 119.5 with the rewrite. A worst case on top, a full-screen
+  grid of 864 tinted images and 864 tinted labels over Home, ran at a median
+  135–136 fps with plain names and 129–129.5 with `$VAR`s, about 5% slower at
+  many times the colour count of any real screen. (The grid's fade keeps the
+  whole screen repainting, so its numbers don't compare with the plain Home
+  run.)
+
+Also worth knowing: the light remap shows how far colour names reach in
+Estuary. Remapping `white` to dark text turns the side menu's labels dark on a
+sidebar drawn from a texture file, which no colour name controls. That holds
+for either approach: light mode needs our own surfaces, not a recolour.
+
+Recommendation: tokens as `$VAR`s defined once, our includes using them, and
+Estuary's `button_focus` (with `button_alt_focus` and `selected`) rewritten to
+`$VAR[NextAccent]` in one mechanical commit. Keep `lookandfeel.skincolors` at
+the skin default and drop Estuary's 13 colour themes once the accent presets
+exist, so the core setting can't fight our own. Auto mode flipping at sunset
+mid-browse rules out the reload on its own.
+
+| The spike window: light theme on the left, $VARs still dark on the right | A theme switch on Home: blank, spinners, refill | `button_focus` repointed at a pink `Next.Accent` |
+| --- | --- | --- |
+| ![window](decisions/spike-modes-window.jpg) | ![reload](decisions/spike-modes-theme-reload.jpg) | ![accent](decisions/spike-modes-accent.jpg) |

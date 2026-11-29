@@ -404,4 +404,260 @@
 			</control>
 		</definition>
 	</include>
+
+	<!-- Light and dark, two ways (Custom_1191_SpikeModes.xml, opened with
+	     RunScript(script.next.helper,spike_modes)). Left: plain colour names,
+	     which follow the core colour theme (colors/dark.xml, light.xml). Right:
+	     the same tokens as $VARs on Skin.HasSetting(Next.Light). Below: can a
+	     colour entry, a [COLOR] tag or a $VAR carry Skin.String(Next.Accent)? -->
+	<variable name="NextRoom">
+		<value condition="Skin.HasSetting(Next.Light)">FFEDEFF3</value>
+		<value>FF14151B</value>
+	</variable>
+	<variable name="NextSeat">
+		<value condition="Skin.HasSetting(Next.Light)">FFFFFFFF</value>
+		<value>FF1E2029</value>
+	</variable>
+	<variable name="NextScreen">
+		<value condition="Skin.HasSetting(Next.Light)">FF15161C</value>
+		<value>FFF2F3F6</value>
+	</variable>
+	<variable name="NextDim">
+		<value condition="Skin.HasSetting(Next.Light)">FF5D6070</value>
+		<value>FF9A9DAB</value>
+	</variable>
+	<variable name="NextLine">
+		<value condition="Skin.HasSetting(Next.Light)">FFD5D8E0</value>
+		<value>FF2C2F3A</value>
+	</variable>
+	<variable name="NextAccent">
+		<value condition="!String.IsEmpty(Skin.String(Next.Accent))">$INFO[Skin.String(Next.Accent)]</value>
+		<value condition="Skin.HasSetting(Next.Light)">FF16729C</value>
+		<value>FF30AEE0</value>
+	</variable>
+	<include name="SpikeModeSwatch">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<control type="image">
+					<width>760</width>
+					<height>64</height>
+					<texture colordiffuse="$VAR[NextSeat]">colors/white.png</texture>
+				</control>
+				<control type="image">
+					<left>8</left>
+					<top>8</top>
+					<width>120</width>
+					<height>48</height>
+					<texture colordiffuse="$PARAM[colour]">colors/white.png</texture>
+				</control>
+				<control type="label">
+					<left>150</left>
+					<width>600</width>
+					<height>64</height>
+					<aligny>center</aligny>
+					<font>font14</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="SpikeModeHead">
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>800</width>
+				<height>40</height>
+				<font>font14</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+	<include name="SpikeModes">
+		<control type="image">
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="$VAR[NextRoom]">colors/white.png</texture>
+		</control>
+		<control type="label">
+			<left>80</left>
+			<top>40</top>
+			<width>1760</width>
+			<height>50</height>
+			<font>font14</font>
+			<textcolor>$VAR[NextScreen]</textcolor>
+			<label>Theme $INFO[Skin.CurrentColourTheme]   ·   Next.Light $VAR[SpikeModeLightLabel]   ·   Next.Accent $INFO[Skin.String(Next.Accent)]   ·   $INFO[System.FPS] fps</label>
+		</control>
+		<include content="SpikeModeHead"><param name="left" value="80" /><param name="top" value="180" /><param name="label" value="Colour names: follow lookandfeel.skincolors" /></include>
+		<include content="SpikeModeHead"><param name="left" value="1000" /><param name="top" value="180" /><param name="label" value="$VARs: follow Skin.HasSetting(Next.Light)" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="230" /><param name="colour" value="room" /><param name="label" value="room" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="310" /><param name="colour" value="seat" /><param name="label" value="seat" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="390" /><param name="colour" value="screen" /><param name="label" value="screen" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="470" /><param name="colour" value="dim" /><param name="label" value="dim" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="550" /><param name="colour" value="line" /><param name="label" value="line" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="630" /><param name="colour" value="accent" /><param name="label" value="accent" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="1000" /><param name="top" value="230" /><param name="colour" value="$VAR[NextRoom]" /><param name="label" value="$VAR[NextRoom]" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="1000" /><param name="top" value="310" /><param name="colour" value="$VAR[NextSeat]" /><param name="label" value="$VAR[NextSeat]" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="1000" /><param name="top" value="390" /><param name="colour" value="$VAR[NextScreen]" /><param name="label" value="$VAR[NextScreen]" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="1000" /><param name="top" value="470" /><param name="colour" value="$VAR[NextDim]" /><param name="label" value="$VAR[NextDim]" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="1000" /><param name="top" value="550" /><param name="colour" value="$VAR[NextLine]" /><param name="label" value="$VAR[NextLine]" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="1000" /><param name="top" value="630" /><param name="colour" value="$VAR[NextAccent]" /><param name="label" value="$VAR[NextAccent]" /></include>
+		<include content="SpikeModeHead"><param name="left" value="80" /><param name="top" value="720" /><param name="label" value="Accent through a colour entry, a [COLOR] tag, a $VAR" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="770" /><param name="colour" value="spike_info" /><param name="label" value="entry spike_info = $INFO[Skin.String(Next.Accent)]" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="850" /><param name="colour" value="spike_var" /><param name="label" value="entry spike_var = $VAR[NextAccent]" /></include>
+		<include content="SpikeModeSwatch"><param name="left" value="80" /><param name="top" value="930" /><param name="colour" value="spike_name" /><param name="label" value="entry spike_name = accent" /></include>
+		<control type="label">
+			<left>1000</left>
+			<top>770</top>
+			<width>760</width>
+			<height>64</height>
+			<aligny>center</aligny>
+			<font>font14</font>
+			<textcolor>$VAR[NextScreen]</textcolor>
+			<label>[COLOR $INFO[Skin.String(Next.Accent)]]tag + info[/COLOR]   [COLOR $VAR[NextAccent]]tag + var[/COLOR]   [COLOR accent]tag + name[/COLOR]</label>
+		</control>
+		<control type="grouplist" id="9100">
+			<left>1000</left>
+			<top>850</top>
+			<width>760</width>
+			<height>144</height>
+			<orientation>horizontal</orientation>
+			<itemgap>20</itemgap>
+			<onup>9100</onup>
+			<ondown>9100</ondown>
+			<control type="button" id="9101">
+				<width>240</width>
+				<height>64</height>
+				<font>font14</font>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label>Light on/off</label>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<focusedcolor>$VAR[NextRoom]</focusedcolor>
+				<texturefocus colordiffuse="$VAR[NextAccent]">colors/white.png</texturefocus>
+				<texturenofocus colordiffuse="$VAR[NextLine]">colors/white.png</texturenofocus>
+				<onclick>RunScript(script.next.helper,toggle_light)</onclick>
+			</control>
+			<control type="button" id="9102">
+				<width>240</width>
+				<height>64</height>
+				<font>font14</font>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label>button_focus</label>
+				<textcolor>white</textcolor>
+				<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+				<texturenofocus colordiffuse="line">colors/white.png</texturenofocus>
+			</control>
+			<control type="button" id="9103">
+				<width>240</width>
+				<height>64</height>
+				<font>font14</font>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label>accent</label>
+				<textcolor>screen</textcolor>
+				<texturefocus colordiffuse="accent">colors/white.png</texturefocus>
+				<texturenofocus colordiffuse="line">colors/white.png</texturenofocus>
+			</control>
+		</control>
+	</include>
+	<variable name="SpikeModeLightLabel">
+		<value condition="Skin.HasSetting(Next.Light)">on</value>
+		<value>off</value>
+	</variable>
+
+	<!-- Cost: a full-screen grid of images and labels on Home, coloured with
+	     $VARs or with plain names (Skin.String(Next.SpikeStress) var / plain,
+	     set with RunScript(script.next.helper,spike_stress,<mode>), which
+	     reloads the skin: Home only builds the grid when the string is set). -->
+	<include name="SpikeStressRow">
+		<definition>
+			<control type="group">
+				<top>$PARAM[top]</top>
+				<control type="image"><left>0</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>40</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>80</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>120</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>160</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>200</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>240</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>280</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>320</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>360</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>400</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>440</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>480</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>520</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>560</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>600</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>640</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>680</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>720</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>760</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>800</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>840</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>880</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>920</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>960</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1000</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1040</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1080</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1120</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1160</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1200</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1240</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1280</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1320</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1360</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1400</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1440</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1480</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1520</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1560</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1600</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1640</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1680</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1720</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1760</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1800</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+				<control type="image"><left>1840</left><width>36</width><height>36</height><texture colordiffuse="$PARAM[a]">colors/white.png</texture></control>
+				<control type="label"><left>1880</left><width>40</width><height>36</height><font>font12</font><textcolor>$PARAM[b]</textcolor><label>Aa</label></control>
+			</control>
+		</definition>
+	</include>
+	<include name="SpikeStressGrid">
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<animation effect="fade" start="100" end="35" time="0" condition="true">Conditional</animation>
+				<include content="SpikeStressRow"><param name="top" value="0" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="60" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="120" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="180" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="240" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="300" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="360" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="420" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="480" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="540" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="600" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="660" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="720" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="780" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="840" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="900" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="960" /><param name="a" value="$PARAM[a]" /><param name="b" value="$PARAM[b]" /></include>
+				<include content="SpikeStressRow"><param name="top" value="1020" /><param name="a" value="$PARAM[b]" /><param name="b" value="$PARAM[a]" /></include>
+			</control>
+		</definition>
+	</include>
+	<include name="SpikeStress">
+		<include content="SpikeStressGrid"><param name="visible" value="String.IsEqual(Skin.String(Next.SpikeStress),var)" /><param name="a" value="$VAR[NextAccent]" /><param name="b" value="$VAR[NextScreen]" /></include>
+		<include content="SpikeStressGrid"><param name="visible" value="String.IsEqual(Skin.String(Next.SpikeStress),plain)" /><param name="a" value="accent" /><param name="b" value="screen" /></include>
+	</include>
 </includes>

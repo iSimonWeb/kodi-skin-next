@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Phase 0 modes spike: Light as a core colour theme (lookandfeel.skincolors). -->
+<colors>
+	<color name="room">FFEDEFF3</color>
+	<color name="seat">FFFFFFFF</color>
+	<color name="screen">FF15161C</color>
+	<color name="dim">FF5D6070</color>
+	<color name="line">FFD5D8E0</color>
+	<color name="accent">FF16729C</color>
+	<!-- A handful of Estuary's names, remapped onto the tokens. -->
+	<color name="background">FFEDEFF3</color>
+	<color name="dialog_tint">FFFFFFFF</color>
+	<color name="white">FF15161C</color>
+	<color name="grey">FF5D6070</color>
+	<color name="button_focus">FF16729C</color>
+	<!-- Can an entry hold a reference rather than a hex value? -->
+	<color name="spike_info">$INFO[Skin.String(Next.Accent)]</color>
+	<color name="spike_var">$VAR[NextAccent]</color>
+	<color name="spike_name">accent</color>
+</colors>

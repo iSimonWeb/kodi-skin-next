@@ -73,6 +73,20 @@ All notable changes to this project are documented here. The format follows
   22 and 26 px and centre in labels and buttons within a few pixels. Kodi
   falls back to no other font: missing glyphs draw as boxes, and neither face
   has ★, Cyrillic or CJK, so ratings need an icon and the Arial fontset stays.
+- The light and dark spike: `colors/dark.xml` and `light.xml` with our tokens
+  against the same tokens as `$VAR`s on `Skin.HasSetting(Next.Light)`, in a
+  comparison window (`RunScript(script.next.helper,spike_modes)`). A colour
+  theme switch reloads the whole skin, and Home blanks and refills its rows
+  over about 0.6 s; the `$VAR` recolours in place. Colour entries take only
+  literal hex, so the accent becomes `$VAR[NextAccent]` on
+  `Skin.String(Next.Accent)`: rewriting Estuary's 450 `button_focus` uses to it
+  worked everywhere we looked and held 120 fps on Home. The helper gains
+  `toggle_light`, an `accent` action that accepts only six hex digits, and
+  `spike_stress`, which sets the cost grid on Home (tinted with `$VAR`s,
+  plain names, or off) and reloads the skin, since Home builds the grid only
+  when it is on. When the spike ends, `colors/dark.xml` and `light.xml` go
+  with it (they show up as pickable themes in Kodi's Colours setting), and
+  its skin strings (`Next.Accent`, `Next.SpikeStress`) need a `Skin.Reset`.
 
 ### Changed
 

@@ -18,4 +18,11 @@
 	<color name="disabled">40FFFFFF</color>
 	<color name="selected">FFFFB70F</color>
 	<color name="invalid">FFFF0000</color>
+	<!-- Next tokens (PLAN.md §4.1), dark values. Phase 0: only the modes spike reads them. -->
+	<color name="room">FF14151B</color>
+	<color name="seat">FF1E2029</color>
+	<color name="screen">FFF2F3F6</color>
+	<color name="dim">FF9A9DAB</color>
+	<color name="line">FF2C2F3A</color>
+	<color name="accent">FF30AEE0</color>
 </colors>
