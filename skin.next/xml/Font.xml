@@ -155,7 +155,7 @@
 			<filename>NotoMono-Regular.ttf</filename>
 			<size>26</size>
 		</font>
-		<!-- Next (Phase 0 font spike) -->
+		<!-- Next type scale -->
 		<!-- Bricolage Grotesque SemiBold: display -->
 		<font>
 			<name>next_display22</name>
@@ -277,25 +277,6 @@
 			<name>next_body_bold40</name>
 			<filename>AtkinsonHyperlegibleNext-Bold.ttf</filename>
 			<size>40</size>
-		</font>
-		<!-- Spike only: Kodi's synthetic bold on the Regular cut, to compare with the real Bold -->
-		<font>
-			<name>next_body_fakebold26</name>
-			<filename>AtkinsonHyperlegibleNext-Regular.ttf</filename>
-			<size>26</size>
-			<style>bold</style>
-		</font>
-		<font>
-			<name>next_body_fakebold32</name>
-			<filename>AtkinsonHyperlegibleNext-Regular.ttf</filename>
-			<size>32</size>
-			<style>bold</style>
-		</font>
-		<font>
-			<name>next_body_fakebold40</name>
-			<filename>AtkinsonHyperlegibleNext-Regular.ttf</filename>
-			<size>40</size>
-			<style>bold</style>
 		</font>
 	</fontset>
 	<fontset id="Arial" idloc="31053">

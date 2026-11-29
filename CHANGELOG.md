@@ -128,6 +128,19 @@ All notable changes to this project are documented here. The format follows
   service turns into the script entry's actions: with the plugin entry beside
   it, `Addons.ExecuteAddon` silently runs nothing.
 
+### Removed
+
+- The Phase 0 spike scaffolding, now that every spike has its answer in
+  `docs/decisions.md`: the font specimen and modes windows, the `$VAR` stress
+  grid, the debug panel of swatches and timings, the `colors/dark.xml` and
+  `light.xml` themes (they showed up as pickable colour themes), the synthetic
+  bold fonts, and the dev actions only those used. What Phase 2 builds on
+  stays, renamed off "spike": the colour backdrop, the rounded poster card and
+  its zoom, the mixed "Recently added" row, the `$VAR` modes and accent, and
+  the helper's service and plugin (`Includes_Spike.xml` is now
+  `Includes_Next.xml`). The pieces we took out are kept locally under the
+  gitignored `.scratch/phase-0/`, and in this branch's history.
+
 ### Fixed
 
 - `reload.sh` wakes Kodi's screensaver before reloading. We found that a

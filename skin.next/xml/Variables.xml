@@ -440,7 +440,7 @@
 	<variable name="HomeFanartVar">
 		<value condition="Skin.HasSetting(no_fanart)"></value>
 		<value condition="Window.IsActive(musicinformation) | Window.IsActive(movieinformation) | Window.IsActive(addoninformation) | Window.IsActive(pvrguideinfo) | Window.IsActive(pvrrecordinginfo) | Window.IsActive(pictureinfo)">$INFO[Window(home).Property(infobackground)]</value>
-		<!-- Phase 0 backdrop spike: on the widgets the helper owns the fanart, and this
+		<!-- On the widgets the helper owns the fanart, and Estuary's backdrop
 		     shows only what it hands back in Next.Fallback, so it doesn't fade on focus. -->
 		<value condition="ControlGroup(2000).HasFocus + !String.IsEmpty(Window(Home).Property(Next.Fallback))">$INFO[Window(Home).Property(Next.Fallback)]</value>
 		<value condition="!ControlGroup(2000).HasFocus + !String.IsEmpty(Container.ListItem.Art(fanart))">$INFO[Container.ListItem.Art(fanart)]</value>

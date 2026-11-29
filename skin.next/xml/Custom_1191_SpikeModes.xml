@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Phase 0 modes spike: the comparison lives in Includes_Spike.xml. -->
-<window id="1191">
-	<defaultcontrol>9101</defaultcontrol>
-	<controls>
-		<include>SpikeModes</include>
-	</controls>
-</window>

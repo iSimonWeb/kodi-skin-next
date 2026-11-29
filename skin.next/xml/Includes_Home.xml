@@ -35,7 +35,7 @@
 	</include>
 	<include name="WidgetListPoster">
 		<param name="onclick_condition">false</param>
-		<param name="spike_poster">false</param>
+		<param name="rounded_poster">false</param>
 		<param name="browse_mode">auto</param>
 		<definition>
 			<include content="CategoryLabel">
@@ -60,10 +60,10 @@
 					<control type="group">
 						<left>68</left>
 						<top>10</top>
-						<include content="InfoWallMovieLayout" condition="!$PARAM[spike_poster]">
+						<include content="InfoWallMovieLayout" condition="!$PARAM[rounded_poster]">
 							<param name="focused" value="false" />
 						</include>
-						<include content="SpikePosterCard" condition="$PARAM[spike_poster]">
+						<include content="RoundedPosterCard" condition="$PARAM[rounded_poster]">
 							<param name="focused" value="false" />
 						</include>
 					</control>
@@ -73,12 +73,12 @@
 						<depth>DepthContentPopout</depth>
 						<left>68</left>
 						<top>10</top>
-						<include condition="!$PARAM[spike_poster]">WidgetPosterFocusZoom</include>
-						<include condition="$PARAM[spike_poster]">SpikePosterFocusZoom</include>
-						<include content="InfoWallMovieLayout" condition="!$PARAM[spike_poster]">
+						<include condition="!$PARAM[rounded_poster]">WidgetPosterFocusZoom</include>
+						<include condition="$PARAM[rounded_poster]">RoundedPosterFocusZoom</include>
+						<include content="InfoWallMovieLayout" condition="!$PARAM[rounded_poster]">
 							<param name="focused" value="true" />
 						</include>
-						<include content="SpikePosterCard" condition="$PARAM[spike_poster]">
+						<include content="RoundedPosterCard" condition="$PARAM[rounded_poster]">
 							<param name="focused" value="true" />
 						</include>
 					</control>

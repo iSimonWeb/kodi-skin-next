@@ -4,6 +4,14 @@ Each spike from [PLAN.md](PLAN.md) §7 Phase 0 step 5 gets a yes/no, what we
 measured, and a screenshot. Measured on Kodi 22.0-RC2 (Windows laptop), skin.next
 0.1.0 with the spike wiring in `xml/Includes_Spike.xml`, TMDb Helper 5.4.16.
 
+The spike scaffolding has since been removed. The records below name its
+files as they were; the removed ones are kept locally under the gitignored
+`.scratch/phase-0/` and in the `phase-0` branch history. The pieces we kept
+were renamed: `Includes_Spike.xml` is `Includes_Next.xml`, `SpikeBackdrop`
+is `ColourBackdrop`, `SpikePosterCard` and `SpikePosterFocusZoom` are
+`RoundedPosterCard` and `RoundedPosterFocusZoom`, and the `spike_poster`
+param is `rounded_poster`.
+
 ## TMDb Helper colours and blur on home rows
 
 **Timing and cost: yes. Colour quality as shipped: no.**
