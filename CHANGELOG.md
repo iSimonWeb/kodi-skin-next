@@ -29,6 +29,15 @@ All notable changes to this project are documented here. The format follows
 - A portable Kodi 21.3 test install, documented in the README. On first start
   it opened `Kodi21TestVideos131` and `Kodi21TestMusic83`, and the only
   connection to the live databases came from another device.
+- The TMDb Helper spike: home rows tell TMDb Helper which row has focus, and
+  a throwaway overlay (`Includes_Spike.xml`) shows the blurred fanart, a
+  colour wash and the raw values. The answer is in `docs/decisions.md`: the
+  timing and cost hold up (blur in 15–90 ms on a seen item, +0.3–0.8 s of
+  Kodi CPU over a 24-key fast scroll on this laptop), but `.Main` is a mean
+  colour. Raw, it is muddy. With luminance and saturation pinned, six of eight
+  films came out the same yellow-green. The spike lives on the `phase-0`
+  branch only. Home writes four TMDb Helper skin settings on load, and they
+  outlive the spike: they need a `Skin.Reset` when it goes.
 
 ### Changed
 
