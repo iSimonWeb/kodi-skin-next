@@ -46,9 +46,10 @@ menu entry or uninstaller. Start it with `C:\Kodi21\kodi.exe -p`; its
 profile is `C:\Kodi21\portable_data`. Its own `advancedsettings.xml` names the
 databases `Kodi21TestVideos` and `Kodi21TestMusic`, so Kodi opens the copies
 `clone-db.sh` makes (it appends the schema number). Never give it the NAS
-settings with the live `KodiVideos`/`KodiMusic` names. Close Kodi 22 first,
-since both want the same web server and EventServer ports. The dev scripts
-reach it with `KODI_HOME=/mnt/c/Kodi21/portable_data`.
+settings with the live `KodiVideos`/`KodiMusic` names. Its web server
+listens on 8081, but both still want EventServer's port, so close Kodi 22
+first. The dev scripts reach it with
+`KODI_HOME=/mnt/c/Kodi21/portable_data KODI_PORT=8081`.
 
 ## Credits
 

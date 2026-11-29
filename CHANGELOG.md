@@ -110,6 +110,11 @@ All notable changes to this project are documented here. The format follows
   `Addons.ExecuteAddon` can't reach a script once an add-on has a plugin
   entry, and Arctic Fuse 2 doesn't need skinshortcuts. Neither version loads
   SVG textures, and Kodi's `/image/` endpoint sends no `Content-Type`.
+- Skin.next and the helper run unchanged on Kodi 21.3: the skin loads clean,
+  the mixed feed fills its row, colour extraction works on Kodi 21's Pillow
+  6.2.1, and the fonts and the `$VAR` modes behave as on 22. Kodi 21's own
+  screenshots kept showing Home after a custom window opened, so we capture
+  the screen from Windows instead. The README now gives Kodi 21's web port.
 
 ### Changed
 

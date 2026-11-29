@@ -516,6 +516,41 @@ Corrections:
   Omega build is from 2023; colorbox isn't in the mirrors. Our own helper
   stays the plan.
 
-Still open, for the Kodi 21 session (next step): `colordiffuse` from `$INFO`
-and loose `media/` PNGs on 21. The wiki's changes page covers Kodi 22 only, so
-"no removed controls" for 21 → 22 rests on the strings and Estuary diff above.
+The wiki's changes page covers Kodi 22 only, so "no removed controls" for
+21 → 22 rests on the strings and Estuary diff above.
+
+## The skin and helper on Kodi 21
+
+**Yes: skin.next 0.1.0 and the helper run unchanged on Kodi 21.3.** We synced
+both into the portable install, enabled them once by hand and restarted Kodi.
+
+- The skin loads with no errors or warnings of its own in `kodi.log`: includes,
+  `Font.xml`, `Timers.xml` and the custom windows. The loose `media/` PNGs draw
+  (category icons, the poster mask and the glows), so no `.xbt` is needed on
+  21 either.
+- The helper's service starts and builds the mixed feed (15 items in under
+  a second), and its plugin path fills Home's row.
+- Colour extraction works on Kodi 21's Pillow 6.2.1: moving along the row
+  published pairs into both slots, and the glows and swatches drew them
+  through `colordiffuse="$INFO[Window(Home).Property(…)]"`. The first item
+  got nothing within 2.5 s, which fits a fresh texture cache: the service only
+  reads art Kodi has already cached.
+- Fonts: the specimen window renders Atkinson Hyperlegible Next and Bricolage
+  Grotesque, accents included, at every size, and missing glyphs show as boxes,
+  as on 22.
+- Modes: dark, light and the accent switch in place, as on 22. The `$VAR`
+  column follows `Next.Light`, the accent reaches `[COLOR]` tags and the
+  focused button, and colour entries still take literal hex only.
+
+What we found about the tooling:
+
+- Kodi 21's own screenshot (`Input.ExecuteAction screenshot`) kept returning
+  Home after a custom window opened, though the screen and Kodi's own state
+  showed the window. A Windows-side grab (PowerShell `CopyFromScreen`) shows
+  the real screen, and isn't dim the way Kodi 22's captures are.
+- Kodi 21 serves its web server on 8081 (Kodi 22 on 8080) but shares
+  EventServer's port with 22, so only one runs at a time.
+
+| Fonts on Kodi 21 | Light mode with a new accent, on Kodi 21 |
+| --- | --- |
+| ![fonts](decisions/kodi21-fonts-weights.jpg) | ![modes](decisions/kodi21-modes-accent.jpg) |
