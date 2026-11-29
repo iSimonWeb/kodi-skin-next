@@ -29,9 +29,11 @@ RETRY_S = 0.3         # between looks at the texture cache
 RETRIES = 5
 FADE_S = 0.5          # must match the skin's 400 ms slot fade, plus margin; never publish sooner
 SAVE_EVERY_S = 300
+IDLE_SAVE_MIN_S = 5   # least gap between idle saves
 CACHE_MAX = 4000
 CACHE_DIR = "special://profile/addon_data/script.next.helper/"
 CACHE_FILE = CACHE_DIR + "colours.json"
+CACHE_VERSION = 1
 THUMBS = "special://thumbnails/"
 
 PROP_SLOT = "Next.Bias.Slot"
@@ -73,13 +75,24 @@ class Store:
         self.items = OrderedDict()
         self.dirty = False
         try:
-            f = xbmcvfs.File(CACHE_FILE)
+            # A crash between save's delete and rename leaves only the tmp.
+            path = CACHE_FILE if xbmcvfs.exists(CACHE_FILE) else CACHE_FILE + ".tmp"
+            f = xbmcvfs.File(path)
             try:
                 text = f.read()
             finally:
                 f.close()
             if text:
-                self.items.update((k, tuple(v)) for k, v in json.loads(text).items())
+                data = json.loads(text)
+                if not isinstance(data, dict) or data.get("version") != CACHE_VERSION:
+                    log("cache file has another format, ignoring it", xbmc.LOGINFO)
+                else:
+                    items = data.get("items")
+                    if isinstance(items, dict):
+                        self.items.update(
+                            (k, tuple(v)) for k, v in items.items()
+                            if isinstance(v, (list, tuple)) and len(v) == 2
+                            and all(isinstance(c, str) for c in v))
         except Exception as e:
             log(f"cache load failed: {e}", xbmc.LOGWARNING)
 
@@ -101,11 +114,22 @@ class Store:
             return
         try:
             xbmcvfs.mkdirs(CACHE_DIR)
-            f = xbmcvfs.File(CACHE_FILE, "w")
+            tmp = CACHE_FILE + ".tmp"
+            f = xbmcvfs.File(tmp, "w")
             try:
-                f.write(json.dumps(self.items))
+                ok = f.write(json.dumps({"version": CACHE_VERSION, "items": self.items}))
             finally:
                 f.close()
+            if not ok:
+                xbmcvfs.delete(tmp)
+                log("cache write failed", xbmc.LOGWARNING)
+                return
+            # Kodi on Windows logs errors when rename hits an existing file.
+            if xbmcvfs.exists(CACHE_FILE):
+                xbmcvfs.delete(CACHE_FILE)
+            if not xbmcvfs.rename(tmp, CACHE_FILE):
+                log("cache rename failed", xbmc.LOGWARNING)
+                return
             self.dirty = False
         except Exception as e:
             log(f"cache save failed: {e}", xbmc.LOGWARNING)
@@ -197,7 +221,9 @@ def main():
                 if done:
                     last_pub = time.monotonic()
 
-        if time.monotonic() - last_save >= SAVE_EVERY_S:
+        since_save = time.monotonic() - last_save
+        if (since_save >= SAVE_EVERY_S
+                or (store.dirty and wait != POLL_S and since_save >= IDLE_SAVE_MIN_S)):
             store.save()
             last_save = time.monotonic()
         if monitor.waitForAbort(wait):

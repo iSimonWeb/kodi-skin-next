@@ -48,25 +48,28 @@ def pair_from_bytes(data):
     img.draft("RGB", (SAMPLE_SIZE * 2, SAMPLE_SIZE * 2))
     img = img.convert("RGB")
     img.thumbnail((SAMPLE_SIZE, SAMPLE_SIZE))
-    pixels = list(img.convert("HSV").getdata())
+    hsv = img.convert("HSV").tobytes()
+    count = len(hsv) // 3
+    it = iter(hsv)
 
     # Each bin: [weight, weighted cos, weighted sin].
     bins = [[0.0, 0.0, 0.0] for _ in range(HUE_BINS)]
     total = 0.0
-    for h, s, v in pixels:
+    for h, s, v in zip(it, it, it):
         s /= 255
         v /= 255
         if s < MIN_SATURATION or v < MIN_VALUE or v > MAX_VALUE:
             continue
         w = s * v
         angle = h / 255 * 2 * math.pi
+        # The hue byte spans the circle as 0-255; the bin index divides by 256.
         b = bins[int(h / 256 * HUE_BINS)]
         b[0] += w
         b[1] += w * math.cos(angle)
         b[2] += w * math.sin(angle)
         total += w
 
-    if not pixels or total / len(pixels) < NEUTRAL_MIN_WEIGHT:
+    if not count or total / count < NEUTRAL_MIN_WEIGHT:
         return _argb(*NEUTRAL_PRIMARY), _argb(*NEUTRAL_SECONDARY)
 
     top = max(range(HUE_BINS), key=lambda i: bins[i][0])

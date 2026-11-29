@@ -72,6 +72,14 @@ All notable changes to this project are documented here. The format follows
   reload stacks another layer, and only a restart clears them. We reproduced
   it on Kodi 22 with a one-minute screensaver and confirmed the wake-up
   prevents it.
+- The colour cache is sturdier. A save writes a temporary file first and
+  replaces the old cache only once that write succeeded; if the service dies
+  between the two steps, the next start reads the temporary file. Kodi on
+  Windows refuses to rename over an existing file, which we confirmed live, so
+  the old file is deleted just before the rename. The cache is also saved a
+  few seconds after the service goes idle, not only on its five-minute timer.
+  The file now carries a format version, and entries that aren't a pair of
+  colours are dropped on load.
 
 ## [0.1.0] - 2026-11-29
 
