@@ -1,0 +1,342 @@
+/* Shared Kodi-honest primitives: fonts, tokens, motion, the stage, the bias
+   backdrop, cards, pills, lists and dialogs. Only what Kodi can draw: images
+   through PNG masks, tinted textures (a mask plus background-color stands in
+   for colordiffuse), solid fills, and labels without letter-spacing. No blur,
+   no shadows. Pages add their own layout on top. */
+
+/* Fonts, served from skin.next/fonts (PLAN §4.2). */
+@font-face { font-family: 'Bricolage'; font-weight: 600; src: url('@skin/fonts/BricolageGrotesque-SemiBold.ttf'); }
+@font-face { font-family: 'Bricolage'; font-weight: 800; src: url('@skin/fonts/BricolageGrotesque-ExtraBold.ttf'); }
+@font-face { font-family: 'Atkinson Next'; font-weight: 400; src: url('@skin/fonts/AtkinsonHyperlegibleNext-Regular.ttf'); }
+@font-face { font-family: 'Atkinson Next'; font-weight: 500; src: url('@skin/fonts/AtkinsonHyperlegibleNext-Medium.ttf'); }
+@font-face { font-family: 'Atkinson Next'; font-weight: 700; src: url('@skin/fonts/AtkinsonHyperlegibleNext-Bold.ttf'); }
+
+/* Colour tokens (PLAN §4.1). --accent is set from JS per preset and mode. */
+:root,
+:root[data-mode='dark'] {
+  --room: #14151b;
+  --seat: #1e2029;
+  --screen: #f2f3f6;
+  --dim: #9a9dab;
+  --line: #2c2f3a;
+  --glow-opacity: 1;
+  --fallback-glow: 0.35;
+  --fanart-opacity: 0.3;
+}
+:root[data-mode='light'] {
+  --room: #edeff3;
+  --seat: #ffffff;
+  --screen: #15161c;
+  --dim: #5d6070;
+  --line: #d5d8e0;
+  /* Bias in light mode: the same colours, at lower opacity. */
+  --glow-opacity: 0.55;
+  --fanart-opacity: 0.15;
+}
+:root {
+  --accent: #30aee0;
+
+  /* Overscan-safe margins (PLAN §4.3). */
+  --safe-x: 120px;
+  --safe-y: 72px;
+
+  /* Layout values the scripts read back. */
+  --gap: 48px; /* between cards in a row */
+  --list-row: 80px; /* list item height */
+
+  /* Kodi's tween + easing pairs as cubic-bezier curves. */
+  --kodi-cubic-out: cubic-bezier(0.33, 1, 0.68, 1); /* tween="cubic" easing="out" */
+  --kodi-cubic-inout: cubic-bezier(0.65, 0, 0.35, 1); /* tween="cubic" easing="inout" */
+  --kodi-sine-inout: cubic-bezier(0.37, 0, 0.63, 1); /* tween="sine" easing="inout" */
+  --kodi-linear: linear; /* Kodi's default tween */
+
+  /* Timings (PLAN §4.5). */
+  --t-focus: 240ms; /* focus a card: zoom 100→108 */
+  --t-scroll: 300ms; /* container scrolltime */
+  --t-window: 200ms; /* window open/close: fade plus zoom 98→100 */
+  --t-bias-flip: 400ms; /* the backdrop's slot crossfade; FLIP_MS in bias.js */
+  --t-fade: 200ms; /* focus texture fade, as Estuary's buttons */
+}
+
+/* Reduce motion: no zooms or slides, short fades stay (PLAN §4.5). */
+:root.reduce-motion { --t-scroll: 0ms; }
+:root.reduce-motion .card__zoom,
+:root.reduce-motion .swatch-pick__dot { transform: none !important; }
+:root.reduce-motion .dialog__panel { animation-name: fade-in; }
+:root.reduce-motion .dialog.is-closing .dialog__panel { animation-name: fade-out; }
+/* Lite mode: no glows and no colour crossfade. */
+:root.lite .bias-glow { display: none; }
+:root.lite .bias-slot { transition: none; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { cursor: none; }
+
+/* The 1920×1080 canvas; stage.js scales it to the window. */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--room);
+  color: var(--screen);
+  font-family: 'Atkinson Next', sans-serif;
+  font-size: 26px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Type scale (PLAN §4.2). Bricolage sits a few pixels low, most at 120. */
+.t-clock { font: 600 120px/1 'Bricolage', sans-serif; position: relative; top: -7px; }
+.t-hero { font: 800 88px/1.05 'Bricolage', sans-serif; }
+.t-heading { font: 800 56px/1.1 'Bricolage', sans-serif; }
+.t-row { font: 600 40px/1.2 'Bricolage', sans-serif; }
+.t-item { font: 400 32px/1.25 'Atkinson Next', sans-serif; }
+.t-body { font: 400 26px/1.4 'Atkinson Next', sans-serif; }
+.t-meta { font: 500 22px/1.3 'Atkinson Next', sans-serif; }
+.t-dim { color: var(--dim); }
+.nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Metadata tokens, spaced apart rather than joined with separators. */
+.meta { display: flex; gap: 28px; }
+
+/* ---- Bias backdrop: two slots, each base + two corner glows + fanart ---- */
+.backdrop { position: absolute; inset: 0; z-index: 0; }
+.bias-slot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 0;
+  /* Kodi: <animation effect="fade" time="400" condition="…Slot…">Conditional</animation> */
+  transition: opacity var(--t-bias-flip) var(--kodi-linear);
+  --bias-1: var(--accent);
+  --bias-2: var(--accent);
+}
+.bias-slot.is-active { opacity: 1; z-index: 1; }
+.bias-slot > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bias-base { background: var(--room); }
+/* Each glow is the white PNG tinted: Kodi's colordiffuse. */
+.bias-glow {
+  opacity: var(--glow-opacity);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+.bias-glow--tr {
+  background-color: var(--bias-1);
+  mask-image: url('@skin/media/next/bias_glow_tr.png');
+  -webkit-mask-image: url('@skin/media/next/bias_glow_tr.png');
+}
+.bias-glow--bl {
+  background-color: var(--bias-2);
+  mask-image: url('@skin/media/next/bias_glow_bl.png');
+  -webkit-mask-image: url('@skin/media/next/bias_glow_bl.png');
+}
+/* Without fanart the glows take the accent, which is far brighter than a bias
+   pair's pinned lightness, so they step back. */
+.bias-slot.is-fallback .bias-glow { opacity: calc(var(--glow-opacity) * var(--fallback-glow)); }
+.bias-fanart { object-fit: cover; opacity: var(--fanart-opacity); }
+.bias-fanart[hidden] { display: none; }
+
+/* ---- Cards: art drawn through the shape's PNG mask, ring tinted on focus ---- */
+.card { position: relative; flex: none; width: var(--w); }
+.card--poster { --w: 250px; --h: 375px; --mask: url('@skin/media/next/poster_mask.png'); --ring: url('@skin/media/next/poster_ring.png'); }
+.card--landscape { --w: 400px; --h: 225px; --mask: url('@skin/media/next/landscape_mask.png'); --ring: url('@skin/media/next/landscape_ring.png'); }
+.card--square { --w: 250px; --h: 250px; --mask: url('@skin/media/next/square_mask.png'); --ring: url('@skin/media/next/square_ring.png'); }
+
+/* Art and ring share one group with one zoom, so they can't drift apart.
+   Kodi: <animation effect="zoom" start="100" end="108" time="240" tween="cubic"
+   easing="out" center="auto">Focus</animation> on the group. */
+.card__zoom {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transition: transform var(--t-focus) var(--kodi-cubic-out);
+}
+.card.is-focused .card__zoom { transform: scale(1.08); }
+
+/* Drawn with aspectratio "stretch", as the masks need (decisions.md). */
+.card__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  background: var(--seat);
+  mask-image: var(--mask);
+  -webkit-mask-image: var(--mask);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+/* A card without art: a seat fill with the title on it. */
+.card__art--empty {
+  display: flex;
+  align-items: flex-end;
+  padding: 24px;
+  color: var(--dim);
+}
+
+/* The 4 px ring: its PNG tinted with the accent.
+   Kodi: <animation effect="fade" time="240" tween="cubic" easing="out">Focus</animation>,
+   with the zoom, so it isn't faint early in it. */
+.card__ring {
+  position: absolute;
+  inset: -4px;
+  background-color: var(--accent);
+  mask-image: var(--ring);
+  -webkit-mask-image: var(--ring);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  opacity: 0;
+  transition: opacity var(--t-focus) var(--kodi-cubic-out);
+}
+.card.is-focused .card__ring { opacity: 1; }
+
+/* Resume progress, inside the card and inset past its corners. In Kodi it is a
+   separate progress control over the image, so it can't lean on the mask. */
+.card__progress {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.card__progress > i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* Only the focused card is labelled. Its label sits clear of the zoomed card.
+   Kodi: <animation effect="fade" time="240">Focus</animation> on the label group. */
+.card__label {
+  position: absolute;
+  left: 0;
+  top: calc(var(--h) + 28px);
+  width: 640px;
+  opacity: 0;
+  transition: opacity var(--t-focus) var(--kodi-cubic-out);
+}
+.card.is-focused .card__label { opacity: 1; }
+.card__title { font: 500 26px/1.3 'Atkinson Next', sans-serif; }
+.card__sub { font: 500 22px/1.3 'Atkinson Next', sans-serif; color: var(--dim); }
+
+/* ---- Rows: a horizontal list clipped to its own rect ---- */
+.row { position: relative; }
+.row__title { margin-left: var(--safe-x); }
+.row__clip {
+  /* Room for the zoom and ring above and left, the label below. */
+  overflow: hidden;
+  margin-left: calc(var(--safe-x) - 24px);
+  padding: 24px 0 96px 24px;
+}
+.row__strip {
+  display: flex;
+  gap: var(--gap);
+  /* Kodi: <scrolltime tween="cubic" easing="out">300</scrolltime> */
+  transition: transform var(--t-scroll) var(--kodi-cubic-out);
+}
+
+/* ---- Pills and buttons: seat fill, accent fill when focused ---- */
+.pills { display: flex; gap: 16px; }
+.pill {
+  position: relative;
+  height: 72px;
+  padding: 0 40px;
+  border-radius: 36px;
+  background: var(--seat);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 500 26px/1 'Atkinson Next', sans-serif;
+  white-space: nowrap;
+}
+/* The focus texture over the nofocus one.
+   Kodi: <animation effect="fade" time="200">Focus</animation> on texturefocus. */
+.pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--t-fade) var(--kodi-linear);
+}
+.pill > * { position: relative; }
+.pill.is-focused::before { opacity: 1; }
+/* Label focusedcolor swaps at once, as in Kodi. */
+.pill.is-focused { color: var(--room); }
+/* A selected option carries a small accent dot. */
+.pill__dot { width: 12px; height: 12px; border-radius: 6px; background: var(--accent); display: none; }
+.pill.is-selected .pill__dot { display: block; }
+.pill.is-focused .pill__dot { background: var(--room); }
+
+/* ---- Lists: accent bar plus seat highlight, sliding between items ---- */
+.list { position: relative; }
+.list__item {
+  position: relative;
+  height: var(--list-row);
+  padding: 0 32px 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+.list__value { font: 400 26px/1 'Atkinson Next', sans-serif; color: var(--dim); }
+.list__item.is-focused .list__value { color: var(--screen); }
+/* Kodi: the list's focusedlayout moves with <scrolltime tween="cubic" easing="out">300</scrolltime>.
+   Hidden while the list is unfocused, as a list without unfocusedtexture. */
+.list__focus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--list-row);
+  border-radius: 12px;
+  background: var(--seat);
+  opacity: 0;
+  transition: transform var(--t-scroll) var(--kodi-cubic-out), opacity var(--t-fade) var(--kodi-linear);
+}
+.list.has-focus .list__focus { opacity: 1; }
+.list__focus::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* ---- Dialogs: panels of radius 28 over a dimmed window ---- */
+.dialog { position: absolute; inset: 0; display: grid; place-items: center; z-index: 10; }
+.dialog__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--room);
+  opacity: 0.7;
+  /* Kodi: <animation effect="fade" time="200">WindowOpen</animation> */
+  animation: scrim-in var(--t-window) var(--kodi-cubic-out) both;
+}
+.dialog__panel {
+  position: relative;
+  border-radius: 28px;
+  background: var(--seat);
+  /* Kodi: <animation type="WindowOpen"><effect type="fade" time="200"/>
+     <effect type="zoom" start="98" end="100" center="auto" time="200"/></animation> */
+  animation: window-in var(--t-window) var(--kodi-cubic-out) both;
+}
+.dialog.is-closing .dialog__scrim { animation-name: scrim-out; }
+/* Kodi: the WindowClose mirror of the above. */
+.dialog.is-closing .dialog__panel { animation-name: window-out; }
+
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 0.7; } }
+@keyframes scrim-out { from { opacity: 0.7; } to { opacity: 0; } }
+@keyframes window-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes window-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }

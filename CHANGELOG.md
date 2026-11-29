@@ -19,6 +19,13 @@ All notable changes to this project are documented here. The format follows
   gitignored `prototype/data/`: the rows the home screen needs, without file
   paths, and the artwork they use, cached by a hash of its URL so reruns only
   fetch what is new and drop what the snapshot no longer references.
+- The web prototype in `prototype/` starts with a test page, `tokens.html`,
+  that puts our colour tokens, accent presets, type scale and focus system on
+  the library snapshot, under the Kodi-honest rules: a scaled 1920×1080 stage,
+  keyboard only, Kodi-style navigation where each group remembers its place,
+  art drawn through the skin's own PNG masks, and the bias backdrop from a JS
+  port of the helper's colour code. `tools/brand/build_masks.sh` now also
+  makes mask and ring pairs for landscape and square cards.
 - `tools/dev/tail-log.sh` follows `kodi.log` filtered to errors, warnings and
   skin loading. It polls, because inotify never fires on the Windows mount.
 - `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS

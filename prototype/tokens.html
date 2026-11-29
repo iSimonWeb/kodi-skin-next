@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Next: tokens, type and focus</title>
+    <link rel="stylesheet" href="/src/kodi.css" />
+    <link rel="stylesheet" href="/src/tokens.css" />
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <div class="backdrop" id="backdrop"></div>
+
+      <div class="page" id="page">
+        <section class="top" id="top">
+          <header class="top__head">
+            <h1 class="t-heading">Tokens, type and focus</h1>
+            <p class="keys t-meta t-dim">
+              <span>Arrows move</span><span>Enter selects</span><span>Backspace goes back</span>
+              <span>I shows info</span><span>C opens the menu</span>
+            </p>
+          </header>
+
+          <div class="top__controls">
+            <div class="pills" id="modes"></div>
+            <div class="picks" id="accents"></div>
+          </div>
+
+          <div class="top__body">
+            <div class="specimen" id="specimen"></div>
+            <div class="swatches" id="swatches"></div>
+          </div>
+        </section>
+
+        <section class="row" id="row-posters">
+          <h2 class="t-row row__title">Recently added movies</h2>
+          <div class="row__clip"><div class="row__strip" id="posters"></div></div>
+        </section>
+
+        <section class="row" id="row-landscape">
+          <h2 class="t-row row__title">Continue watching</h2>
+          <div class="row__clip"><div class="row__strip" id="landscape"></div></div>
+        </section>
+
+        <section class="row" id="row-square">
+          <h2 class="t-row row__title">Recently added albums</h2>
+          <div class="row__clip"><div class="row__strip" id="square"></div></div>
+        </section>
+
+        <section class="controls" id="controls">
+          <h2 class="t-row">Buttons and settings</h2>
+          <div class="pills" id="buttons"></div>
+          <div class="controls__settings">
+            <div class="list" id="settings"><div class="list__focus"></div></div>
+            <p class="t-body t-dim controls__help" id="settings-help"></p>
+          </div>
+        </section>
+      </div>
+
+      <div id="dialogs"></div>
+    </div>
+    <script type="module" src="/src/tokens.js"></script>
+  </body>
+</html>

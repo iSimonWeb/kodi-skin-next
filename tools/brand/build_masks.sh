@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# Builds the white masks for rounded posters: a diffuse mask at the poster's
-# on-screen size, the focus ring that hugs it, and a mask for the bottom strip
-# of status icons. Edges are antialiased from a signed distance, so the poster's
-# edge and the ring's inner edge are exact complements and leave no seam.
+# Builds the white masks for rounded cards: for each card shape (poster,
+# landscape, square) a diffuse mask at the card's on-screen size and the focus
+# ring that hugs it, plus a mask for the bottom strip of status icons on
+# posters. Edges are antialiased from a signed distance, so a card's edge and
+# its ring's inner edge are exact complements and leave no seam.
 set -euo pipefail
 out="$(cd "$(dirname "$0")/../.." && pwd)/skin.next/media/next"
 pw=250      # poster width and height on screen, at 1080p
 ph=375
 radius=14   # poster corner radius
-ring=4      # ring thickness; its outer radius is radius + ring
+lw=400      # landscape width, height and corner radius
+lh=225
+lradius=18
+sw=250      # square side and corner radius
+sradius=14
+ring=4      # ring thickness; its outer radius is the card's radius + ring
 strip=50    # height of the status strip along the poster's bottom edge
 mkdir -p "$out"
 
@@ -29,13 +35,19 @@ white() {
   rm "$out/$1.alpha.png"
 }
 
-white poster_mask $pw $ph "$(sdf d $pw $ph 0 $radius) min(max(0.5-d,0),1)"
+# card NAME W H R: NAME_mask.png, a W x H rounded rect of radius R, and
+# NAME_ring.png, a ring of width `ring` around it (outer radius R + ring).
+card() {
+  white "$1_mask" "$2" "$3" "$(sdf d "$2" "$3" 0 "$4") min(max(0.5-d,0),1)"
+  local rw=$(($2 + 2 * ring)) rh=$(($3 + 2 * ring))
+  white "$1_ring" $rw $rh \
+    "$(sdf outer $rw $rh 0 $(($4 + ring))) $(sdf inner $rw $rh $ring "$4")
+     min(max(0.5-outer,0),1)*min(max(0.5+inner,0),1)"
+}
 
-rw=$((pw + 2 * ring))
-rh=$((ph + 2 * ring))
-white poster_ring $rw $rh \
-  "$(sdf outer $rw $rh 0 $((radius + ring))) $(sdf inner $rw $rh $ring $radius)
-   min(max(0.5-outer,0),1)*min(max(0.5+inner,0),1)"
+card poster $pw $ph $radius
+card landscape $lw $lh $lradius
+card square $sw $sw $sradius
 
 # The strip is the bottom of the poster mask, so its corners match.
 white poster_mask_strip $pw $strip \

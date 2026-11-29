@@ -10,6 +10,7 @@ and open questions.
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
 - `script.next.helper/`: our helper add-on (colour service, the mixed
   recently-added feed, and dev actions such as the skin reload)
+- `prototype/`: the Kodi-honest web prototype (Vite, vanilla JS and CSS)
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
@@ -40,6 +41,11 @@ here: Kodi 22's come out dim, and Kodi 21's can miss a window change.
 `python3 tools/dev/snapshot.py` saves the library as JSON, with its artwork,
 into the gitignored `prototype/data/`; reruns only fetch new artwork. Against
 Kodi 21 use `KODI_PORT=8081 python3 tools/dev/snapshot.py`.
+
+The web prototype reads that snapshot: `npm install` and `npm run dev` in
+`prototype/` (Node from nvm), then open http://127.0.0.1:5199/tokens.html.
+It serves the fonts and textures straight from `skin.next/`, and takes only
+the keyboard: arrows, Enter, Backspace for Back, `i` for Info, `c` for the menu.
 
 `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS into
 `Kodi21Test*` copies for the Kodi 21 test install (`--replace` rebuilds them).
