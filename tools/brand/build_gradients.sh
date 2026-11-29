@@ -5,8 +5,8 @@ set -euo pipefail
 out="$(cd "$(dirname "$0")/../.." && pwd)/skin.next/media/next"
 w=960
 h=540
-reach=1100   # falloff radius in pixels, measured from the corner
-power=1.6    # higher keeps the glow tighter to the corner
+reach=750    # falloff radius in pixels, measured from the corner
+power=1.3    # higher keeps the glow tighter to the corner
 mkdir -p "$out"
 
 # glow NAME CORNER_X CORNER_Y: alpha is 1 at the corner and falls to 0 at `reach`.
@@ -19,5 +19,5 @@ glow() {
   rm "$out/$1.mask.png"
 }
 
-glow bias_glow_tl 0 0
-glow bias_glow_br $((w - 1)) $((h - 1))
+glow bias_glow_tr $((w - 1)) 0
+glow bias_glow_bl 0 $((h - 1))

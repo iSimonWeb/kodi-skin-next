@@ -28,7 +28,7 @@
 			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
 			<animation effect="fade" time="400">VisibleChange</animation>
 			<imagepath background="true" colordiffuse="bg_overlay">$VAR[HomeFanartVar]</imagepath>
-			<visible>!Player.HasMedia</visible>
+			<visible>!Player.HasMedia + !ControlGroup(2000).HasFocus</visible>
 		</control>
 		<include>SpikeBackdrop</include>
 		<control type="group">

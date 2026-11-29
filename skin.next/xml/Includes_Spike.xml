@@ -7,6 +7,12 @@
 		<control type="group">
 			<visible>ControlGroup(2000).HasFocus</visible>
 			<animation effect="fade" time="300">VisibleChange</animation>
+			<!-- Opaque base: Estuary's background and fanart don't show through. -->
+			<control type="image">
+				<depth>DepthBackground</depth>
+				<include>FullScreenDimensions</include>
+				<texture colordiffuse="background">colors/white.png</texture>
+			</control>
 			<control type="group">
 				<depth>DepthBackground</depth>
 				<visible>String.IsEqual(Window(Home).Property(Next.Bias.Slot),A)</visible>
@@ -14,12 +20,12 @@
 				<control type="image">
 					<include>FullScreenDimensions</include>
 					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.A)]">next/bias_glow_tl.png</texture>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.A)]">next/bias_glow_tr.png</texture>
 				</control>
 				<control type="image">
 					<include>FullScreenDimensions</include>
 					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.A)]">next/bias_glow_br.png</texture>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.A)]">next/bias_glow_bl.png</texture>
 				</control>
 			</control>
 			<control type="group">
@@ -29,12 +35,12 @@
 				<control type="image">
 					<include>FullScreenDimensions</include>
 					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.B)]">next/bias_glow_tl.png</texture>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.B)]">next/bias_glow_tr.png</texture>
 				</control>
 				<control type="image">
 					<include>FullScreenDimensions</include>
 					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.B)]">next/bias_glow_br.png</texture>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.B)]">next/bias_glow_bl.png</texture>
 				</control>
 			</control>
 			<control type="image">
@@ -42,7 +48,7 @@
 				<include>FullScreenDimensions</include>
 				<aspectratio>scale</aspectratio>
 				<fadetime>400</fadetime>
-				<colordiffuse>73FFFFFF</colordiffuse>
+				<colordiffuse>4DFFFFFF</colordiffuse>
 				<texture background="true">$INFO[Container.ListItem.Art(fanart)]</texture>
 			</control>
 		</control>
