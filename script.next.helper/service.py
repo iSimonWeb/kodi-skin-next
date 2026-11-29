@@ -27,6 +27,7 @@ AWAY_S = 0.3          # Home is not the active window
 SETTLE_S = 0.15       # the fanart must hold this long before we extract
 RETRY_S = 0.3         # between looks at the texture cache
 RETRIES = 5
+FADE_S = 0.5          # must match the skin's 400 ms slot fade, plus margin; never publish sooner
 SAVE_EVERY_S = 300
 CACHE_MAX = 4000
 CACHE_DIR = "special://profile/addon_data/script.next.helper/"
@@ -35,14 +36,15 @@ THUMBS = "special://thumbnails/"
 
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
+PROP_BACKDROP = "Next.Backdrop"
 
 
 def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log(f"script.next.helper: {msg}", level)
 
 
-def cached_texture(url):
-    """Bytes of Kodi's cached copy of url, or None when it isn't cached."""
+def cached_path(url):
+    """Path of Kodi's cached copy of url, or None when it isn't cached."""
     raw = url.replace("image://", "")
     unquoted = urllib.parse.unquote(raw).rstrip("/")
     for source in (unquoted, url):
@@ -50,12 +52,20 @@ def cached_texture(url):
         stem = name.rsplit(".", 1)[0]
         for path in (f"{THUMBS}{name[0]}/{stem}.jpg", f"{THUMBS}{name[0]}/{stem}.png"):
             if xbmcvfs.exists(path):
-                f = xbmcvfs.File(path)
-                try:
-                    return bytes(f.readBytes())
-                finally:
-                    f.close()
+                return path
     return None
+
+
+def cached_texture(url):
+    """Bytes of Kodi's cached copy of url, or None when it isn't cached."""
+    path = cached_path(url)
+    if path is None:
+        return None
+    f = xbmcvfs.File(path)
+    try:
+        return bytes(f.readBytes())
+    finally:
+        f.close()
 
 
 class Store:
@@ -101,23 +111,37 @@ class Store:
             log(f"cache save failed: {e}", xbmc.LOGWARNING)
 
 
-def publish(pair, ms):
+def clear_backdrop():
+    """Fade both slots out; only while the spike is showing."""
+    if not xbmc.getCondVisibility("ControlGroup(2000).HasFocus"):
+        return
+    win = xbmcgui.Window(HOME_WINDOW_ID)
+    win.setProperty(PROP_BACKDROP, "")
+    win.setProperty(PROP_SLOT, "")
+
+
+def publish(pair, ms, url):
     win = xbmcgui.Window(HOME_WINDOW_ID)
     slot = "B" if win.getProperty(PROP_SLOT) == "A" else "A"
     win.setProperty(f"Next.Bias.{slot}", pair[0])
     win.setProperty(f"Next.Bias2.{slot}", pair[1])
+    win.setProperty(f"Next.Fanart.{slot}", url)
     win.setProperty(PROP_MS, ms)
+    win.setProperty(PROP_BACKDROP, "1")
     win.setProperty(PROP_SLOT, slot)
 
 
 def main():
     monitor = xbmc.Monitor()
     store = Store()
+    win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the fanart URL we are tracking
     seen_at = 0.0
     tries = 0
     next_try = 0.0
     done = True
+    published = None     # the URL currently shown in the active slot
+    last_pub = 0.0
     last_save = time.monotonic()
 
     while True:
@@ -130,31 +154,48 @@ def main():
             now = time.monotonic()
             url = xbmc.getInfoLabel(FANART)
             if url != seen:
-                seen, seen_at, tries, next_try, done = url, now, 0, 0.0, not url
+                seen, seen_at, tries, next_try, done = url, now, 0, 0.0, False
+            elif done and url and url == published and not win.getProperty(PROP_SLOT):
+                done = False     # a skin reload wiped our properties
             elif (not done and now - seen_at >= SETTLE_S and now >= next_try
+                  and now - last_pub >= FADE_S
                   and not xbmc.getCondVisibility("Container.Scrolling")):
                 try:
-                    pair = store.get(url)
-                    if pair:
-                        publish(pair, "cache")
+                    if not url:
+                        clear_backdrop()
+                        published = None
                         done = True
                     else:
-                        started = time.monotonic()
-                        data = cached_texture(url)
-                        if data is not None:
-                            pair = pair_from_bytes(data)
-                            ms = round((time.monotonic() - started) * 1000)
-                            store.put(url, pair)
-                            publish(pair, str(ms))
-                            log(f"{ms} ms {pair[0]} {pair[1]} {url[-60:]}")
+                        pair = store.get(url) if cached_path(url) else None
+                        if pair:
+                            publish(pair, "cache", url)
+                            published = url
                             done = True
                         else:
-                            tries += 1
-                            next_try = now + RETRY_S
-                            done = tries >= RETRIES
+                            started = time.monotonic()
+                            data = cached_texture(url)
+                            if data is not None:
+                                pair = pair_from_bytes(data)
+                                ms = round((time.monotonic() - started) * 1000)
+                                store.put(url, pair)
+                                publish(pair, str(ms), url)
+                                published = url
+                                log(f"{ms} ms {pair[0]} {pair[1]} {url[-60:]}")
+                                done = True
+                            else:
+                                tries += 1
+                                next_try = now + RETRY_S
+                                done = tries >= RETRIES
+                                if done:
+                                    clear_backdrop()
+                                    published = None
                 except Exception as e:
                     log(f"extract failed for {url[-60:]}: {e}", xbmc.LOGWARNING)
+                    clear_backdrop()
+                    published = None
                     done = True
+                if done:
+                    last_pub = time.monotonic()
 
         if time.monotonic() - last_save >= SAVE_EVERY_S:
             store.save()

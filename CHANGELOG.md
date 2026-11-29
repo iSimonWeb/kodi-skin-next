@@ -48,6 +48,15 @@ All notable changes to this project are documented here. The format follows
   3–5 ms per film here, and the hues varied sensibly across a row (blue, amber,
   orange, rose, green). The TMDb Helper skin settings from the first spike were
   reset. A `rescan` dev action makes Kodi re-read changed add-on manifests.
+- The backdrop's fanart now travels with its colours. The service writes the
+  fanart path into the same slot as the glow pair, so both fade in together.
+  Before, the skin showed the fanart as soon as focus moved, and the glows
+  followed a beat later. The service publishes only when Kodi's texture cache
+  still holds the image, and it never swaps slots while a fade is running.
+  On items without fanart (genres, categories) the spike steps aside, and
+  Estuary's default backdrop returns, the same one the main menu shows. We
+  tuned the look live: an opaque black base, glows from the top-right and
+  bottom-left corners (out from under the side menu), and fanart at 30%.
 
 ### Changed
 
