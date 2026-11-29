@@ -8,6 +8,7 @@ import xbmc
 # Phase 0 modes spike: the stress grid on Home draws its colours as $VARs,
 # as plain colour names, or not at all.
 STRESS_MODES = ("off", "var", "plain")
+MODES = ("dark", "light", "auto")
 
 
 def set_accent(value=""):
@@ -28,6 +29,19 @@ def set_stress(mode=""):
     xbmc.executebuiltin("ReloadSkin()")
 
 
+def set_mode(mode=""):
+    """Skin.String(Next.Mode); dark and light also set Next.Light, auto leaves
+    it to the service."""
+    if mode not in MODES:
+        xbmc.log(f"script.next.helper: bad mode {mode!r}", xbmc.LOGWARNING)
+        return
+    xbmc.executebuiltin(f"Skin.SetString(Next.Mode,{mode})")
+    if mode == "light":
+        xbmc.executebuiltin("Skin.SetBool(Next.Light)")
+    elif mode == "dark":
+        xbmc.executebuiltin("Skin.Reset(Next.Light)")
+
+
 ACTIONS = {
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
@@ -40,6 +54,7 @@ ACTIONS = {
 # Actions that take one argument: RunScript(script.next.helper,accent,30AEE0).
 ARG_ACTIONS = {
     "accent": set_accent,
+    "mode": set_mode,
     "spike_stress": set_stress,
 }
 

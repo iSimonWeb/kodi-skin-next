@@ -94,6 +94,16 @@ All notable changes to this project are documented here. The format follows
   reloads after library changes through a stamp the service bumps. It loads
   in about 0.8 s against 0.13–0.34 s for the native rows on our shared MySQL
   library; details in `docs/decisions.md`.
+- Phase 0 solar spike: auto light/dark. `solar.py` computes sunrise and sunset
+  offline after NOAA, within a minute of public references across DST
+  changes, polar day and night (`tools/dev/check_solar.py` runs it on the
+  host). With `Skin.String(Next.Mode)` at `auto` (the new `mode` action) the
+  service flips `Next.Light` at each event, about 1.3 s after it, with windows
+  and dialogs left open. The location is a latitude and longitude in the
+  helper's first settings, or the coordinates Open-Meteo, Multi Weather or
+  NOAA keep in their own settings: Kodi's weather API carries only names. A
+  mode gone stale while Kodi was off showed on Home for 1.08 s at start-up,
+  0.50 s once the first check ran ahead of the service's heavy imports.
 
 ### Changed
 

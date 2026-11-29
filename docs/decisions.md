@@ -382,3 +382,89 @@ plugin would only read it.
 | The mixed row, the grouped show focused | A movie from the feed, coloured, with its stream details |
 | --- | --- |
 | ![row](decisions/spike-mixed-row.jpg) | ![movie](decisions/spike-mixed-movie.jpg) |
+
+## Solar times: where the location comes from, and switching without a flash
+
+**Yes, with our own coordinates as the source.** The helper's service computes
+sunrise and sunset offline and flips `Next.Light` at each one, in place, with
+windows and dialogs left open. Kodi's weather API carries no coordinates, only
+location names, so the weather add-on can't be our source in general; we
+recommend a latitude and longitude in the helper's settings, with the weather
+add-on read as a convenience for the few add-ons whose settings we know. A
+mode that went stale while Kodi was off shows on Home for about half a second
+at start-up, and only on the first start after a missed sunrise or sunset.
+
+How it works (`resources/lib/solar.py`, `resources/lib/auto_mode.py`, the
+helper's new `resources/settings.xml`):
+
+- `solar.py` is NOAA's solar calculator in pure Python, no Kodi imports, all in
+  UTC epoch seconds. Comparing instants needs no time zone, so DST never
+  enters, and neither does the tz database some Kodi platforms lack. It
+  evaluates the sun at the event itself rather than at noon, which matters at
+  high latitudes (below). `next_change` looks for the next sunrise or sunset
+  from yesterday's solar day to two days past today's, and returns `None` in
+  a long polar day or night.
+- `tools/dev/check_solar.py` runs it on the host against public places:
+  Greenwich, New York, Sydney and Auckland on DST changes (Auckland next to
+  the date line), Quito, Tokyo, Reykjavik at midsummer (sunset after UTC midnight), and Tromsø in
+  midnight sun, polar night and mid-May.
+- Auto mode is `Skin.String(Next.Mode)` set to `auto` (the new `mode,<dark|light|auto>`
+  action sets it; dark and light also set the bool). The service checks at
+  start-up, a second after each sunrise and sunset, every ten minutes against
+  clock jumps, and after a settings change, and sets the bool only when it
+  differs.
+- Location: `location_source` picks our `latitude`/`longitude` or the weather
+  add-on. For the latter we read Kodi's `weather.addon` and
+  `weather.currentlocation`, then that add-on's own settings: Open-Meteo's
+  `loc<n>lat`/`loc<n>lon`, Multi Weather's `loc<n>_lat`/`loc<n>_lon`, NOAA's
+  `Location<n>LatLong`. Anything else, or an empty slot, falls back to ours.
+
+What we found:
+
+- No weather add-on is installed on our Kodi 22, so we read the five in the
+  Kodi repository instead. `Weather.Location` and `Window(Weather)` carry the
+  location's name; some add-ons also publish `Today.Sunrise` and
+  `Today.Sunset`, but as formatted text and only once a forecast has been
+  fetched over the network. Coordinates exist only in each add-on's private
+  settings, under ids of its own choosing. Reading them works through
+  `xbmcaddon.Addon(id)`, but any update can rename them, and the path is
+  untested against a live add-on.
+- Against the references, every sunrise and sunset came within a minute. The
+  web API we took most references from was six minutes off in Tromsø in May,
+  where timeanddate.com agreed with us: it takes the sun's declination at
+  noon.
+- A real sunset, with a placeholder location chosen to put one two minutes
+  ahead and the modes spike window open: the bool flipped 1.3 s after the
+  computed sunset (a second of margin plus the service's poll) and the window
+  recoloured in place. A flip with Kodi's shutdown menu open over that window
+  left the dialog open and recoloured the window behind it.
+- Start-up: skin bools persist, so on most starts the mode is already right
+  and nothing flips (we saw this). After a sunset missed while Kodi was off,
+  Home draws in the stale mode until the service runs. The service starts
+  70 ms after "initialize done", but its imports (PIL among them) took 0.85 s
+  before its first check, 1.08 s from Home loading to the flip. Running the
+  first check before those imports cut it to 0.50 s.
+- Near the polar circles (from about 66.5° of latitude) the days either side
+  of a polar day or night have events that one solar day's calculation can
+  miss or misplace, so the scheduled flip there can be off by up to about
+  45 minutes. The ten-minute recheck bounds it: `is_light` reads the sun's
+  elevation directly, so the mode is never wrong for longer than that.
+- Kodi stores skin bools lowercased (`next.light` in `settings.xml`).
+
+Recommendation: our own latitude and longitude as the source of truth, with a
+"take it from the weather add-on" button that copies the coordinates once
+from the add-ons we know, rather than following them live; two decimals are
+plenty and say less about where someone lives. Keep the first check ahead of
+the service's heavy imports. To hide the remaining half second, Home can fade
+in on first open at start-up. With no location, auto leaves the mode as it
+was.
+
+Still open: playback. We didn't play anything (the shared library records
+resume points), and no player window uses the mode `$VAR`s yet. We'd keep the
+player's windows (`VideoOSD`, `VideoFullScreen`, `DialogSeekBar`) on the dark
+tokens directly, so a sunset mid-film changes nothing on screen and Home is
+already right when playback stops. Kodi 21 is untested.
+
+| The modes spike window just before a computed sunset | 1.3 s after it, recoloured in place |
+| --- | --- |
+| ![before](decisions/spike-solar-before.jpg) | ![after](decisions/spike-solar-after.jpg) |

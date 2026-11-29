@@ -6,23 +6,35 @@ window properties. It reads only textures Kodi has already cached and never
 downloads, so an uncached image is retried briefly and then skipped.
 
 It also bumps Next.Recent.Stamp after library changes, so Home rows whose
-plugin path carries the stamp reload, and runs the script entry's actions
-sent with JSONRPC.NotifyAll (see run_actions).
+plugin path carries the stamp reload, switches light and dark at sunrise and
+sunset in auto mode (resources/lib/auto_mode.py), and runs the script entry's
+actions sent with JSONRPC.NotifyAll (see run_actions).
 """
-import importlib
-import json
-import os
-import threading
-import time
-import urllib.parse
-from collections import OrderedDict
-
 import xbmc
-import xbmcgui
-import xbmcvfs
 
-import default
-from resources.lib.colours import pair_from_bytes
+from resources.lib.auto_mode import AutoMode
+
+# The first mode check runs before the slower imports below (PIL among them),
+# so a mode that went stale while Kodi was off leaves Home sooner.
+AUTO = AutoMode()
+try:
+    AUTO.tick()
+except Exception as e:
+    xbmc.log(f"script.next.helper: auto mode failed: {e}", xbmc.LOGWARNING)
+
+import importlib  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+import urllib.parse  # noqa: E402
+from collections import OrderedDict  # noqa: E402
+
+import xbmcgui  # noqa: E402
+import xbmcvfs  # noqa: E402
+
+import default  # noqa: E402
+from resources.lib.colours import pair_from_bytes  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
@@ -201,11 +213,15 @@ def publish(pair, ms, url):
 
 
 class Monitor(xbmc.Monitor):
-    def __init__(self):
+    def __init__(self, auto):
         super().__init__()
+        self.auto = auto
         self.library_changed = 0.0   # monotonic time of the last library event
         self.lock = threading.Lock()  # onNotification runs on another thread
         self.actions = []
+
+    def onSettingsChanged(self):
+        self.auto.poke()
 
     def onNotification(self, sender, method, data):
         if method in LIBRARY_EVENTS:
@@ -244,7 +260,8 @@ def bump_recent(monitor):
 
 
 def main():
-    monitor = Monitor()
+    auto = AUTO
+    monitor = Monitor(auto)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the fanart URL we are tracking
@@ -257,6 +274,10 @@ def main():
     last_save = time.monotonic()
 
     while True:
+        try:
+            auto.tick()
+        except Exception as e:
+            log(f"auto mode failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
         elif not xbmc.getCondVisibility("Window.IsActive(home)"):
