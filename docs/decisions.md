@@ -98,10 +98,16 @@ How it works (`script.next.helper/service.py`, `resources/lib/colours.py`,
   with its colours.
 - On items without fanart (genres, categories) the service clears
   `Next.Backdrop`, and Estuary's default backdrop returns.
+- Showing or hiding the backdrop runs a single fade. Estuary's backdrop stays
+  up and still under ours, so ours fades straight into it; over a hidden
+  backdrop a publish refills the active slot rather than crossfading. On the
+  widgets Estuary's backdrop shows only fanart the service can't colour
+  (`Next.Fallback`); an item reached from a no-fanart item while its fanart
+  is still downloading still shows two steps, Estuary's fanart and then ours.
 
 What we measured:
 
-- Extraction takes 3–5 ms per new image, and a cached pair publishes at once.
+- Extraction takes 3–7 ms per new image, and a cached pair publishes at once.
   The service waits out a running fade (0.5 s minimum between swaps).
 - The hues follow the art: rust and purple for The Big Lebowski, indigo and
   gold for Alice in Wonderland, rust and blue for Civil War.

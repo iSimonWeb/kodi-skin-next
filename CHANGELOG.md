@@ -120,6 +120,27 @@ All notable changes to this project are documented here. The format follows
   few seconds after the service goes idle, not only on its five-minute timer.
   The file now carries a format version, and entries that aren't a pair of
   colours are dropped on load.
+- The Home backdrop fades once between items with and without fanart. It used
+  to dip through dark in both directions: hiding it faded the group, both
+  slots and Estuary's backdrop beneath on three timers at once, and Estuary's
+  backdrop also started its own fade the moment focus moved, before the
+  service had decided anything. We captured the transition one frame per
+  trial at fixed delays: before the fix the backdrop region fell about a
+  quarter below both end states mid-fade, after it moves straight from one
+  to the other. Now clearing only hides the group and leaves the slots as
+  they are, a publish over a hidden backdrop refills the active slot instead
+  of crossfading, and Estuary's backdrop stays up and still underneath. On
+  Home's widgets it shows only fanart the service hands back in
+  `Next.Fallback` (images it can't colour, set on the first cache miss so
+  Kodi fetches them for a retry). Leaving the widgets for the main menu now
+  clears the backdrop too, so coming back fades in once instead of showing
+  the last item's colours first.
+- Colour extraction is back to 3–7 ms per new image. The 90–113 ms we saw was
+  the first extraction after each service start: Pillow imports its format
+  plugins on the first `Image.open`, which cost 80–98 ms of CPU here, and we
+  restarted the service after every change. The service now pays that once
+  at startup. The pixel loop itself was never the cost: `tobytes()` and
+  `getdata()` both take about 0.1 ms on a 64 px thumbnail.
 
 ## [0.1.0] - 2026-11-29
 

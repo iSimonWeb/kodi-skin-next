@@ -27,6 +27,7 @@ from resources.lib.colours import pair_from_bytes
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
+MENU_ID = 9000        # Home's main menu
 FANART = "Container.ListItem.Art(fanart)"
 
 POLL_S = 0.1
@@ -35,7 +36,7 @@ AWAY_S = 0.3          # Home is not the active window
 SETTLE_S = 0.15       # the fanart must hold this long before we extract
 RETRY_S = 0.3         # between looks at the texture cache
 RETRIES = 5
-FADE_S = 0.5          # must match the skin's 400 ms slot fade, plus margin; never publish sooner
+FADE_S = 0.5          # outlasts the skin's 400 ms slot and 300 ms backdrop fades; never publish sooner
 SAVE_EVERY_S = 300
 IDLE_SAVE_MIN_S = 5   # least gap between idle saves
 CACHE_MAX = 4000
@@ -47,6 +48,7 @@ THUMBS = "special://thumbnails/"
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
+PROP_FALLBACK = "Next.Fallback"
 PROP_RECENT = "Next.Recent.Stamp"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
@@ -152,18 +154,44 @@ class Store:
             log(f"cache save failed: {e}", xbmc.LOGWARNING)
 
 
-def clear_backdrop():
-    """Fade both slots out; only while the spike is showing."""
-    if not xbmc.getCondVisibility("ControlGroup(2000).HasFocus"):
-        return
+def home_focused(win):
+    """True when Home's widgets or main menu have focus, not a dialog over them."""
+    if xbmc.getCondVisibility("ControlGroup(2000).HasFocus"):
+        return True
+    try:
+        return win.getFocusId() == MENU_ID
+    except Exception:   # nothing focused
+        return False
+
+
+def show_fallback(url):
+    """Estuary's backdrop under ours loads url, so Kodi caches it for a retry;
+    an empty url returns it to its default."""
     win = xbmcgui.Window(HOME_WINDOW_ID)
+    if home_focused(win):
+        win.setProperty(PROP_FALLBACK, url)
+
+
+def clear_backdrop(fallback=""):
+    """Fade our backdrop out over Estuary's, which shows fallback or its default.
+    The slots stay as they are, so only the backdrop's own fade runs."""
+    win = xbmcgui.Window(HOME_WINDOW_ID)
+    if not home_focused(win):
+        return
+    win.setProperty(PROP_FALLBACK, fallback)
     win.setProperty(PROP_BACKDROP, "")
-    win.setProperty(PROP_SLOT, "")
 
 
 def publish(pair, ms, url):
+    """A visible backdrop crossfades to the idle slot. A hidden one gets the
+    active slot refilled, so it fades in once, already showing the new art.
+    Next.Fallback stays until ours has faded in (see main)."""
     win = xbmcgui.Window(HOME_WINDOW_ID)
-    slot = "B" if win.getProperty(PROP_SLOT) == "A" else "A"
+    active = win.getProperty(PROP_SLOT) or "A"   # the skin shows A while it's empty
+    if win.getProperty(PROP_BACKDROP):
+        slot = "B" if active == "A" else "A"
+    else:
+        slot = active
     win.setProperty(f"Next.Bias.{slot}", pair[0])
     win.setProperty(f"Next.Bias2.{slot}", pair[1])
     win.setProperty(f"Next.Fanart.{slot}", url)
@@ -237,8 +265,14 @@ def main():
             wait = POLL_S
             now = time.monotonic()
             url = xbmc.getInfoLabel(FANART)
+            fallback = win.getProperty(PROP_FALLBACK)
             if url != seen:
                 seen, seen_at, tries, next_try, done = url, now, 0, 0.0, False
+                # With ours hidden, another item's fallback would stay on screen.
+                if fallback and fallback != url and not win.getProperty(PROP_BACKDROP):
+                    show_fallback("")
+            elif fallback and published == url and now - last_pub >= FADE_S:
+                show_fallback("")    # ours covers it now
             elif done and url and url == published and not win.getProperty(PROP_SLOT):
                 done = False     # a skin reload wiped our properties
             elif (not done and now - seen_at >= SETTLE_S and now >= next_try
@@ -271,11 +305,13 @@ def main():
                                 next_try = now + RETRY_S
                                 done = tries >= RETRIES
                                 if done:
-                                    clear_backdrop()
+                                    clear_backdrop(url)
                                     published = None
+                                elif tries == 1:
+                                    show_fallback(url)
                 except Exception as e:
                     log(f"extract failed for {url[-60:]}: {e}", xbmc.LOGWARNING)
-                    clear_backdrop()
+                    clear_backdrop(url)
                     published = None
                     done = True
                 if done:

@@ -6,6 +6,10 @@ import math
 
 from PIL import Image
 
+# Image.open imports Pillow's format plugins on its first call, which took
+# longer than the extraction itself. Pay that when the service starts instead.
+Image.preinit()
+
 SAMPLE_SIZE = 64          # longest side after thumbnailing
 HUE_BINS = 36
 MIN_SATURATION = 0.2      # below this a pixel is grey and says nothing about hue

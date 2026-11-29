@@ -28,7 +28,9 @@
 			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
 			<animation effect="fade" time="400">VisibleChange</animation>
 			<imagepath background="true" colordiffuse="bg_overlay">$VAR[HomeFanartVar]</imagepath>
-			<visible>!Player.HasMedia + ![ControlGroup(2000).HasFocus + !String.IsEmpty(Window(Home).Property(Next.Backdrop))]</visible>
+			<!-- Phase 0 backdrop spike: this stays up under the helper's opaque backdrop,
+			     so ours fades over a still image (see HomeFanartVar). -->
+			<visible>!Player.HasMedia</visible>
 		</control>
 		<include>SpikeBackdrop</include>
 		<control type="group">
