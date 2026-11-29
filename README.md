@@ -32,6 +32,9 @@ Works against the Microsoft Store build of Kodi from WSL.
 Then `tools/dev/reload.sh` after each edit (it syncs first; `--full` also
 removes deleted files) and `tools/dev/tail-log.sh` in a second terminal.
 `KODI_HOME` overrides the Kodi profile folder the scripts find.
+`tools/dev/grab.sh OUT [WIDTH]` captures the Windows screen (Kodi
+fullscreen on the primary display). Kodi's own screenshots are unreliable
+here: Kodi 22's come out dim, and Kodi 21's can miss a window change.
 
 `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS into
 `Kodi21Test*` copies for the Kodi 21 test install (`--replace` rebuilds them).

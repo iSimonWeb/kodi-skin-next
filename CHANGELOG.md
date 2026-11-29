@@ -115,6 +115,9 @@ All notable changes to this project are documented here. The format follows
   6.2.1, and the fonts and the `$VAR` modes behave as on 22. Kodi 21's own
   screenshots kept showing Home after a custom window opened, so we capture
   the screen from Windows instead. The README now gives Kodi 21's web port.
+- `tools/dev/grab.sh` captures the Windows screen through PowerShell, at the
+  display's native resolution or scaled down, as PNG or JPEG. Unlike Kodi's
+  own screenshots, it shows what is really on screen, and isn't dim.
 
 ### Changed
 
