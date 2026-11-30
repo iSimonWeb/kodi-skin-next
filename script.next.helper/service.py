@@ -7,7 +7,8 @@ downloads, so an uncached image is retried briefly and then skipped.
 
 It also bumps Next.Recent.Stamp after library changes, so Home rows whose
 plugin path carries the stamp reload, switches light and dark at sunrise and
-sunset in auto mode (resources/lib/auto_mode.py), and runs the script entry's
+sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
+sun panel current (resources/lib/sun_panel.py), and runs the script entry's
 actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
@@ -36,6 +37,7 @@ import xbmcvfs  # noqa: E402
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.colours import pair_from_bytes  # noqa: E402
+from resources.lib.sun_panel import SunPanel  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
@@ -214,15 +216,17 @@ def publish(pair, ms, url):
 
 
 class Monitor(xbmc.Monitor):
-    def __init__(self, auto):
+    def __init__(self, auto, sun):
         super().__init__()
         self.auto = auto
+        self.sun = sun
         self.library_changed = 0.0   # monotonic time of the last library event
         self.lock = threading.Lock()  # onNotification runs on another thread
         self.actions = []
 
     def onSettingsChanged(self):
         self.auto.poke()
+        self.sun.poke()
 
     def onNotification(self, sender, method, data):
         if method in LIBRARY_EVENTS:
@@ -267,7 +271,8 @@ def main():
         default.refresh_accent()   # variants written by an older version, or none yet
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
-    monitor = Monitor(auto)
+    sun = SunPanel()
+    monitor = Monitor(auto, sun)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the fanart URL we are tracking
@@ -284,6 +289,11 @@ def main():
             auto.tick()
         except Exception as e:
             log(f"auto mode failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:   # the sentences are our skin's strings
+                sun.tick(auto.mode)
+        except Exception as e:
+            log(f"sun panel failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
         elif not xbmc.getCondVisibility("Window.IsActive(home)"):

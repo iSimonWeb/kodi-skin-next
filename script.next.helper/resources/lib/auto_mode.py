@@ -81,20 +81,29 @@ def manual_location(addon):
     return lat, lon
 
 
-def location():
-    """The configured location, falling back to ours when the weather add-on
-    has none we can read."""
+def located():
+    """(lat, lon, from_weather) for the configured location, falling back to
+    ours when the weather add-on has none we can read; None without one."""
     addon = xbmcaddon.Addon()
     found = None
     if addon.getSetting("location_source") == SOURCE_WEATHER:
         found = weather_location()
         if found is None:
             log("no coordinates from the weather add-on, using ours")
+    from_weather = found is not None
     found = found or manual_location(addon)
-    if found and not solar.valid_location(*found):
+    if not found:
+        return None
+    if not solar.valid_location(*found):
         log("location out of range", xbmc.LOGWARNING)
         return None
-    return found
+    return (*found, from_weather)
+
+
+def location():
+    """(lat, lon) for the configured location, or None."""
+    found = located()
+    return found and found[:2]
 
 
 class AutoMode:

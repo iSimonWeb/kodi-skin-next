@@ -8,11 +8,17 @@ from resources.lib import accent
 
 MODES = ("dark", "light", "auto")
 
-# Skin strings: the pick (a preset id or "custom"), the custom hex, and the
-# pick's variant for each mode as RRGGBB, which $VAR[NextAccent] reads.
+# Skin strings: the pick (a preset id or "custom"), the custom hex, the
+# pick's variant for each mode as RRGGBB, which $VAR[NextAccent] reads, and the
+# custom hex's variants, which colour the settings page's custom swatch.
 PICK = "Next.Accent"
 CUSTOM_HEX = "Next.AccentCustom"
 VARIANTS = {"dark": "Next.AccentDark", "light": "Next.AccentLight"}
+CUSTOM_VARIANTS = {"dark": "Next.AccentCustomDark", "light": "Next.AccentCustomLight"}
+
+# Our strings.po: the hex keyboard's heading, and its heading after a bad entry.
+HEX_HEADING = 32010
+HEX_INVALID = 32011
 
 
 def _set_string(name, value, changed_only=False):
@@ -24,9 +30,9 @@ def _set_string(name, value, changed_only=False):
 
 
 def refresh_accent(pick=None, custom=None):
-    """Write each mode's variant of the pick, so the skin never computes
-    contrast. With no arguments (service start-up) it reads the stored pick and
-    sets only the strings that differ."""
+    """Write each mode's variant of the pick and of the custom hex, so the skin
+    never computes contrast. With no arguments (service start-up) it reads the
+    stored pick and sets only the strings that differ."""
     stored = pick is None
     if stored:
         pick = xbmc.getInfoLabel(f"Skin.String({PICK})") or accent.DEFAULT
@@ -34,6 +40,11 @@ def refresh_accent(pick=None, custom=None):
     base = accent.resolve(pick, custom or "")
     for mode, name in VARIANTS.items():
         _set_string(name, accent.variant(base, mode), changed_only=stored)
+    if custom is None:   # a preset picked: the custom hex is unchanged
+        return
+    custom_base = accent.resolve(accent.CUSTOM, custom)
+    for mode, name in CUSTOM_VARIANTS.items():
+        _set_string(name, accent.variant(custom_base, mode), changed_only=stored)
 
 
 def set_accent(value=""):
@@ -55,6 +66,26 @@ def set_accent(value=""):
     refresh_accent(accent.CUSTOM, custom)
 
 
+def input_accent():
+    """Ask for a custom hex on Kodi's keyboard, prefilled with the stored one.
+    A bad entry reopens it with the reason as the heading; cancel, an empty
+    entry (which Kodi reports the same way) or a bare '#' changes nothing."""
+    import xbmcaddon
+    import xbmcgui
+    addon = xbmcaddon.Addon()
+    stored = accent.parse_hex(xbmc.getInfoLabel(f"Skin.String({CUSTOM_HEX})"))
+    text = f"#{stored}" if stored else "#"
+    heading = addon.getLocalizedString(HEX_HEADING)
+    while True:
+        text = xbmcgui.Dialog().input(heading, text, xbmcgui.INPUT_ALPHANUM)
+        if text.strip() in ("", "#"):
+            return
+        if accent.parse_hex(text):
+            set_accent(text)
+            return
+        heading = addon.getLocalizedString(HEX_INVALID)
+
+
 def set_mode(mode=""):
     """Skin.String(Next.Mode); dark and light also set Next.Light, auto leaves
     it to the service."""
@@ -69,6 +100,7 @@ def set_mode(mode=""):
 
 
 ACTIONS = {
+    "accent_input": input_accent,
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "refresh_accent": lambda: refresh_accent(),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),

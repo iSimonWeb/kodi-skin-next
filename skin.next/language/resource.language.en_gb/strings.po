@@ -917,3 +917,161 @@ msgstr ""
 msgctxt "#31611"
 msgid "System"
 msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the settings list's rows, then their values
+msgctxt "#31801"
+msgid "Mode"
+msgstr ""
+
+msgctxt "#31802"
+msgid "Accent"
+msgstr ""
+
+msgctxt "#31803"
+msgid "Reduce motion"
+msgstr ""
+
+msgctxt "#31804"
+msgid "Lite mode"
+msgstr ""
+
+msgctxt "#31805"
+msgid "Clock"
+msgstr ""
+
+msgctxt "#31806"
+msgid "Dark"
+msgstr ""
+
+msgctxt "#31807"
+msgid "Light"
+msgstr ""
+
+msgctxt "#31808"
+msgid "Auto"
+msgstr ""
+
+msgctxt "#31809"
+msgid "24-hour"
+msgstr ""
+
+msgctxt "#31810"
+msgid "12-hour"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: each row's help
+msgctxt "#31811"
+msgid "Dark suits a dim room and Light suits daytime viewing. Auto turns light at sunrise and dark at sunset. The player stays dark."
+msgstr ""
+
+msgctxt "#31812"
+msgid "Colours focus, progress and toggles. Press Right to choose one, or the last swatch to enter your own as a hex code."
+msgstr ""
+
+msgctxt "#31813"
+msgid "Removes zooms and slides, and keeps short fades."
+msgstr ""
+
+msgctxt "#31814"
+msgid "For low-power boxes: no glow behind the artwork and no colour crossfade."
+msgstr ""
+
+msgctxt "#31815"
+msgid "How the clock shows the time."
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the custom accent swatch, and the notes under the swatches
+msgctxt "#31816"
+msgid "Custom"
+msgstr ""
+
+msgctxt "#31817"
+msgid "Select the last swatch to type a colour. Each mode gets a version of it that keeps text readable."
+msgstr ""
+
+msgctxt "#31818"
+msgid "Each mode gets a version that keeps text on it readable."
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the preview's pill and card
+msgctxt "#31820"
+msgid "Details"
+msgstr ""
+
+msgctxt "#31821"
+msgid "Resume from"
+msgstr ""
+
+msgctxt "#31822"
+msgid "Continue watching"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the sun panel. The helper fills in %s
+msgctxt "#31830"
+msgid "Sunrise"
+msgstr ""
+
+msgctxt "#31831"
+msgid "Sunset"
+msgstr ""
+
+msgctxt "#31832"
+msgid "Light now"
+msgstr ""
+
+msgctxt "#31833"
+msgid "Dark now"
+msgstr ""
+
+msgctxt "#31834"
+msgid "Light all day"
+msgstr ""
+
+msgctxt "#31835"
+msgid "Dark all day"
+msgstr ""
+
+msgctxt "#31836"
+msgid "Auto turns dark at sunset, at %s."
+msgstr ""
+
+msgctxt "#31837"
+msgid "Auto turns light at sunrise, at %s."
+msgstr ""
+
+msgctxt "#31838"
+msgid "Auto stays light until the sun next rises or sets."
+msgstr ""
+
+msgctxt "#31839"
+msgid "Auto stays dark until the sun next rises or sets."
+msgstr ""
+
+msgctxt "#31840"
+msgid "Choose Auto to follow the sun: it would be light now."
+msgstr ""
+
+msgctxt "#31841"
+msgid "Choose Auto to follow the sun: it would be dark now."
+msgstr ""
+
+msgctxt "#31842"
+msgid "Times for %s."
+msgstr ""
+
+msgctxt "#31843"
+msgid "your coordinates"
+msgstr ""
+
+msgctxt "#31844"
+msgid "Auto needs a location. Set one in Next Helper's settings, or a weather location it can read."
+msgstr ""
+
+msgctxt "#31845"
+msgid "the weather location"
+msgstr ""

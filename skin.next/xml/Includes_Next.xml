@@ -206,4 +206,249 @@
 		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),80]</value>
 		<value>8030AEE0</value>
 	</variable>
+
+	<!-- The accent at the strength of a backdrop glow with no fanart behind it,
+	     which steps back further in light mode. -->
+	<variable name="NextAccentGlow">
+		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),30]</value>
+		<value condition="Skin.HasSetting(Next.Light)">30177498</value>
+		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),59]</value>
+		<value>5930AEE0</value>
+	</variable>
+	<!-- The clock in the format Skin.HasSetting(Next.Clock12) picks, which the
+	     helper publishes: System.Time follows only the region's format. -->
+	<variable name="NextClock">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.Clock))">$INFO[Window(Home).Property(Next.Clock)]</value>
+		<value>$INFO[System.Time]</value>
+	</variable>
+
+	<!-- The skin settings page (SkinSettings.xml). Its swatches and the
+	     variables that follow the focused swatch are generated, in
+	     Includes_NextSwatches.xml. -->
+	<variable name="NextSettingsHelp">
+		<value condition="Control.HasFocus(100)">$LOCALIZE[31811]</value>
+		<value condition="Control.HasFocus(102)">$LOCALIZE[31813]</value>
+		<value condition="Control.HasFocus(103)">$LOCALIZE[31814]</value>
+		<value condition="Control.HasFocus(104)">$LOCALIZE[31815]</value>
+		<value>$LOCALIZE[31812]</value>
+	</variable>
+	<variable name="NextModeLabel">
+		<value condition="String.IsEqual(Skin.String(Next.Mode),auto)">$LOCALIZE[31808]</value>
+		<value condition="String.IsEqual(Skin.String(Next.Mode),light)">$LOCALIZE[31807]</value>
+		<value>$LOCALIZE[31806]</value>
+	</variable>
+	<!-- The sun panel's heading; the helper's service publishes the rest as
+	     Window(Home).Property(Next.Sun.*). -->
+	<variable name="NextSunTitle">
+		<value condition="String.IsEqual(Skin.String(Next.Mode),auto) + String.IsEqual(Window(Home).Property(Next.Sun.Now),light)">$LOCALIZE[31832]</value>
+		<value condition="String.IsEqual(Skin.String(Next.Mode),auto)">$LOCALIZE[31833]</value>
+		<value condition="String.IsEqual(Skin.String(Next.Mode),light)">$LOCALIZE[31834]</value>
+		<value>$LOCALIZE[31835]</value>
+	</variable>
+	<!-- The preview card: the first film in progress, else the newest film. -->
+	<variable name="NextPreviewArt">
+		<value condition="!String.IsEmpty(Container(300).ListItem.Art(landscape))">$INFO[Container(300).ListItem.Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(300).ListItem.Art(fanart))">$INFO[Container(300).ListItem.Art(fanart)]</value>
+		<value condition="Integer.IsGreater(Container(300).NumItems,0)">$INFO[Container(300).ListItem.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(Container(301).ListItem.Art(landscape))">$INFO[Container(301).ListItem.Art(landscape)]</value>
+		<value condition="!String.IsEmpty(Container(301).ListItem.Art(fanart))">$INFO[Container(301).ListItem.Art(fanart)]</value>
+		<value>$INFO[Container(301).ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="NextPreviewTitle">
+		<value condition="Integer.IsGreater(Container(300).NumItems,0)">$INFO[Container(300).ListItem.Label]</value>
+		<value condition="Integer.IsGreater(Container(301).NumItems,0)">$INFO[Container(301).ListItem.Label]</value>
+		<value>$LOCALIZE[31822]</value>
+	</variable>
+	<variable name="NextPreviewSub">
+		<value condition="Integer.IsGreater(Container(300).NumItems,0)">$INFO[Container(300).ListItem.Year]</value>
+		<value>$INFO[Container(301).ListItem.Year]</value>
+	</variable>
+	<variable name="NextPreviewPlay">
+		<value condition="Integer.IsGreater(Container(300).NumItems,0) + !String.IsEmpty(Container(300).ListItem.Property(ResumeTimeLabel))">$LOCALIZE[31821] $INFO[Container(300).ListItem.Property(ResumeTimeLabel)]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<variable name="NextClockFormatLabel">
+		<value condition="Skin.HasSetting(Next.Clock12)">$LOCALIZE[31810]</value>
+		<value>$LOCALIZE[31809]</value>
+	</variable>
+	<!-- A row of the settings list: a bare button, as the highlight under the
+	     list slides on its own. -->
+	<include name="NextSettingsRow">
+		<definition>
+			<width>720</width>
+			<height>80</height>
+			<texturefocus />
+			<texturenofocus />
+			<textoffsetx>40</textoffsetx>
+			<aligny>center</aligny>
+			<font>next_body32</font>
+			<textcolor>$VAR[NextScreen]</textcolor>
+			<focusedcolor>$VAR[NextScreen]</focusedcolor>
+			<label>$PARAM[label]</label>
+		</definition>
+	</include>
+	<!-- A row's value: dim, and screen while its row has focus. -->
+	<include name="NextSettingsValue">
+		<definition>
+			<control type="label">
+				<top>$PARAM[top]</top>
+				<width>688</width>
+				<height>80</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>!Control.HasFocus($PARAM[row])</visible>
+			</control>
+			<control type="label">
+				<top>$PARAM[top]</top>
+				<width>688</width>
+				<height>80</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>Control.HasFocus($PARAM[row])</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- A toggle: an accent track with a room knob when on, line and dim when off. -->
+	<include name="NextSettingsToggle">
+		<definition>
+			<control type="group">
+				<left>624</left>
+				<top>$PARAM[top]</top>
+				<control type="image">
+					<top>22</top>
+					<width>64</width>
+					<height>36</height>
+					<texture border="18">next/disc36.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<visible>Skin.HasSetting($PARAM[setting])</visible>
+				</control>
+				<control type="image">
+					<left>32</left>
+					<top>26</top>
+					<width>28</width>
+					<height>28</height>
+					<texture>next/disc28.png</texture>
+					<colordiffuse>$VAR[NextRoom]</colordiffuse>
+					<visible>Skin.HasSetting($PARAM[setting])</visible>
+				</control>
+				<control type="image">
+					<top>22</top>
+					<width>64</width>
+					<height>36</height>
+					<texture border="18">next/disc36.png</texture>
+					<colordiffuse>$VAR[NextLine]</colordiffuse>
+					<visible>!Skin.HasSetting($PARAM[setting])</visible>
+				</control>
+				<control type="image">
+					<left>4</left>
+					<top>26</top>
+					<width>28</width>
+					<height>28</height>
+					<texture>next/disc28.png</texture>
+					<colordiffuse>$VAR[NextDim]</colordiffuse>
+					<visible>!Skin.HasSetting($PARAM[setting])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A pill on the preview, in a button that never takes focus. -->
+	<include name="NextPreviewPill">
+		<definition>
+			<width>auto</width>
+			<height>72</height>
+			<enable>false</enable>
+			<textoffsetx>40</textoffsetx>
+			<aligny>center</aligny>
+			<font>next_body_medium26</font>
+			<texturefocus border="36" colordiffuse="$PARAM[fill]">next/disc72.png</texturefocus>
+			<texturenofocus border="36" colordiffuse="$PARAM[fill]">next/disc72.png</texturenofocus>
+			<textcolor>$PARAM[text]</textcolor>
+			<disabledcolor>$PARAM[text]</disabledcolor>
+			<label>$PARAM[label]</label>
+		</definition>
+	</include>
+	<!-- One mode's variant of the accent on that mode's room, labelled in the
+	     room colour as the text on a focused button. -->
+	<include name="NextVariantChip">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>312</top>
+				<control type="image">
+					<width>232</width>
+					<height>64</height>
+					<texture border="32">next/disc64.png</texture>
+					<colordiffuse>$VAR[NextLine]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>2</left>
+					<top>2</top>
+					<width>228</width>
+					<height>60</height>
+					<texture border="30">next/disc60.png</texture>
+					<colordiffuse>$PARAM[room]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>10</left>
+					<top>10</top>
+					<width>92</width>
+					<height>44</height>
+					<texture border="22">next/disc44.png</texture>
+					<colordiffuse>$VAR[NextVariant$PARAM[mode]]</colordiffuse>
+				</control>
+				<control type="label">
+					<left>10</left>
+					<top>10</top>
+					<width>92</width>
+					<height>44</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body_medium22</font>
+					<textcolor>$PARAM[room]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+				<control type="label">
+					<left>118</left>
+					<width>110</width>
+					<height>64</height>
+					<aligny>center</aligny>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextVariant$PARAM[mode]]</textcolor>
+					<label>$VAR[NextVariant$PARAM[mode]Hex]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- One end of the sun bar: Sunrise or Sunset over its time. -->
+	<include name="NextSunEnd">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>8</top>
+				<control type="label">
+					<width>150</width>
+					<height>29</height>
+					<align>$PARAM[align]</align>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$INFO[Window(Home).Property(Next.Sun.$PARAM[which]Label)]</label>
+				</control>
+				<control type="label">
+					<top>33</top>
+					<width>150</width>
+					<height>38</height>
+					<align>$PARAM[align]</align>
+					<font>next_body_medium32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[Window(Home).Property(Next.Sun.$PARAM[which])]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
 </includes>

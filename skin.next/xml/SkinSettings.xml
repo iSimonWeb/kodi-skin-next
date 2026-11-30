@@ -1,422 +1,432 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Our skin settings, as prototype/settings.html lays them out: the settings
+     list on the left with the focused row's help, and on the right a preview in
+     the accent over the Accent row's swatches or the Mode row's sun panel.
+     Values are Skin.String and Skin.HasSetting; the helper stores the mode and
+     the accent, so it can work out Auto and each mode's accent variant. -->
 <window>
-	<defaultcontrol>9000</defaultcontrol>
+	<defaultcontrol always="true">100</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
-	<onload condition="String.IsEmpty(Skin.String(background_overlay))">Skin.SetString(background_overlay,1)</onload>
 	<controls>
-		<include>DefaultBackground</include>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
+		<!-- The backdrop: room, and the bias glows in the accent, stepped back. -->
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextRoom]</colordiffuse>
+		</control>
+		<control type="image">
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
-			<fadetime>600</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$INFO[Skin.String(HomeFanart.path)]settings$INFO[Skin.String(HomeFanart.ext)]</imagepath>
-			<visible>!Player.HasMedia + !String.IsEmpty(Skin.String(HomeFanart.path))</visible>
+			<texture>next/bias_glow_tr.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
 		</control>
-		<control type="group" id="10000">
-			<left>470</left>
-			<include>OpenClose_Right</include>
-			<control type="grouplist" id="700">
-				<top>133</top>
-				<left>0</left>
-				<right>0</right>
-				<bottom>140</bottom>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>700</onup>
-				<ondown>700</ondown>
-				<visible>Container(9000).HasFocus(1)</visible>
-				<control type="radiobutton" id="701">
-					<label>$LOCALIZE[31095]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(no_slide_animations)</selected>
-					<onclick>Skin.ToggleSetting(no_slide_animations)</onclick>
-				</control>
-				<control type="radiobutton" id="702">
-					<label>$LOCALIZE[20189]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.ToggleSetting(autoscroll)</onclick>
-					<selected>Skin.HasSetting(autoscroll)</selected>
-				</control>
-				<control type="radiobutton" id="703">
-					<label>$LOCALIZE[31158]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.ToggleSetting(touchmode)</onclick>
-					<selected>Skin.HasSetting(touchmode)</selected>
-				</control>
-				<control type="radiobutton" id="704">
-					<label>$LOCALIZE[31093]</label>
-					<include>DefaultSettingButton</include>
-					<onclick condition="!String.IsEmpty(Weather.Plugin)">Skin.ToggleSetting(show_weatherinfo)</onclick>
-					<onclick condition="String.IsEmpty(Weather.Plugin)">ActivateWindow(servicesettings,weather)</onclick>
-					<selected>Skin.HasSetting(show_weatherinfo) + !String.IsEmpty(Weather.Plugin)</selected>
-				</control>
-				<control type="radiobutton" id="705">
-					<label>$LOCALIZE[31160]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.ToggleSetting(hide_mediaflags)</onclick>
-					<selected>!Skin.HasSetting(hide_mediaflags)</selected>
-				</control>
-				<control type="button" id="706">
-					<label>$LOCALIZE[31024]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.SelectBool(31024, 38018|circle_userrating, 563|circle_rating, 16018|circle_none)</onclick>
-					<label2>$VAR[RatingSettingLabel2Var]</label2>
-				</control>
-				<control type="button" id="707">
-					<label>$LOCALIZE[31164]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.SelectBool(31164, 31165|show_profilename, 31166|show_profileavatar, 16018|show_none)</onclick>
-					<label2>$VAR[ProfileIdentificationLabel2Var]</label2>
-				</control>
-			</control>
-			<control type="grouplist" id="600">
-				<top>133</top>
-				<left>0</left>
-				<right>0</right>
-				<bottom>140</bottom>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>600</onup>
-				<ondown>600</ondown>
-				<visible>Container(9000).HasFocus(3)</visible>
-				<control type="radiobutton" id="605">
-					<label>$LOCALIZE[31002]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.ToggleSetting(no_fanart)</onclick>
-					<selected>!Skin.HasSetting(no_fanart)</selected>
-				</control>
-				<control type="button" id="607">
-					<label>$LOCALIZE[31156]</label>
-					<label2>$VAR[BackgroundOverlayTypeVar]</label2>
-					<include>DefaultSettingButton</include>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),7)">Skin.SetString(background_overlay,0)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),6)">Skin.SetString(background_overlay,7)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),5)">Skin.SetString(background_overlay,6)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),4)">Skin.SetString(background_overlay,5)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),3)">Skin.SetString(background_overlay,4)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),2)">Skin.SetString(background_overlay,3)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),1)">Skin.SetString(background_overlay,2)</onclick>
-					<onclick condition="String.IsEqual(Skin.String(background_overlay),0)">Skin.SetString(background_overlay,1)</onclick>
-				</control>
-				<control type="button" id="608">
-					<label>$LOCALIZE[31131]</label>
-					<label2>$INFO[Skin.String(HomeFanart.name)]</label2>
-					<include>DefaultSettingButton</include>
-					<onclick condition="System.AddonIsEnabled(script.image.resource.select)">RunScript(script.image.resource.select,property=HomeFanart&amp;type=resource.images.skinbackgrounds)</onclick>
-					<onclick condition="System.HasAddon(script.image.resource.select) + !System.AddonIsEnabled(script.image.resource.select)">EnableAddon(script.image.resource.select)</onclick>
-					<onclick condition="!System.HasAddon(script.image.resource.select)">InstallAddon(script.image.resource.select)</onclick>
-					<enable>!Skin.HasSetting(no_fanart)</enable>
-				</control>
-				<control type="button" id="609">
-					<label>$LOCALIZE[31062]</label>
-					<label2>$INFO[Skin.String(WeatherFanart.name)]</label2>
-					<include>DefaultSettingButton</include>
-					<onclick condition="System.AddonIsEnabled(script.image.resource.select)">RunScript(script.image.resource.select,property=WeatherFanart&amp;type=resource.images.weatherfanart)</onclick>
-					<onclick condition="System.HasAddon(script.image.resource.select) + !System.AddonIsEnabled(script.image.resource.select)">EnableAddon(script.image.resource.select)</onclick>
-					<onclick condition="!System.HasAddon(script.image.resource.select)">InstallAddon(script.image.resource.select)</onclick>
-					<enable>!Skin.HasSetting(no_fanart)</enable>
-				</control>
-				<control type="button" id="6066">
-					<label>$LOCALIZE[31149]</label>
-					<label2>$INFO[Skin.String(MovieGenreFanart.Name)]</label2>
-					<include>DefaultSettingButton</include>
-					<onclick condition="System.AddonIsEnabled(script.image.resource.select)">RunScript(script.image.resource.select,property=MovieGenreFanart&amp;type=resource.images.moviegenrefanart)</onclick>
-					<onclick condition="System.HasAddon(script.image.resource.select) + !System.AddonIsEnabled(script.image.resource.select)">EnableAddon(script.image.resource.select)</onclick>
-					<onclick condition="!System.HasAddon(script.image.resource.select)">InstallAddon(script.image.resource.select)</onclick>
-				</control>
-				<control type="radiobutton" id="6067">
-					<label>$LOCALIZE[31168]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.ToggleSetting(show_musicvideoposter)</onclick>
-					<selected>Skin.HasSetting(show_musicvideoposter)</selected>
-				</control>
-			</control>
-			<control type="grouplist" id="610">
-				<top>133</top>
-				<left>0</left>
-				<right>0</right>
-				<bottom>140</bottom>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>610</onup>
-				<pagecontrol>60</pagecontrol>
-				<ondown>610</ondown>
-				<visible>Container(9000).HasFocus(2)</visible>
-				<control type="radiobutton" id="621">
-					<label>$LOCALIZE[31008]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(home_no_categories_widget)</selected>
-					<onclick>Skin.ToggleSetting(home_no_categories_widget)</onclick>
-				</control>
-				<control type="radiobutton" id="611">
-					<label>$LOCALIZE[342]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoMovieButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoMovieButton)</onclick>
-				</control>
-				<control type="button" id="6110">
-					<label>- $LOCALIZE[31157]</label>
-					<include>DefaultSettingButton</include>
-					<onclick condition="System.AddonIsEnabled(plugin.library.node.editor)">ActivateWindow(programs,plugin://plugin.library.node.editor/?ltype=video,return)</onclick>
-					<onclick condition="System.HasAddon(plugin.library.node.editor) + !System.AddonIsEnabled(plugin.library.node.editor)">EnableAddon(plugin.library.node.editor)</onclick>
-					<onclick condition="!System.HasAddon(plugin.library.node.editor)">InstallAddon(plugin.library.node.editor)</onclick>
-					<enable>!Skin.HasSetting(HomeMenuNoMovieButton)</enable>
-				</control>
-				<control type="button" id="627">
-					<label>- $LOCALIZE[31176]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.SelectBool(31176, 37015|movieset_onclick_browse, 13362|movieset_onclick_continuewatching, 12021|movieset_onclick_playfrombeginning, 10008|movieset_onclick_playnext, 13347|movieset_onclick_queue)</onclick>
-					<label2>$VAR[MovieSetOnClickActionLabel2Var]</label2>
-					<enable>!Skin.HasSetting(HomeMenuNoMovieButton)</enable>
-				</control>
-				<control type="radiobutton" id="612">
-					<label>$LOCALIZE[20343]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoTVShowButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoTVShowButton)</onclick>
-				</control>
-				<control type="button" id="6120">
-					<label>- $LOCALIZE[31157]</label>
-					<include>DefaultSettingButton</include>
-					<onclick condition="System.AddonIsEnabled(plugin.library.node.editor)">ActivateWindow(programs,plugin://plugin.library.node.editor/?ltype=video,return)</onclick>
-					<onclick condition="System.HasAddon(plugin.library.node.editor) + !System.AddonIsEnabled(plugin.library.node.editor)">EnableAddon(plugin.library.node.editor)</onclick>
-					<onclick condition="!System.HasAddon(plugin.library.node.editor)">InstallAddon(plugin.library.node.editor)</onclick>
-					<enable>!Skin.HasSetting(HomeMenuNoTVShowButton)</enable>
-				</control>
-				<control type="button" id="626">
-					<label>- $LOCALIZE[31175]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.SelectBool(31175, 37015|tvshow_onclick_browse, 13362|tvshow_onclick_continuewatching, 12021|tvshow_onclick_playfrombeginning, 10008|tvshow_onclick_playnext, 13347|tvshow_onclick_queue)</onclick>
-					<label2>$VAR[TVShowOnClickActionLabel2Var]</label2>
-					<enable>!Skin.HasSetting(HomeMenuNoTVShowButton)</enable>
-				</control>
-				<control type="radiobutton" id="613">
-					<label>$LOCALIZE[2]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoMusicButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoMusicButton)</onclick>
-				</control>
-				<control type="button" id="6130">
-					<label>- $LOCALIZE[31157]</label>
-					<include>DefaultSettingButton</include>
-					<onclick condition="System.AddonIsEnabled(plugin.library.node.editor)">ActivateWindow(programs,plugin://plugin.library.node.editor/?ltype=music,return)</onclick>
-					<onclick condition="System.HasAddon(plugin.library.node.editor) + !System.AddonIsEnabled(plugin.library.node.editor)">EnableAddon(plugin.library.node.editor)</onclick>
-					<onclick condition="!System.HasAddon(plugin.library.node.editor)">InstallAddon(plugin.library.node.editor)</onclick>
-					<enable>!Skin.HasSetting(HomeMenuNoMusicButton)</enable>
-				</control>
-				<control type="button" id="625">
-					<label>- $LOCALIZE[31174]</label>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.SelectBool(31174, 37015|album_onclick_browse, 208|album_onclick_play, 10008|album_onclick_playnext, 13347|album_onclick_queue)</onclick>
-					<label2>$VAR[AlbumOnClickActionLabel2Var]</label2>
-					<enable>!Skin.HasSetting(HomeMenuNoMusicButton)</enable>
-				</control>
-				<control type="radiobutton" id="6131">
-					<label>$LOCALIZE[20389]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoMusicVideoButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoMusicVideoButton)</onclick>
-				</control>
-				<control type="radiobutton" id="618">
-					<label>$LOCALIZE[19020]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoTVButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoTVButton)</onclick>
-				</control>
-				<control type="radiobutton" id="619">
-					<label>$LOCALIZE[19021]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoRadioButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoRadioButton)</onclick>
-				</control>
-				<control type="radiobutton" id="614">
-					<label>$LOCALIZE[24001]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoProgramsButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoProgramsButton)</onclick>
-				</control>
-				<control type="radiobutton" id="615">
-					<label>$LOCALIZE[1]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoPicturesButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoPicturesButton)</onclick>
-				</control>
-				<control type="radiobutton" id="616">
-					<label>$LOCALIZE[3]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoVideosButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoVideosButton)</onclick>
-				</control>
-				<control type="radiobutton" id="620">
-					<label>$LOCALIZE[15016]</label>
-					<visible>System.GetBool(gamesgeneral.enable)</visible>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoGamesButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoGamesButton)</onclick>
-				</control>
-				<control type="radiobutton" id="6160">
-					<label>$LOCALIZE[10134]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoFavButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoFavButton)</onclick>
-				</control>
-				<control type="radiobutton" id="617">
-					<label>$LOCALIZE[8]</label>
-					<include>DefaultSettingButton</include>
-					<selected>!Skin.HasSetting(HomeMenuNoWeatherButton)</selected>
-					<onclick>Skin.ToggleSetting(HomeMenuNoWeatherButton)</onclick>
-				</control>
-			</control>
-			<control type="grouplist" id="622">
-				<top>133</top>
-				<left>0</left>
-				<right>0</right>
-				<bottom>140</bottom>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>610</onup>
-				<pagecontrol>60</pagecontrol>
-				<ondown>610</ondown>
-				<visible>Container(9000).HasFocus(4)</visible>
-				<control type="radiobutton" id="623">
-					<label>$LOCALIZE[31172]</label>
-					<include>DefaultSettingButton</include>
-					<selected>Skin.HasSetting(OSDAutoClose)</selected>
-					<onclick>Skin.ToggleSetting(OSDAutoClose)</onclick>
-				</control>
-				<control type="button" id="624">
-					<label>- $LOCALIZE[31173]</label>
-					<label2>$VAR[SkinSettingOSDAutoCloseTime]</label2>
-					<include>DefaultSettingButton</include>
-					<onclick>Skin.SetNumeric(OSDAutoCloseTime)</onclick>
-					<enable>Skin.HasSetting(OSDAutoClose)</enable>
-				</control>
-			</control>
-			<control type="image">
-				<description>Dialog Header image</description>
-				<left>0</left>
-				<top>130</top>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="$VAR[NextAccent]" border="2">dialogs/separator-grey.png</texture>
-			</control>
-			<control type="image">
-				<description>Dialog Header image</description>
-				<left>0</left>
-				<bottom>134</bottom>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="$VAR[NextAccent]" border="2">dialogs/separator-grey.png</texture>
-			</control>
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<aspectratio>scale</aspectratio>
+			<texture>next/bias_glow_bl.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
 		</control>
+
+		<!-- The preview's data: never shown or focused. -->
+		<control type="list" id="300">
+			<left>-2000</left>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<content limit="1" sortby="lastplayed" sortorder="descending">special://skin/playlists/inprogress_movies.xsp</content>
+		</control>
+		<control type="list" id="301">
+			<left>-2000</left>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<content limit="1">videodb://recentlyaddedmovies/</content>
+		</control>
+		<!-- The sun bar's fill: the helper's progress, as one item that far played. -->
+		<control type="list" id="302">
+			<left>-2000</left>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<content>plugin://script.next.helper/?info=percent&amp;value=$INFO[Window(Home).Property(Next.Sun.Progress)]</content>
+			<visible>!String.IsEmpty(Window(Home).Property(Next.Sun.Progress))</visible>
+		</control>
+
 		<control type="group">
-			<depth>DepthContentPanel</depth>
-			<left>0</left>
-			<include>OpenClose_Left</include>
-			<include content="ContentPanel">
-				<param name="width" value="530" />
-			</include>
-			<control type="list" id="9000">
-				<description>button area</description>
-				<left>0</left>
-				<top>130</top>
-				<width>470</width>
-				<height>700</height>
-				<onleft>10000</onleft>
-				<onright>10000</onright>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
-				<itemlayout height="85" width="470">
-					<control type="label">
-						<textoffsetx>30</textoffsetx>
-						<width>470</width>
-						<height>85</height>
-						<label>$INFO[ListItem.Label]</label>
-						<font>font37</font>
-						<aligny>center</aligny>
-					</control>
-				</itemlayout>
-				<focusedlayout height="85" width="470">
+			<animation effect="fade" time="200">WindowOpen</animation>
+			<animation effect="fade" time="200">WindowClose</animation>
+
+			<!-- Heading and clock, sharing a baseline. -->
+			<control type="label">
+				<left>120</left>
+				<top>72</top>
+				<width>1000</width>
+				<height>62</height>
+				<font>next_display_xb56</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$LOCALIZE[20077]</label>
+			</control>
+			<control type="label">
+				<right>120</right>
+				<top>94</top>
+				<width>400</width>
+				<height>38</height>
+				<align>right</align>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$VAR[NextClock]</label>
+			</control>
+
+			<!-- The settings list: a row per setting, under one focus highlight
+			     (seat with an accent bar) that slides to the focused row. -->
+			<control type="group">
+				<left>120</left>
+				<top>216</top>
+				<control type="group">
+					<visible>ControlGroup(90).HasFocus</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
+					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
+					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
+					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(104)">Conditional</animation>
+					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
+					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
+					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
+					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(104)">Conditional</animation>
 					<control type="image">
-						<width>470</width>
-						<height>85</height>
+						<width>720</width>
+						<height>80</height>
+						<texture border="12">next/disc24.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+					</control>
+					<control type="image">
+						<top>16</top>
+						<width>6</width>
+						<height>48</height>
+						<texture border="3">next/disc6.png</texture>
 						<colordiffuse>$VAR[NextAccent]</colordiffuse>
-						<texture>lists/focus.png</texture>
-						<animation effect="fade" start="100" end="50" time="40" condition="!Control.HasFocus(9000)">Conditional</animation>
+					</control>
+				</control>
+
+				<control type="group" id="90">
+					<!-- Mode: Left and Right step dark, light, auto; so does Select. -->
+					<control type="button" id="100">
+						<top>0</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31801]" />
+						</include>
+						<onup>100</onup>
+						<ondown>101</ondown>
+						<onclick condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,auto)</onclick>
+						<onclick condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,dark)</onclick>
+						<onclick condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onclick>
+						<onright condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,auto)</onright>
+						<onright condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,dark)</onright>
+						<onright condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onright>
+						<onleft condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,dark)</onleft>
+						<onleft condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onleft>
+						<onleft condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,auto)</onleft>
+					</control>
+					<!-- Accent: Right or Select moves to the stored pick's swatch. -->
+					<control type="button" id="101">
+						<top>80</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31802]" />
+						</include>
+						<onup>100</onup>
+						<ondown>102</ondown>
+						<onleft>101</onleft>
+						<include>NextSwatchFocusStored</include>
+					</control>
+					<!-- Reduce motion also sets Estuary's own switch, so the windows we
+					     haven't replaced yet follow it. -->
+					<control type="button" id="102">
+						<top>160</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31803]" />
+						</include>
+						<onup>101</onup>
+						<ondown>103</ondown>
+						<onleft>102</onleft>
+						<onright>102</onright>
+						<onclick condition="Skin.HasSetting(Next.ReduceMotion)">Skin.Reset(no_slide_animations)</onclick>
+						<onclick condition="!Skin.HasSetting(Next.ReduceMotion)">Skin.SetBool(no_slide_animations)</onclick>
+						<onclick>Skin.ToggleSetting(Next.ReduceMotion)</onclick>
+					</control>
+					<control type="button" id="103">
+						<top>240</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31804]" />
+						</include>
+						<onup>102</onup>
+						<ondown>104</ondown>
+						<onleft>103</onleft>
+						<onright>103</onright>
+						<onclick>Skin.ToggleSetting(Next.Lite)</onclick>
+					</control>
+					<!-- Clock: two options, so every direction flips it. -->
+					<control type="button" id="104">
+						<top>320</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31805]" />
+						</include>
+						<onup>103</onup>
+						<ondown>104</ondown>
+						<onleft>Skin.ToggleSetting(Next.Clock12)</onleft>
+						<onright>Skin.ToggleSetting(Next.Clock12)</onright>
+						<onclick>Skin.ToggleSetting(Next.Clock12)</onclick>
+					</control>
+				</control>
+
+				<!-- The rows' values, right-aligned 32 px in from the row's end. -->
+				<include content="NextSettingsValue">
+					<param name="row" value="100" />
+					<param name="top" value="0" />
+					<param name="label" value="$VAR[NextModeLabel]" />
+				</include>
+				<control type="grouplist">
+					<top>80</top>
+					<width>688</width>
+					<height>80</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>16</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="image">
+						<top>30</top>
+						<width>20</width>
+						<height>20</height>
+						<texture>next/disc20.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
 					</control>
 					<control type="label">
-						<textoffsetx>30</textoffsetx>
-						<width>470</width>
-						<height>85</height>
-						<font>font37</font>
+						<width>auto</width>
+						<height>80</height>
 						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$VAR[NextAccentName]</label>
+						<visible>!Control.HasFocus(101)</visible>
 					</control>
-				</focusedlayout>
-				<content>
-					<item id="1">
-						<label>$LOCALIZE[128]</label>
-						<onclick>noop</onclick>
-					</item>
-					<item id="2">
-						<label>$LOCALIZE[31061]</label>
-						<onclick>noop</onclick>
-					</item>
-					<item id="3">
-						<label>$LOCALIZE[31159]</label>
-						<onclick>noop</onclick>
-					</item>
-					<item id="4">
-						<label>$LOCALIZE[31170]</label>
-						<onclick>noop</onclick>
-					</item>
-				</content>
+					<control type="label">
+						<width>auto</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$VAR[NextAccentName]</label>
+						<visible>Control.HasFocus(101)</visible>
+					</control>
+				</control>
+				<include content="NextSettingsToggle">
+					<param name="top" value="160" />
+					<param name="setting" value="Next.ReduceMotion" />
+				</include>
+				<include content="NextSettingsToggle">
+					<param name="top" value="240" />
+					<param name="setting" value="Next.Lite" />
+				</include>
+				<include content="NextSettingsValue">
+					<param name="row" value="104" />
+					<param name="top" value="320" />
+					<param name="label" value="$VAR[NextClockFormatLabel]" />
+				</include>
+
+				<!-- The focused row's help. -->
+				<control type="label">
+					<left>40</left>
+					<top>440</top>
+					<width>640</width>
+					<height>150</height>
+					<wrapmultiline>true</wrapmultiline>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$VAR[NextSettingsHelp]</label>
+				</control>
 			</control>
-		</control>
-		<control type="group">
-			<right>0</right>
-			<top>133</top>
-			<bottom>137</bottom>
-			<width>60</width>
-			<control type="scrollbar" id="60">
-				<right>0</right>
-				<top>0</top>
-				<bottom>0</bottom>
-				<width>12</width>
+
+			<!-- The preview: a focused card and a pair of buttons in the accent, the
+			     focused swatch's while one has focus. -->
+			<control type="group">
+				<left>960</left>
+				<top>224</top>
+				<control type="group">
+					<width>400</width>
+					<height>225</height>
+					<animation effect="zoom" start="108" end="108" center="auto" time="0" condition="true">Conditional</animation>
+					<control type="image">
+						<width>400</width>
+						<height>225</height>
+						<texture>next/landscape_mask.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+					</control>
+					<!-- Stretch, as the diffuse masks need. -->
+					<control type="image">
+						<width>400</width>
+						<height>225</height>
+						<aspectratio>stretch</aspectratio>
+						<texture background="true" diffuse="next/landscape_mask.png">$VAR[NextPreviewArt]</texture>
+					</control>
+					<control type="progress">
+						<left>24</left>
+						<top>201</top>
+						<width>352</width>
+						<height>6</height>
+						<texturebg border="3" colordiffuse="$VAR[NextLine]">next/disc6.png</texturebg>
+						<midtexture border="3" colordiffuse="$VAR[NextPreviewAccent]">next/disc6.png</midtexture>
+						<info>Container(300).ListItem.PercentPlayed</info>
+						<visible>Integer.IsGreater(Container(300).NumItems,0) + Integer.IsGreater(Container(300).ListItem.PercentPlayed,0)</visible>
+					</control>
+					<control type="image">
+						<left>-4</left>
+						<top>-4</top>
+						<width>408</width>
+						<height>233</height>
+						<texture>next/landscape_ring.png</texture>
+						<colordiffuse>$VAR[NextPreviewAccent]</colordiffuse>
+					</control>
+				</control>
+				<control type="label">
+					<top>253</top>
+					<width>400</width>
+					<height>34</height>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextPreviewTitle]</label>
+				</control>
+				<control type="label">
+					<top>287</top>
+					<width>400</width>
+					<height>29</height>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$VAR[NextPreviewSub]</label>
+				</control>
+				<!-- Pills that can't take focus: a disabled button draws its
+				     nofocus texture and its disabledcolor. -->
+				<control type="grouplist">
+					<left>464</left>
+					<top>32</top>
+					<width>376</width>
+					<height>160</height>
+					<orientation>vertical</orientation>
+					<itemgap>16</itemgap>
+					<control type="button">
+						<include content="NextPreviewPill">
+							<param name="fill" value="$VAR[NextPreviewAccent]" />
+							<param name="text" value="$VAR[NextRoom]" />
+							<param name="label" value="$VAR[NextPreviewPlay]" />
+						</include>
+					</control>
+					<control type="button">
+						<include content="NextPreviewPill">
+							<param name="fill" value="$VAR[NextSeat]" />
+							<param name="text" value="$VAR[NextScreen]" />
+							<param name="label" value="$LOCALIZE[31820]" />
+						</include>
+					</control>
+				</control>
+			</control>
+
+			<!-- Accent: two rows of swatches, then both modes' variants of the
+			     focused one, each on its own mode's room. -->
+			<control type="group">
+				<left>960</left>
+				<top>576</top>
+				<visible>!Control.HasFocus(100)</visible>
+				<control type="group" id="400">
+					<include>NextSwatches</include>
+				</control>
+				<control type="label">
+					<top>248</top>
+					<width>840</width>
+					<height>48</height>
+					<font>next_display40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextVariantName]</label>
+				</control>
+				<include content="NextVariantChip">
+					<param name="left" value="0" />
+					<param name="mode" value="Dark" />
+					<param name="room" value="FF14151B" />
+					<param name="label" value="$LOCALIZE[31806]" />
+				</include>
+				<include content="NextVariantChip">
+					<param name="left" value="248" />
+					<param name="mode" value="Light" />
+					<param name="room" value="FFEDEFF3" />
+					<param name="label" value="$LOCALIZE[31807]" />
+				</include>
+				<control type="label">
+					<top>392</top>
+					<width>840</width>
+					<height>29</height>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$VAR[NextVariantNote]</label>
+				</control>
+			</control>
+
+			<!-- Mode: where the clock is between sunrise and sunset, or in the
+			     night around them, from the helper's Window(Home) properties. -->
+			<control type="grouplist">
+				<left>960</left>
+				<top>576</top>
+				<width>840</width>
+				<height>432</height>
 				<orientation>vertical</orientation>
-				<texturesliderbackground />
-				<animation effect="slide" end="6,0" time="300" tween="sine" easing="inout" condition="!Control.HasFocus(60)">conditional</animation>
-				<onleft>610</onleft>
-				<onright>610</onright>
-				<animation effect="fade" start="0" end="100" time="200" delay="300">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
-				<animation effect="fade" start="0" end="100" delay="300" time="320">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
-				<hitrect x="0" y="0" w="60" h="100%" />
-				<visible>Control.IsVisible(610)</visible>
+				<itemgap>24</itemgap>
+				<visible>Control.HasFocus(100)</visible>
+				<control type="label">
+					<width>840</width>
+					<height>48</height>
+					<font>next_display40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextSunTitle]</label>
+				</control>
+				<control type="group">
+					<width>840</width>
+					<height>87</height>
+					<visible>!String.IsEmpty(Window(Home).Property(Next.Sun.Progress))</visible>
+					<include content="NextSunEnd">
+						<param name="left" value="0" />
+						<param name="align" value="left" />
+						<param name="which" value="From" />
+					</include>
+					<control type="progress">
+						<left>174</left>
+						<top>40</top>
+						<width>492</width>
+						<height>8</height>
+						<texturebg border="4" colordiffuse="$VAR[NextLine]">next/disc8.png</texturebg>
+						<midtexture border="4" colordiffuse="$VAR[NextAccent]">next/disc8.png</midtexture>
+						<info>Container(302).ListItem.PercentPlayed</info>
+					</control>
+					<include content="NextSunEnd">
+						<param name="left" value="690" />
+						<param name="align" value="right" />
+						<param name="which" value="To" />
+					</include>
+				</control>
+				<control type="label">
+					<width>840</width>
+					<height>36</height>
+					<wrapmultiline>true</wrapmultiline>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[Window(Home).Property(Next.Sun.Body)]</label>
+				</control>
+				<control type="label">
+					<width>840</width>
+					<height>29</height>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$INFO[Window(Home).Property(Next.Sun.Place)]</label>
+				</control>
 			</control>
-		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[5] / $LOCALIZE[20077]" />
-		</include>
-		<include>BottomBar</include>
-		<control type="textbox" id="6">
-			<include>OpenClose_Right</include>
-			<description>description area</description>
-			<left>510</left>
-			<bottom>27</bottom>
-			<width>1350</width>
-			<height>100</height>
-			<font>font12</font>
-			<align>justify</align>
-			<textcolor>$VAR[NextAccent]</textcolor>
-			<label>$VAR[SkinSettingsHelpTextVar]</label>
-			<autoscroll time="3000" delay="5000" repeat="5000">true</autoscroll>
 		</control>
 	</controls>
 </window>

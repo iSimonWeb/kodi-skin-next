@@ -22,6 +22,23 @@ PRESETS = {
 }
 DEFAULT = "kodi"
 CUSTOM = "custom"
+# The presets' names, as accent.js has them; tools/brand/build_swatches.py
+# writes them into the skin.
+NAMES = {
+    "kodi": "Kodi blue",
+    "teal": "Teal",
+    "green": "Green",
+    "chartreuse": "Chartreuse",
+    "gold": "Gold",
+    "orange": "Orange",
+    "brown": "Brown",
+    "maroon": "Maroon",
+    "rose": "Rose",
+    "pink": "Pink",
+    "violet": "Violet",
+    "midnight": "Midnight",
+    "concrete": "Concrete",
+}
 
 # `room` in each mode, as kodi.css and NextRoom have it.
 ROOM = {"dark": "14151B", "light": "EDEFF3"}

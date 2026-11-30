@@ -14,6 +14,9 @@ and open questions.
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
+- `tools/brand/build_swatches.py`: writes the skin settings' accent swatches
+  from the helper's `accent.py` into `skin.next/xml/Includes_NextSwatches.xml`;
+  rerun it after changing the presets (`--check` fails when it is stale)
 - `docs/`: plan and research notes
 - `.assets/`: reference images, not in git
 

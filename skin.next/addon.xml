@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.2.1" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.3.0" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.2.1: a colour change now reaches an open window inside lists too.
+		<news>0.3.0: our own skin settings page: mode, accent swatches with a live preview and a custom hex, reduce motion, lite mode and the clock, with a sun bar for Auto.
+0.2.1: a colour change now reaches an open window inside lists too.
 0.2.0: light and dark modes and the accent as skin settings, switched live; Estuary's colour themes dropped.
 0.1.0: forked from Estuary (Kodi 21 Omega branch).</news>
 	</extension>

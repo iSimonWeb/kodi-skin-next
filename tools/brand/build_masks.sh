@@ -55,3 +55,15 @@ card square $sw $sw $sradius
 # The strip is the bottom of the poster mask, so its corners match.
 white poster_mask_strip $pw $strip \
   "$(sdf d $pw $ph 0 $radius $((ph - strip))) min(max(0.5-d,0),1)"
+
+# Discs and a ring for the skin settings page: swatches, dots, toggles, and
+# pills drawn as a disc stretched with border="D/2". Each is drawn at the size
+# it shows at, so nothing is scaled.
+disc() {
+  white "disc$1" "$1" "$1" "$(sdf d "$1" "$1" 0 $(($1 / 2))) min(max(0.5-d,0),1)"
+}
+for d in 6 8 16 20 24 28 36 44 60 64 72 88; do disc $d; done
+# The swatch's focus ring: 11 px outside an 88 px swatch, 4 px thick.
+white ring110 110 110 \
+  "$(sdf outer 110 110 0 55) $(sdf inner 110 110 4 51)
+   min(max(0.5-outer,0),1)*min(max(0.5+inner,0),1)"

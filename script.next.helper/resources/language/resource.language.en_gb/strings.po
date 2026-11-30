@@ -41,3 +41,11 @@ msgstr ""
 msgctxt "#32008"
 msgid "Decimal degrees, north and east positive. Two decimals (about a kilometre) are plenty for sunrise and sunset."
 msgstr ""
+
+msgctxt "#32010"
+msgid "Enter a colour as a hex code"
+msgstr ""
+
+msgctxt "#32011"
+msgid "That isn’t a colour. Use three or six digits from 0–9 and A–F, like #30AEE0."
+msgstr ""

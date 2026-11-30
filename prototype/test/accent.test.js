@@ -13,13 +13,14 @@ function python(code) {
   return execFileSync('python3', ['-c', code], { cwd: helper, encoding: 'utf8' });
 }
 
-test('accent.py carries the same presets and room colours', () => {
+test('accent.py carries the same presets, names and room colours', () => {
   const py = JSON.parse(
-    python('import json; from resources.lib import accent; print(json.dumps([accent.PRESETS, accent.ROOM, accent.DEFAULT]))'),
+    python('import json; from resources.lib import accent; print(json.dumps([accent.PRESETS, accent.ROOM, accent.DEFAULT, accent.NAMES]))'),
   );
   assert.deepEqual(py[0], Object.fromEntries(PRESETS.map((p) => [p.id, p.hex.slice(1)])));
   assert.deepEqual(py[1], Object.fromEntries(Object.entries(ROOM).map(([m, hex]) => [m, hex.slice(1)])));
   assert.equal(py[2], PRESETS[0].id);
+  assert.deepEqual(py[3], Object.fromEntries(PRESETS.map((p) => [p.id, p.name])));
 });
 
 test("accent.py's variants match accentFor in both modes", () => {

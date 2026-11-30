@@ -6,6 +6,58 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- Settings → Skin settings opens our own page, built from the prototype's
+  `settings.html`: a settings list for Mode, Accent, Reduce motion, Lite mode
+  and Clock under one highlight that slides between rows, the focused row's
+  help below it, and on the right a preview card with Play and Details pills
+  in the accent, over a backdrop of accent glows. We dropped Estuary's old
+  skin options; Home's toggles go with Estuary's Home later in Phase 2.
+- Mode steps Dark, Light and Auto with Left, Right or Select and recolours
+  the page as it goes. Reduce motion and Lite mode are toggles
+  (`Next.ReduceMotion`, `Next.Lite`). Reduce motion also sets Estuary's own
+  `no_slide_animations`, so the windows we haven't replaced yet follow it.
+  Clock picks 24-hour or 12-hour (`Next.Clock12`).
+- The accent swatches: the thirteen presets and Custom, in two rows. Focus
+  previews a swatch on the card, the pills and both modes' variant chips;
+  only Select stores it, and Back returns to the Accent row. The presets'
+  variants are fixed, so `tools/brand/build_swatches.py` writes them from the
+  helper's `accent.py`, with the swatches and the variables that follow the
+  focused one, into `Includes_NextSwatches.xml`; its `--check` fails when
+  that file is stale. `accent.py` now carries the presets' names too, and the
+  prototype's accent test checks them against `accent.js`.
+- Custom opens Kodi's keyboard through a new helper action, `accent_input`,
+  prefilled with the stored hex. A bad entry reopens it with the reason as
+  its heading, and cancel, an empty entry or a bare `#` change nothing. The
+  helper also stores the custom hex's own variants (`Next.AccentCustomDark`
+  and `Light`), so the custom swatch shows exactly what it would pick.
+- With the Mode row focused, a sun panel shows the span the clock is in,
+  sunrise to sunset or the night around it, as a bar with both ends' times,
+  what Auto does next, and whose times they are. The helper's service works
+  it out and publishes it as `Window(Home)` properties each minute, and at
+  once after a change of mode. It looks at the clock format, the light and a
+  skin reload at most once a second. The sentences come from the skin's
+  strings, so they stay translatable. Without a location the panel says so
+  and shows no bar. `tools/dev/check_sun_panel.py` checks the span on the
+  host: past midnight, a southern summer, a sunset after UTC midnight, polar
+  day and night, and either side of 180°.
+- The sun bar is a real progress control. We found that on Kodi 22 RC2 a
+  progress control reads only integer infolabels: on
+  `Window(Home).Property(Next.Sun.Progress)` it stayed empty, while the same
+  control on `ListItem.PercentPlayed` filled. So the helper's plugin entry
+  serves `?info=percent&value=N`, one item that far played, to a hidden list
+  whose path carries the property, and the bar reads that item's
+  `PercentPlayed`. The list reloads only when the value moves.
+- The page's clock follows Clock. We found that `System.Time` keeps to the
+  region's 12 or 24 hours whatever format it is given: `System.Time(HH:mm)`
+  and `System.Time(hh:mm)` both read `3:33` at 15:33 on a 12-hour region. The
+  helper publishes the clock as `Window(Home).Property(Next.Clock)` in the
+  format Clock picks, and `$VAR[NextClock]` falls back to `System.Time` until
+  it has.
+
 ## [0.2.1] - 2026-11-30
 
 ### Fixed

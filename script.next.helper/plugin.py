@@ -4,6 +4,10 @@
 Feeds are read-only directories for Home rows. Items carry their library ids
 through the InfoTag API (Kodi 20+), so watched state and resume work as on
 library items.
+
+info=percent&value=<0-100> is one item that is that far played: a progress
+control reads only integer infolabels, and ListItem.PercentPlayed is one, where
+a window property isn't. The skin settings' sun bar uses it.
 """
 import sys
 import time
@@ -119,6 +123,14 @@ def list_recent(handle):
         f"total {round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
 
 
+def list_percent(handle, value):
+    value = min(int(value), 100)
+    li = xbmcgui.ListItem(str(value), offscreen=True)
+    li.getVideoInfoTag().setResumePoint(value, 100)
+    xbmcplugin.addDirectoryItem(handle, BASE, li, False)
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+
+
 def main(argv):
     handle = int(argv[1])
     params = dict(urllib.parse.parse_qsl(argv[2].lstrip("?")))
@@ -129,6 +141,9 @@ def main(argv):
         except Exception as e:
             log(f"recent failed: {e}", xbmc.LOGERROR)
             xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif (info == "percent" and params.get("value", "").isascii()
+          and params["value"].isdigit() and len(params["value"]) <= 3):
+        list_percent(handle, params["value"])
     elif info == "open_album" and params.get("id", "").isascii() and params["id"].isdigit():
         xbmc.executebuiltin(f"ActivateWindow(Music,musicdb://albums/{params['id']}/,return)")
     else:
