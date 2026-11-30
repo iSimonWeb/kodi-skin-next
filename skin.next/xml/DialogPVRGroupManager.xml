@@ -23,10 +23,9 @@
 					<top>0</top>
 					<width>440</width>
 					<height>70</height>
-					<label>$LOCALIZE[31089]: [COLOR white]$INFO[Container(13).NumItems][/COLOR]</label>
+					<label>[COLOR $VAR[NextAccent]]$LOCALIZE[31089]: [/COLOR]$INFO[Container(13).NumItems]</label>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>$VAR[NextAccent]</textcolor>
 				</control>
 				<control type="image">
 					<left>0</left>

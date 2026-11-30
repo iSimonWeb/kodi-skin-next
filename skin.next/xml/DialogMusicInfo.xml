@@ -220,7 +220,7 @@
 							<height>60</height>
 							<font>font12</font>
 							<aligny>center</aligny>
-							<label>$INFO[ListItem.Label,[COLOR white], - [/COLOR]]$INFO[ListItem.Label2]</label>
+							<label>$INFO[ListItem.Label,, - ]$INFO[ListItem.Label2]</label>
 						</control>
 					</focusedlayout>
 					<itemlayout height="72.5" width="595" condition="Container.Content(albums)">
@@ -261,7 +261,7 @@
 								<height>60</height>
 								<font>font12</font>
 								<aligny>center</aligny>
-								<label>$INFO[ListItem.TrackNumber,[COLOR white], - [/COLOR]]$INFO[ListItem.Label]</label>
+								<label>$INFO[ListItem.TrackNumber,, - ]$INFO[ListItem.Label]</label>
 							</control>
 							<control type="group">
 								<left>230</left>

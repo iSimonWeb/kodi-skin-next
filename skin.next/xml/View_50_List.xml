@@ -336,7 +336,7 @@
 							<param name="width" value="540" />
 							<param name="sortby" value="year" />
 							<param name="sortorder" value="ascending" />
-							<param name="item_label" value="[COLOR $VAR[NextAccent]]$INFO[ListItem.Year,,[COLOR white]  -  [/COLOR]][/COLOR]$INFO[ListItem.Label]" />
+							<param name="item_label" value="[COLOR $VAR[NextAccent]]$INFO[ListItem.Year,,[COLOR panel_text]  -  [/COLOR]][/COLOR]$INFO[ListItem.Label]" />
 							<param name="visible" value="String.IsEqual(ListItem.DBType,artist)" />
 						</include>
 						<include content="InfoList">
@@ -345,7 +345,7 @@
 							<param name="width" value="540" />
 							<param name="sortby" value="track" />
 							<param name="sortorder" value="ascending" />
-							<param name="item_label" value="[COLOR $VAR[NextAccent]]$INFO[ListItem.Duration,,[COLOR white]  -  [/COLOR]][/COLOR]$INFO[ListItem.Label]" />
+							<param name="item_label" value="[COLOR $VAR[NextAccent]]$INFO[ListItem.Duration,,[COLOR panel_text]  -  [/COLOR]][/COLOR]$INFO[ListItem.Label]" />
 							<param name="visible" value="String.IsEqual(ListItem.DBType,album)" />
 						</include>
 					</control>

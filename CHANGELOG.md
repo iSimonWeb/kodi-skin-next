@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The 107 labels step 1 left in a named `white` now say what they are. Every
+  window outside Home and the skin settings keeps Estuary's dark panels in
+  light mode, so their text rightly stays light; it now uses `panel_text`, a
+  named colour of the same value, because Kodi resolves only named colours
+  inside `$INFO` prefixes. When Phases 3 to 5 restyle those windows, that name
+  finds every label to move. Six labels outside a prefix take their control's
+  own colour instead. Nothing changes on screen.
+
 ### Removed
 
 - Estuary's Home widget includes, which nothing used after Home's rebuild:

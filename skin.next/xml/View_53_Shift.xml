@@ -102,7 +102,7 @@
 							<height>40</height>
 							<width>460</width>
 							<aligny>center</aligny>
-							<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Year,,[COLOR white]  -  [/COLOR]][/COLOR]$INFO[ListItem.Title]</label>
+							<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Year,,[COLOR panel_text]  -  [/COLOR]][/COLOR]$INFO[ListItem.Title]</label>
 							<shadowcolor>text_shadow</shadowcolor>
 						</control>
 					</focusedlayout>
@@ -112,7 +112,7 @@
 							<height>40</height>
 							<width>460</width>
 							<aligny>center</aligny>
-							<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Year,,[COLOR white]  -  [/COLOR]][/COLOR]$INFO[ListItem.Title]</label>
+							<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Year,,[COLOR panel_text]  -  [/COLOR]][/COLOR]$INFO[ListItem.Title]</label>
 							<shadowcolor>text_shadow</shadowcolor>
 						</control>
 					</itemlayout>

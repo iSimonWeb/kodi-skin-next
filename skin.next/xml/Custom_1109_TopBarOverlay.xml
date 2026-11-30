@@ -44,7 +44,7 @@
 				<height>60</height>
 				<align>right</align>
 				<font>font30_title</font>
-				<label>[COLOR $VAR[NextAccent]]$INFO[player.chapter,$LOCALIZE[21396]:[COLOR white] ,[/COLOR]][/COLOR]$INFO[Player.ChapterCount,/]</label>
+				<label>[COLOR $VAR[NextAccent]]$INFO[player.chapter,$LOCALIZE[21396]:[COLOR panel_text] ,[/COLOR]][/COLOR]$INFO[Player.ChapterCount,/]</label>
 				<visible>!VideoPlayer.Content(LiveTV) + player.chaptercount</visible>
 			</control>
 			<control type="label">

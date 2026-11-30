@@ -8,6 +8,9 @@
 	<color name="bg_overlay">30FFFFFF</color>
 	<color name="black">FF000000</color>
 	<color name="white">FFF0F0F0</color>
+	<!-- Text on Estuary's panels, which stay dark in light mode until their
+	     window is restyled. -->
+	<color name="panel_text">FFF0F0F0</color>
 	<color name="grey">FFA0A0A0</color>
 	<color name="blue">FF7ACAFE</color>
 	<color name="red">FFCE4421</color>

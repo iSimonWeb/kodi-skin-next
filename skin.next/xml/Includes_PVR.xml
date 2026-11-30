@@ -179,8 +179,7 @@
 				<height>70</height>
 				<align>center</align>
 				<aligny>center</aligny>
-				<textcolor>$VAR[NextAccent]</textcolor>
-				<label>: [COLOR white]$INFO[Container($PARAM[list_id]).Numitems][/COLOR]</label>
+				<label>[COLOR $VAR[NextAccent]]: [/COLOR]$INFO[Container($PARAM[list_id]).Numitems]</label>
 			</control>
 		</control>
 		<control type="image">
