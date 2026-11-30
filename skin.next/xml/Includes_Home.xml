@@ -3,7 +3,7 @@
 	<include name="WidgetGroupListCommon">
 		<orientation>vertical</orientation>
 		<height>100%</height>
-		<scrolltime tween="cubic" easing="out">500</scrolltime>
+		<include>NextRowScroll</include>
 		<itemgap>-160</itemgap>
 		<onup>20000</onup>
 		<ondown>20001</ondown>
@@ -25,17 +25,12 @@
 			</control>
 		</definition>
 	</include>
-	<include name="WidgetPosterFocusZoom">
-		<animation type="Focus">
-			<effect type="zoom" start="100" end="110" time="200" tween="sine" easing="inout" center="230,130" />
-		</animation>
-		<animation type="Unfocus">
-			<effect type="zoom" start="110" end="100" time="200" tween="sine" easing="inout" center="230,130" />
-		</animation>
-	</include>
+	<!-- Card rows (poster, episodes, square): each card sits 24 px into its
+	     panel, and the panel runs 224 px past the card, so with the grouplist's
+	     -160 gap the next row's title lands 120 px below the card, clear of the
+	     focused card's label, as in the prototype. -->
 	<include name="WidgetListPoster">
 		<param name="onclick_condition">false</param>
-		<param name="rounded_poster">false</param>
 		<param name="browse_mode">auto</param>
 		<definition>
 			<include content="CategoryLabel">
@@ -51,34 +46,23 @@
 				<top>115</top>
 				<visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
 				<right>0</right>
-				<height>518</height>
+				<height>548</height>
 				<onclick condition="$PARAM[onclick_condition]">$PARAM[onclick_action]</onclick>
 				<include content="WidgetListCommon">
 					<param name="list_id" value="$PARAM[list_id]"/>
 				</include>
-				<itemlayout width="310" height="486">
-					<control type="group">
-						<left>68</left>
-						<top>10</top>
-						<include content="InfoWallMovieLayout" condition="!$PARAM[rounded_poster]">
-							<param name="focused" value="false" />
-						</include>
-						<include content="RoundedPosterCard" condition="$PARAM[rounded_poster]">
-							<param name="focused" value="false" />
-						</include>
-					</control>
+				<itemlayout width="264" height="548">
+					<include content="NextPosterCard">
+						<param name="left" value="55" />
+						<param name="top" value="24" />
+					</include>
 				</itemlayout>
-				<focusedlayout width="310" height="486">
+				<focusedlayout width="264" height="548">
 					<control type="group">
 						<depth>DepthContentPopout</depth>
-						<left>68</left>
-						<top>10</top>
-						<include condition="!$PARAM[rounded_poster]">WidgetPosterFocusZoom</include>
-						<include condition="$PARAM[rounded_poster]">RoundedPosterFocusZoom</include>
-						<include content="InfoWallMovieLayout" condition="!$PARAM[rounded_poster]">
-							<param name="focused" value="true" />
-						</include>
-						<include content="RoundedPosterCard" condition="$PARAM[rounded_poster]">
+						<include content="NextPosterCard">
+							<param name="left" value="55" />
+							<param name="top" value="24" />
 							<param name="focused" value="true" />
 						</include>
 					</control>
@@ -159,9 +143,6 @@
 		</definition>
 	</include>
 	<include name="WidgetListEpisodes">
-		<param name="main_label">$INFO[ListItem.Title]</param>
-		<param name="sub_label">$INFO[ListItem.TVShowTitle]</param>
-		<param name="thumb_label">$INFO[ListItem.Season,,x]$INFO[ListItem.Episode]</param>
 		<param name="sortby"></param>
 		<param name="visible">True</param>
 		<param name="sortorder">ascending</param>
@@ -178,41 +159,26 @@
 			</include>
 			<control type="panel" id="$PARAM[list_id]">
 				<left>0</left>
-				<top>105</top>
+				<top>115</top>
 				<right>0</right>
-				<height>410</height>
+				<height>449</height>
 				<include content="WidgetListCommon">
 					<param name="list_id" value="$PARAM[list_id]"/>
 				</include>
 				<visible>$PARAM[visible]</visible>
 				<visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
-				<itemlayout width="310" height="500">
-					<control type="group">
-						<left>70</left>
-						<top>5</top>
-						<include content="InfoWallEpisodeLayout">
-							<param name="main_label" value="$PARAM[main_label]" />
-							<param name="sub_label" value="$PARAM[sub_label]" />
-							<param name="thumb_label" value="$PARAM[thumb_label]" />
-							<param name="focused" value="false" />
-						</include>
-					</control>
+				<itemlayout width="448" height="449">
+					<include content="NextLandscapeCard">
+						<param name="left" value="55" />
+						<param name="top" value="24" />
+					</include>
 				</itemlayout>
-				<focusedlayout width="310" height="500">
+				<focusedlayout width="448" height="449">
 					<control type="group">
 						<depth>DepthContentPopout</depth>
-						<left>70</left>
-						<top>5</top>
-						<animation type="Focus">
-							<effect type="zoom" start="100" end="112" time="200" tween="sine" easing="inout" center="230,120" />
-						</animation>
-						<animation type="Unfocus">
-							<effect type="zoom" start="112" end="100" time="200" tween="sine" easing="inout" center="230,120" />
-						</animation>
-						<include content="InfoWallEpisodeLayout">
-							<param name="main_label" value="$PARAM[main_label]" />
-							<param name="sub_label" value="$PARAM[sub_label]" />
-							<param name="thumb_label" value="$PARAM[thumb_label]" />
+						<include content="NextLandscapeCard">
+							<param name="left" value="55" />
+							<param name="top" value="24" />
 							<param name="focused" value="true" />
 						</include>
 					</control>
@@ -222,7 +188,6 @@
 		</definition>
 	</include>
 	<include name="WidgetListSquare">
-		<param name="sub_label">$INFO[ListItem.Label]</param>
 		<param name="sortby"></param>
 		<param name="visible">True</param>
 		<param name="sortorder">ascending</param>
@@ -243,41 +208,30 @@
 			</include>
 			<control type="panel" id="$PARAM[list_id]">
 				<left>0</left>
-				<top>120</top>
+				<top>115</top>
 				<right>0</right>
-				<height>500</height>
+				<height>474</height>
 				<onclick condition="$PARAM[onclick_condition]">$PARAM[onclick_action]</onclick>
 				<include content="WidgetListCommon">
 					<param name="list_id" value="$PARAM[list_id]"/>
 				</include>
 				<visible>$PARAM[visible]</visible>
 				<visible>Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating</visible>
-				<itemlayout width="310" height="500">
-					<control type="group">
-						<left>70</left>
-						<include content="InfoWallMusicLayout">
-							<param name="main_label" value="$PARAM[main_label]" />
-							<param name="single_label" value="$PARAM[single_label]" />
-							<param name="sub_label" value="$PARAM[sub_label]" />
-							<param name="focused" value="false" />
-						</include>
-					</control>
+				<itemlayout width="298" height="474">
+					<include content="NextSquareCard">
+						<param name="left" value="55" />
+						<param name="top" value="24" />
+						<param name="fallback" value="$PARAM[fallback_icon]" />
+					</include>
 				</itemlayout>
-				<focusedlayout width="310" height="500">
+				<focusedlayout width="298" height="474">
 					<control type="group">
 						<depth>DepthContentPopout</depth>
-						<left>70</left>
-						<animation type="Focus">
-							<effect type="zoom" start="100" end="112" time="200" tween="sine" easing="inout" center="240,120" />
-						</animation>
-						<animation type="Unfocus">
-							<effect type="zoom" start="112" end="100" time="200" tween="sine" easing="inout" center="240,120" />
-						</animation>
-						<include content="InfoWallMusicLayout">
-							<param name="main_label" value="$PARAM[main_label]" />
-							<param name="single_label" value="$PARAM[single_label]" />
-							<param name="sub_label" value="$PARAM[sub_label]" />
+						<include content="NextSquareCard">
+							<param name="left" value="55" />
+							<param name="top" value="24" />
 							<param name="focused" value="true" />
+							<param name="fallback" value="$PARAM[fallback_icon]" />
 						</include>
 					</control>
 				</focusedlayout>
@@ -1030,7 +984,7 @@
 		</control>
 	</include>
 	<include name="WidgetListCommon">
-		<scrolltime tween="cubic" easing="out">500</scrolltime>
+		<include>NextRowScroll</include>
 		<orientation>horizontal</orientation>
 		<onleft>9000</onleft>
 		<onright>noop</onright>

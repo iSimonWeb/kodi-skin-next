@@ -15,153 +15,365 @@
 				<include>FullScreenDimensions</include>
 				<texture colordiffuse="background">colors/white.png</texture>
 			</control>
-			<control type="group">
-				<depth>DepthBackground</depth>
-				<animation effect="fade" start="100" end="0" time="400" condition="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)">Conditional</animation>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.A)]">next/bias_glow_tr.png</texture>
-				</control>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.A)]">next/bias_glow_bl.png</texture>
-				</control>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<colordiffuse>4DFFFFFF</colordiffuse>
-					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.A)]</texture>
-				</control>
-			</control>
-			<control type="group">
-				<depth>DepthBackground</depth>
-				<animation effect="fade" start="100" end="0" time="400" condition="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)">Conditional</animation>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.B)]">next/bias_glow_tr.png</texture>
-				</control>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.B)]">next/bias_glow_bl.png</texture>
-				</control>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<colordiffuse>4DFFFFFF</colordiffuse>
-					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.B)]</texture>
-				</control>
-			</control>
+			<include content="NextBiasSlot">
+				<param name="slot" value="A" />
+				<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
+			</include>
+			<include content="NextBiasSlot">
+				<param name="slot" value="B" />
+				<param name="active" value="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
+			</include>
 		</control>
 	</include>
-
-	<!-- Rounded posters for Home's poster rows: the poster drawn through a diffuse
-	     mask, a 4 px ring in the focus colour hugging it, and Estuary's status strip
-	     masked to the same corners. Masks come from tools/brand/build_masks.sh at
-	     the poster's on-screen size (250x375), so nothing is scaled at 1080p. -->
-	<include name="RoundedPosterCard">
-		<param name="focused">false</param>
+	<!-- One backdrop slot: two corner glows and the fanart at 30%. A flip
+	     crossfades the two slots over 400 ms (the prototype's FLIP_MS), glows
+	     and fanart together, so nothing dips. Lite mode drops the glows and
+	     swaps the slots at once. -->
+	<include name="NextBiasSlot">
 		<definition>
-			<!-- No poster: Estuary's card as is. -->
 			<control type="group">
-				<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-				<include content="InfoWallMovieLayout">
-					<param name="focused" value="$PARAM[focused]" />
-				</include>
-			</control>
-			<control type="group">
-				<visible>!String.IsEmpty(ListItem.Art(poster))</visible>
+				<depth>DepthBackground</depth>
+				<visible>[$PARAM[active]] | !Skin.HasSetting(Next.Lite)</visible>
+				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<control type="image">
-					<left>31</left>
-					<top>6</top>
-					<width>258</width>
-					<height>383</height>
-					<colordiffuse>$VAR[NextAccent]</colordiffuse>
-					<texture>next/poster_ring.png</texture>
-					<visible>$PARAM[focused]</visible>
-					<include condition="$PARAM[focused]">Animation_FocusTextureFade</include>
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.$PARAM[slot])]">next/bias_glow_tr.png</texture>
+					<visible>!Skin.HasSetting(Next.Lite)</visible>
 				</control>
-				<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly and
-				     the corners shrink. -->
 				<control type="image">
-					<left>35</left>
-					<top>10</top>
-					<width>250</width>
-					<height>375</height>
-					<texture background="true" diffuse="next/poster_mask.png">$INFO[ListItem.Art(poster)]</texture>
-					<aspectratio>stretch</aspectratio>
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.$PARAM[slot])]">next/bias_glow_bl.png</texture>
+					<visible>!Skin.HasSetting(Next.Lite)</visible>
 				</control>
-				<control type="group">
-					<visible>String.IsEqual(ListItem.DBtype,tvshow) | String.IsEqual(ListItem.DBType,season) | ListItem.IsRecording | ListItem.HasReminder | ListItem.HasTimer | ListItem.IsCollection | ListItem.HasVideoVersions | ListItem.IsPlaying | ListItem.IsResumable | ListItem.HasVideoExtras | ListItem.HasArchive | Integer.IsGreater(ListItem.Playcount,0)</visible>
-					<control type="image">
-						<left>35</left>
-						<top>335</top>
-						<width>250</width>
-						<height>50</height>
-						<texture colordiffuse="CCFFFFFF" diffuse="next/poster_mask_strip.png">overlays/overlayfade.png</texture>
-					</control>
-					<control type="image">
-						<left>40</left>
-						<top>358</top>
-						<width>24</width>
-						<height>24</height>
-						<texture>$VAR[ItemTypeIconVar]</texture>
-					</control>
-					<control type="image">
-						<left>70</left>
-						<top>358</top>
-						<width>24</width>
-						<height>24</height>
-						<texture>overlays/extras.png</texture>
-						<visible>ListItem.HasVideoVersions + ListItem.HasVideoExtras</visible>
-					</control>
-					<control type="label">
-						<left>105</left>
-						<top>355</top>
-						<width>145</width>
-						<label>$VAR[WatchedStatusVar]</label>
-						<font>font20_title</font>
-						<shadowcolor>text_shadow</shadowcolor>
-						<align>right</align>
-						<visible>String.IsEqual(ListItem.DBtype,tvshow) | String.IsEqual(ListItem.DBtype,set) | String.IsEqual(ListItem.DBType,season)</visible>
-					</control>
-					<control type="image">
-						<left>254</left>
-						<top>358</top>
-						<width>24</width>
-						<height>24</height>
-						<texture>$VAR[ItemStatusIconVar]</texture>
-					</control>
-				</control>
-				<control type="group">
-					<left>135</left>
-					<top>-8</top>
-					<include condition="Skin.HasSetting(circle_rating) | Skin.HasSetting(circle_userrating)">RatingCircle</include>
-				</control>
-				<control type="progress">
-					<left>35</left>
-					<top>365</top>
-					<width>250</width>
-					<height>1</height>
-					<texturebg></texturebg>
-					<midtexture colordiffuse="$VAR[NextAccent]" border="3">progress/texturebg_alt_white.png</midtexture>
-					<info>ListItem.PercentPlayed</info>
-					<visible>!Integer.IsEqual(ListItem.PercentPlayed,0)</visible>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<colordiffuse>4DFFFFFF</colordiffuse>
+					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
 				</control>
 			</control>
 		</definition>
 	</include>
-	<!-- Focus zoom 100 to 108 over 240 ms, cubic out, about the poster's centre
-	     (in the item layout's coordinates), so the ring zooms with it. -->
-	<include name="RoundedPosterFocusZoom">
-		<animation type="Focus">
-			<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="228,207" />
+
+	<!-- Cards (PLAN §4.3, §4.4): the art drawn through its shape's mask, a resume
+	     bar inside it, and for the focused card the 4 px accent ring and its title
+	     beneath. Masks and rings come from tools/brand/build_masks.sh at each
+	     shape's on-screen size, so nothing is scaled at 1080p. Each shape below
+	     fills in its sizes; callers set left and top (the card's corner in the
+	     layout), focused, and the art when the shape's default doesn't fit.
+	     preview draws a focused card outside a list, held at its zoom. -->
+	<include name="NextPosterCard">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="focused">false</param>
+		<param name="preview">false</param>
+		<param name="art">$VAR[NextPosterArt]</param>
+		<param name="has_art">!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))</param>
+		<param name="fallback"></param>
+		<param name="title">$VAR[NextCardTitle]</param>
+		<param name="sub">$VAR[NextCardSub]</param>
+		<param name="progress">ListItem.PercentPlayed</param>
+		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
+		<param name="accent">$VAR[NextAccent]</param>
+		<param name="label_width">640</param>
+		<definition>
+			<include content="NextCard">
+				<param name="mask" value="poster216" />
+				<param name="width" value="216" />
+				<param name="height" value="324" />
+				<param name="ring_width" value="224" />
+				<param name="ring_height" value="332" />
+				<param name="inner_width" value="168" />
+				<param name="inner_height" value="276" />
+				<param name="bar_top" value="300" />
+				<param name="label_top" value="352" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="preview" value="$PARAM[preview]" />
+				<param name="art" value="$PARAM[art]" />
+				<param name="has_art" value="$PARAM[has_art]" />
+				<param name="fallback" value="$PARAM[fallback]" />
+				<param name="title" value="$PARAM[title]" />
+				<param name="sub" value="$PARAM[sub]" />
+				<param name="progress" value="$PARAM[progress]" />
+				<param name="has_progress" value="$PARAM[has_progress]" />
+				<param name="accent" value="$PARAM[accent]" />
+				<param name="label_width" value="$PARAM[label_width]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextLandscapeCard">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="focused">false</param>
+		<param name="preview">false</param>
+		<param name="art">$VAR[NextLandscapeArt]</param>
+		<param name="has_art">!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))</param>
+		<param name="fallback"></param>
+		<param name="title">$VAR[NextCardTitle]</param>
+		<param name="sub">$VAR[NextCardSub]</param>
+		<param name="progress">ListItem.PercentPlayed</param>
+		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
+		<param name="accent">$VAR[NextAccent]</param>
+		<param name="label_width">640</param>
+		<definition>
+			<include content="NextCard">
+				<param name="mask" value="landscape" />
+				<param name="width" value="400" />
+				<param name="height" value="225" />
+				<param name="ring_width" value="408" />
+				<param name="ring_height" value="233" />
+				<param name="inner_width" value="352" />
+				<param name="inner_height" value="177" />
+				<param name="bar_top" value="201" />
+				<param name="label_top" value="253" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="preview" value="$PARAM[preview]" />
+				<param name="art" value="$PARAM[art]" />
+				<param name="has_art" value="$PARAM[has_art]" />
+				<param name="fallback" value="$PARAM[fallback]" />
+				<param name="title" value="$PARAM[title]" />
+				<param name="sub" value="$PARAM[sub]" />
+				<param name="progress" value="$PARAM[progress]" />
+				<param name="has_progress" value="$PARAM[has_progress]" />
+				<param name="accent" value="$PARAM[accent]" />
+				<param name="label_width" value="$PARAM[label_width]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextSquareCard">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="focused">false</param>
+		<param name="preview">false</param>
+		<param name="art">$VAR[NextSquareArt]</param>
+		<param name="has_art">true</param>
+		<param name="fallback">DefaultFolder.png</param>
+		<param name="title">$VAR[NextCardTitle]</param>
+		<param name="sub">$VAR[NextCardSub]</param>
+		<param name="progress">ListItem.PercentPlayed</param>
+		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
+		<param name="accent">$VAR[NextAccent]</param>
+		<param name="label_width">640</param>
+		<definition>
+			<include content="NextCard">
+				<param name="mask" value="square" />
+				<param name="width" value="250" />
+				<param name="height" value="250" />
+				<param name="ring_width" value="258" />
+				<param name="ring_height" value="258" />
+				<param name="inner_width" value="202" />
+				<param name="inner_height" value="202" />
+				<param name="bar_top" value="226" />
+				<param name="label_top" value="278" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="preview" value="$PARAM[preview]" />
+				<param name="art" value="$PARAM[art]" />
+				<param name="has_art" value="$PARAM[has_art]" />
+				<param name="fallback" value="$PARAM[fallback]" />
+				<param name="title" value="$PARAM[title]" />
+				<param name="sub" value="$PARAM[sub]" />
+				<param name="progress" value="$PARAM[progress]" />
+				<param name="has_progress" value="$PARAM[has_progress]" />
+				<param name="accent" value="$PARAM[accent]" />
+				<param name="label_width" value="$PARAM[label_width]" />
+			</include>
+		</definition>
+	</include>
+	<!-- The card itself; use the shapes above. The zoom group holds the art and
+	     the ring, so they can't drift apart. The bar sits 24 px in from the sides
+	     and bottom, clear of the corners, as its own controls: a progress control
+	     can't take the mask. Lite mode drops the seat under loaded art. -->
+	<include name="NextCard">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<control type="group">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<include condition="$PARAM[focused] + !$PARAM[preview]">NextCardFocusZoom</include>
+					<include condition="$PARAM[preview]">NextCardHeldZoom</include>
+					<control type="image">
+						<width>$PARAM[width]</width>
+						<height>$PARAM[height]</height>
+						<texture>next/$PARAM[mask]_mask.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]]</visible>
+					</control>
+					<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly
+					     and the corners shrink. -->
+					<control type="image">
+						<width>$PARAM[width]</width>
+						<height>$PARAM[height]</height>
+						<aspectratio>stretch</aspectratio>
+						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+						<visible>$PARAM[has_art]</visible>
+					</control>
+					<!-- No art: the title on the seat. -->
+					<control type="label">
+						<left>24</left>
+						<top>24</top>
+						<width>$PARAM[inner_width]</width>
+						<height>$PARAM[inner_height]</height>
+						<aligny>bottom</aligny>
+						<wrapmultiline>true</wrapmultiline>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$PARAM[title]</label>
+						<visible>![$PARAM[has_art]]</visible>
+					</control>
+					<control type="image">
+						<left>24</left>
+						<top>$PARAM[bar_top]</top>
+						<width>$PARAM[inner_width]</width>
+						<height>6</height>
+						<texture border="3">next/disc6.png</texture>
+						<colordiffuse>$VAR[NextLine]</colordiffuse>
+						<visible>$PARAM[has_progress]</visible>
+					</control>
+					<control type="progress">
+						<left>24</left>
+						<top>$PARAM[bar_top]</top>
+						<width>$PARAM[inner_width]</width>
+						<height>6</height>
+						<texturebg />
+						<midtexture border="3">next/disc6.png</midtexture>
+						<colordiffuse>$PARAM[accent]</colordiffuse>
+						<info>$PARAM[progress]</info>
+						<visible>$PARAM[has_progress]</visible>
+					</control>
+					<control type="image">
+						<left>-4</left>
+						<top>-4</top>
+						<width>$PARAM[ring_width]</width>
+						<height>$PARAM[ring_height]</height>
+						<texture>next/$PARAM[mask]_ring.png</texture>
+						<colordiffuse>$PARAM[accent]</colordiffuse>
+						<visible>$PARAM[focused]</visible>
+						<include condition="!$PARAM[preview]">NextFocusFade</include>
+					</control>
+				</control>
+				<!-- Only the focused card is labelled, clear of its zoom. -->
+				<control type="group">
+					<top>$PARAM[label_top]</top>
+					<visible>$PARAM[focused]</visible>
+					<include condition="!$PARAM[preview]">NextFocusFade</include>
+					<control type="label">
+						<width>$PARAM[label_width]</width>
+						<height>34</height>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<scroll>true</scroll>
+						<label>$PARAM[title]</label>
+					</control>
+					<control type="label">
+						<top>34</top>
+						<width>$PARAM[label_width]</width>
+						<height>29</height>
+						<font>next_body_medium22</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$PARAM[sub]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A card's title and subtitle (prototype's titleOf and subtitleOf): an
+	     episode is its show over its number and title, music its artist, else
+	     the year. -->
+	<variable name="NextCardTitle">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="NextCardSub">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode, E,  ]$INFO[ListItem.Title]</value>
+		<value condition="!String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
+	<!-- Poster art, as the prototype's posterOf (library.js): an episode's
+	     season or show poster; anything else its poster, else its thumb. -->
+	<variable name="NextPosterArt">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(season.poster))">$INFO[ListItem.Art(season.poster)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Art(tvshow.poster)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<!-- Landscape art, as landscapeOf: an episode's own still, then its show's
+	     landscape and fanart; anything else its landscape, fanart, thumb. -->
+	<variable name="NextLandscapeArt">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="NextSquareArt">
+		<value condition="!String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value>$INFO[ListItem.Icon]</value>
+	</variable>
+
+	<!-- Motion (PLAN §4.5). Reduce motion drops the zooms and slides and keeps
+	     the fades. Kodi runs only the first animation of a type whose condition
+	     holds, so a reduced variant follows the full one. -->
+	<!-- Focus a card: zoom 100 to 108, 240 ms, cubic out, about its centre. -->
+	<include name="NextCardFocusZoom">
+		<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
 		</animation>
-		<animation type="Unfocus">
-			<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="228,207" />
+		<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="auto" />
+		</animation>
+	</include>
+	<!-- A card shown focused outside a list (the settings preview). Not
+	     reversible: reversing a 108 to 108 zoom would hold it at 108. -->
+	<include name="NextCardHeldZoom">
+		<animation effect="zoom" start="108" end="108" time="0" center="auto" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+	</include>
+	<!-- The ring and the title fade over the zoom's time and curve, so the ring
+	     doesn't land before the card has grown. -->
+	<include name="NextFocusFade">
+		<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out">Focus</animation>
+		<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Unfocus</animation>
+	</include>
+	<!-- A row's scroll: 300 ms, cubic out; with reduce motion, a jump. Kodi reads
+	     it when the window loads. -->
+	<include name="NextRowScroll">
+		<include condition="!Skin.HasSetting(Next.ReduceMotion)">NextRowScrollTime</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion)">NextRowScrollNone</include>
+	</include>
+	<include name="NextRowScrollTime">
+		<scrolltime tween="cubic" easing="out">300</scrolltime>
+	</include>
+	<include name="NextRowScrollNone">
+		<scrolltime>0</scrolltime>
+	</include>
+	<!-- Window open and close: a fade plus a zoom from 98, 200 ms, cubic out,
+	     about the screen's centre: at window level and on groups without a size,
+	     center="auto" has no rect to find a centre in. Estuary's shared window
+	     animations point here. -->
+	<include name="NextWindowOpenClose">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
+			<effect type="zoom" start="98" end="100" time="200" tween="cubic" easing="out" center="50%,50%" />
+		</animation>
+		<animation type="WindowOpen" reversible="false">
+			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
+			<effect type="zoom" start="100" end="98" time="200" tween="cubic" easing="out" center="50%,50%" />
+		</animation>
+		<animation type="WindowClose" reversible="false">
+			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
 		</animation>
 	</include>
 

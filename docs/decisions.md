@@ -10,7 +10,10 @@ files as they were; the removed ones are kept locally under the gitignored
 were renamed: `Includes_Spike.xml` is `Includes_Next.xml`, `SpikeBackdrop`
 is `ColourBackdrop`, `SpikePosterCard` and `SpikePosterFocusZoom` are
 `RoundedPosterCard` and `RoundedPosterFocusZoom`, and the `spike_poster`
-param is `rounded_poster`.
+param is `rounded_poster`. In 0.5.0 the cards of `NextPosterCard`,
+`NextLandscapeCard` and `NextSquareCard` replaced those two includes, the
+param, and the 250×375 `poster_mask`, `poster_ring` and `poster_mask_strip`
+textures, which are gone.
 
 ## TMDb Helper colours and blur on home rows
 

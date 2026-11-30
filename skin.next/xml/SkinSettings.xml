@@ -57,8 +57,7 @@
 		</control>
 
 		<control type="group">
-			<animation effect="fade" time="200">WindowOpen</animation>
-			<animation effect="fade" time="200">WindowClose</animation>
+			<include>NextWindowOpenClose</include>
 
 			<!-- Heading and clock, sharing a baseline. -->
 			<control type="label">
@@ -276,58 +275,18 @@
 			<control type="group">
 				<left>960</left>
 				<top>224</top>
-				<control type="group">
-					<width>400</width>
-					<height>225</height>
-					<animation effect="zoom" start="108" end="108" center="auto" time="0" condition="true">Conditional</animation>
-					<control type="image">
-						<width>400</width>
-						<height>225</height>
-						<texture>next/landscape_mask.png</texture>
-						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-					</control>
-					<!-- Stretch, as the diffuse masks need. -->
-					<control type="image">
-						<width>400</width>
-						<height>225</height>
-						<aspectratio>stretch</aspectratio>
-						<texture background="true" diffuse="next/landscape_mask.png">$VAR[NextPreviewArt]</texture>
-					</control>
-					<control type="progress">
-						<left>24</left>
-						<top>201</top>
-						<width>352</width>
-						<height>6</height>
-						<texturebg border="3" colordiffuse="$VAR[NextLine]">next/disc6.png</texturebg>
-						<midtexture border="3" colordiffuse="$VAR[NextPreviewAccent]">next/disc6.png</midtexture>
-						<info>Container(300).ListItem.PercentPlayed</info>
-						<visible>Integer.IsGreater(Container(300).NumItems,0) + Integer.IsGreater(Container(300).ListItem.PercentPlayed,0)</visible>
-					</control>
-					<control type="image">
-						<left>-4</left>
-						<top>-4</top>
-						<width>408</width>
-						<height>233</height>
-						<texture>next/landscape_ring.png</texture>
-						<colordiffuse>$VAR[NextPreviewAccent]</colordiffuse>
-					</control>
-				</control>
-				<control type="label">
-					<top>253</top>
-					<width>400</width>
-					<height>34</height>
-					<font>next_body_medium26</font>
-					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$VAR[NextPreviewTitle]</label>
-				</control>
-				<control type="label">
-					<top>287</top>
-					<width>400</width>
-					<height>29</height>
-					<font>next_body_medium22</font>
-					<textcolor>$VAR[NextDim]</textcolor>
-					<label>$VAR[NextPreviewSub]</label>
-				</control>
+				<include content="NextLandscapeCard">
+					<param name="focused" value="true" />
+					<param name="preview" value="true" />
+					<param name="art" value="$VAR[NextPreviewArt]" />
+					<param name="has_art" value="true" />
+					<param name="title" value="$VAR[NextPreviewTitle]" />
+					<param name="sub" value="$VAR[NextPreviewSub]" />
+					<param name="progress" value="Container(300).ListItem.PercentPlayed" />
+					<param name="has_progress" value="Integer.IsGreater(Container(300).NumItems,0) + Integer.IsGreater(Container(300).ListItem.PercentPlayed,0)" />
+					<param name="accent" value="$VAR[NextPreviewAccent]" />
+					<param name="label_width" value="400" />
+				</include>
 				<!-- Pills that can't take focus: a disabled button draws its
 				     nofocus texture and its disabledcolor. -->
 				<control type="grouplist">

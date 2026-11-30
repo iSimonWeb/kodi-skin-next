@@ -6,6 +6,56 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+### Added
+
+- Cards in the prototype's three shapes, as includes for the Home rows to
+  come: posters at 216×324, landscape at 400×225 and square at 250×250. The
+  art is drawn through its shape's mask from `build_masks.sh`, with a seat
+  fill under it and the title on the seat when there is no art. A resume bar
+  sits inside the card, 24 px in from its sides and bottom, as a track and a
+  progress control of their own, since a progress control can't take the
+  mask. The focused card zooms to 1.08 over 240 ms, cubic out, with its 4 px
+  ring in the accent, and its title and subtitle fade in beneath it over the
+  zoom's time and curve, so the ring doesn't land before the card has grown. No other card is labelled.
+  The subtitle follows the prototype: an episode's number and title under
+  its show, music's artist, otherwise the year. So does the art: a poster
+  card falls back to the thumb (an episode takes its season's or show's
+  poster), and an episode's landscape card to its show's landscape, then its
+  fanart.
+- Until Home's own layout lands, Estuary's poster, episode and square widget
+  rows draw these cards, and the skin settings preview is one too.
+- The motion of PLAN §4.5 as includes: the card zoom, a 300 ms cubic-out
+  scroll for the rows and between them, and a window open and close of a
+  fade plus a zoom from 98 over 200 ms. Estuary's shared window animations
+  (the side panels, dialogs, top and bottom bars and the keyboard) now point
+  at it, as does the skin settings page, so every window that used them
+  opens the same way, zooming about the screen's centre.
+
+### Changed
+
+- PLAN §4.5 now describes the bias colour change as the prototype draws it:
+  the two slots, glows and fanart together, crossfade over 400 ms, so the
+  fanart never dips. The skin already did this; Lite mode now swaps the
+  slots at once.
+- Reduce motion now drops the card zoom, the preview card's zoom and the
+  windows' zoom at once, and the rows' scroll the next time a window opens,
+  keeping the fades. Kodi runs only the first animation of a type whose
+  condition holds, so each reduced variant follows its full one.
+- Lite mode now drops the backdrop's glows and its crossfade, and the seat
+  under a card's loaded art.
+- Scrolling Home's poster row, eight alternating runs of 48 moves had median
+  `System.FPS` values of 224, 205, 184, 194, 175, 204, 181 and 168 before and
+  217, 157, 224, 223, 205, 218, 225 and 221 after: the cards cost nothing we
+  can measure against the spread between runs.
+
+### Removed
+
+- The 250×375 rounded poster spike, its masks and the status strip mask.
+  The cards carry no Estuary status icons or rating circle, as in the
+  prototype.
+
 ## [0.4.1] - 2026-11-30
 
 ### Fixed

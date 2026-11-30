@@ -297,7 +297,7 @@ quick, functional feedback.
 | Hero slide change | fanart crossfade (`fadetime`); clearlogo slides 40 px from the left and fades in | 900 ms; 450 ms after a 150 ms delay |
 | Hero push-in | zoom 100→106 on fanart, sine, `pulse` | 14 s |
 | Hero → rows handoff | hero slides up 420 px and fades out, rows slide up, top bar compacts | 450 ms, cubic in-out |
-| Bias colour change | glow fades out, colour swaps, glow fades in (two-layer crossfade) | 120 + 360 ms |
+| Bias colour change | the two backdrop slots, glows and fanart, crossfade (`Conditional` fade per slot); Lite swaps at once | 400 ms |
 | Window open/close | fade, plus zoom 98→100 | 200 ms |
 | OSD in/out | gradient fades; controls slide 24 px up and fade | 220 ms |
 
