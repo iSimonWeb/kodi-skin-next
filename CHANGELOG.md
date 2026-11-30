@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-11-30
+
+### Changed
+
+- Focusing Home's last row no longer scrolls it up under the bar with an
+  empty screen below. The row before it stays in place and in view, and the
+  last row rests under it, low on the screen. Any row can be hidden when
+  empty, so the rule follows visibility: a row scrolls away only when at
+  least two visible rows follow it. New expressions count the visible rows
+  after each one, and both the rows' slides and their fades read them.
+
 ## [0.12.0] - 2026-11-30
 
 ### Added

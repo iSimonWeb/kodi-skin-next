@@ -608,6 +608,20 @@
 	     loading (a loading row stays visible). Holds with the helper disabled,
 	     whose hero feed then fails empty. -->
 	<expression name="NextHomeEmpty">!$EXP[NextHeroHasSlides] + !Container(3001).IsUpdating + !Control.IsVisible(2110) + !Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !Control.IsVisible(2610) + !Control.IsVisible(2710)</expression>
+	<!-- Home's slide and fade rules ask whether two or more rows are visible below a
+	     row: with only the focused row below it, the row just before the focused last
+	     row stays put and shows. NextHomeAnyN is any of rows N to 7 visible, NextHomeTwoN
+	     two or more of them. -->
+	<expression name="NextHomeAny7">Control.IsVisible(2710)</expression>
+	<expression name="NextHomeAny6">[Control.IsVisible(2610) | $EXP[NextHomeAny7]]</expression>
+	<expression name="NextHomeAny5">[Control.IsVisible(2510) | $EXP[NextHomeAny6]]</expression>
+	<expression name="NextHomeAny4">[Control.IsVisible(2410) | $EXP[NextHomeAny5]]</expression>
+	<expression name="NextHomeAny3">[Control.IsVisible(2310) | $EXP[NextHomeAny4]]</expression>
+	<expression name="NextHomeTwo6">[Control.IsVisible(2610) + $EXP[NextHomeAny7]]</expression>
+	<expression name="NextHomeTwo5">[[Control.IsVisible(2510) + $EXP[NextHomeAny6]] | $EXP[NextHomeTwo6]]</expression>
+	<expression name="NextHomeTwo4">[[Control.IsVisible(2410) + $EXP[NextHomeAny5]] | $EXP[NextHomeTwo5]]</expression>
+	<expression name="NextHomeTwo3">[[Control.IsVisible(2310) + $EXP[NextHomeAny4]] | $EXP[NextHomeTwo4]]</expression>
+	<expression name="NextHomeTwo2">[[Control.IsVisible(2210) + $EXP[NextHomeAny3]] | $EXP[NextHomeTwo3]]</expression>
 	<!-- The fanart's crossfade, read when the window loads: Lite swaps at once. -->
 	<include name="NextHeroFadeTime">
 		<include condition="!Skin.HasSetting(Next.Lite)">NextHeroFadeSlow</include>
