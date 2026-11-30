@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the white gradients the home backdrop tints with the helper's colours.
+# Builds the white gradients the skin tints: the home backdrop's glows, the hero
+# fanart's fade and the player's bottom gradient.
 # Each is white with an alpha falloff; the skin applies colordiffuse.
 set -euo pipefail
 out="$(cd "$(dirname "$0")/../.." && pwd)/skin.next/media/next"
@@ -42,3 +43,18 @@ convert -size "${w}x${h}" xc:black -depth 16 \
 convert -size "${w}x${h}" xc:white "$out/hero_fade.mask.png" \
   -compose CopyOpacity -composite "$out/hero_fade.png"
 rm "$out/hero_fade.mask.png"
+
+# The player's bottom gradient: white, alpha 0 at the top edge rising along a
+# smoothstep to full alpha at `osd_full` (70%) of the height and staying there,
+# so it has no visible top edge and the bottom rows sit on the full darkness.
+# The OSD draws it 440 px high with colordiffuse black at 80%, and the seek bar
+# alone draws it shorter. One column is enough: Kodi stretches it across.
+osd_w=8
+osd_h=440
+osd_full=0.7
+convert -size "${osd_w}x${osd_h}" xc:black -depth 16 \
+  -fx "ty=min((j+0.5)/h/$osd_full,1); ty*ty*(3-2*ty)" \
+  -colorspace Gray -alpha off "$out/osd_fade.mask.png"
+convert -size "${osd_w}x${osd_h}" xc:white "$out/osd_fade.mask.png" \
+  -compose CopyOpacity -composite "$out/osd_fade.png"
+rm "$out/osd_fade.mask.png"

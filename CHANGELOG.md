@@ -37,6 +37,23 @@ All notable changes to this project are documented here. The format follows
   `hero_fade.png` from `tools/brand/build_gradients.sh`, which fades it under
   the top bar, under the text column and towards the rows, so the bias glow
   shows through there. The D key flips dark and light.
+- The prototype's video player, `player.html`, mocks the OSD, the pause
+  layout and the seek bar alone from PLAN §4.3 and §4.5, always in dark mode
+  with the shared accent. No video plays: a fanart still with a slow drift
+  stands in for the frame, and a clock advances playback from the item's
+  resume point. Keys follow Kodi's FullscreenVideo keymap. Enter opens the OSD
+  on play/pause, with the transport buttons in the middle, subtitles,
+  bookmarks and settings to the right, and Up onto the seek slider. Space
+  pauses, which adds the plot and dims the video. Left and Right gather
+  presses into one seek after Kodi's seek delay, showing the bar alone with
+  the target and the offset. The OSD closes itself after a few idle seconds
+  while playing, and Back closes it, then returns home. The icons are
+  Estuary's own OSD textures, and the bottom gradient is a new
+  `osd_fade.png` from `build_gradients.sh`: a smoothstep that reaches full
+  alpha at 70% of its height, tinted black at 80%. Its chapter marks are
+  stand-ins, since the snapshot carries no chapters. Play or
+  Resume on Home's hero now opens the player on that item; a show plays its
+  episode in progress, or its newest.
 - Posters are now 216×324, as the plan specifies, drawn 1:1 through new
   `poster216` mask and ring textures from `build_masks.sh`. The 250×375 pair
   stays for the skin's current poster rows.

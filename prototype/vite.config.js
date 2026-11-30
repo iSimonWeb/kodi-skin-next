@@ -20,6 +20,7 @@ export default defineConfig({
       input: {
         home: fileURLToPath(new URL('home.html', import.meta.url)),
         tokens: fileURLToPath(new URL('tokens.html', import.meta.url)),
+        player: fileURLToPath(new URL('player.html', import.meta.url)),
       },
     },
   },

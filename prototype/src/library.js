@@ -82,3 +82,23 @@ export function metaTokens(item) {
   else if (channels >= 6) out.push('5.1');
   return out;
 }
+
+// Snapshot lists the player can take an item from, so a page can hand an item
+// over in the URL: player.html?list=recent_movies&i=3.
+const PLAYABLE = ['continue_watching', 'recent_movies', 'recent_episodes', 'tvshows'];
+
+export function playerUrl(lib, item) {
+  for (const list of PLAYABLE) {
+    const i = lib[list]?.indexOf(item) ?? -1;
+    if (i >= 0) return `player.html?list=${list}&i=${i}`;
+  }
+  return 'player.html';
+}
+
+/** The item a playerUrl points at, or null. */
+export function itemFromUrl(lib, search) {
+  const q = new URLSearchParams(search);
+  const list = q.get('list');
+  if (!PLAYABLE.includes(list)) return null;
+  return lib[list]?.[Number(q.get('i'))] ?? null;
+}

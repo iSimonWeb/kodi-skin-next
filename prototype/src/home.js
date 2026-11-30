@@ -5,7 +5,7 @@ import { PRESETS, accentFor } from './accent.js';
 import { Backdrop } from './bias.js';
 import { card, el, pill } from './cards.js';
 import {
-  clearlogoOf, clock, fanartOf, landscapeOf, loadLibrary, metaTokens, posterOf,
+  clearlogoOf, clock, fanartOf, landscapeOf, loadLibrary, metaTokens, playerUrl, posterOf,
   resumeOf, squareOf, subtitleOf, titleOf,
 } from './library.js';
 import { Nav } from './nav.js';
@@ -223,7 +223,7 @@ class Hero {
 
 let hero;
 
-function buildHero(items) {
+function buildHero(items, lib) {
   hero = new Hero(items);
   nav.add('hero', {
     el: $('#hero-buttons'),
@@ -231,6 +231,10 @@ function buildHero(items) {
     up: 'bar',
     down: 'row-0',
     onFocus: () => setView('hero'),
+    // Play or Resume opens the player on the slide's item.
+    onSelect: (i) => {
+      if (i === 0) location.href = playerUrl(lib, hero.item);
+    },
   });
   hero.show(0);
 }
@@ -355,7 +359,7 @@ async function main() {
   const slides = heroItems(lib);
   buildRows(rowDefs(lib), slides.length ? 'hero' : 'bar');
   if (slides.length) {
-    buildHero(slides);
+    buildHero(slides, lib);
     placeRows();
     nav.focus('hero');
   } else {

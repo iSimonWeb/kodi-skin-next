@@ -45,6 +45,10 @@ Kodi 21 use `KODI_PORT=8081 python3 tools/dev/snapshot.py`.
 The web prototype reads that snapshot: `npm install` and `npm run dev` in
 `prototype/` (Node from nvm), then open http://127.0.0.1:5199/tokens.html,
 or http://127.0.0.1:5199/home.html for the Home screen, where D flips dark and light.
+Play or Resume on the hero opens http://127.0.0.1:5199/player.html, the video
+player over a fanart still: Enter opens the OSD, Space pauses, Left and Right
+step-seek, Up and Down skip chapters, and Backspace closes the OSD, then
+returns home.
 The server listens on every interface, so a Windows browser reaches it from
 WSL too. It serves the fonts and textures straight from `skin.next/`, and takes only
 the keyboard: arrows, Enter, Backspace for Back, `i` for Info, `c` for the menu.
