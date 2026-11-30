@@ -73,3 +73,11 @@ msgstr ""
 msgctxt "#32033"
 msgid "No music add-ons are installed. Install one with radio stations to add it here."
 msgstr ""
+
+msgctxt "#32034"
+msgid "All channels"
+msgstr ""
+
+msgctxt "#32035"
+msgid "All stations"
+msgstr ""

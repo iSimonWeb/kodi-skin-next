@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-30
+
+### Added
+
+- Home's Live TV and Radio rows end with an All channels or All stations
+  card that opens Kodi's own TV or radio channels window, with its guide and
+  groups. The card shows only when PVR has channels of that kind, since an
+  add-on's channels never reach those windows. The helper (0.9.0) adds it as
+  the row's last item and keeps its channels to one fewer, so the card always
+  fits the row's limit.
+
+### Fixed
+
+- Opening a window from a feed item could be refused. Kodi runs a clicked
+  item that isn't a folder as media behind a busy dialog, and won't open a
+  window over a modal one. We found it on the new card, whose first click
+  only logged the refusal. The helper now ends Kodi's wait first, lets the
+  dialog close, then opens the window. An album from the feeds now opens its
+  view the same way. It takes the same path, so it would have met the same
+  refusal; our test library has no albums, so that part is untested.
+
 ## [0.11.2] - 2026-11-30
 
 ### Changed

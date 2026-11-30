@@ -25,6 +25,7 @@ import time
 import urllib.parse
 
 import xbmc
+import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
@@ -166,10 +167,23 @@ def list_inprogress(handle):
         xbmc.LOGINFO)
 
 
+# How long open_window waits for Kodi's busy dialog to close: steps of seconds.
+BUSY_WAIT_STEP = 0.1
+BUSY_WAIT_STEPS = 30
+BUSY_DIALOG = "Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)"
+# kind: the card's label string, its skin icon and the window it opens.
+WINDOW_CARD = {"tv": (32034, "icons/sidemenu/livetv.png", "TVChannels"),
+               "radio": (32035, "icons/sidemenu/radio.png", "RadioChannels")}
+
+
 def list_channels(handle, kind):
     started = time.monotonic()
     items = []
-    for entry in channels.row(kind):
+    entries = channels.row(kind)
+    with_card = any(e[0] == "pvr" for e in entries)
+    if with_card:
+        entries = entries[:recent.FEED_LIMIT - 1]   # room for the card within the row's limit
+    for entry in entries:
         if entry[0] == "pvr":
             c = entry[1]
             li = xbmcgui.ListItem(c["label"], offscreen=True)
@@ -187,11 +201,37 @@ def list_channels(handle, kind):
             li.setProperty("IsPlayable", "true")
             li.setProperty("Next.Sub", name)
             items.append((item["file"], li, False))
+    if with_card:
+        label = xbmcaddon.Addon().getLocalizedString(WINDOW_CARD[kind][0])
+        li = xbmcgui.ListItem(label, offscreen=True)
+        icon = WINDOW_CARD[kind][1]
+        li.setArt({"thumb": icon, "icon": icon})
+        li.setProperty("Next.Logo", "1")
+        query = urllib.parse.urlencode({"info": "open_window", "kind": kind})
+        items.append((f"{BASE}?{query}", li, False))
     xbmcplugin.addDirectoryItems(handle, items, len(items))
     xbmcplugin.setContent(handle, "videos" if kind == "tv" else "songs")
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
     log(f"channels {kind}: {len(items)} items, total "
         f"{round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
+
+
+def open_window(handle, window):
+    # Kodi runs a clicked item as media behind a busy dialog and refuses a
+    # window over a modal one: end the wait, let the dialog close, then open.
+    # Without a handle (RunPlugin) there is no wait to end.
+    if handle >= 0:
+        xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem(offscreen=True))
+        monitor = xbmc.Monitor()
+        for _ in range(BUSY_WAIT_STEPS):
+            if not xbmc.getCondVisibility(BUSY_DIALOG):
+                break
+            if monitor.waitForAbort(BUSY_WAIT_STEP):
+                return
+        else:
+            log(f"open_window: busy dialog still open, {window} may be refused",
+                xbmc.LOGWARNING)
+    xbmc.executebuiltin(f"ActivateWindow({window})")
 
 
 def play_channel(channel_id):
@@ -230,7 +270,9 @@ def main(argv):
           and params["id"].isdigit() and len(params["id"]) <= 9):
         play_channel(params["id"])
     elif info == "open_album" and params.get("id", "").isascii() and params["id"].isdigit():
-        xbmc.executebuiltin(f"ActivateWindow(Music,musicdb://albums/{params['id']}/,return)")
+        open_window(handle, f"Music,musicdb://albums/{params['id']}/,return")
+    elif info == "open_window" and params.get("kind") in channels.KINDS:
+        open_window(handle, WINDOW_CARD[params["kind"]][2])
     else:
         log(f"unknown feed {info!r}", xbmc.LOGWARNING)
         xbmcplugin.endOfDirectory(handle, succeeded=False)
