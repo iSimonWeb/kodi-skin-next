@@ -8,6 +8,10 @@
 	<!-- What the prototype shows on .is-osd and .is-paused: the top gradient,
 	     the clock and the item. Show info counts as the OSD. -->
 	<expression name="NextPlayerInfo">Window.IsActive(videoosd) | Player.Paused | Player.ShowInfo | Window.IsActive(fullscreeninfo)</expression>
+	<!-- A step seek gathering presses, before it runs: Player.Seeking holds
+	     through the seek delay, and the step size is set only while it lasts. -->
+	<expression name="NextPlayerPending">Player.Seeking + !String.IsEmpty(Player.SeekStepSize)</expression>
+	<expression name="NextPlayerPendingBack">Player.Seeking + String.StartsWith(Player.SeekStepSize,-)</expression>
 	<expression name="NextPlayerEpisode">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)</expression>
 	<expression name="NextPlayerHasMeta">!String.IsEmpty(VideoPlayer.Year) | String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720) | !String.IsEmpty(VideoPlayer.HdrType) | Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)</expression>
 
@@ -33,6 +37,17 @@
 	<variable name="NextPlayerChannels">
 		<value condition="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,8)">7.1</value>
 		<value condition="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)">5.1</value>
+	</variable>
+
+	<!-- The span to a pending target: the accent at 45%. Seeking back, the
+	     fill to the position takes it and the target's fill goes on top. -->
+	<variable name="NextPlayerPendingColour">
+		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),73]</value>
+		<value>7330AEE0</value>
+	</variable>
+	<variable name="NextPlayerFill">
+		<value condition="$EXP[NextPlayerPendingBack]">$VAR[NextPlayerPendingColour]</value>
+		<value>$VAR[NextAccentDark]</value>
 	</variable>
 
 	<!-- One of a film's tokens on the item's line, shown only when it has a value. -->
@@ -96,6 +111,25 @@
 		</animation>
 		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="100" end="0" time="220" />
+		</animation>
+	</include>
+
+	<!-- A pending seek makes room for its offset label: what sits above the
+	     bar rises 40 px, 220 ms, cubic out. Reduce motion cuts to each place
+	     and fades in there, and Lite only cuts. -->
+	<include name="NextPlayerLift">
+		<animation type="Conditional" condition="$EXP[NextPlayerPending] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="0,-40" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Conditional" condition="$EXP[NextPlayerPending] + Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="0,-40" time="0" />
+		</animation>
+		<animation type="Conditional" reversible="false" condition="$EXP[NextPlayerPending] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="0,-40" time="0" />
+			<effect type="fade" start="0" end="100" time="220" />
+		</animation>
+		<animation type="Conditional" reversible="false" condition="![$EXP[NextPlayerPending]] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" />
 		</animation>
 	</include>
 

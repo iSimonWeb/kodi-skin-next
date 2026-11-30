@@ -12,6 +12,7 @@
 	<include file="Includes_Next.xml" />
 	<include file="Includes_NextSwatches.xml" />
 	<include file="Includes_NextPlayer.xml" />
+	<include file="Includes_NextSeekOffset.xml" />
 	<include file="View_50_List.xml" />
 	<include file="View_51_Poster.xml" />
 	<include file="View_52_IconWall.xml" />

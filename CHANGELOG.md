@@ -11,6 +11,25 @@ All notable changes to this project are documented here. The format follows
   so a long list never hides them. The gear turns into picture and
   playback, with Kodi's full settings dialogs under Advanced.
 
+## [0.14.0] - 2026-12-01
+
+### Added
+
+- A step seek on the video bar now shows where it will land while Kodi
+  gathers the presses: the accent runs fainter from the playing position to
+  the target, a small dot marks the target, and the offset reads above it.
+  Seeking back, the fill stops at the target and the fainter span runs on to
+  the position. The times and the title rise to make room for the offset;
+  reduce motion cuts them to each place and fades them in there, and Lite
+  only cuts. Kodi can't place a label at a percentage, so a script in
+  `tools/brand/` generates a slide per percent for the offset, clamped so it
+  stays inside the safe margins near either end. We found that
+  Player.Seeking holds through the seek delay, and that Player.SeekOffset
+  keeps the last absolute seek rather than the pending step, so the offset
+  reads Player.SeekStepSize, which Kodi sets only while the step is pending
+  and already clamps at the start and end of the video. It reads as Kodi
+  formats it, with a two-digit minute.
+
 ## [0.13.0] - 2026-12-01
 
 ### Added

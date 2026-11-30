@@ -16,7 +16,7 @@ its own comments say (H:22, H:30, H:44): **DialogSeekBar draws gradient, clock, 
 times, step-seek label; VideoOSD draws only the buttons and the focusable slider.** The stage
 classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-paused =
 `Player.Paused`, is-seeking = `Player.Seeking | Player.HasPerformedSeek(2)`, is-pending =
-`Player.Seeking` (seek-delay accumulation; verify it is true during the delay, not only after).
+`Player.Seeking`, which step 3 found true during the seek delay, on Kodi 22.
 
 ## 1. Prototype part -> Kodi
 
@@ -32,9 +32,9 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
 | Seek track + fill | H:31-34, C:214-242 | progress control `Player.Progress`, 6 px, rounded bg/mid textures (new, border-sliced), bg `$VAR[NextLine]`-dark, mid accent; optional cache bar `Player.ProgressCache` | - |
 | Chapter marks | H:35, C:243-251, J:328-334 | `ranges` on `Player.Chapters` (as X/DialogSeekBar.xml:281-289), 4 px black right/left textures | also `Player.SceneMarkers`, `Player.Editlist`, `Player.Cuts` (Estuary draws all four) |
 | Nub, focus grows | H:39, C:252-267 | VideoOSD `slider` `<info>Player.Progress</info>` `<action>seek</action>` (as X/VideoOSD.xml:252-307), nib button-fo.png 20 px screen / 32 px accent focused; DialogSeekBar draws a 20 px nub (non-focusable slider) when VideoOSD isn't up | nib sizing: Kodi slider nib takes texture size/`nibwidth`? verify on 21 |
-| Pending span | H:33, C:269-278 | second progress on `Player.SeekBar` at accent 45% (73 alpha); backward seek needs layering swap: condition on `String.StartsWith(Player.SeekOffset,-)` | `Player.SeekBar`, `Player.SeekOffset` (both in 21 binary) |
+| Pending span | H:33, C:269-278 | second progress on `Player.SeekBar` at accent 45% (73 alpha); backward seek swaps the layering on `String.StartsWith(Player.SeekStepSize,-)` | `Player.SeekBar`, `Player.SeekStepSize` (both in 21 binary) |
 | Target dot | H:37, C:279-290 | non-focusable slider on `Player.SeekBar`, nib 16 px button-fo.png | - |
-| Offset label over target | H:38, C:291-299, J:82-93 | label `Player.SeekOffset`, `next_body_medium32`. **No native way to place a label at a percentage.** Options: conditional slide per percent (generated include, 101 Integer.IsEqual(Player.SeekBar,N) animations), or a fixed spot (centre/over nub) | - |
+| Offset label over target | H:38, C:291-299, J:82-93 | label `Player.SeekStepSize` (step 3: `Player.SeekOffset` doesn't show a pending step), `next_body_medium32`. **No native way to place a label at a percentage.** Options: conditional slide per percent (generated include, 101 Integer.IsEqual(Player.SeekBar,N) animations), or a fixed spot (centre/over nub) | - |
 | Pending lift 40 px | C:149-152, J:63-67 | Conditional slide 0,-40 on item + times groups while `Player.Seeking`; reduce motion: no slide (C:356-357) but they still need to rise: use two positions with fade | - |
 | Elapsed / remaining | H:41-42, C:301-312, J:48-54, 95-100 | two labels at bar ends, 26 px above centre line (900), `next_body_medium32`; remaining in dim with minus | `Player.Time`, `Player.TimeRemaining` (hh: only when long, as J:48). Atkinson digits may not be tabular: times may jitter |
 | Transport buttons | H:45, C:314-347, J:199-205 | VideoOSD grouplist left, bottom safe 72: play/pause 88 (`disc88.png`), stop, prev, next 72 (`disc72.png`); glass 24FFFFFF nofocus, accent button-fo focus, two labels `next_icon32`/`next_icon_fill32` swapped on `Control.HasFocus(id)`, zoom 108 | `PlayerControl(Play)`, `PlayerControl(Stop)`, `PlayerControl(Previous/Next)` (chapter skip when chapters, J:153-157); glyph by `Player.Paused` |
@@ -118,7 +118,7 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
 - **Always dark vs light mode**: done in step 1: `NextRoomDark`, `NextScreenDark`,
   `NextDimDark`, `NextLineDark` and `NextAccentDark` hold the dark values whatever the mode.
 - Offset label position at target: needs the 101-step conditional trick or a simpler spec.
-- Pending span backward vs forward layering; is `Player.Seeking` true during the seek delay?
+- Pending span layering and the seek-delay condition: settled in step 3 on Kodi 22; Kodi 21 unchecked.
 - Slider nib size control and rounded progress ends: need new textures; verify on 21.
 - Which Estuary contextual buttons survive (rewind/forward, record, disc menu, PVR channels/guide,
   playlist, info, teletext, 3D)? Prototype shows 7 fixed buttons.

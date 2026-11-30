@@ -54,6 +54,7 @@
 				<top>596</top>
 				<visible>$EXP[NextPlayerInfo]</visible>
 				<include>NextOsdSlide</include>
+				<include>NextPlayerLift</include>
 				<control type="grouplist">
 					<width>1000</width>
 					<height>210</height>
@@ -124,7 +125,9 @@
 				</control>
 			</control>
 			<!-- The track: line, the cache a shade lighter, the accent fill and the
-			     chapter starts cut into it; the nub at the playing position. -->
+			     chapter starts cut into it; the nub at the playing position. A
+			     pending step seek adds the span to its target, the target's dot
+			     and the offset label over it. -->
 			<control type="group">
 				<include>NextOsdSlide</include>
 				<control type="progress">
@@ -142,10 +145,32 @@
 					<top>897</top>
 					<width>1680</width>
 					<height>6</height>
+					<info>Player.SeekBar</info>
+					<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+					<midtexture border="3" colordiffuse="$VAR[NextPlayerPendingColour]">next/disc6.png</midtexture>
+					<reveal>true</reveal>
+					<visible>$EXP[NextPlayerPending] + ![$EXP[NextPlayerPendingBack]]</visible>
+				</control>
+				<control type="progress">
+					<left>120</left>
+					<top>897</top>
+					<width>1680</width>
+					<height>6</height>
 					<info>Player.Progress</info>
+					<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+					<midtexture border="3" colordiffuse="$VAR[NextPlayerFill]">next/disc6.png</midtexture>
+					<reveal>true</reveal>
+				</control>
+				<control type="progress">
+					<left>120</left>
+					<top>897</top>
+					<width>1680</width>
+					<height>6</height>
+					<info>Player.SeekBar</info>
 					<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
 					<midtexture border="3" colordiffuse="$VAR[NextAccentDark]">next/disc6.png</midtexture>
 					<reveal>true</reveal>
+					<visible>$EXP[NextPlayerPendingBack]</visible>
 				</control>
 				<control type="ranges">
 					<left>120</left>
@@ -156,6 +181,32 @@
 					<righttexture colordiffuse="FF000000">colors/white.png</righttexture>
 					<info>Player.Chapters</info>
 				</control>
+				<!-- The target dot, its centre on the nub's line: a bar the nib's
+				     size shows the nib at its own. -->
+				<control type="slider">
+					<left>122</left>
+					<top>892</top>
+					<width>1676</width>
+					<height>16</height>
+					<texturesliderbar colordiffuse="00FFFFFF">next/disc16.png</texturesliderbar>
+					<textureslidernib colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernib>
+					<textureslidernibfocus colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernibfocus>
+					<info>Player.SeekBar</info>
+					<visible>$EXP[NextPlayerPending]</visible>
+				</control>
+				<control type="label">
+					<left>NextSeekOffsetLeft</left>
+					<top>846</top>
+					<width>NextSeekOffsetWidth</width>
+					<height>32</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body_medium32</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<label>$INFO[Player.SeekStepSize]</label>
+					<visible>$EXP[NextPlayerPending]</visible>
+					<include>NextSeekOffsetSlide</include>
+				</control>
 				<include content="NextPlayerSlider">
 					<param name="visible" value="Player.SeekEnabled" />
 				</include>
@@ -163,6 +214,7 @@
 			<!-- The times over the bar's ends, the remaining one dim. -->
 			<control type="group">
 				<include>NextOsdSlide</include>
+				<include>NextPlayerLift</include>
 				<control type="label">
 					<left>120</left>
 					<top>842</top>
