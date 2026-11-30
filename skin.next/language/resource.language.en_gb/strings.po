@@ -1083,3 +1083,13 @@ msgstr ""
 msgctxt "#31848"
 msgid "None"
 msgstr ""
+
+#: /xml/Home.xml
+#. Home: the top bar's pill that opens the sections it has no room for
+msgctxt "#31850"
+msgid "More"
+msgstr ""
+
+msgctxt "#31851"
+msgid "Live TV"
+msgstr ""

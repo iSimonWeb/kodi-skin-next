@@ -42,7 +42,7 @@ from resources.lib.sun_panel import SunPanel  # noqa: E402
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
-MENU_ID = 9000        # Home's main menu
+BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then search and settings
 FANART = "Container.ListItem.Art(fanart)"
 
 POLL_S = 0.1
@@ -170,13 +170,9 @@ class Store:
 
 
 def home_focused(win):
-    """True when Home's widgets or main menu have focus, not a dialog over them."""
-    if xbmc.getCondVisibility("ControlGroup(2000).HasFocus"):
-        return True
-    try:
-        return win.getFocusId() == MENU_ID
-    except Exception:   # nothing focused
-        return False
+    """True when Home's rows or top bar have focus, not a dialog over them."""
+    return xbmc.getCondVisibility(
+        " | ".join(f"ControlGroup({g}).HasFocus" for g in (2000, *BAR_GROUPS)))
 
 
 def show_fallback(url):

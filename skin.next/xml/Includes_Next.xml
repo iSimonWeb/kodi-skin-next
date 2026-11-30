@@ -63,11 +63,15 @@
 	     shape's on-screen size, so nothing is scaled at 1080p. Each shape below
 	     fills in its sizes; callers set left and top (the card's corner in the
 	     layout), focused, and the art when the shape's default doesn't fit.
-	     preview draws a focused card outside a list, held at its zoom. -->
+	     preview draws a focused card outside a list, held at its zoom. A list's
+	     selected card is drawn focused even while the list isn't, so has_focus
+	     takes the list's focus condition, and only then do the ring and the
+	     label show. -->
 	<include name="NextPosterCard">
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="focused">false</param>
+		<param name="has_focus">true</param>
 		<param name="preview">false</param>
 		<param name="art">$VAR[NextPosterArt]</param>
 		<param name="has_art">!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))</param>
@@ -92,6 +96,7 @@
 				<param name="left" value="$PARAM[left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="$PARAM[has_focus]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="has_art" value="$PARAM[has_art]" />
@@ -109,6 +114,7 @@
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="focused">false</param>
+		<param name="has_focus">true</param>
 		<param name="preview">false</param>
 		<param name="art">$VAR[NextLandscapeArt]</param>
 		<param name="has_art">!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))</param>
@@ -133,6 +139,7 @@
 				<param name="left" value="$PARAM[left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="$PARAM[has_focus]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="has_art" value="$PARAM[has_art]" />
@@ -150,6 +157,7 @@
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="focused">false</param>
+		<param name="has_focus">true</param>
 		<param name="preview">false</param>
 		<param name="art">$VAR[NextSquareArt]</param>
 		<param name="has_art">true</param>
@@ -174,6 +182,7 @@
 				<param name="left" value="$PARAM[left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="$PARAM[has_focus]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="has_art" value="$PARAM[has_art]" />
@@ -257,14 +266,14 @@
 						<height>$PARAM[ring_height]</height>
 						<texture>next/$PARAM[mask]_ring.png</texture>
 						<colordiffuse>$PARAM[accent]</colordiffuse>
-						<visible>$PARAM[focused]</visible>
+						<visible>$PARAM[focused] + [$PARAM[has_focus]]</visible>
 						<include condition="!$PARAM[preview]">NextFocusFade</include>
 					</control>
 				</control>
 				<!-- Only the focused card is labelled, clear of its zoom. -->
 				<control type="group">
 					<top>$PARAM[label_top]</top>
-					<visible>$PARAM[focused]</visible>
+					<visible>$PARAM[focused] + [$PARAM[has_focus]]</visible>
 					<include condition="!$PARAM[preview]">NextFocusFade</include>
 					<control type="label">
 						<width>$PARAM[label_width]</width>
@@ -375,6 +384,148 @@
 		<animation type="WindowClose" reversible="false">
 			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
 		</animation>
+	</include>
+
+	<!-- Home's top bar (PLAN §4.3): full at rest, compact while a row has focus.
+	     The parts that leave fade out in place, so the grouplists keep their
+	     layout; the row's section fades in where the logotype was. 450 ms,
+	     cubic in-out, as the prototype's handoff; reduce motion keeps a short
+	     fade, and Lite swaps at once. -->
+	<include name="NextBarCompactOut">
+		<animation effect="fade" start="100" end="0" time="450" tween="cubic" easing="inout" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="200" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="0" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+	</include>
+	<include name="NextBarCompactIn">
+		<visible>ControlGroup(2000).HasFocus</visible>
+		<animation type="Visible" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="450" tween="cubic" easing="inout" />
+		</animation>
+		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="200" />
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="450" tween="cubic" easing="inout" />
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="200" />
+		</animation>
+	</include>
+	<!-- A text pill on the bar: no fill at rest, the accent fill and room text
+	     when focused. The current section's label is screen, the rest dim. -->
+	<include name="NextBarPill">
+		<param name="textcolor">$VAR[NextDim]</param>
+		<definition>
+			<width>auto</width>
+			<height>60</height>
+			<textoffsetx>28</textoffsetx>
+			<aligny>center</aligny>
+			<font>next_body_medium26</font>
+			<textcolor>$PARAM[textcolor]</textcolor>
+			<focusedcolor>$VAR[NextRoom]</focusedcolor>
+			<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+			<texturenofocus />
+			<label>$PARAM[label]</label>
+			<include>NextBarCompactOut</include>
+		</definition>
+	</include>
+	<!-- Search and settings: a Phosphor glyph on a round pill. -->
+	<include name="NextBarIcon">
+		<definition>
+			<width>60</width>
+			<height>60</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>next_icon32</font>
+			<textcolor>$VAR[NextDim]</textcolor>
+			<focusedcolor>$VAR[NextRoom]</focusedcolor>
+			<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+			<texturenofocus />
+			<label>$PARAM[glyph]</label>
+			<include>NextBarCompactOut</include>
+		</definition>
+	</include>
+	<!-- The logo pair: icon in the accent and type in screen, both room on the
+	     focused logo's accent fill. -->
+	<variable name="NextBarLogoIcon">
+		<value condition="Control.HasFocus(9101)">$VAR[NextRoom]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<variable name="NextBarLogoType">
+		<value condition="Control.HasFocus(9101)">$VAR[NextRoom]</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
+	<!-- The compact bar's section: the last row to take focus stores its key. -->
+	<variable name="NextBarSection">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),movies)">$LOCALIZE[342]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),tvshows)">$LOCALIZE[20343]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),music)">$LOCALIZE[2]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),livetv)">$LOCALIZE[31851]</value>
+		<value>$LOCALIZE[10000]</value>
+	</variable>
+	<!-- One of Home's rows (prototype rows, PLAN §4.3): its title, and a list
+	     of one card shape clipped 24 px left of the safe margin, room for the
+	     zoom and ring, with the focused card's label below. The caller passes
+	     the shape's sizes: item_width is the card's width plus the 48 px gap,
+	     list_height its height plus 120, height its height plus 168. A row
+	     without items hides, and navigation passes over it. -->
+	<include name="NextHomeRow">
+		<param name="visible">true</param>
+		<param name="sortby"></param>
+		<param name="sortorder">descending</param>
+		<param name="has_onclick">false</param>
+		<param name="onclick"></param>
+		<param name="fallback"></param>
+		<param name="ondown"></param>
+		<definition>
+			<control type="group" id="$PARAM[group_id]">
+				<height>$PARAM[height]</height>
+				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating]</visible>
+				<!-- Rows above the focused one fade, so they don't run under the bar. -->
+				<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[above]">Conditional</animation>
+				<control type="label">
+					<left>120</left>
+					<width>1680</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>next_display40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="list" id="$PARAM[list_id]">
+					<left>96</left>
+					<top>48</top>
+					<width>1824</width>
+					<height>$PARAM[list_height]</height>
+					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating]</visible>
+					<orientation>horizontal</orientation>
+					<include>NextRowScroll</include>
+					<preloaditems>2</preloaditems>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onback>SetFocus(9100)</onback>
+					<onfocus>SetProperty(Next.Bar.Section,$PARAM[section],home)</onfocus>
+					<onclick condition="$PARAM[has_onclick]">$PARAM[onclick]</onclick>
+					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+						<include content="$PARAM[card]">
+							<param name="left" value="24" />
+							<param name="top" value="24" />
+							<param name="fallback" value="$PARAM[fallback]" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+						<include content="$PARAM[card]">
+							<param name="left" value="24" />
+							<param name="top" value="24" />
+							<param name="fallback" value="$PARAM[fallback]" />
+							<param name="focused" value="true" />
+							<param name="has_focus" value="Control.HasFocus($PARAM[list_id])" />
+						</include>
+					</focusedlayout>
+					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="15">$PARAM[content]</content>
+				</control>
+			</control>
+		</definition>
 	</include>
 
 	<!-- Next's colour tokens, defined only here. Skin.HasSetting(Next.Light) is

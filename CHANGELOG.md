@@ -6,6 +6,60 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+### Added
+
+- Home is a window of our own, built around the prototype's top bar in place
+  of Estuary's side menu. From the left: the Kodi logo, its icon in the
+  accent and its type in `screen`, which takes focus and opens Kodi's
+  shutdown menu, so it is the power menu; Home, Movies, TV shows, Music, Live
+  TV and Add-ons, opening what Estuary's menu opened; a More pill; and,
+  pushed right, search, a gear for Kodi's Settings and the clock. Pills have
+  no fill at rest and the accent with `room` text when focused, and the
+  current section's label is `screen` where the rest are dim.
+- More opens a short list under itself, hung from the pill's right edge
+  whatever the labels' widths: Music videos, Radio, Games (while games are
+  enabled), Pictures, Videos, Favourites and Weather, each opening what
+  Estuary's menu did. It sits on a `seat` panel of radius 28, with a `line`
+  highlight and the accent bar, and Up, Back or a choice closes it.
+- With a row focused the bar compacts: the logotype, the sections and the
+  icons fade out, and the focused row's section fades in beside the mark,
+  while the clock stays. The fade is the prototype's 450 ms, cubic in-out;
+  we shortened it to 200 ms under Reduce motion, and Lite mode swaps at once.
+- Below the bar, until the hero arrives, the prototype's rows stack on
+  Estuary's widget paths: Continue watching (in-progress films), Recently
+  added movies and episodes, TV shows by date added, Recently added albums,
+  and Radio when a PVR add-on is present. Each is a list of the 0.5.0 cards,
+  and the stack slides so the focused row's title sits under the bar at
+  y=176, rows above it fading; rows without items close up and navigation
+  passes over them. Up from the first row returns to the bar.
+- A card's `has_focus` parameter: a list draws its selected card in the
+  focused layout even while another control has focus, so the ring and label
+  now wait for the list's own focus.
+
+### Changed
+
+- Home's fanart variable no longer reads Estuary's side menu or its power,
+  settings, favourites and search buttons, which are gone.
+- Movies and TV shows open their titles whenever the library has some: the
+  categories-widget setting that switched them to the category view had no
+  way left to be set.
+- The context menu no longer drops 175 px on Home, an offset that cleared
+  Estuary's side menu.
+- The helper (0.4.1) counts Home's top bar as Home, in place of Estuary's
+  side menu, so the backdrop clears when focus moves up from the rows.
+
+### Removed
+
+- Estuary's Home layout: the side menu and its per-section widget panels, the
+  bottom bar with the RSS ticker and media flags, and the empty-library
+  prompts. The widget includes stay, unused by Home for now.
+- The Disc entry, which played or ripped an inserted disc. Kodi's own
+  handling of a disc on insertion remains.
+- The `HomeMenuNo*` toggles that hid sections from the menu. Our skin
+  settings page has no way to set them, and the bar shows every section.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added
