@@ -1,0 +1,24 @@
+# Phosphor glyphs we subset into skin.next/fonts (build_icons.sh).
+# name codepoint: the name is Phosphor's, the codepoint is the same in Bold
+# and Fill, and a label draws it as the character &#xCODEPOINT;.
+play e3d0
+pause e39e
+skip-back e5a4
+skip-forward e5a6
+closed-captioning e1a4
+speaker-high e44a
+bookmark-simple e0ea
+gear e270
+magnifying-glass e30c
+star e46a
+caret-left e138
+caret-right e13a
+info e2ce
+check e182
+x e4f6
+house e2c2
+film-strip e792
+television e754
+music-notes e340
+broadcast e0f2
+puzzle-piece e596

@@ -278,6 +278,57 @@
 			<filename>AtkinsonHyperlegibleNext-Bold.ttf</filename>
 			<size>40</size>
 		</font>
+		<!-- Phosphor icons, addressed by codepoint (tools/brand/icons.txt) -->
+		<font>
+			<name>next_icon26</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>26</size>
+		</font>
+		<font>
+			<name>next_icon32</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>32</size>
+		</font>
+		<font>
+			<name>next_icon40</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>40</size>
+		</font>
+		<font>
+			<name>next_icon56</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>56</size>
+		</font>
+		<font>
+			<name>next_icon88</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>88</size>
+		</font>
+		<font>
+			<name>next_icon_fill26</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>26</size>
+		</font>
+		<font>
+			<name>next_icon_fill32</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>32</size>
+		</font>
+		<font>
+			<name>next_icon_fill40</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>40</size>
+		</font>
+		<font>
+			<name>next_icon_fill56</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>56</size>
+		</font>
+		<font>
+			<name>next_icon_fill88</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>88</size>
+		</font>
 	</fontset>
 	<fontset id="Arial" idloc="31053">
 		<!-- Arial Font better for non English -->
@@ -423,6 +474,57 @@
 			<name>Mono26</name>
 			<filename>arial.ttf</filename>
 			<size>26</size>
+		</font>
+		<!-- Phosphor icons, addressed by codepoint (tools/brand/icons.txt) -->
+		<font>
+			<name>next_icon26</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>26</size>
+		</font>
+		<font>
+			<name>next_icon32</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>32</size>
+		</font>
+		<font>
+			<name>next_icon40</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>40</size>
+		</font>
+		<font>
+			<name>next_icon56</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>56</size>
+		</font>
+		<font>
+			<name>next_icon88</name>
+			<filename>Phosphor-Bold.ttf</filename>
+			<size>88</size>
+		</font>
+		<font>
+			<name>next_icon_fill26</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>26</size>
+		</font>
+		<font>
+			<name>next_icon_fill32</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>32</size>
+		</font>
+		<font>
+			<name>next_icon_fill40</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>40</size>
+		</font>
+		<font>
+			<name>next_icon_fill56</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>56</size>
+		</font>
+		<font>
+			<name>next_icon_fill88</name>
+			<filename>Phosphor-Fill.ttf</filename>
+			<size>88</size>
 		</font>
 	</fontset>
 </fonts>

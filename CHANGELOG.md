@@ -179,6 +179,16 @@ All notable changes to this project are documented here. The format follows
 - `tools/dev/grab.sh` captures the Windows screen through PowerShell, at the
   display's native resolution or scaled down, as PNG or JPEG. Unlike Kodi's
   own screenshots, it shows what is really on screen, and isn't dim.
+- Phosphor's Bold and Fill icon fonts (MIT, release 2.1.2) join the skin,
+  subset to the 21 glyphs the plan needs, from playback and the OSD to the
+  top-bar sections; `tools/brand/build_icons.sh` rebuilds them byte for byte
+  from the pinned, hash-checked release and the checked-in glyph list. Every
+  fontset names them `next_icon` and `next_icon_fill` at 26, 32, 40, 56 and
+  88. In Kodi 21 a label draws a glyph from its literal codepoint, such as
+  `&#xe3d0;` for play. With `aligny` center the glyph centres to the pixel,
+  since Phosphor's line box is exactly one em, and `align` center centres the
+  advance, so asymmetric glyphs such as play keep Phosphor's optical offset.
+  A codepoint in a text font draws a box: Kodi doesn't fall back per glyph.
 
 ### Changed
 
