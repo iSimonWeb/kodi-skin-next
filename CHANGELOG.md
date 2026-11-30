@@ -10,6 +10,11 @@ All notable changes to this project are documented here. The format follows
   OSD, the same on Kodi 21 and 22, with the actions above the track lists
   so a long list never hides them. The gear turns into picture and
   playback, with Kodi's full settings dialogs under Advanced.
+- We dropped a preview frame over the seek target. Kodi's own frame
+  extraction takes no time, only a chapter or a point a third of the way
+  in, and keeps every frame in its texture cache until a slow sweep;
+  frames at any point would need ffmpeg or a media server, which Android
+  and most boxes lack.
 
 ## [0.15.0] - 2026-12-01
 

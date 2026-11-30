@@ -41,7 +41,7 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
 | Side buttons | H:46, J:206-211 | VideoOSD grouplist right: Subtitles, Bookmarks, Settings | subs: 21 `ActivateWindow(osdsubtitlesettings)`, 22 `DialogSelectSubtitle`; `ActivateWindow(videobookmarks)`; settings: `ActivateWindow(1101)` with `settingslist_content=osd` |
 | OSD in/out | C:59-61, 126-147 | per group Visible/Hidden: slide 0,24 + fade 220 cubic out; gradient/clock fade only; reduce-motion keeps fades (C:349-357). Window-level `Animation_BottomSlide` now = NextWindowOpenClose (Includes_Animations.xml:50): must not stack with it | `Skin.HasSetting(Next.ReduceMotion)` |
 | Keys | J:1-4, 257-273 | DialogFullScreenInfo id 999 already maps Enter=OSD, L/R=StepBack/Forward, U/D=ChapterOrBigStep (21 names; keep) | Space = global Pause keymap |
-| OSD timeout 5 s, stays when paused | J:20, 214-217 | Timers.xml `autoclosevideoosd` exists but gated on `Skin.HasSetting(OSDAutoClose)`; add `!Player.Paused`, decide default on | `Skin.Numeric(OSDAutoCloseTime)` |
+| OSD timeout 5 s, stays when paused | J:20, 214-217 | Timers.xml `autoclosevideoosd`, always on since step 4: resets on input, pause or a dialog over the OSD | `Window.IsModalDialogTopmost(videoosd)`, `System.IdleTime` |
 | Default focus play/pause | J:242-243 | X/VideoOSD.xml:3-4 already (602, 603 if no pause) | - |
 | Slider up/down | J:224-241 | buttons up -> slider; slider L/R step-seek (VideoOSD hidden button 87 does StepBack/StepForward) | - |
 
@@ -126,4 +126,4 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
   or version-split (22 builtins)? `$MAP` and the 22 actions are off-limits for a 21+22 skin.
 - Tabular digits: Atkinson Next times/offset may shift width each second.
 - LiveTV/PVR timeshift branch of DialogSeekBar: restyle in Phase 3 or leave for Phase 5?
-- OSD auto-close: default on at 5 s? Estuary needs `OSDAutoClose` set.
+- OSD auto-close: settled in step 4, on at 5 s with no setting.

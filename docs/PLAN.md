@@ -554,6 +554,15 @@ too. Kodi switches the refresh rate (`videoplayer.adjustrefreshrate`) and
 toggles Windows HDR (`winsystem.ishdrdisplay`), and each display reset
 blanks the screen.
 
+Dropped: a preview frame over the seek target. Kodi's own frame extraction
+takes no time: it gives a frame a third of the way in, or the start of
+chapter N (`CDVDFileInfo::ExtractThumbToTexture`, Omega and master), and
+caches each one in the texture cache until its slow sweep removes it.
+Frames at any point would need ffmpeg or a media server, which Android
+and most boxes lack; chapter frames alone are too coarse for the machinery
+they'd need. No Kodi skin or add-on does it today. Reopen only with a new
+way to get frames.
+
 ### Phase 4: library browsing and info
 
 MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
