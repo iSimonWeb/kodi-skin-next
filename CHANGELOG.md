@@ -213,9 +213,11 @@ All notable changes to this project are documented here. The format follows
   button, previous and next, while subtitles, bookmarks and settings move to
   the right margin. The elapsed and remaining times leave the button row for
   the ends of the seek bar, just above it, and the item's title and plot rise
-  to clear them. A pending seek's target is a dot instead of a tick, and its
-  offset label sits above the times and stays over the bar near its ends.
-  Phosphor's stop glyph joins the icon subset.
+  to clear them. While a step seek is pending, the times and the item slide
+  up 40 px to make room for the offset label beside the bar, which stays
+  over the bar near its ends, and the target is a dot instead of a tick.
+  The seek bar alone now takes the OSD's full gradient: the shorter one no
+  longer reached the times. Phosphor's stop glyph joins the icon subset.
 - `sync.sh` copies only files changed since the last sync, which takes a
   no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
   removes deleted files. It now syncs the helper add-on too.

@@ -3,6 +3,7 @@
    .is-osd       Window.IsVisible(VideoOSD)
    .is-paused    Player.Paused
    .is-seeking   Player.Seeking, or the seek bar holding after a seek
+   .is-pending   a step seek gathering presses, before it runs
    Each part fades on its own condition, as each Kodi control would. */
 
 :root {
@@ -12,10 +13,10 @@
   --osd-play: 88px; /* play/pause, larger than the row's other buttons */
   --osd-time-lift: 26px; /* the times sit this far above the bar's centre line */
   --osd-time-h: 32px;
+  --osd-seek-room: 40px; /* what sits above the bar rises this much for the seek offset */
   --osd-bar: 900px; /* the seek bar's centre line */
   --osd-fade-max: 0.8; /* the gradient's colordiffuse alpha: CC000000 */
   --osd-fade-tall: 440px;
-  --osd-fade-short: 240px;
   --osd-fade-top: 220px; /* the same texture flipped, under the clock */
   --osd-fade-top-max: 0.5;
   --osd-glass: rgb(255 255 255 / 0.14); /* unfocused buttons: white at colordiffuse 24FFFFFF */
@@ -64,14 +65,13 @@
   transition: opacity var(--t-osd) var(--kodi-linear);
 }
 .fade--tall { height: var(--osd-fade-tall); }
-.fade--short { height: var(--osd-fade-short); }
 /* Kodi: <texture flipy="true">, so one PNG serves both edges. */
 .fade--top { top: 0; bottom: auto; height: var(--osd-fade-top); transform: scaleY(-1); }
 .is-osd .fade--top,
 .is-paused .fade--top { opacity: var(--osd-fade-top-max); }
 .is-osd .fade--tall,
-.is-paused .fade--tall { opacity: var(--osd-fade-max); }
-.is-seeking:not(.is-osd):not(.is-paused) .fade--short { opacity: var(--osd-fade-max); }
+.is-paused .fade--tall,
+.is-seeking .fade--tall { opacity: var(--osd-fade-max); }
 
 /* ---- Everything that slides in: 24 px up and a fade, 220 ms.
    Kodi: <animation type="Visible"><effect type="slide" start="0,24" time="220"
@@ -83,7 +83,8 @@
 .osd-buttons {
   opacity: 0;
   transform: translateY(var(--osd-lift));
-  transition: opacity var(--t-osd) var(--kodi-cubic-out), transform var(--t-osd) var(--kodi-cubic-out);
+  transition: opacity var(--t-osd) var(--kodi-cubic-out), transform var(--t-osd) var(--kodi-cubic-out),
+    translate var(--t-osd) var(--kodi-cubic-out);
 }
 .is-osd .osd-info,
 .is-paused .osd-info,
@@ -94,6 +95,11 @@
 .is-osd .osd-time,
 .is-paused .osd-time,
 .is-seeking .osd-time { opacity: 1; transform: none; }
+
+/* A pending seek makes room for its offset label beside the bar: the times and
+   the item rise. In the skin this becomes a Conditional slide on those groups
+   while the step seek is pending. */
+.is-pending :is(.osd-info, .osd-time) { translate: 0 calc(-1 * var(--osd-seek-room)); }
 
 /* The clock only fades: it sits where Home's clock does. */
 .osd-clock {
@@ -234,13 +240,13 @@
 }
 .seek__offset {
   position: absolute;
-  bottom: calc(14px + var(--osd-time-lift) + var(--osd-time-h) + 8px); /* above the times */
+  bottom: 36px;
   transform: translateX(-50%);
   font: 500 32px/1 'Atkinson Next', sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.seek:not(.is-pending) :is(.seek__pending, .seek__target, .seek__offset) { display: none; }
+.stage:not(.is-pending) .seek :is(.seek__pending, .seek__target, .seek__offset) { display: none; }
 
 /* ---- The times above the bar's ends, and the buttons' row on the safe margin ---- */
 .osd-time {
@@ -297,3 +303,5 @@
 :root.reduce-motion .osd-time,
 :root.reduce-motion .osd-buttons,
 :root.reduce-motion .osd-button { transform: none; }
+/* The rise for a pending seek still happens, without the slide. */
+:root.reduce-motion :is(.osd-info, .osd-time) { transition-property: opacity; }

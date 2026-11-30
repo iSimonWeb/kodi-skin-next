@@ -64,7 +64,7 @@ function setState() {
   stage.classList.toggle('is-osd', player.osd);
   stage.classList.toggle('is-paused', !player.playing);
   stage.classList.toggle('is-seeking', Boolean(player.pending || player.holdTimer));
-  $('#seek').classList.toggle('is-pending', Boolean(player.pending));
+  stage.classList.toggle('is-pending', Boolean(player.pending));
   const play = $('#transport').children[0];
   if (play) {
     play.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
