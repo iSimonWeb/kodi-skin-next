@@ -805,9 +805,22 @@
 	     the mode on screen; the helper keeps it in step with Skin.String(Next.Mode)
 	     and flips it at sunrise and sunset in auto mode. Colour entries hold only
 	     literal hex, so these are $VARs, and a mode change recolours in place. -->
+	<!-- The dark values, for the player as well, which stays dark in light mode. -->
+	<variable name="NextRoomDark">
+		<value>FF14151B</value>
+	</variable>
+	<variable name="NextScreenDark">
+		<value>FFF2F3F6</value>
+	</variable>
+	<variable name="NextDimDark">
+		<value>FF9A9DAB</value>
+	</variable>
+	<variable name="NextLineDark">
+		<value>FF2C2F3A</value>
+	</variable>
 	<variable name="NextRoom">
 		<value condition="Skin.HasSetting(Next.Light)">FFEDEFF3</value>
-		<value>FF14151B</value>
+		<value>$VAR[NextRoomDark]</value>
 	</variable>
 	<variable name="NextSeat">
 		<value condition="Skin.HasSetting(Next.Light)">FFFFFFFF</value>
@@ -815,11 +828,11 @@
 	</variable>
 	<variable name="NextScreen">
 		<value condition="Skin.HasSetting(Next.Light)">FF15161C</value>
-		<value>FFF2F3F6</value>
+		<value>$VAR[NextScreenDark]</value>
 	</variable>
 	<variable name="NextDim">
 		<value condition="Skin.HasSetting(Next.Light)">FF5D6070</value>
-		<value>FF9A9DAB</value>
+		<value>$VAR[NextDimDark]</value>
 	</variable>
 	<!-- The backdrop's fanart: 30%, and 15% in light mode so room stays pale. -->
 	<variable name="NextBiasFanart">
@@ -834,7 +847,7 @@
 	</variable>
 	<variable name="NextLine">
 		<value condition="Skin.HasSetting(Next.Light)">FFD5D8E0</value>
-		<value>FF2C2F3A</value>
+		<value>$VAR[NextLineDark]</value>
 	</variable>
 	<!-- The accent: the picked preset or custom hex, in the variant for the mode
 	     (RRGGBB strings the helper derives so the accent holds its contrast on
@@ -843,6 +856,10 @@
 	<variable name="NextAccent">
 		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),FF]</value>
 		<value condition="Skin.HasSetting(Next.Light)">FF177498</value>
+		<value>$VAR[NextAccentDark]</value>
+	</variable>
+	<!-- The accent's dark variant whatever the mode, for the player. -->
+	<variable name="NextAccentDark">
 		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),FF]</value>
 		<value>FF30AEE0</value>
 	</variable>

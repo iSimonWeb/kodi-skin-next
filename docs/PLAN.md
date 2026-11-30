@@ -532,7 +532,8 @@ the buttons and the focusable slider. The player stays dark in light mode.
    the clearlogo, previous/play/next/repeat/shuffle, and the
    visualisation's now-playing card on our tokens and square card.
 9. Around the player: the buffering ring, the volume bar and the process
-   info overlay restyled; Home holds still behind the busy dialog while
+   info overlay restyled, the dialogs that open over video (slider, tempo,
+   subtitle search) on the dark accent; Home holds still behind the busy dialog while
    the player opens (no hero slide change, no brightening).
 10. A pass on Kodi 22 and 21 against the prototype.
 

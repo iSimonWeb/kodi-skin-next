@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-11-30
+
+### Fixed
+
+- In light mode the player took the accent's light-mode shade, darkened to
+  hold contrast on a pale room, so its focus and progress sat dim over
+  video. The dark values are now tokens of their own (`NextRoomDark`,
+  `NextScreenDark`, `NextDimDark`, `NextLineDark`, `NextAccentDark`), the
+  mode tokens fall back to them, and the player windows and the OSD button
+  they share read the dark accent whatever the mode. The other dark tokens
+  are in place for the player's rebuild. This is Phase 3's first step.
+
+### Changed
+
 - The plan gains a side spike for mouse support. On Home, moving the mouse
   scrolls the rows by pointer position, and Estuary's library lists show a
   related fault, so we park it rather than patch Home alone.

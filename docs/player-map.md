@@ -115,10 +115,8 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
   Player infolabels the prototype needs (SeekBar, SeekOffset, TimeRemaining, Chapters,
   HasPerformedSeek, SeekStepSize) are all in the 21 binary. Window ids: no change seen.
 - `Player.IsLive`, `Player.Bookmarks` (1109 in 22): check presence on 21 before use.
-- **Always dark vs light mode**: NextScreen/NextDim/NextLine/NextAccent flip with
-  `Skin.HasSetting(Next.Light)` (Includes_Next.xml:808-866). Player needs dark-fixed variants
-  (e.g. NextAccentDark from `Skin.String(Next.AccentDark)`), else light mode puts dark text on video
-  (decisions.md:521-526 already leans this way).
+- **Always dark vs light mode**: done in step 1: `NextRoomDark`, `NextScreenDark`,
+  `NextDimDark`, `NextLineDark` and `NextAccentDark` hold the dark values whatever the mode.
 - Offset label position at target: needs the 101-step conditional trick or a simpler spec.
 - Pending span backward vs forward layering; is `Player.Seeking` true during the seek delay?
 - Slider nib size control and rounded progress ends: need new textures; verify on 21.

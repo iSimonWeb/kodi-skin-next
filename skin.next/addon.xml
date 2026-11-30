@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.12.3" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.12.4" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.12.3: The compact top bar says Radio while the Radio row has focus, where it said Live TV.
+		<news>0.12.4: In light mode the player's focus and progress keep the accent's dark-mode shade, as the player stays dark.
+0.12.3: The compact top bar says Radio while the Radio row has focus, where it said Live TV.
 0.12.2: Light mode's wash behind the top bar reaches the right edge of the screen on Kodi 21.
 0.12.1: Focusing Home's last row keeps the row above it in view, with the last row resting low on the screen instead of scrolling up under the bar.
 0.12.0: Home's Live TV and Radio rows end with All channels and All stations, which open Kodi's own channel windows, whenever PVR has channels of that kind.
