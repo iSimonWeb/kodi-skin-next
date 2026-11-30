@@ -477,6 +477,8 @@
 		<param name="onclick"></param>
 		<param name="fallback"></param>
 		<param name="ondown"></param>
+		<param name="onup_alt"></param>
+		<param name="onup_alt_when">false</param>
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
@@ -501,9 +503,13 @@
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>
-					<onup>$PARAM[onup]</onup>
+					<!-- onup_alt replaces onup while onup_alt_when holds. -->
+					<onup condition="![$PARAM[onup_alt_when]]">$PARAM[onup]</onup>
+					<onup condition="$PARAM[onup_alt_when]">$PARAM[onup_alt]</onup>
 					<ondown>$PARAM[ondown]</ondown>
-					<onback>SetFocus(9100)</onback>
+					<!-- Back returns to the hero, or to the bar without one. -->
+					<onback condition="$EXP[NextHeroHasSlides]">SetFocus(3100)</onback>
+					<onback condition="!$EXP[NextHeroHasSlides]">SetFocus(9100)</onback>
 					<onfocus>SetProperty(Next.Bar.Section,$PARAM[section],home)</onfocus>
 					<onclick condition="$PARAM[has_onclick]">$PARAM[onclick]</onclick>
 					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
@@ -523,6 +529,191 @@
 						</include>
 					</focusedlayout>
 					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="15">$PARAM[content]</content>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Home's hero (prototype Hero, PLAN §4.3): slides from the helper's hero
+	     feed in the hidden list 3001, whose autoscroll turns them every 9 s
+	     while the rows don't have focus. Down from the hero reaches the rows,
+	     which rest with the first one peeking in at y=760. -->
+	<expression name="NextHeroHasSlides">Integer.IsGreater(Container(3001).NumItems,0)</expression>
+	<!-- Loading counts, so the rows don't drop under the hero once it arrives. -->
+	<expression name="NextHeroRest">[$EXP[NextHeroHasSlides] | Container(3001).IsUpdating] + !ControlGroup(2000).HasFocus</expression>
+	<!-- The fanart's crossfade, read when the window loads: Lite swaps at once. -->
+	<include name="NextHeroFadeTime">
+		<include condition="!Skin.HasSetting(Next.Lite)">NextHeroFadeSlow</include>
+		<include condition="Skin.HasSetting(Next.Lite)">NextHeroFadeNone</include>
+	</include>
+	<include name="NextHeroFadeSlow">
+		<fadetime>900</fadetime>
+	</include>
+	<include name="NextHeroFadeNone">
+		<fadetime>0</fadetime>
+	</include>
+	<!-- In light mode a white clearlogo would vanish into room, so it takes
+	     screen: colordiffuse multiplies, so every logo reads as dark lettering. -->
+	<variable name="NextHeroLogoTint">
+		<value condition="Skin.HasSetting(Next.Light)">$VAR[NextScreen]</value>
+		<value>FFFFFFFF</value>
+	</variable>
+	<variable name="NextHeroPlay">
+		<value condition="!String.IsEmpty(Container(3001).ListItem.Property(Next.Resume))">$LOCALIZE[31821] $INFO[Container(3001).ListItem.Property(Next.Resume)]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<!-- One slide's title and text. Each slide has its own copy, shown only
+	     while it is the current one, so its Visible animation runs on every
+	     slide change: the clearlogo slides 40 px in from the left and fades in,
+	     the text fades with it, 450 ms after 150 ms, cubic out. Reduce motion
+	     keeps the fades. -->
+	<include name="NextHeroSlide">
+		<definition>
+			<control type="group">
+				<left>120</left>
+				<top>196</top>
+				<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index])</visible>
+				<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+					<effect type="slide" start="-40,0" end="0,0" time="450" delay="150" tween="cubic" easing="out" />
+					<effect type="fade" start="0" end="100" time="450" delay="150" tween="cubic" easing="out" />
+				</animation>
+				<animation type="Visible" reversible="false">
+					<effect type="fade" start="0" end="100" time="450" delay="150" tween="cubic" easing="out" />
+				</animation>
+				<!-- The clearlogo, kept to its shape at the box's lower left. -->
+				<control type="image">
+					<width>600</width>
+					<height>220</height>
+					<aspectratio align="left" aligny="bottom">keep</aspectratio>
+					<texture background="true">$INFO[Container(3001).ListItem.Art(clearlogo)]</texture>
+					<colordiffuse>$VAR[NextHeroLogoTint]</colordiffuse>
+					<visible>!String.IsEmpty(Container(3001).ListItem.Art(clearlogo))</visible>
+				</control>
+				<!-- No clearlogo: the title in Bricolage, two lines at most, cut at
+				     the box's height. Labels and text boxes don't align to the
+				     bottom, so an auto-height text box sits in a vertical grouplist,
+				     whose right alignment is its bottom. -->
+				<control type="grouplist">
+					<width>600</width>
+					<height>220</height>
+					<orientation>vertical</orientation>
+					<align>right</align>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>String.IsEmpty(Container(3001).ListItem.Art(clearlogo))</visible>
+					<control type="textbox">
+						<width>600</width>
+						<height max="220">auto</height>
+						<font>next_display_xb88</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$INFO[Container(3001).ListItem.Property(Next.Title)]</label>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<left>120</left>
+				<top>440</top>
+				<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index])</visible>
+				<animation type="Visible" reversible="false">
+					<effect type="fade" start="0" end="100" time="450" delay="150" tween="cubic" easing="out" />
+				</animation>
+				<!-- The meta tokens, 28 px apart; the helper writes only those it has. -->
+				<control type="grouplist">
+					<width>1000</width>
+					<height>29</height>
+					<orientation>horizontal</orientation>
+					<itemgap>28</itemgap>
+					<include content="NextHeroMeta"><param name="n" value="1" /></include>
+					<include content="NextHeroMeta"><param name="n" value="2" /></include>
+					<include content="NextHeroMeta"><param name="n" value="3" /></include>
+					<include content="NextHeroMeta"><param name="n" value="4" /></include>
+					<include content="NextHeroMeta"><param name="n" value="5" /></include>
+					<include content="NextHeroMeta"><param name="n" value="6" /></include>
+				</control>
+				<!-- Two lines of plot, cut at the box. -->
+				<control type="textbox">
+					<top>41</top>
+					<width>700</width>
+					<height>73</height>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[Container(3001).ListItem.Plot]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextHeroMeta">
+		<definition>
+			<control type="label">
+				<width>auto</width>
+				<height>29</height>
+				<aligny>center</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$INFO[Container(3001).ListItem.Property(Next.Meta.$PARAM[n])]</label>
+				<visible>!String.IsEmpty(Container(3001).ListItem.Property(Next.Meta.$PARAM[n]))</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- A hero button: a 72 px pill on seat, the accent with room text when
+	     focused. -->
+	<include name="NextHeroPill">
+		<definition>
+			<width>auto</width>
+			<height>72</height>
+			<textoffsetx>40</textoffsetx>
+			<aligny>center</aligny>
+			<font>next_body_medium26</font>
+			<textcolor>$VAR[NextScreen]</textcolor>
+			<focusedcolor>$VAR[NextRoom]</focusedcolor>
+			<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
+			<texturenofocus border="36" colordiffuse="$VAR[NextSeat]">next/disc72.png</texturenofocus>
+			<label>$PARAM[label]</label>
+		</definition>
+	</include>
+	<!-- One slideshow dot: 16 x 6 on line, 10 px apart, and the current one
+	     64 wide with the accent filling it over the slide's 9 s, a zoom of its
+	     width from the left. A dot sits at its own index's place before the
+	     current one, and 48 px further on after it. The fill restarts when the
+	     slide changes and when the hero comes back. -->
+	<include name="NextHeroDot">
+		<definition>
+			<control type="image">
+				<left>$PARAM[x]</left>
+				<width>16</width>
+				<height>6</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextLine]</colordiffuse>
+				<visible>Integer.IsGreater(Container(3001).CurrentItem,$PARAM[index])</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[x_after]</left>
+				<width>16</width>
+				<height>6</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextLine]</colordiffuse>
+				<visible>Integer.IsLess(Container(3001).CurrentItem,$PARAM[index]) + !Integer.IsLess(Container(3001).NumItems,$PARAM[index])</visible>
+			</control>
+			<control type="group">
+				<left>$PARAM[x]</left>
+				<control type="image">
+					<width>64</width>
+					<height>6</height>
+					<texture border="3">next/disc6.png</texture>
+					<colordiffuse>$VAR[NextLine]</colordiffuse>
+					<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index])</visible>
+				</control>
+				<control type="image">
+					<width>64</width>
+					<height>6</height>
+					<texture border="3">next/disc6.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index]) + !ControlGroup(2000).HasFocus</visible>
+					<animation type="Visible" reversible="false">
+						<effect type="zoom" start="0,100" end="100,100" center="0,3" time="9000" />
+					</animation>
+					<animation type="WindowOpen" reversible="false">
+						<effect type="zoom" start="0,100" end="100,100" center="0,3" time="9000" />
+					</animation>
 				</control>
 			</control>
 		</definition>

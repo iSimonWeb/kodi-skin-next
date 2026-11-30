@@ -43,6 +43,15 @@ SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
 BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then search and settings
+HERO_GROUP = 3100           # Home's hero buttons
+# Home opens on the hero's buttons before its feed loads. Kodi leaves focus on
+# them once the feed proves empty and the hero stays hidden, so after this long
+# with no slides and no load under way we move it to the bar's Home pill.
+HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
+              " + !Integer.IsGreater(Container(3001).NumItems,0)"
+              " + !Container(3001).IsUpdating")
+HERO_EMPTY_S = 1.0
+HOME_PILL = 9102
 FANART = "Container.ListItem.Art(fanart)"
 
 POLL_S = 0.1
@@ -170,9 +179,9 @@ class Store:
 
 
 def home_focused(win):
-    """True when Home's rows or top bar have focus, not a dialog over them."""
+    """True when Home's rows, hero or top bar have focus, not a dialog over them."""
     return xbmc.getCondVisibility(
-        " | ".join(f"ControlGroup({g}).HasFocus" for g in (2000, *BAR_GROUPS)))
+        " | ".join(f"ControlGroup({g}).HasFocus" for g in (2000, HERO_GROUP, *BAR_GROUPS)))
 
 
 def show_fallback(url):
@@ -279,6 +288,7 @@ def main():
     published = None     # the URL currently shown in the active slot
     last_pub = 0.0
     last_save = time.monotonic()
+    hero_empty_at = None  # when focus was first seen on an empty hero
 
     while True:
         try:
@@ -297,6 +307,14 @@ def main():
         else:
             wait = POLL_S
             now = time.monotonic()
+            if xbmc.getCondVisibility(HERO_EMPTY):
+                if hero_empty_at is None:
+                    hero_empty_at = now
+                elif now - hero_empty_at >= HERO_EMPTY_S:
+                    xbmc.executebuiltin(f"SetFocus({HOME_PILL})")
+                    hero_empty_at = None
+            else:
+                hero_empty_at = None
             url = xbmc.getInfoLabel(FANART)
             fallback = win.getProperty(PROP_FALLBACK)
             if url != seen:

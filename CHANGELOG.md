@@ -6,6 +6,48 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+### Added
+
+- Home opens on the prototype's hero: up to five slides from the helper's new
+  hero feed, `plugin://script.next.helper/?info=hero`, which is the mixed
+  recent feed cut to the items that have fanart, or to the first five when
+  none has any. Each slide's fanart fills the screen through `hero_fade.png`,
+  crossfades over 900 ms to the next, and pushes in from 100 to 106 and back
+  over 14 s each way. Over it, at the safe margin, sit the clearlogo (tinted
+  with `screen` in light mode, so a white logo reads as dark lettering) or,
+  without one, the title in Bricolage on at most two lines; the meta tokens
+  (year, runtime, rating, resolution, HDR and audio channels, which the
+  helper reads from the stream details); two lines of plot; Play, or "Resume
+  from" with the time where there is a resume point; Details; and the
+  slideshow dots.
+- The slides turn every 9 s while the rows don't have focus, and the current
+  dot is a longer track that fills with the accent over that time. On each
+  change the clearlogo slides 40 px in from the left and fades in, and the
+  text fades with it, 450 ms after 150 ms. Reduce motion drops the push-in and
+  the slide and keeps the fades; Lite mode drops the push-in and swaps the
+  fanart at once.
+- Details opens Kodi's own info dialog for the slide, through a new helper
+  action, since Kodi opens that dialog only for a focused list item and the
+  hero's list never takes focus. Play plays a film or episode from its resume
+  point; for a run of new episodes of one show, it plays only the earliest
+  unwatched episode of the run; and it plays an album as a whole.
+
+### Changed
+
+- The rows now rest under the hero, the first row's title at y=760, and rise
+  to sit under the compact bar when a row takes focus, while the hero fades
+  out. Down from the hero reaches the first row, Up from the first row and
+  Back from any row return to the hero, and Up from the hero reaches the bar,
+  on Home the first time. With no slides the hero stays hidden and Home rests
+  on the rows as before. The handoff's own motion comes with the next step.
+- The helper (0.5.0) counts the hero's buttons as Home, as it does the bar,
+  so the backdrop clears when focus moves up from the rows. Home opens on the
+  hero before its feed has loaded, and Kodi keeps focus on the hidden buttons
+  when the feed comes back empty, so the helper moves it to the bar's Home
+  pill after a second with no slides and no load under way.
+
 ## [0.6.0] - 2026-11-30
 
 ### Added

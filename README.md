@@ -9,8 +9,9 @@ and open questions.
 - `skin.next/`: the Kodi add-on
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
 - `script.next.helper/`: our helper add-on (colour service, the mixed
-  recently-added feed, Auto's light and dark by sunrise and sunset, and dev
-  actions such as the skin reload). Auto's location is set on the skin
+  recently-added feed and Home's hero feed cut from it, Auto's light and dark
+  by sunrise and sunset, the hero's Details action, which opens Kodi's info
+  dialog for a slide, and dev actions such as the skin reload). Auto's location is set on the skin
   settings' Location row: a city searched by name through Open-Meteo's
   geocoding API, or the weather add-on's location when the helper can read
   its coordinates

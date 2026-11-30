@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.6.0" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.7.0" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.6.0: Home is our own: a top bar with the Kodi logo as the power menu, the sections, a More list, search, settings and the clock, compacting to the focused row's section over rows of cards.
+		<news>0.7.0: Home opens on a hero of recently added films, shows and albums: full-bleed fanart with a slow push-in, the clearlogo or the title, meta, two lines of plot, Play or Resume and Details, and dots that fill over each 9-second slide.
+0.6.0: Home is our own: a top bar with the Kodi logo as the power menu, the sections, a More list, search, settings and the clock, compacting to the focused row's section over rows of cards.
 0.5.0: Home's rows show rounded cards that zoom, ring and name the focused item; windows open with a short fade and zoom; Reduce motion and Lite mode now change the motion and the backdrop.
 0.4.1: the Arial fontset now carries our text fonts, so no label falls back to a missing font.
 0.4.0: a Location row for Auto: search for a city by name, use the weather location, or None for default times.

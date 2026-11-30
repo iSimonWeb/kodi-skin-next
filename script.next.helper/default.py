@@ -105,6 +105,12 @@ def choose_location():
     location.choose()
 
 
+def show_details(value=""):
+    """Kodi's info dialog for a hero slide: kind.dbid, as hero.py writes it."""
+    from resources.lib import details
+    details.show(value)
+
+
 ACTIONS = {
     "accent_input": input_accent,
     "location": choose_location,
@@ -116,6 +122,7 @@ ACTIONS = {
 # Actions that take one argument: RunScript(script.next.helper,accent,teal).
 ARG_ACTIONS = {
     "accent": set_accent,
+    "details": show_details,
     "mode": set_mode,
 }
 

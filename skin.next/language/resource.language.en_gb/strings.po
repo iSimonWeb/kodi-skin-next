@@ -997,7 +997,9 @@ msgid "Each mode gets a version that keeps text on it readable."
 msgstr ""
 
 #: /xml/SkinSettings.xml
-#. Skin settings: the preview's pill and card
+#: /xml/Home.xml
+#. Skin settings: the preview's pill and card; also the button on Home's hero
+#. that opens the slide's info dialog
 msgctxt "#31820"
 msgid "Details"
 msgstr ""

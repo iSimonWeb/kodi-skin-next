@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Home (PLAN §4.3, prototype/home.html): our top bar over a stack of rows.
-     The bar is full at rest and compacts while a row has focus. The rows sit
-     in group 2000, which the helper's colour service and the colour backdrop
-     watch. The hero and the hero-to-rows handoff come later (Phase 2, steps 6
-     and 7); until then the rows hold the screen under the bar. -->
+<!-- Home (PLAN §4.3, prototype/home.html): our top bar, the hero over its
+     full-bleed fanart, and a stack of rows. At rest the hero holds the screen
+     and the first row peeks in below it; with a row focused the hero hides
+     and the bar compacts. Without hero slides Home rests on the rows. The rows
+     sit in group 2000, which the helper's colour service and the colour
+     backdrop watch. The hero-to-rows handoff comes in Phase 2 step 7. -->
 <window>
-	<defaultcontrol>9102</defaultcontrol>
+	<defaultcontrol>3100</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<include>DefaultBackground</include>
@@ -30,9 +31,35 @@
 			<visible>!Player.HasMedia</visible>
 		</control>
 		<include>ColourBackdrop</include>
+		<!-- The hero's slides: never seen, its selected item is the slide on
+		     screen. The stamp refreshes it after library changes. -->
+		<control type="list" id="3001">
+			<width>1</width>
+			<height>1</height>
+			<orientation>horizontal</orientation>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<autoscroll time="9000">!ControlGroup(2000).HasFocus + Integer.IsGreater(Container(3001).NumItems,1)</autoscroll>
+			<content>plugin://script.next.helper/?info=hero&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]</content>
+		</control>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
+
+			<!-- The hero's fanart, full-bleed through hero_fade.png: opaque top
+			     right, faint under the text, gone at the bottom. A new slide
+			     crossfades in over 900 ms under a slow push-in, 100 to 106 and
+			     back over 14 s each way; Reduce motion and Lite drop the push-in. -->
+			<control type="image">
+				<include>FullScreenDimensions</include>
+				<aspectratio>scale</aspectratio>
+				<include>NextHeroFadeTime</include>
+				<texture background="true" diffuse="next/hero_fade.png">$INFO[Container(3001).ListItem.Art(fanart)]</texture>
+				<visible>$EXP[NextHeroHasSlides]</visible>
+				<animation effect="fade" time="300">VisibleChange</animation>
+				<animation effect="fade" start="100" end="0" time="300" condition="ControlGroup(2000).HasFocus">Conditional</animation>
+				<animation effect="zoom" start="100" end="106" time="14000" tween="sine" easing="inout" center="960,540" pulse="true" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			</control>
 
 			<!-- The rows: a grouplist tall enough never to scroll, so hidden rows
 			     close up. The group slides one row's height per visible row above
@@ -41,6 +68,9 @@
 			     Each slide is that row's height plus the grouplist's 24 px item gap. -->
 			<control type="group" id="2000">
 				<top>176</top>
+				<!-- At rest under the hero, the first row's title sits at y=760. -->
+				<animation effect="slide" end="0,584" time="450" tween="cubic" easing="inout" condition="!Skin.HasSetting(Next.ReduceMotion) + $EXP[NextHeroRest]">Conditional</animation>
+				<animation effect="slide" end="0,584" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + $EXP[NextHeroRest]">Conditional</animation>
 				<control type="grouplist" id="2001">
 					<width>1920</width>
 					<height>4000</height>
@@ -68,7 +98,9 @@
 						<param name="content" value="special://skin/playlists/inprogress_movies.xsp" />
 						<param name="sortby" value="lastplayed" />
 						<param name="target" value="videos" />
-						<param name="onup" value="9100" />
+						<param name="onup" value="3100" />
+						<param name="onup_alt" value="9100" />
+						<param name="onup_alt_when" value="!$EXP[NextHeroHasSlides]" />
 						<param name="ondown" value="2200" />
 						<param name="above" value="Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)" />
 					</include>
@@ -160,6 +192,54 @@
 				</control>
 			</control>
 
+			<!-- The hero: the slide's title and text, Play or Resume and Details,
+			     and the slideshow dots, faded out while a row has focus. -->
+			<control type="group">
+				<visible>$EXP[NextHeroHasSlides]</visible>
+				<animation effect="fade" time="300">VisibleChange</animation>
+				<!-- A fade, not a visibility, so Up from the first row can still
+				     land on the buttons. -->
+				<animation effect="fade" start="100" end="0" time="300" condition="ControlGroup(2000).HasFocus">Conditional</animation>
+				<include content="NextHeroSlide"><param name="index" value="1" /></include>
+				<include content="NextHeroSlide"><param name="index" value="2" /></include>
+				<include content="NextHeroSlide"><param name="index" value="3" /></include>
+				<include content="NextHeroSlide"><param name="index" value="4" /></include>
+				<include content="NextHeroSlide"><param name="index" value="5" /></include>
+				<control type="grouplist" id="3100">
+					<left>120</left>
+					<top>586</top>
+					<width>1000</width>
+					<height>72</height>
+					<orientation>horizontal</orientation>
+					<itemgap>16</itemgap>
+					<onup>9100</onup>
+					<ondown>2100</ondown>
+					<!-- Play resumes where there is a resume point. -->
+					<control type="button" id="3101">
+						<include content="NextHeroPill">
+							<param name="label" value="$VAR[NextHeroPlay]" />
+						</include>
+						<onclick condition="String.IsEmpty(Container(3001).ListItem.Property(Next.PlayDir))">PlayMedia($ESCINFO[Container(3001).ListItem.Property(Next.Play)],resume)</onclick>
+						<onclick condition="!String.IsEmpty(Container(3001).ListItem.Property(Next.PlayDir))">PlayMedia($ESCINFO[Container(3001).ListItem.Property(Next.Play)],isdir)</onclick>
+					</control>
+					<control type="button" id="3102">
+						<include content="NextHeroPill">
+							<param name="label" value="$LOCALIZE[31820]" />
+						</include>
+						<onclick>RunScript(script.next.helper,details,$INFO[Container(3001).ListItem.Property(Next.Details)])</onclick>
+					</control>
+				</control>
+				<control type="group">
+					<left>120</left>
+					<top>694</top>
+					<include content="NextHeroDot"><param name="index" value="1" /><param name="x" value="0" /><param name="x_after" value="48" /></include>
+					<include content="NextHeroDot"><param name="index" value="2" /><param name="x" value="26" /><param name="x_after" value="74" /></include>
+					<include content="NextHeroDot"><param name="index" value="3" /><param name="x" value="52" /><param name="x_after" value="100" /></include>
+					<include content="NextHeroDot"><param name="index" value="4" /><param name="x" value="78" /><param name="x_after" value="126" /></include>
+					<include content="NextHeroDot"><param name="index" value="5" /><param name="x" value="104" /><param name="x_after" value="152" /></include>
+				</control>
+			</control>
+
 			<!-- The top bar, 96 px high at y=48, from the left to the right safe
 			     margin. The logo's button reaches 24 px left of the margin, so the
 			     mark itself sits on it, and its focus fill pads it like a pill. -->
@@ -171,9 +251,12 @@
 				<height>720</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
+				<!-- Up from the hero lands on Home the first time, not the logo. -->
+				<defaultcontrol always="false">9102</defaultcontrol>
 				<onleft>9101</onleft>
 				<onright>9151</onright>
-				<ondown>2100</ondown>
+				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+				<ondown condition="!$EXP[NextHeroHasSlides]">2100</ondown>
 				<!-- The logo is the power menu. -->
 				<control type="button" id="9101">
 					<width>238</width>
@@ -401,7 +484,8 @@
 				<itemgap>8</itemgap>
 				<onleft>9108</onleft>
 				<onright>9152</onright>
-				<ondown>2100</ondown>
+				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+				<ondown condition="!$EXP[NextHeroHasSlides]">2100</ondown>
 				<control type="button" id="9151">
 					<include content="NextBarIcon">
 						<param name="glyph" value="&#xE30C;" />

@@ -8,6 +8,9 @@ library items.
 info=percent&value=<0-100> is one item that is that far played: a progress
 control reads only integer infolabels, and ListItem.PercentPlayed is one, where
 a window property isn't. The skin settings' sun bar uses it.
+
+info=hero is the same feed cut to Home's hero slides (resources/lib/hero.py),
+each item carrying the hero's own Next.* properties.
 """
 import sys
 import time
@@ -17,7 +20,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import recent
+from resources.lib import hero, recent
 
 BASE = "plugin://script.next.helper/"
 
@@ -90,10 +93,10 @@ def show_item(episodes):
     return f"videodb://tvshows/titles/{first['tvshowid']}/", li, True
 
 
-def album_item(a):
+def album_item(a, art=None):
     artist = " / ".join(a.get("artist", []))
     li = xbmcgui.ListItem(a["title"], artist, offscreen=True)
-    li.setArt(recent.album_art(a))
+    li.setArt(recent.album_art(a) if art is None else art)
     tag = li.getMusicInfoTag()
     tag.setMediaType("album")
     tag.setDbId(a["albumid"], "album")
@@ -123,6 +126,26 @@ def list_recent(handle):
         f"total {round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
 
 
+def list_hero(handle):
+    started = time.monotonic()
+    entries = hero.pick(recent.group(recent.fetch()))
+    items = []
+    for (kind, data), extra in zip(entries, hero.details(entries)):
+        if kind == "album":
+            url, li, folder = album_item(data, hero.album_art(data))
+        else:
+            url, li, folder = BUILDERS[kind](data)
+        if kind == "show" and extra.get("plot"):
+            li.getVideoInfoTag().setPlot(extra["plot"])
+        li.setProperties(hero.slide_properties(kind, data, extra))
+        items.append((url, li, folder))
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.setContent(handle, "movies")
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    log(f"hero: {len(items)} items, total {round((time.monotonic() - started) * 1000)} ms",
+        xbmc.LOGINFO)
+
+
 def list_percent(handle, value):
     value = min(int(value), 100)
     li = xbmcgui.ListItem(str(value), offscreen=True)
@@ -135,11 +158,12 @@ def main(argv):
     handle = int(argv[1])
     params = dict(urllib.parse.parse_qsl(argv[2].lstrip("?")))
     info = params.get("info", "")
-    if info == "recent":
+    feeds = {"recent": list_recent, "hero": list_hero}
+    if info in feeds:
         try:
-            list_recent(handle)
+            feeds[info](handle)
         except Exception as e:
-            log(f"recent failed: {e}", xbmc.LOGERROR)
+            log(f"{info} failed: {e}", xbmc.LOGERROR)
             xbmcplugin.endOfDirectory(handle, succeeded=False)
     elif (info == "percent" and params.get("value", "").isascii()
           and params["value"].isdigit() and len(params["value"]) <= 3):
