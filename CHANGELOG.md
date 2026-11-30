@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-30
+
+### Fixed
+
+- Details on a TV show slide of the hero now opens that show. The helper
+  handed Kodi a show item that wasn't marked as a folder, and Kodi's info
+  lookup reads a non-folder item in a TV source as an episode: it looked the
+  show's id up as an episode id and opened whichever show owned that episode,
+  so The Handmaid's Tale's slide opened Breaking Bad, the owner of the
+  episode sharing its number. The show item is now a folder, as in Kodi's own
+  lists, and the dialog loads the show by its id. Episode Details already
+  opened the right episode on Kodi 22, and Kodi's album dialog already keys on
+  the album id we pass.
+
 ## [0.7.0] - 2026-11-30
 
 ### Added

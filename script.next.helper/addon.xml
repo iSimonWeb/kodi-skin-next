@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.5.0" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.5.1" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.5.0: a hero feed for Home, the recent feed cut to five slides with fanart, and a Details action that opens Kodi's info dialog for a slide.
+		<news>0.5.1: Details on a TV show slide opens that show, not the show that owns the episode with the same id.
+0.5.0: a hero feed for Home, the recent feed cut to five slides with fanart, and a Details action that opens Kodi's info dialog for a slide.
 0.4.1: the backdrop clears when focus moves from Home's rows to the new top bar.
 0.4.0: the location for Auto is a city searched by name, the weather add-on's, or None for default times; never typed coordinates.</news>
 		<description lang="en_GB">Colour service, feeds and actions for the Next skin. It picks a colour pair from the focused fanart for the Home backdrop, serves a mixed recently-added feed for Home rows and its hero, switches light and dark at sunrise and sunset for a city found by name with Open-Meteo's geocoding or the weather add-on's location, or at default times without one, publishes the sun panel and the clock for the skin settings, takes a custom accent from the keyboard, and reloads the skin during development.</description>

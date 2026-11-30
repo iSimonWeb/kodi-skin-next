@@ -39,6 +39,9 @@ def _video(kind, dbid):
     tag.setTitle(d.get("title", ""))
     tag.setPlot(d.get("plot", ""))
     if kind == "tvshow":
+        # Kodi reads a non-folder item as an episode and looks our tvshowid
+        # up as an episodeid, opening whichever show owns that episode.
+        li.setIsFolder(True)
         tag.setPath(path)
         tag.setTvShowTitle(d.get("title", ""))
     else:
