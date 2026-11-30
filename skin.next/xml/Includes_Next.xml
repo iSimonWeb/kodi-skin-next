@@ -541,6 +541,10 @@
 	<expression name="NextHeroHasSlides">Integer.IsGreater(Container(3001).NumItems,0)</expression>
 	<!-- Loading counts, so the rows don't drop under the hero once it arrives. -->
 	<expression name="NextHeroRest">[$EXP[NextHeroHasSlides] | Container(3001).IsUpdating] + !ControlGroup(2000).HasFocus</expression>
+	<!-- Nothing to show: no slides and every row hidden, with nothing still
+	     loading (a loading row stays visible). Holds with the helper disabled,
+	     whose hero feed then fails empty. -->
+	<expression name="NextHomeEmpty">!$EXP[NextHeroHasSlides] + !Container(3001).IsUpdating + !Control.IsVisible(2110) + !Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !Control.IsVisible(2610)</expression>
 	<!-- The fanart's crossfade, read when the window loads: Lite swaps at once. -->
 	<include name="NextHeroFadeTime">
 		<include condition="!Skin.HasSetting(Next.Lite)">NextHeroFadeSlow</include>

@@ -1095,3 +1095,9 @@ msgstr ""
 msgctxt "#31851"
 msgid "Live TV"
 msgstr ""
+
+#: /xml/Home.xml
+#. Home: the heading of the hint shown when there is nothing to show yet
+msgctxt "#31852"
+msgid "Your library is empty"
+msgstr ""

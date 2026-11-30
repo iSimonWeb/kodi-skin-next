@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+### Added
+
+- Home with nothing to show, no hero slides and every row empty, now says so:
+  "Your library is empty" over Estuary's line about adding video sources, and
+  Estuary's "Enter files section" button, which opens the video sources where
+  a new one is added. It sits centred under the bar, takes Down from the bar
+  and gives Up back to it. It shows only once the hero's feed has finished
+  loading and no row is still loading, and fades in after half a second, so
+  it doesn't flash while Home fills. It reads only the containers on Home, so
+  it works with the helper disabled too. A PVR add-on with radio channels is
+  enough for Home to have something to show, so the hint stays away.
+
 ## [0.7.1] - 2026-11-30
 
 ### Fixed
