@@ -519,13 +519,25 @@ the buttons and the focusable slider. The player stays dark in light mode.
    on `Player.SeekBar`, as the swatches are generated.
 4. Pause: the plot and the dim. The OSD auto-closes after 5 s unless paused.
 5. VideoOSD: play/pause, stop, previous and next on the left. On the right,
-   subtitles, bookmarks, settings and info, then a three-dot button last
-   that holds the rarely used ones (playlist, 3D and the like). Record,
-   channels, guide and teletext show during live TV, and the disc menu on
-   DVD and Blu-ray. No rewind or forward: the arrows step along the bar.
-   The OSD's in and out motion, with the reduce-motion variant.
-6. Streams: the subtitles button opens Kodi 22's stream dialogs on 22 and
-   the audio and subtitle settings dialogs on 21, both restyled.
+   audio and subtitles, bookmarks, the gear and info, then a three-dot
+   button last that holds the rarely used ones (playlist, 3D and the like).
+   Record, channels, guide and teletext show during live TV, and the disc
+   menu on DVD and Blu-ray. No rewind or forward: the arrows step along the
+   bar. The buttons' in and out motion, with the reduce-motion variant.
+6. Audio and subtitles: the button opens a two-column menu above it, the
+   same on Kodi 21 and 22. Audio on the left: offset on top, then the
+   audio tracks. Subtitles on the right: on/off (Kodi's toggle, which keeps
+   the chosen track), offset, download and browse on top, then the
+   subtitle tracks. The actions come first so a long track list never
+   pushes them out of reach; the lists scroll. The helper lists the tracks
+   from Kodi's JSON-RPC (language, name, channels, forced and SDH) and sets
+   the one picked; it also runs browse, a file dialog filtered to subtitle
+   files. Offset opens Kodi's slider, restyled as a bar along the top.
+   Download opens Kodi's subtitle search. The gear becomes picture and
+   playback: zoom and view mode, playback speed, the video track when
+   there is a choice, 3D mode on 3D files, and Kodi's full audio, subtitle
+   and video settings under Advanced, which keep what the menu leaves out,
+   "set as default for all media" included.
 7. Live TV: the timeshift branch of the seek bar (channel, programme times
    and progress) in the same style, as Home's Live TV rows lead there.
 8. Music: the same bar, times and buttons with the album art in place of
@@ -533,8 +545,8 @@ the buttons and the focusable slider. The player stays dark in light mode.
    visualisation's now-playing card on our tokens and square card.
 9. Around the player: the buffering ring, the volume bar and the process
    info overlay restyled, the dialogs that open over video (slider, tempo,
-   subtitle search) on the dark accent; Home holds still behind the busy dialog while
-   the player opens (no hero slide change, no brightening).
+   subtitle search) on the dark accent; Home holds still behind the busy
+   dialog while the player opens (no hero slide change, no brightening).
 10. A pass on Kodi 22 and 21 against the prototype.
 
 The flashes on play, resume and stop are not ours: stock Estuary shows them

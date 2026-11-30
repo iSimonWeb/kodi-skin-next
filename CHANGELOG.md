@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Phase 3's step 6 becomes a two-column audio and subtitles menu over the
+  OSD, the same on Kodi 21 and 22, with the actions above the track lists
+  so a long list never hides them. The gear turns into picture and
+  playback, with Kodi's full settings dialogs under Advanced.
+
 ## [0.13.0] - 2026-12-01
 
 ### Added
