@@ -34,7 +34,7 @@ export function accentFor(hex, mode) {
   const room = ROOM[mode];
   let [h, s, l] = rgbToHsl(parse(hex));
   const dir = mode === 'light' ? -1 : 1;
-  while (contrast(toHex(hslToRgb(h, s, l)), room) < MIN_CONTRAST && l > 0 && l < 1) {
+  while (contrast(toHex(hslToRgb(h, s, l)), room) < MIN_CONTRAST && (dir > 0 ? l < 1 : l > 0)) {
     l = Math.max(0, Math.min(1, l + dir * STEP));
   }
   return toHex(hslToRgb(h, s, l));

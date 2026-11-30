@@ -8,24 +8,17 @@ import {
   resumeOf, squareOf, subtitleOf, titleOf,
 } from './library.js';
 import { Nav } from './nav.js';
+import { CUSTOM, applyPrefs, loadPrefs, savePrefs, watchAuto } from './prefs.js';
 import { STAGE_H, fitStage, groupScroll, listOffset, offsetWithin, rowFit } from './stage.js';
 
 const $ = (sel) => document.querySelector(sel);
 const root = document.documentElement;
-const STORE = 'next.prototype.tokens';
 
 // Layout and timing live in kodi.css; read them back rather than repeat them.
 // Custom properties come back as written, so "48px" and "200ms" parse alike.
 const cssNumber = (name, node = root) => parseFloat(getComputedStyle(node).getPropertyValue(name));
 
-const state = {
-  mode: 'dark',
-  accent: 'kodi',
-  reduce: false,
-  lite: false,
-  clock24: true,
-  ...JSON.parse(localStorage.getItem(STORE) || '{}'),
-};
+const state = loadPrefs(); // shared with the other pages
 
 const nav = new Nav();
 const page = $('#page');
@@ -55,27 +48,28 @@ function bringIntoView(section) {
 // ---- state ----
 
 function apply() {
-  localStorage.setItem(STORE, JSON.stringify(state));
-  root.dataset.mode = state.mode;
-  root.classList.toggle('reduce-motion', state.reduce);
-  root.classList.toggle('lite', state.lite);
-  const preset = PRESETS.find((p) => p.id === state.accent) || PRESETS[0];
-  root.style.setProperty('--accent', accentFor(preset.hex, state.mode));
+  savePrefs(state);
+  render();
+}
+
+function render() {
+  const mode = applyPrefs(state);
 
   for (const p of $('#modes').children) p.classList.toggle('is-selected', p.dataset.mode === state.mode);
   for (const p of $('#accents').children) {
-    p.style.setProperty('--c', accentFor(p.dataset.hex, state.mode));
+    p.style.setProperty('--c', accentFor(p.dataset.hex, mode));
     p.classList.toggle('is-selected', p.dataset.id === state.accent);
   }
   renderSettings();
   renderSwatches();
   renderSpecimen();
 }
+watchAuto(state, render);
 
 // ---- top: mode pills and accent picks ----
 
 function buildTop() {
-  for (const [mode, label] of [['dark', 'Dark'], ['light', 'Light']]) {
+  for (const [mode, label] of [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']]) {
     const p = pill(label);
     p.dataset.mode = mode;
     $('#modes').append(p);
@@ -230,15 +224,15 @@ function renderButtons() {
 const SETTINGS = [
   {
     label: 'Mode',
-    help: 'Dark suits a dim room, Light suits daytime viewing. The player stays dark in both.',
-    options: [['Dark', 'dark'], ['Light', 'light']],
+    help: 'Dark suits a dim room, Light suits daytime viewing, Auto follows sunrise and sunset. The player stays dark.',
+    options: [['Dark', 'dark'], ['Light', 'light'], ['Auto', 'auto']],
     get: () => state.mode,
     set: (v) => { state.mode = v; },
   },
   {
     label: 'Accent',
     help: 'Colours focus, progress and toggles. Each colour has a light-mode version that keeps text on it readable.',
-    options: PRESETS.map((p) => [p.name, p.id]),
+    options: [...PRESETS.map((p) => [p.name, p.id]), ['Custom', CUSTOM]],
     get: () => state.accent,
     set: (v) => { state.accent = v; },
   },

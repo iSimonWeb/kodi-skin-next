@@ -21,6 +21,7 @@ export default defineConfig({
         home: fileURLToPath(new URL('home.html', import.meta.url)),
         tokens: fileURLToPath(new URL('tokens.html', import.meta.url)),
         player: fileURLToPath(new URL('player.html', import.meta.url)),
+        settings: fileURLToPath(new URL('settings.html', import.meta.url)),
       },
     },
   },

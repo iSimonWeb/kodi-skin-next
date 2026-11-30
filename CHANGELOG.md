@@ -54,6 +54,25 @@ All notable changes to this project are documented here. The format follows
   stand-ins, since the snapshot carries no chapters. Play or
   Resume on Home's hero now opens the player on that item; a show plays its
   episode in progress, or its newest.
+- The prototype's skin settings, `settings.html`, open from the gear on
+  Home's top bar and mock the accent picker and the mode switch from PLAN
+  §4.1, with reduce motion, lite mode and the clock as Phase 2 lists them.
+  A settings list with the sliding accent bar sits beside a live preview, a
+  focused card and a pair of buttons. Focusing a swatch previews its colour
+  and Select stores it; the focused swatch also shows both modes' variants,
+  each on its own room colour. The last swatch opens a mock of Kodi's
+  keyboard dialog for a hex code, which rejects anything that isn't three or
+  six hex digits, and `accentFor` derives the custom colour's light and dark
+  variants. Mode now offers Auto, which goes light between sunrise and
+  sunset: a port of the sunrise equation, as the helper will run it,
+  computes the times, shown with a progress bar through the current day or
+  night. We use the Royal Observatory at Greenwich as a stand-in location
+  until the skin reads the weather location. In Kodi a live mode switch will
+  rely on the helper's `ReloadSkin()`, since the skin loads its colours once.
+  The shared settings moved into `prefs.js`, which falls back to the defaults
+  for anything stored that it doesn't recognise, so Home, the player and the
+  tokens page all honour a custom accent and Auto. `accentFor` now also
+  reaches 4.5:1 from pure black in dark mode and pure white in light mode.
 - Posters are now 216×324, as the plan specifies, drawn 1:1 through new
   `poster216` mask and ring textures from `build_masks.sh`. The 250×375 pair
   stays for the skin's current poster rows.

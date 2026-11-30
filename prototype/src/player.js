@@ -2,12 +2,12 @@
 // for the frame and a ticking clock for playback. Keys follow Kodi's default
 // FullscreenVideo keymap: Enter opens the OSD, Space pauses, Left and Right
 // step-seek, Up and Down skip chapters, Back closes the OSD and then leaves.
-import { PRESETS, accentFor } from './accent.js';
 import { el } from './cards.js';
 import {
   clearlogoOf, fanartOf, itemFromUrl, landscapeOf, loadLibrary, metaTokens, runtime, titleOf,
 } from './library.js';
 import { Nav } from './nav.js';
+import { applyPrefs, loadPrefs } from './prefs.js';
 import { fitStage } from './stage.js';
 import prevIcon from '@skin/media/osd/fullscreen/buttons/previous.png';
 import playIcon from '@skin/media/osd/fullscreen/buttons/play.png';
@@ -18,9 +18,7 @@ import bookmarkIcon from '@skin/media/osd/fullscreen/buttons/bookmarks.png';
 import settingsIcon from '@skin/media/osd/fullscreen/buttons/settings.png';
 
 const $ = (sel) => document.querySelector(sel);
-const root = document.documentElement;
 const stage = $('#stage');
-const STORE = 'next.prototype.tokens'; // shared with the other pages
 const HOME = 'home.html';
 
 const SEEK_STEP = 30; // s per Left/Right press: Kodi's skip steps setting
@@ -31,17 +29,11 @@ const CHAPTER = 600; // s: stand-in chapters, since the snapshot has none
 const RESTART_GRACE = 3; // s: Previous inside this restarts the previous chapter
 const FALLBACK_RUNTIME = 45 * 60; // s, for an item without a runtime
 
-const settings = {
-  accent: 'kodi', reduce: false, lite: false, clock24: true,
-  ...JSON.parse(localStorage.getItem(STORE) || '{}'),
-};
+const settings = loadPrefs(); // shared with the other pages
 
 // Always dark; the accent is the shared pick at its dark-mode variant.
 function apply() {
-  root.classList.toggle('reduce-motion', settings.reduce);
-  root.classList.toggle('lite', settings.lite);
-  const preset = PRESETS.find((p) => p.id === settings.accent) || PRESETS[0];
-  root.style.setProperty('--accent', accentFor(preset.hex, 'dark'));
+  applyPrefs(settings, 'dark');
 }
 
 // ---- playback ----

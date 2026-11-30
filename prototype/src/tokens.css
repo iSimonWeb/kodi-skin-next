@@ -18,39 +18,6 @@
 .top__controls { display: flex; gap: 72px; margin-top: 32px; align-items: flex-start; }
 
 .picks { display: flex; gap: 28px; padding-top: 4px; }
-.pick { position: relative; width: 64px; height: 64px; flex: none; }
-/* The preset's colour is a solid fill. Kodi: zoom 100→108, 240 ms, cubic out, on Focus. */
-.swatch-pick__dot {
-  position: absolute;
-  inset: 0;
-  border-radius: 32px;
-  background: var(--c);
-  transition: transform var(--t-focus) var(--kodi-cubic-out);
-}
-.pick.is-focused .swatch-pick__dot { transform: scale(1.08); }
-/* The current preset: a room-coloured dot in its middle. */
-.pick__sel {
-  position: absolute;
-  left: 24px;
-  top: 24px;
-  width: 16px;
-  height: 16px;
-  border-radius: 8px;
-  background: var(--room);
-  display: none;
-}
-.pick.is-selected .pick__sel { display: block; }
-/* A ring texture in `screen`, since the fill is already the accent.
-   Kodi: <animation effect="fade" time="240">Focus</animation>. */
-.pick__ring {
-  position: absolute;
-  inset: -11px;
-  border: 4px solid var(--screen);
-  border-radius: 50%;
-  opacity: 0;
-  transition: opacity var(--t-focus) var(--kodi-cubic-out);
-}
-.pick.is-focused .pick__ring { opacity: 1; }
 .pick__label {
   position: absolute;
   left: 0;
@@ -118,6 +85,3 @@
 .info__plot { width: 700px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 .info .pills { margin-top: 20px; }
 .menu { width: 640px; padding: 24px; }
-/* On a seat panel a seat fill would vanish, so pills and the list highlight take `line`. */
-.dialog .pill,
-.dialog .list__focus { background: var(--line); }

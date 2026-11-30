@@ -314,6 +314,63 @@ body { cursor: none; }
   background: var(--accent);
 }
 
+/* ---- Colour picks: a round swatch per accent, --pick across ---- */
+.pick { --pick: 64px; position: relative; width: var(--pick); height: var(--pick); flex: none; }
+/* The preset's colour is a solid fill. Kodi: zoom 100→108, 240 ms, cubic out, on Focus. */
+.swatch-pick__dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--c);
+  transition: transform var(--t-focus) var(--kodi-cubic-out);
+}
+.pick.is-focused .swatch-pick__dot { transform: scale(1.08); }
+/* The current pick: a room-coloured dot in its middle. */
+.pick__sel {
+  position: absolute;
+  left: calc(50% - 8px);
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--room);
+  display: none;
+}
+.pick.is-selected .pick__sel { display: block; }
+/* A ring texture in `screen`, since the fill is already the accent.
+   Kodi: <animation effect="fade" time="240">Focus</animation>. */
+.pick__ring {
+  position: absolute;
+  inset: -11px;
+  border: 4px solid var(--screen);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--t-focus) var(--kodi-cubic-out);
+}
+.pick.is-focused .pick__ring { opacity: 1; }
+
+/* ---- Toggles: a radiobutton's on and off textures ---- */
+.toggle {
+  position: relative;
+  width: 64px;
+  height: 36px;
+  flex: none;
+  border-radius: 18px;
+  background: var(--line);
+}
+.toggle::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--dim);
+}
+.toggle.is-on { background: var(--accent); }
+.toggle.is-on::after { left: 32px; background: var(--room); }
+
 /* ---- Dialogs: panels of radius 28 over a dimmed window ---- */
 .dialog { position: absolute; inset: 0; display: grid; place-items: center; z-index: 10; }
 .dialog__scrim {
@@ -335,6 +392,10 @@ body { cursor: none; }
 .dialog.is-closing .dialog__scrim { animation-name: scrim-out; }
 /* Kodi: the WindowClose mirror of the above. */
 .dialog.is-closing .dialog__panel { animation-name: window-out; }
+
+/* On a seat panel a seat fill would vanish, so pills and the list highlight take `line`. */
+.dialog .pill,
+.dialog .list__focus { background: var(--line); }
 
 @keyframes scrim-in { from { opacity: 0; } to { opacity: 0.7; } }
 @keyframes scrim-out { from { opacity: 0.7; } to { opacity: 0; } }

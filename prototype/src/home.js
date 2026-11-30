@@ -1,7 +1,6 @@
 // Home (PLAN §4.3–4.5): the top bar, the hero slideshow over full-bleed fanart,
 // and rows of cards on the bias backdrop. Down from the hero hands off to the
 // rows; Up from the first row, or Back, brings the hero back.
-import { PRESETS, accentFor } from './accent.js';
 import { Backdrop } from './bias.js';
 import { card, el, pill } from './cards.js';
 import {
@@ -9,6 +8,7 @@ import {
   resumeOf, squareOf, subtitleOf, titleOf,
 } from './library.js';
 import { Nav } from './nav.js';
+import { applyPrefs, loadPrefs, modeOf, savePrefs, watchAuto } from './prefs.js';
 import { fitStage, listOffset, offsetWithin, rowFit } from './stage.js';
 import searchIcon from '@skin/media/icons/search.png';
 import settingsIcon from '@skin/media/icons/settings.png';
@@ -16,41 +16,33 @@ import settingsIcon from '@skin/media/icons/settings.png';
 const $ = (sel) => document.querySelector(sel);
 const root = document.documentElement;
 const stage = $('#stage');
-// Shared with the tokens page, so mode, accent and the motion settings agree.
-const STORE = 'next.prototype.tokens';
 
 const HERO_SLIDES = 5;
 const HERO_SLIDE_MS = 9000; // Kodi: the hero list's <autoscroll time="9000">
 const PLACEHOLDERS = 8; // seat cards in a row the library can't fill yet
+const SETTINGS = 'settings.html';
 
 const cssNumber = (name, node = root) => parseFloat(getComputedStyle(node).getPropertyValue(name));
 
-const state = {
-  mode: 'dark',
-  accent: 'kodi',
-  reduce: false,
-  lite: false,
-  clock24: true,
-  ...JSON.parse(localStorage.getItem(STORE) || '{}'),
-};
+// Shared with the settings and tokens pages, so mode, accent and the motion
+// settings agree.
+const state = loadPrefs();
 
 const nav = new Nav();
 const backdrop = new Backdrop($('#backdrop'));
 fitStage(stage);
 
 function apply() {
-  localStorage.setItem(STORE, JSON.stringify(state));
-  root.dataset.mode = state.mode;
-  root.classList.toggle('reduce-motion', state.reduce);
-  root.classList.toggle('lite', state.lite);
-  const preset = PRESETS.find((p) => p.id === state.accent) || PRESETS[0];
-  root.style.setProperty('--accent', accentFor(preset.hex, state.mode));
+  savePrefs(state);
+  applyPrefs(state);
 }
+watchAuto(state, () => applyPrefs(state));
 
 // D flips dark and light: a prototype shortcut for the skin's Mode setting.
+// From Auto it stores an explicit mode, the opposite of the one showing.
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'd' && e.key !== 'D') return;
-  state.mode = state.mode === 'dark' ? 'light' : 'dark';
+  state.mode = modeOf(state) === 'dark' ? 'light' : 'dark';
   apply();
 });
 
@@ -108,6 +100,10 @@ function buildBar() {
     onFocus: () => {
       setView('hero');
       hero?.publish();
+    },
+    // Kodi: <onclick>ActivateWindow(SkinSettings)</onclick> on the gear.
+    onSelect: (i, item) => {
+      if (item.getAttribute('aria-label') === 'Settings') location.href = SETTINGS;
     },
   });
 }

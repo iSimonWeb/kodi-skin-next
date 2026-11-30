@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Next: Skin settings</title>
+    <link rel="stylesheet" href="/src/kodi.css" />
+    <link rel="stylesheet" href="/src/settings.css" />
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <div class="backdrop" id="backdrop"></div>
+
+      <header class="head">
+        <h1 class="t-heading">Skin settings</h1>
+        <div class="head__clock" id="clock"></div>
+      </header>
+
+      <div class="side">
+        <div class="list" id="list"><div class="list__focus"></div></div>
+        <p class="t-body t-dim side__help" id="help"></p>
+      </div>
+
+      <div class="main">
+        <!-- The preview: a focused card and a pair of buttons in the accent. -->
+        <div class="preview" id="preview">
+          <div class="preview__card" id="preview-card"></div>
+          <div class="preview__pills" id="preview-pills"></div>
+        </div>
+
+        <!-- Kodi: one group per row, visible on Container(list).Position. -->
+        <section class="panel" id="panel-accent">
+          <div class="swatches" id="swatches"></div>
+          <div class="variant" id="variant"></div>
+        </section>
+
+        <section class="panel" id="panel-mode" hidden>
+          <div class="t-row" id="sun-title"></div>
+          <div class="sun">
+            <div class="sun__end t-meta"><span class="t-dim" id="sun-from-label"></span><span id="sun-from"></span></div>
+            <div class="sun__track"><i id="sun-fill"></i></div>
+            <div class="sun__end sun__end--right t-meta"><span class="t-dim" id="sun-to-label"></span><span id="sun-to"></span></div>
+          </div>
+          <p class="t-body" id="sun-body"></p>
+          <p class="t-meta t-dim" id="sun-place"></p>
+        </section>
+      </div>
+
+      <div id="dialogs"></div>
+    </div>
+    <script type="module" src="/src/settings.js"></script>
+  </body>
+</html>

@@ -332,7 +332,7 @@ Phase 0 spike dropped it, see `docs/decisions.md`.)
 | Colour from artwork | **Our helper add-on**: a service that extracts a dominant colour pair from the focused item's cached fanart once focus settles, cached per image (needs `script.module.pil`) | **Required**, ours |
 | Clearlogos, extra artwork, ratings, trailers | The library, as filled by the installed scrapers (TMDb, fanart.tv) | No add-on; typed title when an item has no clearlogo |
 | Mixed "recently added" hero feed (movies + episodes + albums in one list) | **Our helper add-on**: a plugin path merging JSON-RPC results into one directory, sorted by date added | **Required**, ours |
-| Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (NOAA algorithm) from a location, setting the mode at each transition and on start-up | Ours |
+| Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (the sunrise equation) from a location, setting the mode at each transition and on start-up | Ours |
 | Dev skin reload | Our helper add-on: its service runs the script entry's actions, `ReloadSkin()` among them, sent with `JSONRPC.NotifyAll` | Ours, dev only |
 | Home row customisation | **Deferred.** Phase 2 ships fixed rows toggled in skin settings. Later: script.skinshortcuts 2.0.3 (in both Omega and Piers repos). The v3 rewrite is Piers-only. | Optional, later |
 | Accent colour picker | **Skin XML only**: a custom dialog of swatches plus hex entry, writing `Skin.String(Next.Accent)` | No add-on |
