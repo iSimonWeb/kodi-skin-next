@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The video player (PLAN §4.3, §4.5, Phase 3), from prototype/player.html.
+     The player stays dark in light mode, so it reads only the dark tokens. -->
+<includes>
+	<!-- DialogSeekBar draws the new bar over video; audio, Live TV and games
+	     keep Estuary's. -->
+	<expression name="NextPlayerVideo">Window.IsActive(fullscreenvideo) + !VideoPlayer.Content(LiveTV) + !Player.HasGame</expression>
+	<!-- What the prototype shows on .is-osd and .is-paused: the top gradient,
+	     the clock and the item. Show info counts as the OSD. -->
+	<expression name="NextPlayerInfo">Window.IsActive(videoosd) | Player.Paused | Player.ShowInfo | Window.IsActive(fullscreeninfo)</expression>
+	<expression name="NextPlayerEpisode">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)</expression>
+	<expression name="NextPlayerHasMeta">!String.IsEmpty(VideoPlayer.Year) | String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720) | !String.IsEmpty(VideoPlayer.HdrType) | Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)</expression>
+
+	<!-- The item: an episode stands for its show. -->
+	<variable name="NextPlayerLogo">
+		<value condition="!String.IsEmpty(Player.Art(clearlogo))">$INFO[Player.Art(clearlogo)]</value>
+		<value>$INFO[Player.Art(tvshow.clearlogo)]</value>
+	</variable>
+	<variable name="NextPlayerTitle">
+		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
+		<value>$INFO[VideoPlayer.Title]</value>
+	</variable>
+	<!-- A film's stream tokens, worded as Home's hero meta. -->
+	<variable name="NextPlayerResolution">
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K)">4K</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,1080)">1080p</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,720)">720p</value>
+	</variable>
+	<variable name="NextPlayerHdr">
+		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">HDR</value>
+	</variable>
+	<variable name="NextPlayerChannels">
+		<value condition="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,8)">7.1</value>
+		<value condition="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)">5.1</value>
+	</variable>
+
+	<!-- One of a film's tokens on the item's line, shown only when it has a value. -->
+	<include name="NextPlayerMeta">
+		<definition>
+			<control type="label">
+				<width>auto</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The OSD's parts come and go together: 24 px up and a fade, 220 ms,
+	     cubic out, on the window's open and close and on their own condition.
+	     Reduce motion keeps the fade, and Lite swaps at once. -->
+	<include name="NextOsdSlide">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,24" end="0,0" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="0,24" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,24" end="0,0" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="0,24" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+	</include>
+	<!-- The gradients and the clock only fade, linear, 220 ms; Lite swaps at once. -->
+	<include name="NextOsdFade">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" />
+		</animation>
+		<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" />
+		</animation>
+		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" />
+		</animation>
+	</include>
+
+	<!-- The seek bar's slider, 1680 wide on the safe margins with its centre
+	     line at 900, as DialogSeekBar's track. The bar texture is a 20 px disc,
+	     so a disc nib shows at its own size. -->
+	<include name="NextPlayerSlider">
+		<param name="nib">next/disc20.png</param>
+		<param name="nibcolor">$VAR[NextScreenDark]</param>
+		<definition>
+			<control type="slider">
+				<left>120</left>
+				<top>890</top>
+				<width>1680</width>
+				<height>20</height>
+				<texturesliderbar colordiffuse="00FFFFFF">next/disc20.png</texturesliderbar>
+				<textureslidernib colordiffuse="$PARAM[nibcolor]">$PARAM[nib]</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">next/disc32.png</textureslidernibfocus>
+				<info>Player.Progress</info>
+				<action>seek</action>
+				<onup>200</onup>
+				<ondown>200</ondown>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+</includes>

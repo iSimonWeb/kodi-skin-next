@@ -257,34 +257,6 @@
 					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
 					<textureslidernib>osd/progress/nub_leftright.png</textureslidernib>
 					<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>Player.Progress</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>seek</action>
-					<visible>!Control.HasFocus(87) + !VideoPlayer.Content(LiveTV)</visible>
-				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib colordiffuse="$VAR[NextAccentDark]">osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>Player.Progress</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>seek</action>
-					<visible>Control.HasFocus(87) + !VideoPlayer.Content(LiveTV)</visible>
-				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib>osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">osd/progress/nub_leftright.png</textureslidernibfocus>
 					<info>PVR.TimeshiftProgressPlayPos</info>
 					<onup>200</onup>
 					<ondown>200</ondown>
@@ -306,6 +278,24 @@
 					<visible>Control.HasFocus(87) + VideoPlayer.Content(LiveTV)</visible>
 				</control>
 			</control>
+		</control>
+		<!-- The focusable slider over DialogSeekBar's track (Includes_NextPlayer.xml),
+		     outside the buttons' group so it holds still while they move in. The
+		     track draws the resting nub, so this one shows only with focus: on
+		     the slider, or on button 87 that steps along it. -->
+		<control type="group">
+			<visible>![Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide)]</visible>
+			<visible>Player.SeekEnabled + !VideoPlayer.Content(LiveTV)</visible>
+			<include content="NextPlayerSlider">
+				<param name="nib" value="next/disc20.png" />
+				<param name="nibcolor" value="00FFFFFF" />
+				<param name="visible" value="!Control.HasFocus(87)" />
+			</include>
+			<include content="NextPlayerSlider">
+				<param name="nib" value="next/disc32.png" />
+				<param name="nibcolor" value="$VAR[NextAccentDark]" />
+				<param name="visible" value="Control.HasFocus(87)" />
+			</include>
 		</control>
 	</controls>
 </window>

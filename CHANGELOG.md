@@ -6,6 +6,36 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-01
+
+### Added
+
+- Video playback has a new seek bar, rebuilt from the prototype's player.
+  A thin rounded track runs between the safe margins with the accent fill,
+  the cache a shade lighter, and chapter starts cut into it; a small nub
+  marks the playing position and grows into an accent dot when the bar has
+  focus in the OSD. The elapsed and remaining times sit over the track's
+  ends. With the OSD up, on pause or on show info, the clearlogo (or the
+  title in Bricolage when there is none) stands above an episode's number
+  and title or a film's year and stream tokens, worded as Home's hero, and
+  the clock shows where Home's does, over gradients at the bottom and the
+  top. The bar slides up and fades in with the OSD and leaves the same way,
+  and the logo and its line do the same as pause or show info bring them;
+  reduce motion keeps the fades and Lite shows them at once. The track
+  marks chapters only, as the prototype does: Estuary's marks for cuts,
+  scene markers and the edit list are gone from video. The bar keeps
+  the dark tokens in light mode. Step seeking, the paused plot and the OSD's
+  buttons follow in the next steps of Phase 3, so the buttons are still
+  Estuary's for now.
+
+### Removed
+
+- Estuary's top bar during playback (its seek label, time, chapter count,
+  second progress bar and clock). The prototype has no top bar, and the new
+  seek bar carries what it showed for video. Music and Live TV lose the top
+  bar and its clock too, and keep Estuary's bottom bar with its seek label
+  until their own steps restyle them.
+
 ## [0.12.4] - 2026-11-30
 
 ### Fixed
