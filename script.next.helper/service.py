@@ -34,6 +34,7 @@ import xbmcgui  # noqa: E402
 import xbmcvfs  # noqa: E402
 
 import default  # noqa: E402
+from resources.lib import accent  # noqa: E402
 from resources.lib.colours import pair_from_bytes  # noqa: E402
 
 SKIN = "skin.next"
@@ -243,7 +244,8 @@ def run_actions(monitor):
     while monitor.actions:
         args = monitor.actions.pop(0)
         try:
-            importlib.reload(default)   # a sync may have changed it
+            importlib.reload(accent)    # a sync may have changed either
+            importlib.reload(default)
             default.main(["default.py", *args])
         except Exception as e:
             log(f"action {args!r} failed: {e}", xbmc.LOGWARNING)
@@ -261,6 +263,10 @@ def bump_recent(monitor):
 
 def main():
     auto = AUTO
+    try:
+        default.refresh_accent()   # variants written by an older version, or none yet
+    except Exception as e:
+        log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
     monitor = Monitor(auto)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)

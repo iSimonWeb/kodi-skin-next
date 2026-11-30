@@ -339,7 +339,7 @@ Phase 0 spike dropped it, see `docs/decisions.md`.)
 | Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (the sunrise equation) from a location, setting the mode at each transition and on start-up | Ours |
 | Dev skin reload | Our helper add-on: its service runs the script entry's actions, `ReloadSkin()` among them, sent with `JSONRPC.NotifyAll` | Ours, dev only |
 | Home row customisation | **Deferred.** Phase 2 ships fixed rows toggled in skin settings. Later: script.skinshortcuts 2.0.3 (in both Omega and Piers repos). The v3 rewrite is Piers-only. | Optional, later |
-| Accent colour picker | **Skin XML only**: a custom dialog of swatches plus hex entry, writing `Skin.String(Next.Accent)` | No add-on |
+| Accent colour picker | A custom skin dialog of swatches plus hex entry, calling **our helper add-on** (`accent,<preset or hex>`): the skin can't compute the contrast variant, so the helper writes each mode's variant to `Skin.String(Next.AccentDark)` and `Next.AccentLight` | Ours |
 
 **Our helper add-on** (working id `script.next.helper`, renamed with the skin)
 lives in this repo next to the skin, is versioned with it, and is a single
@@ -485,7 +485,8 @@ the spec (§10, decision 6); `docs/decisions.md` holds what Phase 0 proved.
 6. Hero: the helper's mixed feed, clearlogo or Bricolage fallback, meta
    tokens, two-line plot, Play and Details, slideshow progress and push-in.
 7. Rows and the handoff: fixed widget rows on the colour backdrop, the
-   hero-to-rows handoff, and light mode's own surfaces.
+   hero-to-rows handoff, and light mode's own surfaces. The info labels
+   whose values step 1 left in a named `[COLOR white]` get rethemed there.
 8. A pass on Kodi 22 and 21 against the prototype, side by side.
 
 ### Phase 3: player

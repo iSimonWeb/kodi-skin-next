@@ -79,7 +79,7 @@
 					<top>6</top>
 					<width>258</width>
 					<height>383</height>
-					<texture colordiffuse="button_focus">next/poster_ring.png</texture>
+					<texture colordiffuse="$VAR[NextAccent]">next/poster_ring.png</texture>
 					<visible>$PARAM[focused]</visible>
 					<include condition="$PARAM[focused]">Animation_FocusTextureFade</include>
 				</control>
@@ -146,7 +146,7 @@
 					<width>250</width>
 					<height>1</height>
 					<texturebg></texturebg>
-					<midtexture colordiffuse="button_focus" border="3">progress/texturebg_alt_white.png</midtexture>
+					<midtexture colordiffuse="$VAR[NextAccent]" border="3">progress/texturebg_alt_white.png</midtexture>
 					<info>ListItem.PercentPlayed</info>
 					<visible>!Integer.IsEqual(ListItem.PercentPlayed,0)</visible>
 				</control>
@@ -164,8 +164,10 @@
 		</animation>
 	</include>
 
-	<!-- Next tokens as $VARs: they follow Skin.HasSetting(Next.Light), and the
-	     accent follows Skin.String(Next.Accent) when set. -->
+	<!-- Next's colour tokens, defined only here. Skin.HasSetting(Next.Light) is
+	     the mode on screen; the helper keeps it in step with Skin.String(Next.Mode)
+	     and flips it at sunrise and sunset in auto mode. Colour entries hold only
+	     literal hex, so these are $VARs, and a mode change recolours in place. -->
 	<variable name="NextRoom">
 		<value condition="Skin.HasSetting(Next.Light)">FFEDEFF3</value>
 		<value>FF14151B</value>
@@ -186,9 +188,21 @@
 		<value condition="Skin.HasSetting(Next.Light)">FFD5D8E0</value>
 		<value>FF2C2F3A</value>
 	</variable>
+	<!-- The accent: the picked preset or custom hex, in the variant for the mode
+	     (RRGGBB strings the helper derives so the accent holds its contrast on
+	     room), falling back to Kodi blue's. Estuary's button_focus and selected
+	     point here; button_alt_focus points at NextAccentAlt. -->
 	<variable name="NextAccent">
-		<value condition="!String.IsEmpty(Skin.String(Next.Accent))">$INFO[Skin.String(Next.Accent)]</value>
-		<value condition="Skin.HasSetting(Next.Light)">FF16729C</value>
+		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),FF]</value>
+		<value condition="Skin.HasSetting(Next.Light)">FF177498</value>
+		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),FF]</value>
 		<value>FF30AEE0</value>
+	</variable>
+	<!-- Estuary's half-alpha accent. -->
+	<variable name="NextAccentAlt">
+		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),80]</value>
+		<value condition="Skin.HasSetting(Next.Light)">80177498</value>
+		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),80]</value>
+		<value>8030AEE0</value>
 	</variable>
 </includes>

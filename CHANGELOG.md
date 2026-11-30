@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - The dev loop: `tools/dev/reload.sh` syncs and then has Kodi reload the skin
@@ -188,6 +190,22 @@ All notable changes to this project are documented here. The format follows
   since Phosphor's line box is exactly one em, and `align` center centres the
   advance, so asymmetric glyphs such as play keep Phosphor's optical offset.
   A codepoint in a text font draws a box: Kodi doesn't fall back per glyph.
+- The colour core. Our tokens (`room`, `seat`, `screen`, `dim`, `line`) and
+  the accent are `$VAR`s defined once in `Includes_Next.xml` and switched on
+  `Skin.HasSetting(Next.Light)`, with no skin reload. On Kodi 22 a change
+  shows in the next window that opens, while a window already open keeps its
+  colours, even through a change of focus, until it reopens. The mode and the accent are skin strings the helper sets:
+  `mode,<dark|light|auto>` as before, and `accent,<preset|custom|hex>`, which
+  stores the pick and writes its variant for each mode to `Next.AccentDark`
+  and `Next.AccentLight`. The helper's new `accent.py` copies the prototype's
+  contrast rule, so every accent holds 4.5:1 on `room` in both modes; a new
+  prototype test runs both on the 13 presets and eight edge picks and finds
+  them identical. Kodi blue stays #30AEE0 in dark mode and becomes #177498 in
+  light mode (4.57:1), where the Phase 0 spike had chosen #16729C by hand.
+  The service rewrites the variants at start-up, so a pick stored by an
+  older version comes back right. A `Next.Accent` still holding the spike's
+  AARRGGBB value isn't migrated: it reads as no pick, so the accent falls
+  back to Kodi blue.
 
 ### Changed
 
@@ -224,6 +242,16 @@ All notable changes to this project are documented here. The format follows
 - `reload.sh` reaches the helper through `JSONRPC.NotifyAll`, which the
   service turns into the script entry's actions: with the plugin entry beside
   it, `Addons.ExecuteAddon` silently runs nothing.
+- Estuary's focus colours follow the accent: the 452 uses of `button_focus`
+  and 5 of `selected` now read `$VAR[NextAccent]`, and the one
+  `button_alt_focus` its half-alpha twin, `NextAccentAlt`, so Estuary's yellow
+  selected text goes too. 114 of the 166 `[COLOR]` tags sit inside the prefix
+  or postfix of an `$INFO[]` or `$VAR[]` call, which Kodi keeps as literal
+  text: a `$VAR` there would name no colour and draw the label invisible.
+  Those now wrap the whole call in the accent and give the uncoloured part
+  Estuary's default text colour, `white`, by name, in 107 places that stay
+  white in light mode for now. A `$[COLOR …]LOCALIZE` typo in the RDS info labels came
+  out with them. The keyboard's spacebar takes `dim` when unfocused.
 
 ### Removed
 
@@ -237,6 +265,12 @@ All notable changes to this project are documented here. The format follows
   the helper's service and plugin (`Includes_Spike.xml` is now
   `Includes_Next.xml`). The pieces we took out are kept locally under the
   gitignored `.scratch/phase-0/`, and in this branch's history.
+- Estuary's 13 colour themes, and the token entries in `defaults.xml`.
+  `lookandfeel.skincolors` stays at the skin default, so the core setting
+  can't fight our own mode and accent; the accent presets take the themes'
+  place. `button_focus`, `button_alt_focus` and `selected` stay as colour
+  entries at Kodi blue for add-on windows that name them: those keep Kodi
+  blue and don't follow the accent.
 
 ### Fixed
 

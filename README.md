@@ -53,7 +53,8 @@ The gear on Home's top bar opens http://127.0.0.1:5199/settings.html, the skin
 settings: mode (Dark, Light or Auto by sunrise and sunset), the accent, with
 a keyboard dialog for a custom hex code, reduce motion and lite mode. Every
 page shares these settings, and Backspace returns home. `npm test` in
-`prototype/` runs the unit tests (Node's built-in runner, no dependencies).
+`prototype/` runs the unit tests (Node's built-in runner, no dependencies;
+the accent test also runs `python3` on the helper's copy of the contrast rule).
 The server listens on every interface, so a Windows browser reaches it from
 WSL too. It serves the fonts and textures straight from `skin.next/`, and takes only
 the keyboard: arrows, Enter, Backspace for Back, `i` for Info, `c` for the menu.

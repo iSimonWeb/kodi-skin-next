@@ -11,18 +11,12 @@
 	<color name="grey">FFA0A0A0</color>
 	<color name="blue">FF7ACAFE</color>
 	<color name="red">FFCE4421</color>
-	<color name="button_focus">FF12A0C7</color>
-	<color name="button_alt_focus">8012A0C7</color>
 	<color name="text_shadow">22000000</color>
 	<color name="border_alpha">60FFFFFF</color>
 	<color name="disabled">40FFFFFF</color>
-	<color name="selected">FFFFB70F</color>
 	<color name="invalid">FFFF0000</color>
-	<!-- Next tokens (PLAN.md §4.1), dark values. -->
-	<color name="room">FF14151B</color>
-	<color name="seat">FF1E2029</color>
-	<color name="screen">FFF2F3F6</color>
-	<color name="dim">FF9A9DAB</color>
-	<color name="line">FF2C2F3A</color>
-	<color name="accent">FF30AEE0</color>
+	<!-- Kept for add-on windows that name them; our XML uses $VAR[NextAccent]. -->
+	<color name="button_focus">FF30AEE0</color>
+	<color name="button_alt_focus">8030AEE0</color>
+	<color name="selected">FF30AEE0</color>
 </colors>
