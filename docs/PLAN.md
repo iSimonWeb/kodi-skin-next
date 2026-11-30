@@ -186,7 +186,8 @@ Kodi bundles its own fonts, and legibility at 3 m decides everything.
   other scripts, as Estuary does.
 - **Scale** (px on the 1080 canvas), roughly a 1.25 ratio: 22 small meta ·
   26 body · 32 list item · 40 row title · 56 window heading · 88 hero fallback
-  title · 120 clock/OSD time. Line length capped near 60 characters for plots.
+  title · 120 big clock. The OSD's times and clock stay at 32, under the
+  video rather than over it. Line length capped near 60 characters for plots.
 
 ### 4.3 Layout
 
@@ -257,11 +258,14 @@ item's bias colours under its fanart, slightly transparent.
 │░░░░░░░░░░░░░░░░░░░░░░░░░ bottom gradient, 0→80% black over 440px ░░░░░░│
 │  [ clearlogo / title ]                                                 │
 │  S02 E05  The episode title                                            │
+│  00:42:27                                                     -1:12:03 │ times above the bar's ends
 │  ━━━━━━━━━━━━━━━━━━━━━━━━●───────────────────────────────────────────  │ accent fill
-│  00:42:27                      ⏮  ⏸  ⏭                      ⌨ ★ ⚙  -1:12:03 │
+│  (⏸) (■) (⏮) (⏭)                                         (CC) (★) (⚙) │ play/pause 88, others 72
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
+- A pending step seek lifts the times and the item 40 px, so its offset
+  label sits just above the bar over a dot marking the target.
 - Pause shows the same layout plus the plot, dimming the video slightly.
 - The seek bar alone (DialogSeekBar) appears for quick skips without the full
   OSD.
@@ -332,7 +336,7 @@ Phase 0 spike dropped it, see `docs/decisions.md`.)
 | Colour from artwork | **Our helper add-on**: a service that extracts a dominant colour pair from the focused item's cached fanart once focus settles, cached per image (needs `script.module.pil`) | **Required**, ours |
 | Clearlogos, extra artwork, ratings, trailers | The library, as filled by the installed scrapers (TMDb, fanart.tv) | No add-on; typed title when an item has no clearlogo |
 | Mixed "recently added" hero feed (movies + episodes + albums in one list) | **Our helper add-on**: a plugin path merging JSON-RPC results into one directory, sorted by date added | **Required**, ours |
-| Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (NOAA algorithm) from a location, setting the mode at each transition and on start-up | Ours |
+| Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (the sunrise equation) from a location, setting the mode at each transition and on start-up | Ours |
 | Dev skin reload | Our helper add-on: its service runs the script entry's actions, `ReloadSkin()` among them, sent with `JSONRPC.NotifyAll` | Ours, dev only |
 | Home row customisation | **Deferred.** Phase 2 ships fixed rows toggled in skin settings. Later: script.skinshortcuts 2.0.3 (in both Omega and Piers repos). The v3 rewrite is Piers-only. | Optional, later |
 | Accent colour picker | **Skin XML only**: a custom dialog of swatches plus hex entry, writing `Skin.String(Next.Accent)` | No add-on |
@@ -456,6 +460,7 @@ Each phase ends with something we can look at. Each step is one commit.
 4. Player OSD, pause state, seek bar.
 5. Accent picker and mode switch.
 6. Review together, adjust, and **freeze the design** for Home and the player.
+   (Done 2026-11-30: see §10, decision 6.)
 
 ### Phase 2: skin core and Home
 
@@ -538,6 +543,12 @@ Decided on 2026-11-29:
    Light and Dark (§4.1, §5).
 5. **The hero feed is mixed** (movies, episodes, albums), served by our helper
    add-on (§5).
+6. **The design is frozen** for Home, the player and the accent/mode settings
+   (2026-11-30). The prototype is the spec for Phases 2 and 3: its pages
+   (`home.html`, `player.html`, `settings.html`) and the values in
+   `prototype/src/*.css`, whose comments name the Kodi control each part
+   becomes. Where this plan and the prototype disagree, the prototype wins.
+   Small tweaks from here happen directly in the skin.
 
 ### Name shortlist: an offspring of Estuary
 

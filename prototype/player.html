@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Next: Player</title>
+    <link rel="stylesheet" href="/src/kodi.css" />
+    <link rel="stylesheet" href="/src/player.css" />
+  </head>
+  <!-- The player is always dark (PLAN §4.1), so data-mode never changes here. -->
+  <body>
+    <div class="stage" id="stage">
+      <!-- FullscreenVideo: a fanart still stands in for the video. -->
+      <div class="frame" id="frame"><img class="frame__art" id="frame-art" alt="" /></div>
+      <div class="frame-dim"></div>
+
+      <!-- The bottom gradient under the OSD, the pause layout and the seek bar
+           alone; flipped and fainter at the top, under the clock. -->
+      <div class="fade fade--tall"></div>
+      <div class="fade fade--top"></div>
+
+      <!-- VideoOSD, and DialogSeekBar's pause layout: clock and the item. -->
+      <div class="osd-clock" id="clock"></div>
+      <section class="osd-info" id="info">
+        <div class="osd-info__title" id="info-title"></div>
+        <div class="osd-info__sub t-item" id="info-sub"></div>
+        <p class="osd-info__plot t-body" id="info-plot"></p>
+      </section>
+
+      <!-- DialogSeekBar: the bar and both times. -->
+      <div class="seek" id="seek">
+        <div class="seek__track">
+          <i class="seek__pending" id="seek-pending"></i>
+          <i class="seek__fill" id="seek-fill"></i>
+          <div class="seek__marks" id="seek-marks"></div>
+        </div>
+        <i class="seek__target" id="seek-target"></i>
+        <div class="seek__offset t-meta" id="seek-offset"></div>
+        <i class="seek__nub" id="seek-nub"></i>
+      </div>
+      <div class="osd-time osd-time--elapsed" id="elapsed"></div>
+      <div class="osd-time osd-time--remaining" id="remaining"></div>
+
+      <!-- VideoOSD only: the buttons. -->
+      <div class="osd-buttons osd-buttons--transport" id="transport"></div>
+      <div class="osd-buttons osd-buttons--side" id="side"></div>
+    </div>
+    <script type="module" src="/src/player.js"></script>
+  </body>
+</html>

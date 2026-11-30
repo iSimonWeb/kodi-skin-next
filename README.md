@@ -10,6 +10,7 @@ and open questions.
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
 - `script.next.helper/`: our helper add-on (colour service, the mixed
   recently-added feed, and dev actions such as the skin reload)
+- `prototype/`: the Kodi-honest web prototype (Vite, vanilla JS and CSS)
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
@@ -32,9 +33,30 @@ Works against the Microsoft Store build of Kodi from WSL.
 Then `tools/dev/reload.sh` after each edit (it syncs first; `--full` also
 removes deleted files) and `tools/dev/tail-log.sh` in a second terminal.
 `KODI_HOME` overrides the Kodi profile folder the scripts find.
+
 `tools/dev/grab.sh OUT [WIDTH]` captures the Windows screen (Kodi
 fullscreen on the primary display). Kodi's own screenshots are unreliable
 here: Kodi 22's come out dim, and Kodi 21's can miss a window change.
+
+`python3 tools/dev/snapshot.py` saves the library as JSON, with its artwork,
+into the gitignored `prototype/data/`; reruns only fetch new artwork. Against
+Kodi 21 use `KODI_PORT=8081 python3 tools/dev/snapshot.py`.
+
+The web prototype reads that snapshot: `npm install` and `npm run dev` in
+`prototype/` (Node from nvm), then open http://127.0.0.1:5199/tokens.html,
+or http://127.0.0.1:5199/home.html for the Home screen, where D flips dark and light.
+Play or Resume on the hero opens http://127.0.0.1:5199/player.html, the video
+player over a fanart still: Enter opens the OSD, Space pauses, Left and Right
+step-seek, Up and Down skip chapters, and Backspace closes the OSD, then
+returns home.
+The gear on Home's top bar opens http://127.0.0.1:5199/settings.html, the skin
+settings: mode (Dark, Light or Auto by sunrise and sunset), the accent, with
+a keyboard dialog for a custom hex code, reduce motion and lite mode. Every
+page shares these settings, and Backspace returns home. `npm test` in
+`prototype/` runs the unit tests (Node's built-in runner, no dependencies).
+The server listens on every interface, so a Windows browser reaches it from
+WSL too. It serves the fonts and textures straight from `skin.next/`, and takes only
+the keyboard: arrows, Enter, Backspace for Back, `i` for Info, `c` for the menu.
 
 `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS into
 `Kodi21Test*` copies for the Kodi 21 test install (`--replace` rebuilds them).

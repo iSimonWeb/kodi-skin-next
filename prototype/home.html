@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Next: Home</title>
+    <link rel="stylesheet" href="/src/kodi.css" />
+    <link rel="stylesheet" href="/src/home.css" />
+  </head>
+  <body>
+    <div class="stage is-hero" id="stage">
+      <div class="backdrop" id="backdrop"></div>
+
+      <!-- The hero's full-bleed fanart: two slots crossfading, under one push-in. -->
+      <div class="hero-art" id="hero-art"><div class="hero-art__zoom" id="hero-art-zoom"></div></div>
+
+      <header class="bar" id="bar">
+        <div class="bar__logo">
+          <i class="bar__logo-icon"></i>
+          <i class="bar__logo-type"></i>
+        </div>
+        <div class="bar__section" id="bar-section"></div>
+        <nav class="bar__menu" id="bar-menu"></nav>
+        <div class="bar__clock" id="clock"></div>
+      </header>
+
+      <section class="hero" id="hero">
+        <div class="hero__info" id="hero-info">
+          <div class="hero__title" id="hero-title"></div>
+          <div class="hero__text" id="hero-text">
+            <div class="t-meta meta hero__meta" id="hero-meta"></div>
+            <p class="t-body hero__plot" id="hero-plot"></p>
+          </div>
+        </div>
+        <div class="pills hero__buttons" id="hero-buttons"></div>
+        <div class="hero__dots" id="hero-dots"></div>
+      </section>
+
+      <div class="rows" id="rows"></div>
+    </div>
+    <script type="module" src="/src/home.js"></script>
+  </body>
+</html>

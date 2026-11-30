@@ -15,6 +15,66 @@ All notable changes to this project are documented here. The format follows
   credentials live in a gitignored `tools/dev/.env`. Under WSL's NAT
   networking Kodi sees WSL as another machine, so it needs both HTTP control
   and control from other systems switched on.
+- `tools/dev/snapshot.py` snapshots the Kodi library over JSON-RPC into the
+  gitignored `prototype/data/`: the rows the home screen needs, without file
+  paths, and the artwork they use, cached by a hash of its URL so reruns only
+  fetch what is new and drop what the snapshot no longer references.
+- The web prototype in `prototype/` starts with a test page, `tokens.html`,
+  that puts our colour tokens, accent presets, type scale and focus system on
+  the library snapshot, under the Kodi-honest rules: a scaled 1920×1080 stage,
+  keyboard only, Kodi-style navigation where each group remembers its place,
+  art drawn through the skin's own PNG masks, and the bias backdrop from a JS
+  port of the helper's colour code. `tools/brand/build_masks.sh` now also
+  makes mask and ring pairs for landscape and square cards.
+- The prototype's Home page, `home.html`, mocks PLAN §4.3–4.5 in dark and
+  light mode. A hero slideshow sits over full-bleed fanart with a slow push-in,
+  its clearlogo sliding in on each slide, with the first row peeking in below.
+  Down hands off to the rows in one 450 ms move: the hero slides up and fades,
+  the rows slide up, and the top bar compacts to the mark, the section and the
+  clock. The rows then sit on the bias backdrop of the focused card. In light
+  mode we tint clearlogos with the text colour, since a white logo would vanish
+  into the room colour. The hero fanart is drawn through a new diffuse mask,
+  `hero_fade.png` from `tools/brand/build_gradients.sh`, which fades it under
+  the top bar, under the text column and towards the rows, so the bias glow
+  shows through there. The D key flips dark and light.
+- The prototype's video player, `player.html`, mocks the OSD, the pause
+  layout and the seek bar alone from PLAN §4.3 and §4.5, always in dark mode
+  with the shared accent. No video plays: a fanart still with a slow drift
+  stands in for the frame, and a clock advances playback from the item's
+  resume point. Keys follow Kodi's FullscreenVideo keymap. Enter opens the OSD
+  on play/pause, and Up moves onto the seek slider. Space
+  pauses, which adds the plot and dims the video. Left and Right gather
+  presses into one seek after Kodi's seek delay, showing the bar alone with
+  the target and the offset. The OSD closes itself after a few idle seconds
+  while playing, and Back closes it, then returns home. The icons are
+  Estuary's own OSD textures, and the bottom gradient is a new
+  `osd_fade.png` from `build_gradients.sh`: a smoothstep that reaches full
+  alpha at 70% of its height, tinted black at 80%. Its chapter marks are
+  stand-ins, since the snapshot carries no chapters. Play or
+  Resume on Home's hero now opens the player on that item; a show plays its
+  episode in progress, or its newest.
+- The prototype's skin settings, `settings.html`, open from the gear on
+  Home's top bar and mock the accent picker and the mode switch from PLAN
+  §4.1, with reduce motion, lite mode and the clock as Phase 2 lists them.
+  A settings list with the sliding accent bar sits beside a live preview, a
+  focused card and a pair of buttons. Focusing a swatch previews its colour
+  and Select stores it; the focused swatch also shows both modes' variants,
+  each on its own room colour. The last swatch opens a mock of Kodi's
+  keyboard dialog for a hex code, which rejects anything that isn't three or
+  six hex digits, and `accentFor` derives the custom colour's light and dark
+  variants. Mode now offers Auto, which goes light between sunrise and
+  sunset: a port of the sunrise equation, as the helper will run it,
+  computes the times, shown with a progress bar through the current day or
+  night. We use the Royal Observatory at Greenwich as a stand-in location
+  until the skin reads the weather location. In Kodi a live mode switch will
+  rely on the helper's `ReloadSkin()`, since the skin loads its colours once.
+  The shared settings moved into `prefs.js`, which falls back to the defaults
+  for anything stored that it doesn't recognise, so Home, the player and the
+  tokens page all honour a custom accent and Auto. `accentFor` now also
+  reaches 4.5:1 from pure black in dark mode and pure white in light mode.
+- Posters are now 216×324, as the plan specifies, drawn 1:1 through new
+  `poster216` mask and ring textures from `build_masks.sh`. The 250×375 pair
+  stays for the skin's current poster rows.
 - `tools/dev/tail-log.sh` follows `kodi.log` filtered to errors, warnings and
   skin loading. It polls, because inotify never fires on the Windows mount.
 - `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS
@@ -118,9 +178,46 @@ All notable changes to this project are documented here. The format follows
 - `tools/dev/grab.sh` captures the Windows screen through PowerShell, at the
   display's native resolution or scaled down, as PNG or JPEG. Unlike Kodi's
   own screenshots, it shows what is really on screen, and isn't dim.
+- Phosphor's Bold and Fill icon fonts (MIT, release 2.1.2) join the skin,
+  subset to the 22 glyphs the plan needs, from playback and the OSD to the
+  top-bar sections; `tools/brand/build_icons.sh` rebuilds them byte for byte
+  from the pinned, hash-checked release and the checked-in glyph list. Every
+  fontset names them `next_icon` and `next_icon_fill` at 26, 32, 40, 56 and
+  88. In Kodi 21 a label draws a glyph from its literal codepoint, such as
+  `&#xe3d0;` for play. With `aligny` center the glyph centres to the pixel,
+  since Phosphor's line box is exactly one em, and `align` center centres the
+  advance, so asymmetric glyphs such as play keep Phosphor's optical offset.
+  A codepoint in a text font draws a box: Kodi doesn't fall back per glyph.
 
 ### Changed
 
+- Rows in the prototype keep focus and its label inside the 120 px safe
+  margins. Focus walks only over cards that sit wholly inside them, the next
+  card peeks past the right margin, and each row has one fixed label width
+  that fits beside its last focusable card, as a Kodi focusedlayout would.
+  `tokens.html` shares this, and its posters move to 216×324 with Home's.
+- The prototype draws its icons from the Phosphor fonts instead of
+  Estuary's PNGs, as Kodi will: each icon is one label holding a literal
+  codepoint, centred, at one of the five sizes Font.xml defines. An `icon()`
+  helper reads the codepoints from a map that a test keeps in step with
+  `tools/brand/icons.txt`, and picks the allowed size nearest half the
+  container's diameter, so a 72 px OSD button and a 60 px top-bar pill both
+  carry a 32 px glyph, where the PNGs filled the whole button. The player's
+  buttons get lighter: unfocused, a white disc at 14% (colordiffuse
+  `24FFFFFF`) under a Bold glyph in `screen`; focused, the accent with a Fill
+  glyph in `room` and the 108% focus zoom cards already use. Home's search
+  and settings take the magnifying glass and the gear. The keyboard dialog
+  keeps Estuary's backspace and spacebar, which Phosphor's subset lacks.
+- After the phase 1 review the player's OSD reads from the left: play/pause,
+  now 88 px against the others' 72 with a 40 px glyph, then a new stop
+  button, previous and next, while subtitles, bookmarks and settings move to
+  the right margin. The elapsed and remaining times leave the button row for
+  the ends of the seek bar, just above it, and the item's title and plot rise
+  to clear them. While a step seek is pending, the times and the item slide
+  up 40 px to make room for the offset label beside the bar, which stays
+  over the bar near its ends, and the target is a dot instead of a tick.
+  The seek bar alone now takes the OSD's full gradient: the shorter one no
+  longer reached the times. Phosphor's stop glyph joins the icon subset.
 - `sync.sh` copies only files changed since the last sync, which takes a
   no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
   removes deleted files. It now syncs the helper add-on too.

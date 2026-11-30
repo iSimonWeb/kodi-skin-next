@@ -1,0 +1,155 @@
+/* Skin settings: the list on the left, the preview and the focused setting's
+   panel on the right, over the bias backdrop with the accent's glows. */
+
+.stage { --col-gap: 120px; --side-w: 720px; --body-top: 216px; }
+
+/* ---- Heading and clock ---- */
+.head {
+  position: absolute;
+  left: var(--safe-x);
+  right: var(--safe-x);
+  top: var(--safe-y);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  z-index: 1;
+}
+.head__clock { font: 500 32px/1 'Atkinson Next', sans-serif; font-variant-numeric: tabular-nums; }
+
+/* ---- The list and the focused setting's help ---- */
+.side {
+  position: absolute;
+  left: var(--safe-x);
+  top: var(--body-top);
+  width: var(--side-w);
+  z-index: 1;
+}
+.side__help { margin-top: 40px; padding-left: 40px; max-width: 640px; }
+.list__value { display: flex; align-items: center; gap: 16px; }
+.list__dot { width: 20px; height: 20px; border-radius: 10px; background: var(--accent); }
+
+/* ---- Right column ---- */
+.main {
+  position: absolute;
+  left: calc(var(--safe-x) + var(--side-w) + var(--col-gap));
+  right: var(--safe-x);
+  top: var(--body-top);
+  bottom: var(--safe-y);
+  z-index: 1;
+}
+
+/* The card's own label sits under it, so the pills stack beside it. */
+.preview { display: flex; gap: 64px; height: 360px; padding-top: 8px; }
+.preview .card { --label-w: 400px; }
+.preview__pills { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 32px; }
+
+.panel { display: flex; flex-direction: column; gap: 24px; }
+.panel[hidden] { display: none; }
+
+/* Accent: two rows of swatches, then both modes' variants of the focused one. */
+.swatches { display: flex; flex-direction: column; gap: 32px; }
+.swatches__row { display: flex; justify-content: space-between; }
+.swatch { --pick: 88px; }
+.swatch__hash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 800 40px/1 'Bricolage', sans-serif;
+  color: var(--room);
+}
+.variant { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.variant__pair { display: flex; gap: 16px; }
+/* Each variant on its own mode's room, labelled in that room's colour, as the
+   text on a focused button. */
+.variant__chip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 24px 0 10px;
+  border-radius: 32px;
+  background: var(--room-c);
+  border: 2px solid var(--line);
+}
+.variant__swatch {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  background: var(--c);
+  color: var(--room-c);
+  font: 500 22px/1 'Atkinson Next', sans-serif;
+}
+.variant__hex { color: var(--c); font-variant-numeric: tabular-nums; }
+
+/* Auto: where the clock is between sunrise and sunset, or the night around them. */
+.sun { display: flex; align-items: center; gap: 24px; margin: 8px 0; }
+.sun__end { display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums; }
+.sun__end--right { align-items: flex-end; }
+.sun__end > span:last-child { font: 500 32px/1.2 'Atkinson Next', sans-serif; }
+.sun__track { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.sun__track > i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+
+/* ---- The keyboard dialog: Kodi's DialogKeyboard ---- */
+.keyboard {
+  --key-w: 96px;
+  --key-gap: 12px;
+  padding: 48px 56px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.keyboard__heading { min-height: 48px; }
+.keyboard__heading.is-error { color: var(--screen); }
+.keyboard__heading.is-error::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 16px;
+  border-radius: 6px;
+  background: var(--accent);
+  vertical-align: middle;
+}
+/* An edit control: room fill, the text and a blinking cursor. */
+.keyboard__field {
+  height: 80px;
+  padding: 0 28px;
+  border-radius: 16px;
+  background: var(--room);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  letter-spacing: 0;
+}
+.keyboard__cursor {
+  width: 3px;
+  height: 40px;
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+:root.reduce-motion .keyboard__cursor { animation: none; }
+
+.keyboard__keys { display: flex; flex-direction: column; gap: var(--key-gap); }
+.keyboard__row { display: flex; gap: var(--key-gap); }
+.key {
+  width: var(--key-w);
+  height: 72px;
+  padding: 0;
+  border-radius: 14px;
+  justify-content: center;
+}
+.key--2 { width: calc(2 * var(--key-w) + var(--key-gap)); }
+.key--4 { width: calc(4 * var(--key-w) + 3 * var(--key-gap)); }
+.key__icon {
+  background: currentColor;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+/* The space bar's long glyph would outshine the labels in `screen`; Kodi's
+   DialogKeyboard.xml should tint Estuary's spacebar.png `dim` the same way. */
+.key[data-key='space'] .key__icon { background: var(--dim); }
+.key[data-key='space'].is-focused .key__icon { background: currentColor; }

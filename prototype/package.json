@@ -1,0 +1,15 @@
+{
+  "name": "next-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Kodi-honest web prototype of the Next skin",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

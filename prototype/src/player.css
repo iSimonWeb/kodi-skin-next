@@ -1,0 +1,307 @@
+/* The video player (PLAN §4.3, §4.5): FullscreenVideo with VideoOSD and
+   DialogSeekBar over it. .stage carries the conditions Kodi would test:
+   .is-osd       Window.IsVisible(VideoOSD)
+   .is-paused    Player.Paused
+   .is-seeking   Player.Seeking, or the seek bar holding after a seek
+   .is-pending   a step seek gathering presses, before it runs
+   Each part fades on its own condition, as each Kodi control would. */
+
+:root {
+  --t-osd: 220ms; /* OSD in/out: gradient fades, controls slide 24 px up and fade */
+  --osd-lift: 24px;
+  --osd-row: 72px; /* the buttons' row, on the bottom safe margin */
+  --osd-play: 88px; /* play/pause, larger than the row's other buttons */
+  --osd-time-lift: 26px; /* the times sit this far above the bar's centre line */
+  --osd-time-h: 32px;
+  --osd-seek-room: 40px; /* what sits above the bar rises this much for the seek offset */
+  --osd-bar: 900px; /* the seek bar's centre line */
+  --osd-fade-max: 0.8; /* the gradient's colordiffuse alpha: CC000000 */
+  --osd-fade-tall: 440px;
+  --osd-fade-top: 220px; /* the same texture flipped, under the clock */
+  --osd-fade-top-max: 0.5;
+  --osd-glass: rgb(255 255 255 / 0.14); /* unfocused buttons: white at colordiffuse 24FFFFFF */
+  --pause-dim: 0.25; /* the video dims this much under the pause layout */
+}
+
+/* ---- The video: a fanart still with a slow drift, so play and pause differ.
+   The drift is the prototype's stand-in for motion; the skin draws no frame. */
+.frame { position: absolute; inset: 0; background: var(--room); overflow: hidden; }
+.frame__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: drift 40s var(--kodi-sine-inout) infinite alternate;
+}
+.frame__art[hidden] { display: none; }
+.is-paused .frame__art { animation-play-state: paused; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+/* Pause dims the video slightly. Kodi: a black image with a fade on
+   Player.Paused, under everything else. */
+.frame-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity var(--t-osd) var(--kodi-linear);
+}
+.is-paused .frame-dim { opacity: var(--pause-dim); }
+
+/* ---- The bottom gradient: osd_fade.png stretched, tinted black at 80% ---- */
+.fade {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background-color: #000;
+  mask-image: url('@skin/media/next/osd_fade.png');
+  -webkit-mask-image: url('@skin/media/next/osd_fade.png');
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  opacity: 0;
+  /* Kodi: <animation effect="fade" time="220">VisibleChange</animation> */
+  transition: opacity var(--t-osd) var(--kodi-linear);
+}
+.fade--tall { height: var(--osd-fade-tall); }
+/* Kodi: <texture flipy="true">, so one PNG serves both edges. */
+.fade--top { top: 0; bottom: auto; height: var(--osd-fade-top); transform: scaleY(-1); }
+.is-osd .fade--top,
+.is-paused .fade--top { opacity: var(--osd-fade-top-max); }
+.is-osd .fade--tall,
+.is-paused .fade--tall,
+.is-seeking .fade--tall { opacity: var(--osd-fade-max); }
+
+/* ---- Everything that slides in: 24 px up and a fade, 220 ms.
+   Kodi: <animation type="Visible"><effect type="slide" start="0,24" time="220"
+   tween="cubic" easing="out"/><effect type="fade" time="220"/></animation>,
+   and the Hidden mirror. */
+.osd-info,
+.seek,
+.osd-time,
+.osd-buttons {
+  opacity: 0;
+  transform: translateY(var(--osd-lift));
+  transition: opacity var(--t-osd) var(--kodi-cubic-out), transform var(--t-osd) var(--kodi-cubic-out),
+    translate var(--t-osd) var(--kodi-cubic-out);
+}
+.is-osd .osd-info,
+.is-paused .osd-info,
+.is-osd .osd-buttons,
+.is-osd .seek,
+.is-paused .seek,
+.is-seeking .seek,
+.is-osd .osd-time,
+.is-paused .osd-time,
+.is-seeking .osd-time { opacity: 1; transform: none; }
+
+/* A pending seek makes room for its offset label beside the bar: the times and
+   the item rise. In the skin this becomes a Conditional slide on those groups
+   while the step seek is pending. */
+.is-pending :is(.osd-info, .osd-time) { translate: 0 calc(-1 * var(--osd-seek-room)); }
+
+/* The clock only fades: it sits where Home's clock does. */
+.osd-clock {
+  position: absolute;
+  right: var(--safe-x);
+  top: 48px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  font: 500 32px/1 'Atkinson Next', sans-serif;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity var(--t-osd) var(--kodi-linear);
+}
+.is-osd .osd-clock,
+.is-paused .osd-clock { opacity: 1; }
+
+/* ---- The item: clearlogo or title, the episode line, the plot when paused.
+   Kodi: fixed-position controls, with a second set placed higher for
+   Player.Paused so the plot fits under them; a grouplist would not grow upward.
+   The flex column here stands in for that pair. */
+.osd-info {
+  position: absolute;
+  left: var(--safe-x);
+  bottom: calc(1080px - var(--osd-bar) + var(--osd-time-lift) + var(--osd-time-h) + 36px); /* clear of the times */
+  width: 1000px;
+  display: flex;
+  flex-direction: column;
+}
+.osd-info__title { position: relative; width: 560px; height: 150px; }
+.osd-info__logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+}
+.osd-info__fallback {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1000px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.osd-info__sub { margin-top: 20px; display: flex; gap: 28px; white-space: nowrap; }
+.osd-info__sub:empty { display: none; }
+.osd-info__sub .t-dim { margin-right: -8px; }
+/* Three lines at most, cut at the label's height. */
+.osd-info__plot {
+  display: none;
+  width: 760px;
+  margin-top: 16px;
+  overflow: hidden;
+  color: var(--dim);
+}
+.is-paused .osd-info__plot:not(:empty) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; animation: fade-in var(--t-osd) var(--kodi-linear) both; }
+
+/* ---- Seek bar: a progress control with the accent fill, chapter marks from a
+   ranges control on Player.Chapters (as Estuary's DialogSeekBar.xml draws
+   them), and the slider's nub (button-fo.png tinted). ---- */
+.seek {
+  position: absolute;
+  left: var(--safe-x);
+  right: var(--safe-x);
+  top: calc(var(--osd-bar) - 14px);
+  height: 28px;
+}
+.seek__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11px;
+  height: 6px;
+  /* Kodi's progress control can't round its ends: it needs rounded bar and
+     fill textures of its own. */
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.seek__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+/* Chapter starts: a 4 px gap in the track, at the stand-in chapters. */
+.seek__marks > i {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  margin-left: -2px;
+  background: #000;
+}
+.seek__nub {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  background: var(--screen);
+  mask-image: url('@skin/media/osd/fullscreen/buttons/button-fo.png');
+  -webkit-mask-image: url('@skin/media/osd/fullscreen/buttons/button-fo.png');
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  transition: width var(--t-fade) var(--kodi-cubic-out), height var(--t-fade) var(--kodi-cubic-out),
+    margin var(--t-fade) var(--kodi-cubic-out), background-color var(--t-fade) var(--kodi-linear);
+}
+/* The slider focused: the nub grows and takes the accent. */
+.seek.has-focus .seek__nub { width: 32px; height: 32px; margin: -16px 0 0 -16px; background: var(--accent); }
+
+/* A pending step seek. Kodi: a second progress control on Player.SeekBar draws
+   the span to the target in a fainter accent, a smaller dot (button-fo.png
+   tinted) marks the target, and a label above it reads Player.SeekOffset. */
+.seek__pending {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.45;
+}
+.seek__target {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  background: var(--screen);
+  mask-image: url('@skin/media/osd/fullscreen/buttons/button-fo.png');
+  -webkit-mask-image: url('@skin/media/osd/fullscreen/buttons/button-fo.png');
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+.seek__offset {
+  position: absolute;
+  bottom: 36px;
+  transform: translateX(-50%);
+  font: 500 32px/1 'Atkinson Next', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stage:not(.is-pending) .seek :is(.seek__pending, .seek__target, .seek__offset) { display: none; }
+
+/* ---- The times above the bar's ends, and the buttons' row on the safe margin ---- */
+.osd-time {
+  position: absolute;
+  bottom: calc(1080px - var(--osd-bar) + var(--osd-time-lift));
+  height: var(--osd-time-h);
+  display: flex;
+  align-items: center;
+  font: 500 32px/1 'Atkinson Next', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.osd-time--elapsed { left: var(--safe-x); }
+.osd-time--remaining { right: var(--safe-x); justify-content: flex-end; color: var(--dim); }
+
+.osd-buttons { position: absolute; bottom: var(--safe-y); height: var(--osd-row); display: flex; align-items: center; gap: 16px; }
+.osd-buttons--transport { left: var(--safe-x); }
+.osd-buttons--side { right: var(--safe-x); }
+
+/* A round button: a translucent white disc, accent when focused, the glyph a
+   Phosphor label in `screen`, or Fill in `room` on the accent, with the focus
+   zoom. Kodi: a white circle with colordiffuse 24FFFFFF as texturenofocus,
+   button-fo.png with colordiffuse accent as texturefocus, and two labels
+   (next_icon32, next_icon_fill32) whose visibility follows focus. */
+.osd-button {
+  position: relative;
+  width: var(--osd-row);
+  height: var(--osd-row);
+  border-radius: 50%;
+  background: var(--osd-glass);
+  color: var(--screen);
+  transition: transform var(--t-focus) var(--kodi-cubic-out);
+}
+.osd-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--t-fade) var(--kodi-linear);
+}
+.osd-button--play { width: var(--osd-play); height: var(--osd-play); }
+.osd-button.is-focused::before { opacity: 1; }
+.osd-button.is-focused { color: var(--room); transform: scale(1.08); }
+.osd-button > .icon { position: absolute; inset: 0; }
+.osd-button > .icon--fill,
+.osd-button.is-focused > .icon:not(.icon--fill) { display: none; }
+.osd-button.is-focused > .icon--fill { display: flex; }
+
+/* ---- Reduce motion: fades stay, slides and the drift go ---- */
+:root.reduce-motion .frame__art { animation: none; }
+:root.reduce-motion .osd-info,
+:root.reduce-motion .seek,
+:root.reduce-motion .osd-time,
+:root.reduce-motion .osd-buttons,
+:root.reduce-motion .osd-button { transform: none; }
+/* The rise for a pending seek still happens, without the slide. */
+:root.reduce-motion :is(.osd-info, .osd-time) { transition-property: opacity; }
