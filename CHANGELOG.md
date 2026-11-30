@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
   OSD, the same on Kodi 21 and 22, with the actions above the track lists
   so a long list never hides them. The gear turns into picture and
   playback, with Kodi's full settings dialogs under Advanced.
+- The OSD's right side comes down to audio and subtitles, bookmarks and a
+  three-dot menu that takes over the gear's picture and playback entries
+  and Kodi's full settings. Details, as on Home's hero, moves up under the
+  title and plot, one step up from the bar.
 - We dropped a preview frame over the seek target. Kodi's own frame
   extraction takes no time, only a chapter or a point a third of the way
   in, and keeps every frame in its texture cache until a slow sweep;

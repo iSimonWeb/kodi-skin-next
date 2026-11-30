@@ -518,12 +518,23 @@ the buttons and the focusable slider. The player stays dark in light mode.
    offset label over the target, placed by a generated include of slides
    on `Player.SeekBar`, as the swatches are generated.
 4. Pause: the plot and the dim. The OSD auto-closes after 5 s unless paused.
-5. VideoOSD: play/pause, stop, previous and next on the left. On the right,
-   audio and subtitles, bookmarks, the gear and info, then a three-dot
-   button last that holds the rarely used ones (playlist, 3D and the like).
-   Record, channels, guide and teletext show during live TV, and the disc
-   menu on DVD and Blu-ray. No rewind or forward: the arrows step along the
-   bar. The buttons' in and out motion, with the reduce-motion variant.
+5. VideoOSD: play/pause, stop, previous and next on the left; on the
+   right only audio and subtitles, bookmarks, and a three-dot button. No
+   rewind or forward: the arrows step along the bar. Details, the same
+   pill as the hero's on Home, sits under the item (logo, meta, plot) and
+   above the times, reached by moving up from the bar; it opens the
+   video's info, and later the programme's (step 7) or the album's (step
+   8). It lives in VideoOSD, so while the OSD is up the seek bar window
+   moves the item up by its height, and it rises with the item on a
+   pending seek. The three-dot button opens a single-column menu above it,
+   in the style of the audio and subtitles menu: zoom and view mode,
+   playback speed, the video track when there is a choice, 3D mode on 3D
+   files, the playlist, and Kodi's full audio, subtitle and video settings
+   under Advanced, which keep what the menus leave out, "set as default
+   for all media" included. Record, channels, guide and teletext during
+   live TV, and the disc menu on DVD and Blu-ray, join the top of that
+   menu when they apply (to confirm when the step starts). The buttons'
+   in and out motion, with the reduce-motion variant.
 6. Audio and subtitles: the button opens a two-column menu above it, the
    same on Kodi 21 and 22. Audio on the left: offset on top, then the
    audio tracks. Subtitles on the right: on/off (Kodi's toggle, which keeps
@@ -533,11 +544,7 @@ the buttons and the focusable slider. The player stays dark in light mode.
    from Kodi's JSON-RPC (language, name, channels, forced and SDH) and sets
    the one picked; it also runs browse, a file dialog filtered to subtitle
    files. Offset opens Kodi's slider, restyled as a bar along the top.
-   Download opens Kodi's subtitle search. The gear becomes picture and
-   playback: zoom and view mode, playback speed, the video track when
-   there is a choice, 3D mode on 3D files, and Kodi's full audio, subtitle
-   and video settings under Advanced, which keep what the menu leaves out,
-   "set as default for all media" included.
+   Download opens Kodi's subtitle search.
 7. Live TV: the timeshift branch of the seek bar (channel, programme times
    and progress) in the same style, as Home's Live TV rows lead there.
 8. Music: the same bar, times and buttons with the album art in place of
