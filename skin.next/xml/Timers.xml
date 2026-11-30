@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <timers>
-    <timer>
-        <name>autoclosevideoosd</name>
-        <description>Timer to auto close the video OSD (if enabled in the skin settings)</description>
-        <start reset="true">Window.IsActive(videoosd) + Skin.HasSetting(OSDAutoClose) + !String.IsEqual(window(home).Property(settingslist_content),osd) + !Window.IsActive(osdsubtitlesettings) + !Window.IsActive(osdaudiosettings) + !Window.IsActive(osdvideosettings) + !Window.IsActive(OSDCMSSettings)</start>
-        <reset>Window.IsActive(videoosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 1) | String.IsEqual(window(home).Property(settingslist_content),osd) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(osdvideosettings) | Window.IsActive(OSDCMSSettings)</reset>
-        <stop>!Window.IsActive(videoosd) | String.IsEmpty(Skin.String(OSDAutoCloseTime)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 4) | !String.IsEmpty(Skin.String(OSDAutoCloseTime)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),Skin.Numeric(OSDAutoCloseTime))</stop>
-        <onstop>Dialog.Close(videoosd)</onstop>
-    </timer>
+	<!-- The video OSD closes after 5 s without input while playing. Input
+	     within the last second restarts the count; a pause, or a dialog opened
+	     from the OSD, holds it at zero, so the OSD stays until play resumes or
+	     the dialog closes. -->
+	<timer>
+		<name>autoclosevideoosd</name>
+		<description>Closes the video OSD after 5 s without input while playing</description>
+		<start reset="true">Window.IsActive(videoosd)</start>
+		<reset>Window.IsActive(videoosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),1) | Player.Paused | !Window.IsModalDialogTopmost(videoosd)</reset>
+		<stop>!Window.IsActive(videoosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),5)</stop>
+		<onstop>Dialog.Close(videoosd)</onstop>
+	</timer>
 </timers>

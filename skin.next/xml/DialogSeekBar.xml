@@ -12,6 +12,16 @@
 		     focusable slider over the track. -->
 		<control type="group">
 			<visible>$EXP[NextPlayerVideo]</visible>
+			<!-- Pause dims the video a quarter, under everything else. -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<texture colordiffuse="40000000">colors/white.png</texture>
+				<visible>Player.Paused</visible>
+				<include>NextOsdFade</include>
+			</control>
 			<!-- osd_fade.png stretched and tinted black at 80%, and flipped and
 			     fainter at the top, under the clock. -->
 			<control type="image">
@@ -46,18 +56,19 @@
 				<include>NextOsdFade</include>
 			</control>
 			<!-- The item, clear of the times: the clearlogo or the title, over the
-			     episode's number and title or the film's year and stream tokens.
-			     A vertical grouplist's right alignment is its bottom, so the
-			     title drops to the line's place when there is no line. -->
+			     episode's number and title or the film's year and stream tokens,
+			     and the plot under them when paused. A vertical grouplist's right
+			     alignment is its bottom, so what sits above a missing line or plot
+			     drops to its place, and the plot pushes the rest up. -->
 			<control type="group">
 				<left>120</left>
-				<top>596</top>
+				<top>448</top>
 				<visible>$EXP[NextPlayerInfo]</visible>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
 				<control type="grouplist">
 					<width>1000</width>
-					<height>210</height>
+					<height>358</height>
 					<orientation>vertical</orientation>
 					<align>right</align>
 					<itemgap>20</itemgap>
@@ -121,6 +132,18 @@
 						<include content="NextPlayerMeta"><param name="label" value="$VAR[NextPlayerResolution]" /><param name="visible" value="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720)" /></include>
 						<include content="NextPlayerMeta"><param name="label" value="$VAR[NextPlayerHdr]" /><param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)" /></include>
 						<include content="NextPlayerMeta"><param name="label" value="$VAR[NextPlayerChannels]" /><param name="visible" value="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)" /></include>
+					</control>
+					<!-- Three lines at most, 16 px under the line: the top pulls
+					     the grouplist's gap in. -->
+					<control type="textbox">
+						<top>-4</top>
+						<width>760</width>
+						<height max="108">auto</height>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextDimDark]</textcolor>
+						<label>$INFO[VideoPlayer.Plot]</label>
+						<visible>Player.Paused + !String.IsEmpty(VideoPlayer.Plot)</visible>
+						<animation effect="fade" start="0" end="100" time="220" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
 					</control>
 				</control>
 			</control>

@@ -11,6 +11,29 @@ All notable changes to this project are documented here. The format follows
   so a long list never hides them. The gear turns into picture and
   playback, with Kodi's full settings dialogs under Advanced.
 
+## [0.15.0] - 2026-12-01
+
+### Added
+
+- Pausing a video now dims it a quarter and shows the plot under the title
+  and the episode or film line, three lines at most in the dim colour,
+  fading in. The item moves up at once to make room for it, and stays where
+  it was when there is no plot. The prototype placed a second, higher set of item
+  controls for the pause; we found the item's bottom-aligned grouplist
+  already grows upward, so the plot joins it instead.
+
+### Changed
+
+- The video OSD closes by itself after five seconds without input while
+  playing, with no setting to turn it on: Estuary's timer waited for a skin
+  setting our settings page no longer offers. A pause holds the count, so
+  the OSD stays until play resumes, and so does a dialog opened over it:
+  the timer runs only while the OSD is the topmost modal dialog. We
+  measured this with bookmarks; the subtitle and settings dialogs are modal
+  too and should hold it the same way. On Kodi 22 we found
+  Window.IsDialogTopmost never holds for the OSD, while
+  Window.IsModalDialogTopmost does.
+
 ## [0.14.0] - 2026-12-01
 
 ### Added
