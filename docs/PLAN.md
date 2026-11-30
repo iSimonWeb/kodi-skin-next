@@ -467,7 +467,26 @@ Each phase ends with something we can look at. Each step is one commit.
 Colours and modes, accent system, fonts, includes (cards, focus, animations),
 top bar, hero on the helper add-on's mixed feed, rows with fixed widgets, the
 logo pair tinted by the accent, skin settings for mode (Light, Dark, Auto by
-sunrise and sunset), accent, reduce motion and lite mode.
+sunrise and sunset), accent, reduce motion and lite mode. The prototype is
+the spec (§10, decision 6); `docs/decisions.md` holds what Phase 0 proved.
+
+1. Colour core: the tokens as `$VAR`s, Estuary's focus colours repointed at
+   the accent, its colour themes dropped, and the mode (Light, Dark, Auto by
+   the sun, switched live by the helper) and accent (presets and custom hex)
+   stored as skin settings.
+2. Skin settings: our own page for mode, accent, reduce motion and lite mode,
+   as `settings.html` lays it out, with the sun bar.
+3. Type: every text font of §4.2 in both fontsets (the Arial set lacks them).
+4. Includes: the three card shapes with masks at the frozen sizes (posters
+   216×324), the focus ring, zoom and label, the bias glow, and the §4.5
+   animations with their reduce-motion and lite variants.
+5. Top bar: full and compact, the sections, search and settings, the clock,
+   and the logo pair tinted by the accent.
+6. Hero: the helper's mixed feed, clearlogo or Bricolage fallback, meta
+   tokens, two-line plot, Play and Details, slideshow progress and push-in.
+7. Rows and the handoff: fixed widget rows on the colour backdrop, the
+   hero-to-rows handoff, and light mode's own surfaces.
+8. A pass on Kodi 22 and 21 against the prototype, side by side.
 
 ### Phase 3: player
 
