@@ -101,16 +101,9 @@
 }
 .bar__item.is-current { color: var(--screen); }
 .bar__item.is-focused { color: var(--room); }
-/* Search and settings: the icon PNG tinted, on a round pill, at the far end. */
+/* Search and settings: a Phosphor label (next_icon32) on a round pill, at the far end. */
 .bar__item--icon { width: 60px; padding: 0; justify-content: center; }
 .bar__item--push { margin-left: auto; }
-.bar__icon {
-  width: 36px;
-  height: 36px;
-  background: currentColor;
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
-}
 .bar__clock {
   margin-left: 32px;
   font: 500 32px/1 'Atkinson Next', sans-serif;

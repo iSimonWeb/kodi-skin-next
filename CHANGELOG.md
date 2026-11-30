@@ -197,6 +197,18 @@ All notable changes to this project are documented here. The format follows
   card peeks past the right margin, and each row has one fixed label width
   that fits beside its last focusable card, as a Kodi focusedlayout would.
   `tokens.html` shares this, and its posters move to 216×324 with Home's.
+- The prototype draws its icons from the Phosphor fonts instead of
+  Estuary's PNGs, as Kodi will: each icon is one label holding a literal
+  codepoint, centred, at one of the five sizes Font.xml defines. An `icon()`
+  helper reads the codepoints from a map that a test keeps in step with
+  `tools/brand/icons.txt`, and picks the allowed size nearest half the
+  container's diameter, so a 72 px OSD button and a 60 px top-bar pill both
+  carry a 32 px glyph, where the PNGs filled the whole button. The player's
+  buttons get lighter: unfocused, a white disc at 14% (colordiffuse
+  `24FFFFFF`) under a Bold glyph in `screen`; focused, the accent with a Fill
+  glyph in `room` and the 108% focus zoom cards already use. Home's search
+  and settings take the magnifying glass and the gear. The keyboard dialog
+  keeps Estuary's backspace and spacebar, which Phosphor's subset lacks.
 - `sync.sh` copies only files changed since the last sync, which takes a
   no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
   removes deleted files. It now syncs the helper add-on too.

@@ -2,7 +2,7 @@
 // and rows of cards on the bias backdrop. Down from the hero hands off to the
 // rows; Up from the first row, or Back, brings the hero back.
 import { Backdrop } from './bias.js';
-import { card, el, pill } from './cards.js';
+import { card, el, icon, iconSizeFor, pill } from './cards.js';
 import {
   clearlogoOf, clock, fanartOf, landscapeOf, loadLibrary, metaTokens, playerUrl, posterOf,
   resumeOf, squareOf, subtitleOf, titleOf,
@@ -10,8 +10,6 @@ import {
 import { Nav } from './nav.js';
 import { applyPrefs, loadPrefs, modeOf, savePrefs, watchAuto } from './prefs.js';
 import { fitStage, listOffset, offsetWithin, rowFit } from './stage.js';
-import searchIcon from '@skin/media/icons/search.png';
-import settingsIcon from '@skin/media/icons/settings.png';
 
 const $ = (sel) => document.querySelector(sel);
 const root = document.documentElement;
@@ -74,7 +72,8 @@ function setView(next) {
 // ---- top bar ----
 
 const MENU = ['Home', 'Movies', 'TV shows', 'Music', 'Live TV', 'Add-ons'];
-const ICONS = [['Search', searchIcon], ['Settings', settingsIcon]];
+const BAR_ITEM = 60; // px: a top-bar pill's height, as .bar__item in home.css
+const BAR_ICONS = [['Search', 'magnifying-glass'], ['Settings', 'gear']];
 
 function buildBar() {
   const menu = $('#bar-menu');
@@ -84,13 +83,11 @@ function buildBar() {
     p.classList.toggle('is-current', label === 'Home');
     menu.append(p);
   }
-  ICONS.forEach(([label, icon], i) => {
+  BAR_ICONS.forEach(([label, name], i) => {
     const p = el('div', 'pill bar__item bar__item--icon');
     p.setAttribute('aria-label', label);
     if (i === 0) p.classList.add('bar__item--push');
-    const glyph = el('i', 'bar__icon');
-    glyph.style.maskImage = glyph.style.webkitMaskImage = `url(${icon})`;
-    p.append(glyph);
+    p.append(icon(name, { size: iconSizeFor(BAR_ITEM) }));
     menu.append(p);
   });
   nav.add('bar', {

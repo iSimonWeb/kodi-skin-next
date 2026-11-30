@@ -2,20 +2,13 @@
 // for the frame and a ticking clock for playback. Keys follow Kodi's default
 // FullscreenVideo keymap: Enter opens the OSD, Space pauses, Left and Right
 // step-seek, Up and Down skip chapters, Back closes the OSD and then leaves.
-import { el } from './cards.js';
+import { el, icon, iconSizeFor } from './cards.js';
 import {
   clearlogoOf, fanartOf, itemFromUrl, landscapeOf, loadLibrary, metaTokens, runtime, titleOf,
 } from './library.js';
 import { Nav } from './nav.js';
 import { applyPrefs, loadPrefs } from './prefs.js';
 import { fitStage } from './stage.js';
-import prevIcon from '@skin/media/osd/fullscreen/buttons/previous.png';
-import playIcon from '@skin/media/osd/fullscreen/buttons/play.png';
-import pauseIcon from '@skin/media/osd/fullscreen/buttons/pause.png';
-import nextIcon from '@skin/media/osd/fullscreen/buttons/next.png';
-import subtitleIcon from '@skin/media/osd/fullscreen/buttons/settings-subtitle.png';
-import bookmarkIcon from '@skin/media/osd/fullscreen/buttons/bookmarks.png';
-import settingsIcon from '@skin/media/osd/fullscreen/buttons/settings.png';
 
 const $ = (sel) => document.querySelector(sel);
 const stage = $('#stage');
@@ -28,6 +21,9 @@ const OSD_TIMEOUT = 5000; // ms without a key before the OSD closes while playin
 const CHAPTER = 600; // s: stand-in chapters, since the snapshot has none
 const RESTART_GRACE = 3; // s: Previous inside this restarts the previous chapter
 const FALLBACK_RUNTIME = 45 * 60; // s, for an item without a runtime
+
+const BUTTON = 72; // px: a round OSD button, as --osd-row in player.css
+const BUTTON_ICON = iconSizeFor(BUTTON);
 
 const settings = loadPrefs(); // shared with the other pages
 
@@ -72,7 +68,7 @@ function setState() {
   const play = $('#transport').children[1];
   if (play) {
     play.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
-    play.firstChild.style.maskImage = play.firstChild.style.webkitMaskImage = `url(${player.playing ? pauseIcon : playIcon})`;
+    setGlyph(play, player.playing ? 'pause' : 'play');
   }
 }
 
@@ -179,27 +175,33 @@ function leave() {
 
 const nav = new Nav();
 
-function button(icon, label, onSelect) {
+/** Two labels on one codepoint: Bold, and Fill for the focused button. Kodi:
+    each with a visible condition on Control.HasFocus. */
+function setGlyph(b, name) {
+  if (b.dataset.icon === name) return;
+  b.dataset.icon = name;
+  b.replaceChildren(icon(name, { size: BUTTON_ICON }), icon(name, { size: BUTTON_ICON, fill: true }));
+}
+
+function button(name, label, onSelect) {
   const b = el('div', 'osd-button');
   b.setAttribute('aria-label', label);
-  const glyph = el('i');
-  glyph.style.maskImage = glyph.style.webkitMaskImage = `url(${icon})`;
-  b.append(glyph);
+  setGlyph(b, name);
   b.onSelect = onSelect;
   return b;
 }
 
 function buildButtons() {
   $('#transport').replaceChildren(
-    button(prevIcon, 'Previous', () => chapter(-1)),
-    button(pauseIcon, 'Pause', togglePause),
-    button(nextIcon, 'Next', () => chapter(1)),
+    button('skip-back', 'Previous', () => chapter(-1)),
+    button('pause', 'Pause', togglePause),
+    button('skip-forward', 'Next', () => chapter(1)),
   );
   // Dialogs Kodi would open over the OSD; the prototype has none yet.
   $('#side').replaceChildren(
-    button(subtitleIcon, 'Subtitles', () => {}),
-    button(bookmarkIcon, 'Bookmarks', () => {}),
-    button(settingsIcon, 'Settings', () => {}),
+    button('closed-captioning', 'Subtitles', () => {}),
+    button('bookmark-simple', 'Bookmarks', () => {}),
+    button('gear', 'Settings', () => {}),
   );
 }
 

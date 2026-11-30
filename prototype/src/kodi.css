@@ -10,6 +10,9 @@
 @font-face { font-family: 'Atkinson Next'; font-weight: 400; src: url('@skin/fonts/AtkinsonHyperlegibleNext-Regular.ttf'); }
 @font-face { font-family: 'Atkinson Next'; font-weight: 500; src: url('@skin/fonts/AtkinsonHyperlegibleNext-Medium.ttf'); }
 @font-face { font-family: 'Atkinson Next'; font-weight: 700; src: url('@skin/fonts/AtkinsonHyperlegibleNext-Bold.ttf'); }
+/* Phosphor, subset to tools/brand/icons.txt: next_icon* and next_icon_fill*. */
+@font-face { font-family: 'Next Icon'; src: url('@skin/fonts/Phosphor-Bold.ttf'); }
+@font-face { font-family: 'Next Icon Fill'; src: url('@skin/fonts/Phosphor-Fill.ttf'); }
 
 /* Colour tokens (PLAN §4.1). --accent is set from JS per preset and mode. */
 :root,
@@ -403,3 +406,22 @@ body { cursor: none; }
 @keyframes window-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* An icon: a label holding one codepoint, centred in its box (align and
+   aligny center). Only the sizes Font.xml defines: next_icon{26,32,40,56,88}. */
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Next Icon';
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  font-variant-ligatures: none;
+}
+.icon--fill { font-family: 'Next Icon Fill'; }
+.icon--26 { font-size: 26px; }
+.icon--32 { font-size: 32px; }
+.icon--40 { font-size: 40px; }
+.icon--56 { font-size: 56px; }
+.icon--88 { font-size: 88px; }

@@ -15,6 +15,7 @@
   --osd-fade-short: 240px;
   --osd-fade-top: 220px; /* the same texture flipped, under the clock */
   --osd-fade-top-max: 0.5;
+  --osd-glass: rgb(255 255 255 / 0.14); /* unfocused buttons: white at colordiffuse 24FFFFFF */
   --pause-dim: 0.25; /* the video dims this much under the pause layout */
 }
 
@@ -252,16 +253,19 @@
 .osd-buttons--transport { left: 50%; margin-left: calc(-1.5 * var(--osd-row) - 16px); }
 .osd-buttons--side { right: calc(var(--safe-x) + 180px + 32px); }
 
-/* A round button: seat fill, accent when focused, the Estuary icon tinted
-   `screen`, or `room` on the accent. Kodi: button-fo.png as texturefocus with
-   colordiffuse accent, the icon an image whose colordiffuse follows focus. */
+/* A round button: a translucent white disc, accent when focused, the glyph a
+   Phosphor label in `screen`, or Fill in `room` on the accent, with the focus
+   zoom. Kodi: a white circle with colordiffuse 24FFFFFF as texturenofocus,
+   button-fo.png with colordiffuse accent as texturefocus, and two labels
+   (next_icon32, next_icon_fill32) whose visibility follows focus. */
 .osd-button {
   position: relative;
   width: var(--osd-row);
   height: var(--osd-row);
   border-radius: 50%;
-  background: var(--seat);
+  background: var(--osd-glass);
   color: var(--screen);
+  transition: transform var(--t-focus) var(--kodi-cubic-out);
 }
 .osd-button::before {
   content: '';
@@ -273,18 +277,16 @@
   transition: opacity var(--t-fade) var(--kodi-linear);
 }
 .osd-button.is-focused::before { opacity: 1; }
-.osd-button.is-focused { color: var(--room); }
-.osd-button > i {
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
-}
+.osd-button.is-focused { color: var(--room); transform: scale(1.08); }
+.osd-button > .icon { position: absolute; inset: 0; }
+.osd-button > .icon--fill,
+.osd-button.is-focused > .icon:not(.icon--fill) { display: none; }
+.osd-button.is-focused > .icon--fill { display: flex; }
 
 /* ---- Reduce motion: fades stay, slides and the drift go ---- */
 :root.reduce-motion .frame__art { animation: none; }
 :root.reduce-motion .osd-info,
 :root.reduce-motion .seek,
 :root.reduce-motion .osd-time,
-:root.reduce-motion .osd-buttons { transform: none; }
+:root.reduce-motion .osd-buttons,
+:root.reduce-motion .osd-button { transform: none; }
