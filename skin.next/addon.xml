@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.1.0" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.12.3" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,6 +22,25 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.1.0: forked from Estuary (Kodi 21 Omega branch).</news>
+		<news>0.12.3: The compact top bar says Radio while the Radio row has focus, where it said Live TV.
+0.12.2: Light mode's wash behind the top bar reaches the right edge of the screen on Kodi 21.
+0.12.1: Focusing Home's last row keeps the row above it in view, with the last row resting low on the screen instead of scrolling up under the bar.
+0.12.0: Home's Live TV and Radio rows end with All channels and All stations, which open Kodi's own channel windows, whenever PVR has channels of that kind.
+0.11.2: Home's Live TV row has landscape cards, like TV shows, with each channel's logo centred on the card. Radio keeps its square cards.
+0.11.1: Cards draw their art once again: since 0.11.0 poster and landscape cards also drew a smaller copy in the middle.
+0.11.0: Home has a Live TV row, and Live TV and Radio draw on add-ons as well as PVR: pick video and music add-ons on the skin settings' new sources rows, and their channels and stations join the rows. A row with nothing to show stays hidden.
+0.10.0: Home's Continue watching mixes in-progress films and episodes, most recently played first.
+0.9.0: Down from the hero hands off to the rows: the hero lifts and fades, the rows rise under the compacting bar, and the backdrop takes the focused item's colours and fanart. Light mode gets a pale backdrop and a wash behind the top bar.
+0.8.0: An empty Home says the library is empty and offers a way to the video sources.
+0.7.1: Details on a show slide of the hero opens that show.
+0.7.0: Home opens on a hero of recently added films, shows and albums: full-bleed fanart with a slow push-in, the clearlogo or the title, meta, two lines of plot, Play or Resume and Details, and dots that fill over each 9-second slide.
+0.6.0: Home is our own: a top bar with the Kodi logo as the power menu, the sections, a More list, search, settings and the clock, compacting to the focused row's section over rows of cards.
+0.5.0: Home's rows show rounded cards that zoom, ring and name the focused item; windows open with a short fade and zoom; Reduce motion and Lite mode now change the motion and the backdrop.
+0.4.1: the Arial fontset now carries our text fonts, so no label falls back to a missing font.
+0.4.0: a Location row for Auto: search for a city by name, use the weather location, or None for default times.
+0.3.0: our own skin settings page: mode, accent swatches with a live preview and a custom hex, reduce motion, lite mode and the clock, with a sun bar for Auto.
+0.2.1: a colour change now reaches an open window inside lists too.
+0.2.0: light and dark modes and the accent as skin settings, switched live; Estuary's colour themes dropped.
+0.1.0: forked from Estuary (Kodi 21 Omega branch).</news>
 	</extension>
 </addon>

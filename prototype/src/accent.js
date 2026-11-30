@@ -1,8 +1,9 @@
 // Accent presets and the contrast rule behind each mode's variant.
 
-// Adapted from Estuary's colour themes in skin.next/colors/ (each theme's
-// button_focus), with Kodi blue as the default in place of Estuary's teal-blue.
-// Charcoal is left out: a grey accent reads as `dim`.
+// Adapted from Estuary's colour themes (each theme's button_focus), with Kodi
+// blue as the default in place of Estuary's teal-blue. Charcoal is left out: a
+// grey accent reads as `dim`. The helper's resources/lib/accent.py keeps a copy
+// of these and of accentFor.
 export const PRESETS = [
   { id: 'kodi', name: 'Kodi blue', hex: '#30AEE0' },
   { id: 'teal', name: 'Teal', hex: '#009688' },

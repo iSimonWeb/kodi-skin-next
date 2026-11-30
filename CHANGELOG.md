@@ -6,6 +6,480 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- The plan gains a side spike for mouse support. On Home, moving the mouse
+  scrolls the rows by pointer position, and Estuary's library lists show a
+  related fault, so we park it rather than patch Home alone.
+
+## [0.12.3] - 2026-11-30
+
+### Fixed
+
+- The compact top bar named Live TV while the Radio row had focus. Both rows
+  stored the `livetv` section, since Kodi's radio comes from PVR. That went
+  unseen while focusing Radio scrolled Live TV's row away, and stood out
+  once 0.12.1 kept Live TV's row in view above Radio. Radio now stores its
+  own section, and the bar names it Radio.
+
+## [0.12.2] - 2026-11-30
+
+### Fixed
+
+- On Kodi 21, light mode's wash behind Home's top bar faded out over the
+  right-hand sixteenth of the screen. The wash stretches `osd_fade.png`
+  across the width, and that texture was a strip only eight pixels wide.
+  Kodi 21 samples half a texel past its right edge into transparency, and
+  stretched across the screen that half texel became a visible falloff.
+  Kodi 22 clamps at the edge and drew it fine. The gradient script now
+  builds the strip wide enough that the falloff is a few screen pixels.
+
+## [0.12.1] - 2026-11-30
+
+### Changed
+
+- Focusing Home's last row no longer scrolls it up under the bar with an
+  empty screen below. The row before it stays in place and in view, and the
+  last row rests under it, low on the screen. Any row can be hidden when
+  empty, so the rule follows visibility: a row scrolls away only when at
+  least two visible rows follow it. New expressions count the visible rows
+  after each one, and both the rows' slides and their fades read them.
+
+## [0.12.0] - 2026-11-30
+
+### Added
+
+- Home's Live TV and Radio rows end with an All channels or All stations
+  card that opens Kodi's own TV or radio channels window, with its guide and
+  groups. The card shows only when PVR has channels of that kind, since an
+  add-on's channels never reach those windows. The helper (0.9.0) adds it as
+  the row's last item and keeps its channels to one fewer, so the card always
+  fits the row's limit.
+
+### Fixed
+
+- Opening a window from a feed item could be refused. Kodi runs a clicked
+  item that isn't a folder as media behind a busy dialog, and won't open a
+  window over a modal one. We found it on the new card, whose first click
+  only logged the refusal. The helper now ends Kodi's wait first, lets the
+  dialog close, then opens the window. An album from the feeds now opens its
+  view the same way. It takes the same path, so it would have met the same
+  refusal; our test library has no albums, so that part is untested.
+
+## [0.11.2] - 2026-11-30
+
+### Changed
+
+- Home's Live TV row has landscape cards, the TV shows row's shape, where it
+  had squares. Each channel's logo sits whole in a centred box about 60% of
+  the card, so a wide logo and a round one read at a similar weight on the
+  seat. Radio keeps its square cards, whose station art fills them.
+- The helper (0.8.1) marks a live TV add-on item as a logo when its art has
+  no landscape or fanart, since a lone thumb from such an add-on is almost
+  always a square logo that a 16:9 card would otherwise stretch.
+
+## [0.11.1] - 2026-11-30
+
+### Fixed
+
+- Poster and landscape cards drew their art twice from 0.11.0: once at card
+  size and once smaller, centred in the card's inset. The logo variant's
+  visibility joined the card's art test with `+`, and that test is a list of
+  alternatives joined with `|`. Kodi binds `+` tighter, so only the last
+  alternative was ANDed with the logo flag and any earlier one showed the
+  logo copy too. Both parameters are now bracketed before they are combined.
+
+## [0.11.0] - 2026-11-30
+
+### Added
+
+- Home has a Live TV row, above Radio, and both rows draw on add-ons as well
+  as PVR. Kodi's channel windows read PVR alone, so a video add-on of live
+  streams or a music add-on of stations never reached them. Two new rows on
+  our skin settings page, Live TV sources and Radio sources, each open a
+  multi-select of the installed video or music add-ons; PVR always counts.
+  We chose picking over having the helper guess which add-ons are live. Each
+  picked add-on adds the playable items at its root, after PVR's channels,
+  and when several sources share a row's fifteen places they take turns, so
+  each one shows. A PVR channel's logo shows whole, inset on the card's seat,
+  where art would be cropped to the square; an add-on's art fills the card as
+  album art does, with the add-on's name under the title. Select plays the
+  channel or station. A row with nothing to show stays
+  hidden, and the empty-Home hint counts both rows.
+- The helper (0.8.0) serves the rows from a new channel feed. Listing another
+  add-on runs it, which takes time and can wait on a dialog of its own, so
+  the feed never does it: the helper's service lists one picked add-on at a
+  time on a thread of its own, never while something plays or a dialog is
+  open, keeps the first fifteen playable items for an hour in its add-on
+  data, and reloads the rows when a listing or the picks change, or when PVR
+  starts. The feed reads that file and asks PVR, which runs no add-on, so
+  Home never waits on a source. A source that hangs holds only that thread,
+  and nothing else is listed until it returns. On our test install SomaFM's
+  root listed its 51 stations in under a second. World Live TV's root holds
+  only folders and actions such as its settings and log upload, so it adds
+  nothing yet: reaching its channels needs a path inside the add-on, which
+  we left for later.
+
+### Changed
+
+- The Radio row no longer needs a PVR add-on, and a PVR channel now plays
+  through the helper, as PVR hands out no path for one.
+- The 107 labels step 1 left in a named `white` now say what they are. Every
+  window outside Home and the skin settings keeps Estuary's dark panels in
+  light mode, so their text rightly stays light; it now uses `panel_text`, a
+  named colour of the same value, because Kodi resolves only named colours
+  inside `$INFO` prefixes. When Phases 3 to 5 restyle those windows, that name
+  finds every label to move. Six labels outside a prefix take their control's
+  own colour instead. Nothing changes on screen.
+
+### Removed
+
+- Estuary's Home widget includes, which nothing used after Home's rebuild:
+  the poster, episode, square, category and PVR widget lists, their grouplist,
+  scrollbar and busy spinner, and the film and TV submenu items.
+
+## [0.10.0] - 2026-11-30
+
+### Changed
+
+- Continue watching on Home mixes the films and episodes we left part-way,
+  most recently played first, where it used to list films only. A new helper
+  feed asks both libraries in parallel and merges them by last played, so one
+  library failing still leaves the other's items. Episodes show their own
+  still or the show's art, read as the show's title over "S2 E4  Title", and
+  keep their progress bar and resume point. The row reloads with the others
+  when the library changes.
+
+## [0.9.0] - 2026-11-30
+
+### Added
+
+- The hero-to-rows handoff of PLAN §4.5. Down from the hero slides the hero
+  and its fanart up by the prototype's 420 px and fades them, while the rows
+  rise so the first row's title sits under the bar and the bar compacts, all
+  over 450 ms, cubic in-out. Up from the first row or Back from any row runs
+  it in reverse. Reduce motion keeps a 200 ms fade and the rows jump, as the
+  bar already did; Lite mode swaps at once.
+- While the hero holds the screen, the colour backdrop now sits under it in
+  the slide's colours: the helper (0.6.0) reads the hero's slide when no row
+  has focus, so its glows show through `hero_fade.png` and change with each
+  slide. The backdrop's own fanart stays out of the way until a row takes
+  focus, then fades in over 450 ms, linear, and follows the focused card.
+
+### Changed
+
+- Light mode has its own backdrop, as the prototype draws it: a `room` base
+  in place of Estuary's black, the glows at 55% and the fanart at 15%, where
+  dark mode keeps them at full strength and 30%. Before, rows in light mode
+  drew dark labels on a black backdrop.
+- Light mode lays a wash of `room` over the top of Home, solid behind the bar
+  and gone by the hero's text, so the bar's dim labels hold over bright
+  fanart the way the hero's text does over its fade. The prototype has no
+  such wash: we added it after testing light mode on Kodi, where More, search
+  and settings vanished into bright fanart. It is the player's bottom
+  gradient, `osd_fade.png`, drawn upside down.
+- The hero's fade when a row takes focus was 300 ms linear and is now the
+  handoff's 450 ms, cubic in-out.
+
+## [0.8.0] - 2026-11-30
+
+### Added
+
+- Home with nothing to show, no hero slides and every row empty, now says so:
+  "Your library is empty" over Estuary's line about adding video sources, and
+  Estuary's "Enter files section" button, which opens the video sources where
+  a new one is added. It sits centred under the bar, takes Down from the bar
+  and gives Up back to it. It shows only once the hero's feed has finished
+  loading and no row is still loading, and fades in after half a second, so
+  it doesn't flash while Home fills. It reads only the containers on Home, so
+  it works with the helper disabled too. A PVR add-on with radio channels is
+  enough for Home to have something to show, so the hint stays away.
+
+## [0.7.1] - 2026-11-30
+
+### Fixed
+
+- Details on a TV show slide of the hero now opens that show. The helper
+  handed Kodi a show item that wasn't marked as a folder, and Kodi's info
+  lookup reads a non-folder item in a TV source as an episode: it looked the
+  show's id up as an episode id and opened whichever show owned that episode,
+  so The Handmaid's Tale's slide opened Breaking Bad, the owner of the
+  episode sharing its number. The show item is now a folder, as in Kodi's own
+  lists, and the dialog loads the show by its id. Episode Details already
+  opened the right episode on Kodi 22, and Kodi's album dialog already keys on
+  the album id we pass.
+
+## [0.7.0] - 2026-11-30
+
+### Added
+
+- Home opens on the prototype's hero: up to five slides from the helper's new
+  hero feed, `plugin://script.next.helper/?info=hero`, which is the mixed
+  recent feed cut to the items that have fanart, or to the first five when
+  none has any. Each slide's fanart fills the screen through `hero_fade.png`,
+  crossfades over 900 ms to the next, and pushes in from 100 to 106 and back
+  over 14 s each way. Over it, at the safe margin, sit the clearlogo (tinted
+  with `screen` in light mode, so a white logo reads as dark lettering) or,
+  without one, the title in Bricolage on at most two lines; the meta tokens
+  (year, runtime, rating, resolution, HDR and audio channels, which the
+  helper reads from the stream details); two lines of plot; Play, or "Resume
+  from" with the time where there is a resume point; Details; and the
+  slideshow dots.
+- The slides turn every 9 s while the rows don't have focus, and the current
+  dot is a longer track that fills with the accent over that time. On each
+  change the clearlogo slides 40 px in from the left and fades in, and the
+  text fades with it, 450 ms after 150 ms. Reduce motion drops the push-in and
+  the slide and keeps the fades; Lite mode drops the push-in and swaps the
+  fanart at once.
+- Details opens Kodi's own info dialog for the slide, through a new helper
+  action, since Kodi opens that dialog only for a focused list item and the
+  hero's list never takes focus. Play plays a film or episode from its resume
+  point; for a run of new episodes of one show, it plays only the earliest
+  unwatched episode of the run; and it plays an album as a whole.
+
+### Changed
+
+- The rows now rest under the hero, the first row's title at y=760, and rise
+  to sit under the compact bar when a row takes focus, while the hero fades
+  out. Down from the hero reaches the first row, Up from the first row and
+  Back from any row return to the hero, and Up from the hero reaches the bar,
+  on Home the first time. With no slides the hero stays hidden and Home rests
+  on the rows as before. The handoff's own motion comes with the next step.
+- The helper (0.5.0) counts the hero's buttons as Home, as it does the bar,
+  so the backdrop clears when focus moves up from the rows. Home opens on the
+  hero before its feed has loaded, and Kodi keeps focus on the hidden buttons
+  when the feed comes back empty, so the helper moves it to the bar's Home
+  pill after a second with no slides and no load under way.
+
+## [0.6.0] - 2026-11-30
+
+### Added
+
+- Home is a window of our own, built around the prototype's top bar in place
+  of Estuary's side menu. From the left: the Kodi logo, its icon in the
+  accent and its type in `screen`, which takes focus and opens Kodi's
+  shutdown menu, so it is the power menu; Home, Movies, TV shows, Music, Live
+  TV and Add-ons, opening what Estuary's menu opened; a More pill; and,
+  pushed right, search, a gear for Kodi's Settings and the clock. Pills have
+  no fill at rest and the accent with `room` text when focused, and the
+  current section's label is `screen` where the rest are dim.
+- More opens a short list under itself, hung from the pill's right edge
+  whatever the labels' widths: Music videos, Radio, Games (while games are
+  enabled), Pictures, Videos, Favourites and Weather, each opening what
+  Estuary's menu did. It sits on a `seat` panel of radius 28, with a `line`
+  highlight and the accent bar, and Up, Back or a choice closes it.
+- With a row focused the bar compacts: the logotype, the sections and the
+  icons fade out, and the focused row's section fades in beside the mark,
+  while the clock stays. The fade is the prototype's 450 ms, cubic in-out;
+  we shortened it to 200 ms under Reduce motion, and Lite mode swaps at once.
+- Below the bar, until the hero arrives, the prototype's rows stack on
+  Estuary's widget paths: Continue watching (in-progress films), Recently
+  added movies and episodes, TV shows by date added, Recently added albums,
+  and Radio when a PVR add-on is present. Each is a list of the 0.5.0 cards,
+  and the stack slides so the focused row's title sits under the bar at
+  y=176, rows above it fading; rows without items close up and navigation
+  passes over them. Up from the first row returns to the bar.
+- A card's `has_focus` parameter: a list draws its selected card in the
+  focused layout even while another control has focus, so the ring and label
+  now wait for the list's own focus.
+
+### Changed
+
+- Home's fanart variable no longer reads Estuary's side menu or its power,
+  settings, favourites and search buttons, which are gone.
+- Movies and TV shows open their titles whenever the library has some: the
+  categories-widget setting that switched them to the category view had no
+  way left to be set.
+- The context menu no longer drops 175 px on Home, an offset that cleared
+  Estuary's side menu.
+- The helper (0.4.1) counts Home's top bar as Home, in place of Estuary's
+  side menu, so the backdrop clears when focus moves up from the rows.
+
+### Removed
+
+- Estuary's Home layout: the side menu and its per-section widget panels, the
+  bottom bar with the RSS ticker and media flags, and the empty-library
+  prompts. The widget includes stay, unused by Home for now.
+- The Disc entry, which played or ripped an inserted disc. Kodi's own
+  handling of a disc on insertion remains.
+- The `HomeMenuNo*` toggles that hid sections from the menu. Our skin
+  settings page has no way to set them, and the bar shows every section.
+
+## [0.5.0] - 2026-11-30
+
+### Added
+
+- Cards in the prototype's three shapes, as includes for the Home rows to
+  come: posters at 216×324, landscape at 400×225 and square at 250×250. The
+  art is drawn through its shape's mask from `build_masks.sh`, with a seat
+  fill under it and the title on the seat when there is no art. A resume bar
+  sits inside the card, 24 px in from its sides and bottom, as a track and a
+  progress control of their own, since a progress control can't take the
+  mask. The focused card zooms to 1.08 over 240 ms, cubic out, with its 4 px
+  ring in the accent, and its title and subtitle fade in beneath it over the
+  zoom's time and curve, so the ring doesn't land before the card has grown. No other card is labelled.
+  The subtitle follows the prototype: an episode's number and title under
+  its show, music's artist, otherwise the year. So does the art: a poster
+  card falls back to the thumb (an episode takes its season's or show's
+  poster), and an episode's landscape card to its show's landscape, then its
+  fanart.
+- Until Home's own layout lands, Estuary's poster, episode and square widget
+  rows draw these cards, and the skin settings preview is one too.
+- The motion of PLAN §4.5 as includes: the card zoom, a 300 ms cubic-out
+  scroll for the rows and between them, and a window open and close of a
+  fade plus a zoom from 98 over 200 ms. Estuary's shared window animations
+  (the side panels, dialogs, top and bottom bars and the keyboard) now point
+  at it, as does the skin settings page, so every window that used them
+  opens the same way, zooming about the screen's centre.
+
+### Changed
+
+- PLAN §4.5 now describes the bias colour change as the prototype draws it:
+  the two slots, glows and fanart together, crossfade over 400 ms, so the
+  fanart never dips. The skin already did this; Lite mode now swaps the
+  slots at once.
+- Reduce motion now drops the card zoom, the preview card's zoom and the
+  windows' zoom at once, and the rows' scroll the next time a window opens,
+  keeping the fades. Kodi runs only the first animation of a type whose
+  condition holds, so each reduced variant follows its full one.
+- Lite mode now drops the backdrop's glows and its crossfade, and the seat
+  under a card's loaded art.
+- Scrolling Home's poster row, eight alternating runs of 48 moves had median
+  `System.FPS` values of 224, 205, 184, 194, 175, 204, 181 and 168 before and
+  217, 157, 224, 223, 205, 218, 225 and 221 after: the cards cost nothing we
+  can measure against the spread between runs.
+
+### Removed
+
+- The 250×375 rounded poster spike, its masks and the status strip mask.
+  The cards carry no Estuary status icons or rating circle, as in the
+  prototype.
+
+## [0.4.1] - 2026-11-30
+
+### Fixed
+
+- The Arial fontset now defines every `next_display`, `next_display_xb`,
+  `next_body`, `next_body_medium` and `next_body_bold` size the Default fontset
+  does, mapped to Kodi's bundled Arial (bold for display and bold body), so
+  choosing it no longer leaves our labels without a font.
+  `tools/dev/check_fonts.py` checks that every fontset defines the same names
+  and that every font the skin's XML uses is defined. Its first run found one
+  more gap, inherited from Estuary: the select dialog's "Saved with" label asked
+  for a `font16` that no fontset has, and now uses `font10`.
+
+## [0.4.0] - 2026-11-30
+
+### Added
+
+- A Location row under Mode sets where Auto sees the sun rise and set, by city
+  name. Its value is the place in use, and Select offers "Same as weather", when
+  the weather add-on is one whose coordinates we can read, "None (06:00 to
+  18:00)" for the default times, and "Search for a city…", with the current
+  choice preselected. A hidden `location_choice` setting records it: `auto` (our
+  city, else the weather add-on, else the default times), `city` or `none`. A
+  pick sets `city`; "Same as weather" and None set theirs and clear the city.
+- The search, in the helper's new `location` action, is Kodi's keyboard, then
+  Open-Meteo's geocoding API in Kodi's language, with the matches listed as
+  name, region and country, and the district too where two would read the same.
+  The pick stores the city's bare name and its coordinates in the helper's
+  settings, and the sun panel, shown for this row too, names it within a second.
+  No match reopens the keyboard with that as its heading, a network or HTTP
+  failure is a notification, and cancel changes nothing. The request carries a
+  generic User-Agent and only the name typed.
+- With None chosen, or with no location at all, Auto keeps to default times,
+  06:00 to 18:00 local, so it still switches and the sun bar still shows. The
+  Location row then reads None, and the panel says these are default times and
+  to choose a Location.
+- `tools/dev/check_location.py` checks on the host, through a stubbed `urlopen`,
+  how a geocoding reply is parsed and labelled, which location wins for each
+  `location_choice`, and the order a choice is stored in. `check_sun_panel.py`
+  adds the default times either side of 06:00 and 18:00.
+
+### Changed
+
+- Unless None is chosen, our picked city comes first, then the weather add-on,
+  then the default times. The helper's Location source setting and its
+  coordinates are gone, so its own settings screen has nothing to show, and the
+  panel no longer says "your coordinates". Coordinates typed into an older
+  version, which have no name, are ignored, and "Same as weather" or None clears
+  them.
+- The lower right of the skin settings follows the focused row: the sun panel
+  for Mode and Location, the swatches and variant chips for Accent and its
+  swatches, and nothing for Reduce motion, Lite mode and Clock. The preview card
+  and its pills stay for every row.
+
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- Settings → Skin settings opens our own page, built from the prototype's
+  `settings.html`: a settings list for Mode, Accent, Reduce motion, Lite mode
+  and Clock under one highlight that slides between rows, the focused row's
+  help below it, and on the right a preview card with Play and Details pills
+  in the accent, over a backdrop of accent glows. We dropped Estuary's old
+  skin options; Home's toggles go with Estuary's Home later in Phase 2.
+- Mode steps Dark, Light and Auto with Left, Right or Select and recolours
+  the page as it goes. Reduce motion and Lite mode are toggles
+  (`Next.ReduceMotion`, `Next.Lite`). Reduce motion also sets Estuary's own
+  `no_slide_animations`, so the windows we haven't replaced yet follow it.
+  Clock picks 24-hour or 12-hour (`Next.Clock12`).
+- The accent swatches: the thirteen presets and Custom, in two rows. Focus
+  previews a swatch on the card, the pills and both modes' variant chips;
+  only Select stores it, and Back returns to the Accent row. The presets'
+  variants are fixed, so `tools/brand/build_swatches.py` writes them from the
+  helper's `accent.py`, with the swatches and the variables that follow the
+  focused one, into `Includes_NextSwatches.xml`; its `--check` fails when
+  that file is stale. `accent.py` now carries the presets' names too, and the
+  prototype's accent test checks them against `accent.js`.
+- Custom opens Kodi's keyboard through a new helper action, `accent_input`,
+  prefilled with the stored hex. A bad entry reopens it with the reason as
+  its heading, and cancel, an empty entry or a bare `#` change nothing. The
+  helper also stores the custom hex's own variants (`Next.AccentCustomDark`
+  and `Light`), so the custom swatch shows exactly what it would pick.
+- With the Mode row focused, a sun panel shows the span the clock is in,
+  sunrise to sunset or the night around it, as a bar with both ends' times,
+  what Auto does next, and whose times they are. The helper's service works
+  it out and publishes it as `Window(Home)` properties each minute, and at
+  once after a change of mode. It looks at the clock format, the light and a
+  skin reload at most once a second. The sentences come from the skin's
+  strings, so they stay translatable. Without a location the panel says so
+  and shows no bar. `tools/dev/check_sun_panel.py` checks the span on the
+  host: past midnight, a southern summer, a sunset after UTC midnight, polar
+  day and night, and either side of 180°.
+- The sun bar is a real progress control. We found that on Kodi 22 RC2 a
+  progress control reads only integer infolabels: on
+  `Window(Home).Property(Next.Sun.Progress)` it stayed empty, while the same
+  control on `ListItem.PercentPlayed` filled. So the helper's plugin entry
+  serves `?info=percent&value=N`, one item that far played, to a hidden list
+  whose path carries the property, and the bar reads that item's
+  `PercentPlayed`. The list reloads only when the value moves.
+- The page's clock follows Clock. We found that `System.Time` keeps to the
+  region's 12 or 24 hours whatever format it is given: `System.Time(HH:mm)`
+  and `System.Time(hh:mm)` both read `3:33` at 15:33 on a 12-hour region. The
+  helper publishes the clock as `Window(Home).Property(Next.Clock)` in the
+  format Clock picks, and `$VAR[NextClock]` falls back to `System.Time` until
+  it has.
+
+## [0.2.1] - 2026-11-30
+
+### Fixed
+
+- A colour change now reaches a window that is already open, inside
+  containers too. On Kodi 22 a texture's own `colordiffuse` attribute inside an
+  itemlayout or focusedlayout is read again only when its item is invalidated,
+  so each list item kept the accent it had when it was first drawn focused. We
+  moved all 69 of those `$VAR[Next*]` colours, in 32 files, to the image
+  control's `<colordiffuse>`, which Kodi reads every frame. Home's menu, its
+  Categories tiles and the poster ring now take a new accent in place, with no
+  reload. Scrolling Home's poster row, four alternating runs of 48 samples had
+  median `System.FPS` values of 128 and 165 before and 179 and 139 after: the
+  spread between runs is larger than any cost. One case is still stale:
+  `[COLOR $VAR[..]]` in a list item's label. A layout `infoupdate` refreshes
+  the label's other info every second but not its colour, so the info
+  dialogs, the Shift view and `InfoList` keep their old accent prefix until
+  the window reopens.
+
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - The dev loop: `tools/dev/reload.sh` syncs and then has Kodi reload the skin
@@ -188,6 +662,23 @@ All notable changes to this project are documented here. The format follows
   since Phosphor's line box is exactly one em, and `align` center centres the
   advance, so asymmetric glyphs such as play keep Phosphor's optical offset.
   A codepoint in a text font draws a box: Kodi doesn't fall back per glyph.
+- The colour core. Our tokens (`room`, `seat`, `screen`, `dim`, `line`) and
+  the accent are `$VAR`s defined once in `Includes_Next.xml` and switched on
+  `Skin.HasSetting(Next.Light)`, with no skin reload. On Kodi 22 a change
+  shows in the next window that opens, while a window already open keeps its
+  colours, even through a change of focus, until it reopens. The mode and
+  the accent are skin strings the helper sets:
+  `mode,<dark|light|auto>` as before, and `accent,<preset|custom|hex>`, which
+  stores the pick and writes its variant for each mode to `Next.AccentDark`
+  and `Next.AccentLight`. The helper's new `accent.py` copies the prototype's
+  contrast rule, so every accent holds 4.5:1 on `room` in both modes; a new
+  prototype test runs both on the 13 presets and eight edge picks and finds
+  them identical. Kodi blue stays #30AEE0 in dark mode and becomes #177498 in
+  light mode (4.57:1), where the Phase 0 spike had chosen #16729C by hand.
+  The service rewrites the variants at start-up, so a pick stored by an
+  older version comes back right. A `Next.Accent` still holding the spike's
+  AARRGGBB value isn't migrated: it reads as no pick, so the accent falls
+  back to Kodi blue.
 
 ### Changed
 
@@ -224,6 +715,16 @@ All notable changes to this project are documented here. The format follows
 - `reload.sh` reaches the helper through `JSONRPC.NotifyAll`, which the
   service turns into the script entry's actions: with the plugin entry beside
   it, `Addons.ExecuteAddon` silently runs nothing.
+- Estuary's focus colours follow the accent: the 452 uses of `button_focus`
+  and 5 of `selected` now read `$VAR[NextAccent]`, and the one
+  `button_alt_focus` its half-alpha twin, `NextAccentAlt`, so Estuary's yellow
+  selected text goes too. 114 of the 166 `[COLOR]` tags sit inside the prefix
+  or postfix of an `$INFO[]` or `$VAR[]` call, which Kodi keeps as literal
+  text: a `$VAR` there would name no colour and draw the label invisible.
+  Those now wrap the whole call in the accent and give the uncoloured part
+  Estuary's default text colour, `white`, by name, in 107 places that stay
+  white in light mode for now. A `$[COLOR …]LOCALIZE` typo in the RDS info labels came
+  out with them. The keyboard's spacebar takes `dim` when unfocused.
 
 ### Removed
 
@@ -237,6 +738,12 @@ All notable changes to this project are documented here. The format follows
   the helper's service and plugin (`Includes_Spike.xml` is now
   `Includes_Next.xml`). The pieces we took out are kept locally under the
   gitignored `.scratch/phase-0/`, and in this branch's history.
+- Estuary's 13 colour themes, and the token entries in `defaults.xml`.
+  `lookandfeel.skincolors` stays at the skin default, so the core setting
+  can't fight our own mode and accent; the accent presets take the themes'
+  place. `button_focus`, `button_alt_focus` and `selected` stay as colour
+  entries at Kodi blue for add-on windows that name them: those keep Kodi
+  blue and don't follow the accent.
 
 ### Fixed
 

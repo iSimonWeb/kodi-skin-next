@@ -1,19 +1,89 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Script entry for the Next skin: RunScript(script.next.helper,<action>)."""
-import re
 import sys
 
 import xbmc
 
+from resources.lib import accent
+
 MODES = ("dark", "light", "auto")
+
+# Skin strings: the pick (a preset id or "custom"), the custom hex, the
+# pick's variant for each mode as RRGGBB, which $VAR[NextAccent] reads, and the
+# custom hex's variants, which colour the settings page's custom swatch.
+PICK = "Next.Accent"
+CUSTOM_HEX = "Next.AccentCustom"
+VARIANTS = {"dark": "Next.AccentDark", "light": "Next.AccentLight"}
+CUSTOM_VARIANTS = {"dark": "Next.AccentCustomDark", "light": "Next.AccentCustomLight"}
+
+# Our strings.po: the hex keyboard's heading, and its heading after a bad entry.
+HEX_HEADING = 32010
+HEX_INVALID = 32011
+
+
+def _set_string(name, value, changed_only=False):
+    """Skin.SetString is queued, so a read straight after a set sees the old
+    value: compare only when nothing was set earlier in this run."""
+    if changed_only and xbmc.getInfoLabel(f"Skin.String({name})") == value:
+        return
+    xbmc.executebuiltin(f"Skin.SetString({name},{value})")
+
+
+def refresh_accent(pick=None, custom=None):
+    """Write each mode's variant of the pick and of the custom hex, so the skin
+    never computes contrast. With no arguments (service start-up) it reads the
+    stored pick and sets only the strings that differ."""
+    stored = pick is None
+    if stored:
+        pick = xbmc.getInfoLabel(f"Skin.String({PICK})") or accent.DEFAULT
+        custom = xbmc.getInfoLabel(f"Skin.String({CUSTOM_HEX})")
+    base = accent.resolve(pick, custom or "")
+    for mode, name in VARIANTS.items():
+        _set_string(name, accent.variant(base, mode), changed_only=stored)
+    if custom is None:   # a preset picked: the custom hex is unchanged
+        return
+    custom_base = accent.resolve(accent.CUSTOM, custom)
+    for mode, name in CUSTOM_VARIANTS.items():
+        _set_string(name, accent.variant(custom_base, mode), changed_only=stored)
 
 
 def set_accent(value=""):
-    """Skin.String(Next.Accent) as opaque AARRGGBB; only six hex digits pass."""
-    if not re.fullmatch(r"[0-9A-Fa-f]{6}", value):
-        xbmc.log(f"script.next.helper: bad accent {value!r}", xbmc.LOGWARNING)
+    """A preset id, "custom" for the stored custom hex, or a new custom hex
+    (three or six digits, '#' optional). Anything else is logged and dropped."""
+    if value in accent.PRESETS:
+        _set_string(PICK, value)
+        refresh_accent(value)
         return
-    xbmc.executebuiltin(f"Skin.SetString(Next.Accent,FF{value.upper()})")
+    if value == accent.CUSTOM:
+        custom = xbmc.getInfoLabel(f"Skin.String({CUSTOM_HEX})")
+    else:
+        custom = accent.parse_hex(value)
+        if custom is None:
+            xbmc.log(f"script.next.helper: bad accent {value!r}", xbmc.LOGWARNING)
+            return
+        _set_string(CUSTOM_HEX, custom)
+    _set_string(PICK, accent.CUSTOM)
+    refresh_accent(accent.CUSTOM, custom)
+
+
+def input_accent():
+    """Ask for a custom hex on Kodi's keyboard, prefilled with the stored one.
+    A bad entry reopens it with the reason as the heading; cancel, an empty
+    entry (which Kodi reports the same way) or a bare '#' changes nothing."""
+    import xbmcaddon
+    import xbmcgui
+    addon = xbmcaddon.Addon()
+    stored = accent.parse_hex(xbmc.getInfoLabel(f"Skin.String({CUSTOM_HEX})"))
+    text = f"#{stored}" if stored else "#"
+    heading = addon.getLocalizedString(HEX_HEADING)
+    while True:
+        text = xbmcgui.Dialog().input(heading, text, xbmcgui.INPUT_ALPHANUM)
+        if text.strip() in ("", "#"):
+            return
+        if accent.parse_hex(text):
+            set_accent(text)
+            return
+        heading = addon.getLocalizedString(HEX_INVALID)
 
 
 def set_mode(mode=""):
@@ -29,15 +99,38 @@ def set_mode(mode=""):
         xbmc.executebuiltin("Skin.Reset(Next.Light)")
 
 
+def choose_location():
+    """The Location row's dialogs, imported only when asked for."""
+    from resources.lib import location
+    location.choose()
+
+
+def choose_sources(kind=""):
+    """The Live TV or Radio sources row's multi-select: tv or radio."""
+    from resources.lib import channels
+    channels.choose(kind)
+
+
+def show_details(value=""):
+    """Kodi's info dialog for a hero slide: kind.dbid, as hero.py writes it."""
+    from resources.lib import details
+    details.show(value)
+
+
 ACTIONS = {
+    "accent_input": input_accent,
+    "location": choose_location,
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
+    "refresh_accent": lambda: refresh_accent(),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
     "toggle_light": lambda: xbmc.executebuiltin("Skin.ToggleSetting(Next.Light)"),
 }
-# Actions that take one argument: RunScript(script.next.helper,accent,30AEE0).
+# Actions that take one argument: RunScript(script.next.helper,accent,teal).
 ARG_ACTIONS = {
     "accent": set_accent,
+    "details": show_details,
     "mode": set_mode,
+    "sources": choose_sources,
 }
 
 

@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Colour service for the Next skin.
 
-Watches the focused item's fanart on Home and publishes a colour pair as
-window properties. It reads only textures Kodi has already cached and never
-downloads, so an uncached image is retried briefly and then skipped.
+Watches the focused item's fanart on Home, or the hero slide's, and publishes
+a colour pair as window properties. It reads only textures Kodi has already
+cached and never downloads, so an uncached image is retried briefly and then
+skipped.
 
 It also bumps Next.Recent.Stamp after library changes, so Home rows whose
 plugin path carries the stamp reload, switches light and dark at sunrise and
-sunset in auto mode (resources/lib/auto_mode.py), and runs the script entry's
-actions sent with JSONRPC.NotifyAll (see run_actions).
+sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
+sun panel current (resources/lib/sun_panel.py), lists the add-ons picked for
+Home's channel rows in the background (resources/lib/channels.py), and runs
+the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
@@ -34,13 +37,31 @@ import xbmcgui  # noqa: E402
 import xbmcvfs  # noqa: E402
 
 import default  # noqa: E402
+from resources.lib import accent  # noqa: E402
+from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.colours import pair_from_bytes  # noqa: E402
+from resources.lib.sun_panel import SunPanel  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
-MENU_ID = 9000        # Home's main menu
+BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then search and settings
+HERO_GROUP = 3100           # Home's hero buttons
+# Home opens on the hero's buttons before its feed loads. Kodi leaves focus on
+# them once the feed proves empty and the hero stays hidden, so after this long
+# with no slides and no load under way we move it to the bar's Home pill.
+HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
+              " + !Integer.IsGreater(Container(3001).NumItems,0)"
+              " + !Container(3001).IsUpdating")
+HERO_EMPTY_S = 1.0
+HOME_PILL = 9102
 FANART = "Container.ListItem.Art(fanart)"
+# While the hero holds the screen the backdrop takes its slide's colours, so
+# the glows show through hero_fade.png under the hero's own fanart.
+HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
+              + "".join(f" | ControlGroup({g}).HasFocus" for g in BAR_GROUPS)
+              + "] + Integer.IsGreater(Container(3001).NumItems,0)")
+HERO_FANART = "Container(3001).ListItem.Art(fanart)"
 
 POLL_S = 0.1
 IDLE_S = 1.0          # another skin is active
@@ -48,7 +69,7 @@ AWAY_S = 0.3          # Home is not the active window
 SETTLE_S = 0.15       # the fanart must hold this long before we extract
 RETRY_S = 0.3         # between looks at the texture cache
 RETRIES = 5
-FADE_S = 0.5          # outlasts the skin's 400 ms slot and 300 ms backdrop fades; never publish sooner
+FADE_S = 0.5          # outlasts the skin's 400 ms slot crossfade and 300 ms backdrop fade; never publish sooner
 SAVE_EVERY_S = 300
 IDLE_SAVE_MIN_S = 5   # least gap between idle saves
 CACHE_MAX = 4000
@@ -167,13 +188,17 @@ class Store:
 
 
 def home_focused(win):
-    """True when Home's widgets or main menu have focus, not a dialog over them."""
-    if xbmc.getCondVisibility("ControlGroup(2000).HasFocus"):
-        return True
-    try:
-        return win.getFocusId() == MENU_ID
-    except Exception:   # nothing focused
-        return False
+    """True when Home's rows, hero or top bar have focus, not a dialog over them."""
+    return xbmc.getCondVisibility(
+        " | ".join(f"ControlGroup({g}).HasFocus" for g in (2000, HERO_GROUP, *BAR_GROUPS)))
+
+
+def fanart_label():
+    """The hero's slide while the hero or the bar has focus over slides, else
+    the focused item, which a dialog over Home leaves in place."""
+    if xbmc.getCondVisibility(HERO_SHOWN):
+        return HERO_FANART
+    return FANART
 
 
 def show_fallback(url):
@@ -213,15 +238,17 @@ def publish(pair, ms, url):
 
 
 class Monitor(xbmc.Monitor):
-    def __init__(self, auto):
+    def __init__(self, auto, sun):
         super().__init__()
         self.auto = auto
+        self.sun = sun
         self.library_changed = 0.0   # monotonic time of the last library event
         self.lock = threading.Lock()  # onNotification runs on another thread
         self.actions = []
 
     def onSettingsChanged(self):
         self.auto.poke()
+        self.sun.poke()
 
     def onNotification(self, sender, method, data):
         if method in LIBRARY_EVENTS:
@@ -243,7 +270,8 @@ def run_actions(monitor):
     while monitor.actions:
         args = monitor.actions.pop(0)
         try:
-            importlib.reload(default)   # a sync may have changed it
+            importlib.reload(accent)    # a sync may have changed either
+            importlib.reload(default)
             default.main(["default.py", *args])
         except Exception as e:
             log(f"action {args!r} failed: {e}", xbmc.LOGWARNING)
@@ -261,7 +289,13 @@ def bump_recent(monitor):
 
 def main():
     auto = AUTO
-    monitor = Monitor(auto)
+    try:
+        default.refresh_accent()   # variants written by an older version, or none yet
+    except Exception as e:
+        log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
+    sun = SunPanel()
+    channels = Refresher()
+    monitor = Monitor(auto, sun)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the fanart URL we are tracking
@@ -272,12 +306,23 @@ def main():
     published = None     # the URL currently shown in the active slot
     last_pub = 0.0
     last_save = time.monotonic()
+    hero_empty_at = None  # when focus was first seen on an empty hero
 
     while True:
         try:
             auto.tick()
         except Exception as e:
             log(f"auto mode failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:   # the sentences are our skin's strings
+                sun.tick(auto.mode)
+        except Exception as e:
+            log(f"sun panel failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:   # the picks are our skin's strings
+                channels.tick()
+        except Exception as e:
+            log(f"channels failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
         elif not xbmc.getCondVisibility("Window.IsActive(home)"):
@@ -285,7 +330,15 @@ def main():
         else:
             wait = POLL_S
             now = time.monotonic()
-            url = xbmc.getInfoLabel(FANART)
+            if xbmc.getCondVisibility(HERO_EMPTY):
+                if hero_empty_at is None:
+                    hero_empty_at = now
+                elif now - hero_empty_at >= HERO_EMPTY_S:
+                    xbmc.executebuiltin(f"SetFocus({HOME_PILL})")
+                    hero_empty_at = None
+            else:
+                hero_empty_at = None
+            url = xbmc.getInfoLabel(fanart_label())
             fallback = win.getProperty(PROP_FALLBACK)
             if url != seen:
                 seen, seen_at, tries, next_try, done = url, now, 0, 0.0, False
@@ -348,6 +401,7 @@ def main():
         if monitor.waitForAbort(wait):
             break
 
+    channels.stop()
     store.save()
 
 

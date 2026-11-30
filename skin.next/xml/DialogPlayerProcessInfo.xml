@@ -25,7 +25,7 @@
 					<width>1200</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamServiceName,[COLOR button_focus]$LOCALIZE[19099]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamServiceName,$LOCALIZE[19099]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -33,7 +33,7 @@
 					<width>1200</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamProviderName,[COLOR button_focus]$LOCALIZE[19101]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamProviderName,$LOCALIZE[19101]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -41,7 +41,7 @@
 					<width>1200</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamClient,[COLOR button_focus]$LOCALIZE[19012]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamClient,$LOCALIZE[19012]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -49,7 +49,7 @@
 					<width>1200</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamDevice,[COLOR button_focus]$LOCALIZE[19006]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamDevice,$LOCALIZE[19006]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -57,7 +57,7 @@
 					<width>1200</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamStatus,[COLOR button_focus]$LOCALIZE[19007]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamStatus,$LOCALIZE[19007]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -65,7 +65,7 @@
 					<width>1200</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamEncryptionName,[COLOR button_focus]$LOCALIZE[19015]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamEncryptionName,$LOCALIZE[19015]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -79,7 +79,7 @@
 					<width>600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamBer,[COLOR button_focus]$LOCALIZE[19010]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamBer,$LOCALIZE[19010]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -87,7 +87,7 @@
 					<width>600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamUnc,[COLOR button_focus]$LOCALIZE[19011]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamUnc,$LOCALIZE[19011]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -95,7 +95,7 @@
 					<width>600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamMux,[COLOR button_focus]$LOCALIZE[19100]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamMux,$LOCALIZE[19100]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -103,7 +103,7 @@
 					<width>600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamSignal,[COLOR button_focus]$LOCALIZE[19008]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamSignal,$LOCALIZE[19008]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -118,7 +118,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[PVR.ActStreamSNR,[COLOR button_focus]$LOCALIZE[19009]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[PVR.ActStreamSNR,$LOCALIZE[19009]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -137,7 +137,7 @@
 					<width>830</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.VideoCodec,[COLOR button_focus]$LOCALIZE[31600]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[VideoPlayer.VideoCodec,$LOCALIZE[31600]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -146,7 +146,7 @@
 					<width>830</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.VideoResolution,[COLOR button_focus]$LOCALIZE[31601]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[VideoPlayer.VideoResolution,$LOCALIZE[31601]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -155,7 +155,7 @@
 					<width>830</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.VideoAspect,[COLOR button_focus]$LOCALIZE[31602]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[VideoPlayer.VideoAspect,$LOCALIZE[31602]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -164,7 +164,7 @@
 					<width>830</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.VideoBitrate,[COLOR button_focus]$LOCALIZE[31603]:[/COLOR] , kb/s]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[VideoPlayer.VideoBitrate,$LOCALIZE[31603]:[COLOR panel_text] , kb/s[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -178,7 +178,7 @@
 					<width>830</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.AudioCodec,[COLOR button_focus]$LOCALIZE[31604]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[VideoPlayer.AudioCodec,$LOCALIZE[31604]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -187,7 +187,7 @@
 					<width>830</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.AudioChannels,[COLOR button_focus]$LOCALIZE[31605]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[VideoPlayer.AudioChannels,$LOCALIZE[31605]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -196,7 +196,7 @@
 					<width>830</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.AudioBitrate,[COLOR button_focus]$LOCALIZE[31606]:[/COLOR] , kb/s]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[VideoPlayer.AudioBitrate,$LOCALIZE[31606]:[COLOR panel_text] , kb/s[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -210,7 +210,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[Player.Process(videodecoder),[COLOR button_focus]$LOCALIZE[31139]:[/COLOR] ]$VAR[VideoHWDecoder, (,)]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[Player.Process(videodecoder),$LOCALIZE[31139]:[COLOR panel_text] ,[/COLOR]][/COLOR]$VAR[VideoHWDecoder, (,)]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -219,7 +219,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[Player.Process(pixformat),[COLOR button_focus]$LOCALIZE[31140]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[Player.Process(pixformat),$LOCALIZE[31140]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -228,7 +228,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[Player.Process(deintmethod),[COLOR button_focus]$LOCALIZE[16038]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[Player.Process(deintmethod),$LOCALIZE[16038]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -237,7 +237,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[Player.Process(videowidth),[COLOR button_focus]$LOCALIZE[38031]:[/COLOR] ,x]$INFO[Player.Process(videoheight)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videodar),$COMMA , AR]$INFO[Player.Process(videofps),$COMMA , FPS]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[Player.Process(videowidth),$LOCALIZE[38031]:[COLOR panel_text] ,x[/COLOR]][/COLOR]$INFO[Player.Process(videoheight)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videodar),$COMMA , AR]$INFO[Player.Process(videofps),$COMMA , FPS]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>Player.HasVideo</visible>
@@ -246,7 +246,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>[COLOR button_focus]$LOCALIZE[460]:[/COLOR] $INFO[Player.Process(audiochannels),,$COMMA ]$INFO[Player.Process(audiodecoder)]$INFO[Player.Process(audiobitspersample),$COMMA , bits]$INFO[Player.Process(audiosamplerate),$COMMA , Hz]</label>
+					<label>[COLOR $VAR[NextAccent]]$LOCALIZE[460]:[/COLOR] $INFO[Player.Process(audiochannels),,$COMMA ]$INFO[Player.Process(audiodecoder)]$INFO[Player.Process(audiobitspersample),$COMMA , bits]$INFO[Player.Process(audiosamplerate),$COMMA , Hz]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -259,7 +259,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[System.ScreenResolution,[COLOR button_focus]$LOCALIZE[31607]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[System.ScreenResolution,$LOCALIZE[31607]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -267,7 +267,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[System.FPS,[COLOR button_focus]$LOCALIZE[31608]:[/COLOR] , fps]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[System.FPS,$LOCALIZE[31608]:[COLOR panel_text] , fps[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 				</control>
@@ -275,16 +275,7 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[System.Memory(used.percent),[COLOR button_focus]$LOCALIZE[31030]:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>black</shadowcolor>
-					<visible>System.SupportsCPUUsage</visible>
-				</control>
-				<control type="label">
-					<width>1600</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[System.CpuUsage,[COLOR button_focus]$LOCALIZE[31609]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[System.Memory(used.percent),$LOCALIZE[31030]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>System.SupportsCPUUsage</visible>
@@ -293,7 +284,16 @@
 					<width>1600</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[System.Memory(used.percent),[COLOR button_focus]$LOCALIZE[31030]:[/COLOR] ]</label>
+					<label>[COLOR $VAR[NextAccent]]$INFO[System.CpuUsage,$LOCALIZE[31609]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>System.SupportsCPUUsage</visible>
+				</control>
+				<control type="label">
+					<width>1600</width>
+					<height>50</height>
+					<aligny>bottom</aligny>
+					<label>[COLOR $VAR[NextAccent]]$INFO[System.Memory(used.percent),$LOCALIZE[31030]:[COLOR panel_text] ,[/COLOR]][/COLOR]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>!System.SupportsCPUUsage</visible>

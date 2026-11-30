@@ -10,7 +10,10 @@ files as they were; the removed ones are kept locally under the gitignored
 were renamed: `Includes_Spike.xml` is `Includes_Next.xml`, `SpikeBackdrop`
 is `ColourBackdrop`, `SpikePosterCard` and `SpikePosterFocusZoom` are
 `RoundedPosterCard` and `RoundedPosterFocusZoom`, and the `spike_poster`
-param is `rounded_poster`.
+param is `rounded_poster`. In 0.5.0 the cards of `NextPosterCard`,
+`NextLandscapeCard` and `NextSquareCard` replaced those two includes, the
+param, and the 250×375 `poster_mask`, `poster_ring` and `poster_mask_strip`
+textures, which are gone.
 
 ## TMDb Helper colours and blur on home rows
 
@@ -250,7 +253,9 @@ width settled together.
 **$VARs, for both.** A colour theme switch reloads the whole skin: Home blanks,
 its rows spin and refill, and the focused row jumps back to its first item.
 A `$VAR` on `Skin.HasSetting(Next.Light)` recolours on the next frame with
-nothing reloaded. Colour entries take only literal hex, so the accent has to be
+nothing reloaded, for controls outside containers; inside a container's
+layouts it takes the control-level form (see "Live recolour inside
+containers" below). Colour entries take only literal hex, so the accent has to be
 a `$VAR` anyway, and repointing Estuary's `button_focus` at one works everywhere
 we looked at no measurable cost.
 
@@ -322,6 +327,48 @@ mid-browse rules out the reload on its own.
 | The spike window: light theme on the left, $VARs still dark on the right | A theme switch on Home: blank, spinners, refill | `button_focus` repointed at a pink `Next.Accent` |
 | --- | --- | --- |
 | ![window](decisions/spike-modes-window.jpg) | ![reload](decisions/spike-modes-theme-reload.jpg) | ![accent](decisions/spike-modes-accent.jpg) |
+
+### Live recolour inside containers
+
+The spike's window held only plain buttons and labels, so it never met a
+container. On Kodi 22, Home's focus colours kept the old accent after an
+`accent` change: a tile focused again showed its old colour, a tile focused for
+the first time showed the new one, and reopening the window fixed all of them.
+
+The cause is in Kodi's `CGUIImage`. A colour set as the texture's own
+attribute, `<texture colordiffuse="$VAR[..]">`, is re-read only in
+`UpdateInfo()`. Inside an itemlayout or focusedlayout, `CGUIListItemLayout`
+calls that only when the item is invalidated, or on the layout's `infoupdate`
+timer, which is off by default. Each item keeps its own layout, so each one
+keeps the colour it had when it was first drawn. Two things recolour every
+frame, in layouts too: a control-level `<colordiffuse>` (`UpdateVisibility`
+calls `UpdateColors`) and label `textcolor`. Buttons and progress bars push
+their texture colours in `UpdateColors`, so their texture attributes stay live
+as well. Outside containers, `UpdateInfo` runs every frame, so every form is
+live there. Whether the condition or the string changed makes no difference.
+
+We tried two levers on Home without a reload:
+
+- A control-level `<colordiffuse>$VAR[NextAccent]</colordiffuse>` in place of
+  the texture attribute. It recolours in place, focused or not. It means the
+  same thing, because a texture uses its own attribute only when it has one.
+  We chose this one and rewrote every image texture that carries a
+  `$VAR[Next*]` inside a layout, or inside an include used in one. None of
+  them had a control-level colour that would have competed. Scrolling Home's
+  poster row, `System.FPS` showed no difference we could measure: the runs
+  spread wider than the gap between before and after.
+- `infoupdate` on the layout. It refreshes texture colours too, but it re-runs
+  `UpdateInfo` on every visible item, and it doesn't fix the next case.
+
+`[COLOR $VAR[..]]` inside a list item's label stays stale either way. With
+`infoupdate="1000"` the same label's `System.Time` ticked every second, but its
+colour kept the old accent, and `[COLOR $INFO[Skin.String(..)]]` behaved the
+same. Our layouts with such labels (the add-on and music info dialogs, the
+Shift view, `InfoList`) keep the old accent until their window reopens.
+
+| Before: a refocused tile keeps the old accent, a newly focused one takes the new | After: menu, Categories tile and poster ring, teal (top) and then pink (bottom), in place |
+| --- | --- |
+| ![stale](decisions/live-colour-layout-stale.jpg) | ![fixed](decisions/live-colour-layout-fixed.jpg) |
 
 ## The mixed recently-added feed from our helper
 
@@ -426,6 +473,11 @@ helper's new `resources/settings.xml`):
   `weather.currentlocation`, then that add-on's own settings: Open-Meteo's
   `loc<n>lat`/`loc<n>lon`, Multi Weather's `loc<n>_lat`/`loc<n>_lon`, NOAA's
   `Location<n>LatLong`. Anything else, or an empty slot, falls back to ours.
+  Superseded in 0.4.0: `location_source` and the typed coordinates are gone.
+  A city picked by name on the skin settings' Location row (Open-Meteo's
+  geocoding) comes first, then the weather add-on, and with neither, or with
+  None chosen (`location_choice`), Auto keeps to default times, 06:00 to
+  18:00 local.
 
 What we found:
 

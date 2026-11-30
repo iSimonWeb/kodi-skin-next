@@ -174,9 +174,8 @@ function loadImage(url) {
 
 // How long focus must hold before the backdrop follows it (the service's wait).
 export const HOLD_MS = 150;
-// The slot crossfade; matches --t-bias-flip in kodi.css. This single 400 ms
-// crossfade, as the spike measured it, stands in for PLAN §4.5's glow fading
-// out and back in over 120 + 360 ms.
+// The slot crossfade; matches --t-bias-flip in kodi.css and the skin's
+// NextBiasSlot include (PLAN §4.5).
 export const FLIP_MS = 400;
 
 /**

@@ -4,16 +4,32 @@
 Feeds are read-only directories for Home rows. Items carry their library ids
 through the InfoTag API (Kodi 20+), so watched state and resume work as on
 library items.
+
+info=percent&value=<0-100> is one item that is that far played: a progress
+control reads only integer infolabels, and ListItem.PercentPlayed is one, where
+a window property isn't. The skin settings' sun bar uses it.
+
+info=inprogress is Home's Continue watching row: in-progress movies and
+episodes mixed, the most recently played first (resources/lib/inprogress.py).
+
+info=hero is the same feed cut to Home's hero slides (resources/lib/hero.py),
+each item carrying the hero's own Next.* properties.
+
+info=channels&kind=tv|radio is Home's Live TV or Radio row: PVR's channels and
+the picked add-ons' items from the service's cache (resources/lib/channels.py).
+It never lists another plugin itself. A PVR channel plays through
+info=play_channel&id=<channelid>, as PVR hands out no path to play.
 """
 import sys
 import time
 import urllib.parse
 
 import xbmc
+import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import recent
+from resources.lib import channels, hero, inprogress, recent
 
 BASE = "plugin://script.next.helper/"
 
@@ -38,6 +54,8 @@ def _video_item(label, art, dbid, mediatype, data):
         tag.setResumePoint(resume["position"], resume.get("total", 0))
     if data.get("runtime"):
         tag.setDuration(data["runtime"])
+    if data.get("lastplayed"):
+        tag.setLastPlayed(data["lastplayed"])
     return li
 
 
@@ -86,10 +104,10 @@ def show_item(episodes):
     return f"videodb://tvshows/titles/{first['tvshowid']}/", li, True
 
 
-def album_item(a):
+def album_item(a, art=None):
     artist = " / ".join(a.get("artist", []))
     li = xbmcgui.ListItem(a["title"], artist, offscreen=True)
-    li.setArt(recent.album_art(a))
+    li.setArt(recent.album_art(a) if art is None else art)
     tag = li.getMusicInfoTag()
     tag.setMediaType("album")
     tag.setDbId(a["albumid"], "album")
@@ -119,18 +137,142 @@ def list_recent(handle):
         f"total {round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
 
 
+def list_hero(handle):
+    started = time.monotonic()
+    entries = hero.pick(recent.group(recent.fetch()))
+    items = []
+    for (kind, data), extra in zip(entries, hero.details(entries)):
+        if kind == "album":
+            url, li, folder = album_item(data, hero.album_art(data))
+        else:
+            url, li, folder = BUILDERS[kind](data)
+        if kind == "show" and extra.get("plot"):
+            li.getVideoInfoTag().setPlot(extra["plot"])
+        li.setProperties(hero.slide_properties(kind, data, extra))
+        items.append((url, li, folder))
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.setContent(handle, "movies")
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    log(f"hero: {len(items)} items, total {round((time.monotonic() - started) * 1000)} ms",
+        xbmc.LOGINFO)
+
+
+def list_inprogress(handle):
+    started = time.monotonic()
+    items = [BUILDERS[kind](data) for kind, data in inprogress.fetch()]
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.setContent(handle, "movies")
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    log(f"inprogress: {len(items)} items, total {round((time.monotonic() - started) * 1000)} ms",
+        xbmc.LOGINFO)
+
+
+# How long open_window waits for Kodi's busy dialog to close: steps of seconds.
+BUSY_WAIT_STEP = 0.1
+BUSY_WAIT_STEPS = 30
+BUSY_DIALOG = "Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)"
+# kind: the card's label string, its skin icon and the window it opens.
+WINDOW_CARD = {"tv": (32034, "icons/sidemenu/livetv.png", "TVChannels"),
+               "radio": (32035, "icons/sidemenu/radio.png", "RadioChannels")}
+
+
+def list_channels(handle, kind):
+    started = time.monotonic()
+    items = []
+    entries = channels.row(kind)
+    with_card = any(e[0] == "pvr" for e in entries)
+    if with_card:
+        entries = entries[:recent.FEED_LIMIT - 1]   # room for the card within the row's limit
+    for entry in entries:
+        if entry[0] == "pvr":
+            c = entry[1]
+            li = xbmcgui.ListItem(c["label"], offscreen=True)
+            li.setArt({"thumb": c.get("icon", ""), "icon": c.get("icon", "")})
+            li.setProperty("Next.Logo", "1")   # the card shows it whole
+            query = urllib.parse.urlencode({"info": "play_channel", "id": c["channelid"]})
+            items.append((f"{BASE}?{query}", li, False))
+        else:
+            _, item, name = entry
+            li = xbmcgui.ListItem(item.get("label", ""), offscreen=True)
+            art = item.get("art") or {}
+            li.setArt(art)
+            if kind == "tv" and not (art.get("landscape") or art.get("fanart")):
+                li.setProperty("Next.Logo", "1")   # a lone thumb is a logo: not stretched to 16:9
+            li.setProperty("IsPlayable", "true")
+            li.setProperty("Next.Sub", name)
+            items.append((item["file"], li, False))
+    if with_card:
+        label = xbmcaddon.Addon().getLocalizedString(WINDOW_CARD[kind][0])
+        li = xbmcgui.ListItem(label, offscreen=True)
+        icon = WINDOW_CARD[kind][1]
+        li.setArt({"thumb": icon, "icon": icon})
+        li.setProperty("Next.Logo", "1")
+        query = urllib.parse.urlencode({"info": "open_window", "kind": kind})
+        items.append((f"{BASE}?{query}", li, False))
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.setContent(handle, "videos" if kind == "tv" else "songs")
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    log(f"channels {kind}: {len(items)} items, total "
+        f"{round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
+
+
+def open_window(handle, window):
+    # Kodi runs a clicked item as media behind a busy dialog and refuses a
+    # window over a modal one: end the wait, let the dialog close, then open.
+    # Without a handle (RunPlugin) there is no wait to end.
+    if handle >= 0:
+        xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem(offscreen=True))
+        monitor = xbmc.Monitor()
+        for _ in range(BUSY_WAIT_STEPS):
+            if not xbmc.getCondVisibility(BUSY_DIALOG):
+                break
+            if monitor.waitForAbort(BUSY_WAIT_STEP):
+                return
+        else:
+            log(f"open_window: busy dialog still open, {window} may be refused",
+                xbmc.LOGWARNING)
+    xbmc.executebuiltin(f"ActivateWindow({window})")
+
+
+def play_channel(channel_id):
+    recent.rpc("Player.Open", {"item": {"channelid": int(channel_id)}})
+
+
+def list_percent(handle, value):
+    value = min(int(value), 100)
+    li = xbmcgui.ListItem(str(value), offscreen=True)
+    li.getVideoInfoTag().setResumePoint(value, 100)
+    xbmcplugin.addDirectoryItem(handle, BASE, li, False)
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+
+
 def main(argv):
     handle = int(argv[1])
     params = dict(urllib.parse.parse_qsl(argv[2].lstrip("?")))
     info = params.get("info", "")
-    if info == "recent":
+    feeds = {"recent": list_recent, "hero": list_hero, "inprogress": list_inprogress}
+    if info in feeds:
         try:
-            list_recent(handle)
+            feeds[info](handle)
         except Exception as e:
-            log(f"recent failed: {e}", xbmc.LOGERROR)
+            log(f"{info} failed: {e}", xbmc.LOGERROR)
             xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif (info == "percent" and params.get("value", "").isascii()
+          and params["value"].isdigit() and len(params["value"]) <= 3):
+        list_percent(handle, params["value"])
+    elif info == "channels" and params.get("kind") in channels.KINDS:
+        try:
+            list_channels(handle, params["kind"])
+        except Exception as e:
+            log(f"channels failed: {e}", xbmc.LOGERROR)
+            xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif (info == "play_channel" and params.get("id", "").isascii()
+          and params["id"].isdigit() and len(params["id"]) <= 9):
+        play_channel(params["id"])
     elif info == "open_album" and params.get("id", "").isascii() and params["id"].isdigit():
-        xbmc.executebuiltin(f"ActivateWindow(Music,musicdb://albums/{params['id']}/,return)")
+        open_window(handle, f"Music,musicdb://albums/{params['id']}/,return")
+    elif info == "open_window" and params.get("kind") in channels.KINDS:
+        open_window(handle, WINDOW_CARD[params["kind"]][2])
     else:
         log(f"unknown feed {info!r}", xbmc.LOGWARNING)
         xbmcplugin.endOfDirectory(handle, succeeded=False)

@@ -297,7 +297,7 @@ quick, functional feedback.
 | Hero slide change | fanart crossfade (`fadetime`); clearlogo slides 40 px from the left and fades in | 900 ms; 450 ms after a 150 ms delay |
 | Hero push-in | zoom 100→106 on fanart, sine, `pulse` | 14 s |
 | Hero → rows handoff | hero slides up 420 px and fades out, rows slide up, top bar compacts | 450 ms, cubic in-out |
-| Bias colour change | glow fades out, colour swaps, glow fades in (two-layer crossfade) | 120 + 360 ms |
+| Bias colour change | the two backdrop slots, glows and fanart, crossfade (`Conditional` fade per slot); Lite swaps at once | 400 ms |
 | Window open/close | fade, plus zoom 98→100 | 200 ms |
 | OSD in/out | gradient fades; controls slide 24 px up and fade | 220 ms |
 
@@ -339,7 +339,7 @@ Phase 0 spike dropped it, see `docs/decisions.md`.)
 | Auto light/dark at sunrise and sunset | **Our helper add-on**: a service computing solar times offline (the sunrise equation) from a location, setting the mode at each transition and on start-up | Ours |
 | Dev skin reload | Our helper add-on: its service runs the script entry's actions, `ReloadSkin()` among them, sent with `JSONRPC.NotifyAll` | Ours, dev only |
 | Home row customisation | **Deferred.** Phase 2 ships fixed rows toggled in skin settings. Later: script.skinshortcuts 2.0.3 (in both Omega and Piers repos). The v3 rewrite is Piers-only. | Optional, later |
-| Accent colour picker | **Skin XML only**: a custom dialog of swatches plus hex entry, writing `Skin.String(Next.Accent)` | No add-on |
+| Accent colour picker | A custom skin dialog of swatches plus hex entry, calling **our helper add-on** (`accent,<preset or hex>`): the skin can't compute the contrast variant, so the helper writes each mode's variant to `Skin.String(Next.AccentDark)` and `Next.AccentLight` | Ours |
 
 **Our helper add-on** (working id `script.next.helper`, renamed with the skin)
 lives in this repo next to the skin, is versioned with it, and is a single
@@ -380,8 +380,9 @@ verify in Phase 0).
   `Skin.HasSetting(Next.Light)`. Phase 0 tries both. Themes are cleaner but
   live in a core setting; `$VAR`s let our own settings screen flip the mode.
 - **Widgets** are parameterised includes (`WidgetListPoster`, `…Episodes`,
-  `…Square`, `…Categories`, `…PVR`) fed by `content_path`. We keep that
-  pattern, with our own card layouts, so a row is one include call.
+  `…Square`, `…Categories`, `…PVR`) fed by `content_path`. We kept the
+  pattern with our own card layouts: a Home row is one `NextHomeRow` call,
+  and Estuary's widget includes are gone.
 - **Home** is a vertical main menu (`fixedlist 9000`) switching widget groups.
   Ours becomes a horizontal top bar driving one vertical stack of rows, so
   Home.xml is a rewrite, not an edit.
@@ -467,7 +468,36 @@ Each phase ends with something we can look at. Each step is one commit.
 Colours and modes, accent system, fonts, includes (cards, focus, animations),
 top bar, hero on the helper add-on's mixed feed, rows with fixed widgets, the
 logo pair tinted by the accent, skin settings for mode (Light, Dark, Auto by
-sunrise and sunset), accent, reduce motion and lite mode.
+sunrise and sunset), accent, reduce motion and lite mode. The prototype is
+the spec (§10, decision 6); `docs/decisions.md` holds what Phase 0 proved.
+
+1. Colour core: the tokens as `$VAR`s, Estuary's focus colours repointed at
+   the accent, its colour themes dropped, and the mode (Light, Dark, Auto by
+   the sun, switched live by the helper) and accent (presets and custom hex)
+   stored as skin settings.
+2. Skin settings: our own page for mode, accent, reduce motion and lite mode,
+   as `settings.html` lays it out, with the sun bar.
+3. Type: every text font of §4.2 in both fontsets (the Arial set lacks them).
+4. Includes: the three card shapes with masks at the frozen sizes (posters
+   216×324), the focus ring, zoom and label, the bias glow, and the §4.5
+   animations with their reduce-motion and lite variants.
+5. Top bar: full and compact, the sections, search and settings, the clock,
+   and the logo pair tinted by the accent.
+6. Hero: the helper's mixed feed, clearlogo or Bricolage fallback, meta
+   tokens, two-line plot, Play and Details, slideshow progress and push-in.
+7. Rows and the handoff: fixed widget rows on the colour backdrop, the
+   hero-to-rows handoff, and light mode's own surfaces. The info labels
+   whose values step 1 left in a named `[COLOR white]` get rethemed there.
+8. Channel rows: "Live TV" and "Radio" rows on Home that also draw channels
+   from add-ons, not only from PVR. Kodi's radio and channels windows read
+   PVR alone, so a video add-on of live streams (World Live TV) or a music
+   add-on of stations (SomaFM) never reaches them today. We aggregate every
+   source that has channels, on square cards, and a row with no content is
+   hidden. The sources are picked on our skin settings page (Live TV and
+   Radio, each a multi-select of installed add-ons; PVR always counts),
+   decided over the helper guessing. Open: which other sections the same
+   aggregation could feed.
+9. A pass on Kodi 22 and 21 against the prototype, side by side.
 
 ### Phase 3: player
 
@@ -481,7 +511,8 @@ MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
 
 ### Phase 5: everything else
 
-Settings (tile layout), Live TV and radio (three-column layout, guide), the
+Settings (tile layout), Live TV and radio (three-column layout, guide, and
+the add-on channel sources of Phase 2 step 8 alongside PVR), the
 add-on browser, search, and system dialogs (select, context menu, keyboard,
 busy, notifications, yes/no, progress), plus profiles, weather, screensaver
 and shutdown menu.
@@ -492,6 +523,20 @@ Text-size setting, translations (`strings.po`), a full Kodi 21 pass, XBT
 packaging, screenshots, icon and fanart, and releases from our own GitHub
 repository (a Kodi repository add-on so installs update themselves). The
 official repository comes later (§10).
+
+### Side spike: mouse support
+
+Found during Phase 2's Kodi 21 pass: on Home, moving the mouse scrolls the
+rows by pointer position. Kodi focuses the control under the pointer, the
+focused row slides the stack, and a new row lands under the pointer. Estuary's
+library lists misbehave too (they follow the pointer down but not back up),
+so this is Kodi's mouse model more than our Home. What we learnt from Kodi
+21's source: a zero-size `<hitrect>` stops hover focus but also wheel and
+clicks on that control; the wheel goes to the control under the pointer, not
+the focused one, and a list turns it into a sideways scroll; no skin XML
+turns the wheel into Up/Down, only a keymap does (one the helper could
+install for our windows and remove on a skin change). A spike picks the
+approach, checks Kodi 22's source and tries it on both versions.
 
 ---
 
@@ -525,6 +570,7 @@ horizontal one for the top bar and everywhere else.
 | Our colour service is slow on ARM boxes | Extract only once focus settles, from the small cached thumbnails, and cache per image; `bias` falls back to the accent whenever no colour is set; Lite mode |
 | Estuary's 100+ XML files are a lot of surface | Shared includes first; recolour untouched windows early so the seams don't show |
 | Fonts lack CJK and other scripts | Arial-based fallback fontset, as Estuary does |
+| The mouse scrolls Home's rows by pointer position | A side spike (§7) picks the approach on Kodi 21 and 22 |
 
 ---
 

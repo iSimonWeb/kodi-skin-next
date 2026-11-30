@@ -9,11 +9,21 @@ and open questions.
 - `skin.next/`: the Kodi add-on
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
 - `script.next.helper/`: our helper add-on (colour service, the mixed
-  recently-added feed, and dev actions such as the skin reload)
+  recently-added feed and Home's hero feed cut from it, Auto's light and dark
+  by sunrise and sunset, the hero's Details action, which opens Kodi's info
+  dialog for a slide, and dev actions such as the skin reload). Auto's location is set on the skin
+  settings' Location row: a city searched by name through Open-Meteo's
+  geocoding API, or the weather add-on's location when the helper can read
+  its coordinates. Home's Live TV and Radio rows show PVR's channels plus
+  those of the add-ons picked on the skin settings' Live TV sources and Radio
+  sources rows, which the helper's service lists in the background
 - `prototype/`: the Kodi-honest web prototype (Vite, vanilla JS and CSS)
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
+- `tools/brand/build_swatches.py`: writes the skin settings' accent swatches
+  from the helper's `accent.py` into `skin.next/xml/Includes_NextSwatches.xml`;
+  rerun it after changing the presets (`--check` fails when it is stale)
 - `docs/`: plan and research notes
 - `.assets/`: reference images, not in git
 
@@ -53,7 +63,8 @@ The gear on Home's top bar opens http://127.0.0.1:5199/settings.html, the skin
 settings: mode (Dark, Light or Auto by sunrise and sunset), the accent, with
 a keyboard dialog for a custom hex code, reduce motion and lite mode. Every
 page shares these settings, and Backspace returns home. `npm test` in
-`prototype/` runs the unit tests (Node's built-in runner, no dependencies).
+`prototype/` runs the unit tests (Node's built-in runner, no dependencies;
+the accent test also runs `python3` on the helper's copy of the contrast rule).
 The server listens on every interface, so a Windows browser reaches it from
 WSL too. It serves the fonts and textures straight from `skin.next/`, and takes only
 the keyboard: arrows, Enter, Backspace for Back, `i` for Info, `c` for the menu.

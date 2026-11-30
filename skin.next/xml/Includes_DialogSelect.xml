@@ -101,7 +101,8 @@
 						<top>0</top>
 						<right>0</right>
 						<bottom>0</bottom>
-						<texture colordiffuse="button_focus">lists/focus.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<texture>lists/focus.png</texture>
 						<animation effect="fade" start="100" end="50" time="0">UnFocus</animation>
 					</control>
 					<control type="image">
@@ -263,7 +264,8 @@
 						</itemlayout>
 						<focusedlayout width="408" height="374">
 							<control type="image">
-								<texture colordiffuse="button_focus">lists/focus.png</texture>
+								<colordiffuse>$VAR[NextAccent]</colordiffuse>
+								<texture>lists/focus.png</texture>
 								<visible>Control.HasFocus(3)</visible>
 							</control>
 							<control type="image">
@@ -342,7 +344,7 @@
 							<description>Label for Saved with: text</description>
 							<top>14</top>
 							<height>20</height>
-							<font>font16</font>
+							<font>font10</font>
 							<shadowcolor>text_shadow</shadowcolor>
 							<label>35255</label>
 							<align>center</align>
@@ -352,7 +354,7 @@
 							<top>60</top>
 							<height>20</height>
 							<font>font23_narrow</font>
-							<textcolor>button_focus</textcolor>
+							<textcolor>$VAR[NextAccent]</textcolor>
 							<shadowcolor>text_shadow</shadowcolor>
 							<align>center</align>
 						</control>
@@ -479,7 +481,8 @@
 						<control type="image">
 							<width>444</width>
 							<height>250</height>
-							<texture border="8" colordiffuse="button_focus">buttons/thumbnail_focused.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+							<texture border="8">buttons/thumbnail_focused.png</texture>
 							<visible>Control.HasFocus(10811)</visible>
 						</control>
 					</control>
@@ -585,7 +588,8 @@
 						<control type="image">
 							<width>444</width>
 							<height>250</height>
-							<texture border="8" colordiffuse="button_focus">buttons/thumbnail_focused.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+							<texture border="8">buttons/thumbnail_focused.png</texture>
 							<visible>Control.HasFocus(10811)</visible>
 						</control>
 					</control>
@@ -692,7 +696,8 @@
 						<control type="image">
 							<width>444</width>
 							<height>250</height>
-							<texture border="8" colordiffuse="button_focus">buttons/thumbnail_focused.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+							<texture border="8">buttons/thumbnail_focused.png</texture>
 						</control>
 					</control>
 				</focusedlayout>
