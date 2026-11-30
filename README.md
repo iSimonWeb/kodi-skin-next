@@ -44,7 +44,8 @@ Kodi 21 use `KODI_PORT=8081 python3 tools/dev/snapshot.py`.
 
 The web prototype reads that snapshot: `npm install` and `npm run dev` in
 `prototype/` (Node from nvm), then open http://127.0.0.1:5199/tokens.html.
-It serves the fonts and textures straight from `skin.next/`, and takes only
+The server listens on every interface, so a Windows browser reaches it from
+WSL too. It serves the fonts and textures straight from `skin.next/`, and takes only
 the keyboard: arrows, Enter, Backspace for Back, `i` for Info, `c` for the menu.
 
 `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS into

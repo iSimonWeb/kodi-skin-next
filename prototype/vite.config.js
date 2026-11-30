@@ -10,7 +10,8 @@ export default defineConfig({
     alias: { '@skin': fileURLToPath(new URL('../skin.next', import.meta.url)) },
   },
   server: {
-    host: '127.0.0.1',
+    // WSL sits behind NAT: listen on every interface so a Windows browser can reach it.
+    host: '0.0.0.0',
     port: 5199,
     fs: { allow: [repo] },
   },
