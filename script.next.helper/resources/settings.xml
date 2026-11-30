@@ -3,26 +3,28 @@
 	<section id="script.next.helper">
 		<category id="auto_mode" label="32000">
 			<group id="1" label="32001">
-				<setting id="location_source" type="integer" label="32002" help="32003">
-					<level>0</level>
-					<default>0</default>
-					<constraints>
-						<options>
-							<option label="32004">0</option>
-							<option label="32005">1</option>
-						</options>
-					</constraints>
-					<control type="list" format="string"/>
+				<!-- All hidden: the skin settings' Location row sets them
+				     (resources/lib/location.py). -->
+				<setting id="location_choice" type="string">
+					<default>auto</default>
+					<visible>false</visible>
+					<control type="edit" format="string"/>
 				</setting>
-				<setting id="latitude" type="string" label="32006" help="32008">
-					<level>0</level>
+				<setting id="location_name" type="string">
 					<default/>
+					<visible>false</visible>
 					<constraints><allowempty>true</allowempty></constraints>
 					<control type="edit" format="string"/>
 				</setting>
-				<setting id="longitude" type="string" label="32007" help="32008">
-					<level>0</level>
+				<setting id="latitude" type="string">
 					<default/>
+					<visible>false</visible>
+					<constraints><allowempty>true</allowempty></constraints>
+					<control type="edit" format="string"/>
+				</setting>
+				<setting id="longitude" type="string">
+					<default/>
+					<visible>false</visible>
 					<constraints><allowempty>true</allowempty></constraints>
 					<control type="edit" format="string"/>
 				</setting>

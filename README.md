@@ -9,7 +9,11 @@ and open questions.
 - `skin.next/`: the Kodi add-on
 - `brand/`: Kodi logo masters (`src/`) and generated SVG variants
 - `script.next.helper/`: our helper add-on (colour service, the mixed
-  recently-added feed, and dev actions such as the skin reload)
+  recently-added feed, Auto's light and dark by sunrise and sunset, and dev
+  actions such as the skin reload). Auto's location is set on the skin
+  settings' Location row: a city searched by name through Open-Meteo's
+  geocoding API, or the weather add-on's location when the helper can read
+  its coordinates
 - `prototype/`: the Kodi-honest web prototype (Vite, vanilla JS and CSS)
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG

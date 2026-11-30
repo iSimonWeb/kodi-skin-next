@@ -99,8 +99,15 @@ def set_mode(mode=""):
         xbmc.executebuiltin("Skin.Reset(Next.Light)")
 
 
+def choose_location():
+    """The Location row's dialogs, imported only when asked for."""
+    from resources.lib import location
+    location.choose()
+
+
 ACTIONS = {
     "accent_input": input_accent,
+    "location": choose_location,
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "refresh_accent": lambda: refresh_accent(),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),

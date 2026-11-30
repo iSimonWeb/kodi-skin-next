@@ -14,38 +14,46 @@ msgctxt "#32001"
 msgid "Location for sunrise and sunset"
 msgstr ""
 
-msgctxt "#32002"
-msgid "Location source"
-msgstr ""
-
-msgctxt "#32003"
-msgid "Where auto mode takes its location from. The weather add-on is read only when it is one we know, and our own coordinates stand in when it has none."
-msgstr ""
-
-msgctxt "#32004"
-msgid "These coordinates"
-msgstr ""
-
-msgctxt "#32005"
-msgid "Weather add-on"
-msgstr ""
-
-msgctxt "#32006"
-msgid "Latitude"
-msgstr ""
-
-msgctxt "#32007"
-msgid "Longitude"
-msgstr ""
-
-msgctxt "#32008"
-msgid "Decimal degrees, north and east positive. Two decimals (about a kilometre) are plenty for sunrise and sunset."
-msgstr ""
-
 msgctxt "#32010"
 msgid "Enter a colour as a hex code"
 msgstr ""
 
 msgctxt "#32011"
 msgid "That isn’t a colour. Use three or six digits from 0–9 and A–F, like #30AEE0."
+msgstr ""
+
+msgctxt "#32020"
+msgid "Location"
+msgstr ""
+
+msgctxt "#32021"
+msgid "Same as weather (%s)"
+msgstr ""
+
+msgctxt "#32022"
+msgid "Same as weather"
+msgstr ""
+
+msgctxt "#32023"
+msgid "Search for a city…"
+msgstr ""
+
+msgctxt "#32024"
+msgid "Search for a city"
+msgstr ""
+
+msgctxt "#32025"
+msgid "Nothing found. Try another name."
+msgstr ""
+
+msgctxt "#32026"
+msgid "Choose your city"
+msgstr ""
+
+msgctxt "#32027"
+msgid "Couldn’t reach the city search. Check the network and try again."
+msgstr ""
+
+msgctxt "#32029"
+msgid "None (%s to %s)"
 msgstr ""

@@ -2,7 +2,8 @@
 """Checks the sun panel's span (script.next.helper's sun_panel.span) on the
 host, without Kodi: the sunrise or sunset either side of a moment, which kind
 each is, and None near a polar day or night. References are public places in
-UTC, as in check_solar.py. Run:
+UTC, as in check_solar.py. Without a location, Auto's default times in local
+time (auto_mode.DEFAULT_SUNRISE_H and DEFAULT_SUNSET_H) stand in. Run:
 python3 -I tools/dev/check_sun_panel.py
 """
 import sys
@@ -15,7 +16,8 @@ for name in ("xbmc", "xbmcgui", "xbmcaddon"):
     sys.modules[name] = types.ModuleType(name)
 sys.modules["xbmc"].LOGDEBUG, sys.modules["xbmc"].LOGINFO, sys.modules["xbmc"].LOGWARNING = 0, 1, 2
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script.next.helper"))
-from resources.lib.sun_panel import span  # noqa: E402
+from resources.lib import auto_mode  # noqa: E402
+from resources.lib.sun_panel import span, span_of  # noqa: E402
 
 TOLERANCE_S = 120
 DAY_S = 86400
@@ -81,6 +83,28 @@ east, west = span(-17.0, 179.9, now), span(-17.0, -179.9, now)
 check(east is not None and west is not None
       and all(abs(e[0] - w[0]) <= TOLERANCE_S and e[1] == w[1] for e, w in zip(east, west)),
       "±180°: the span matches across the antimeridian")
+
+# No location: the default times, local, around a few moments of a day.
+RISE_H, SET_H = auto_mode.DEFAULT_SUNRISE_H, auto_mode.DEFAULT_SUNSET_H
+
+
+def local(day, hour, minute=0):
+    return datetime(2026, 12, day, hour, minute).timestamp()
+
+
+for hour, minute, light, start, end in [
+        (RISE_H - 1, 59, False, (20, SET_H, False), (21, RISE_H, True)),
+        (RISE_H, 0, True, (21, RISE_H, True), (21, SET_H, False)),
+        (SET_H - 1, 59, True, (21, RISE_H, True), (21, SET_H, False)),
+        (SET_H, 0, False, (21, SET_H, False), (22, RISE_H, True)),
+        (23, 30, False, (21, SET_H, False), (22, RISE_H, True))]:
+    now = local(21, hour, minute)
+    got = span_of(auto_mode.default_events(now), now)
+    want = ((local(start[0], start[1]), start[2]), (local(end[0], end[1]), end[2]))
+    check(auto_mode.is_light(None, now) == light and got == want
+          and auto_mode.next_change(None, now) == want[1][0],
+          f"default times at {hour:02d}:{minute:02d}: {'light' if light else 'dark'}, "
+          f"{start[1]:02d}:00 to {end[1]:02d}:00")
 
 print(f"\n{len(failures)} failed" if failures else "\nall passed")
 sys.exit(1 if failures else 0)

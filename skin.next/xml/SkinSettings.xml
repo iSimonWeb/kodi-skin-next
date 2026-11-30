@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Our skin settings, as prototype/settings.html lays them out: the settings
      list on the left with the focused row's help, and on the right a preview in
-     the accent over the Accent row's swatches or the Mode row's sun panel.
+     the accent, and below it what the focused row needs: the swatches for
+     Accent, the sun panel for Mode and Location.
      Values are Skin.String and Skin.HasSetting; the helper stores the mode and
      the accent, so it can work out Auto and each mode's accent variant. -->
 <window>
@@ -88,10 +89,14 @@
 				<control type="group">
 					<visible>ControlGroup(90).HasFocus</visible>
 					<animation effect="fade" time="200">VisibleChange</animation>
+					<!-- One 80 px slide per row above the focused one: the conditions
+					     overlap on purpose, so the slides add up. -->
+					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(105) | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
 					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
 					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
 					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
 					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(104)">Conditional</animation>
+					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(105) | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
 					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
 					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
 					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104)]">Conditional</animation>
@@ -119,7 +124,7 @@
 							<param name="label" value="$LOCALIZE[31801]" />
 						</include>
 						<onup>100</onup>
-						<ondown>101</ondown>
+						<ondown>105</ondown>
 						<onclick condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,auto)</onclick>
 						<onclick condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,dark)</onclick>
 						<onclick condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onclick>
@@ -130,13 +135,26 @@
 						<onleft condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onleft>
 						<onleft condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,auto)</onleft>
 					</control>
+					<!-- Location: Select picks the weather's place or searches for a city,
+					     through the helper. -->
+					<control type="button" id="105">
+						<top>80</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31846]" />
+						</include>
+						<onup>100</onup>
+						<ondown>101</ondown>
+						<onleft>105</onleft>
+						<onright>105</onright>
+						<onclick>RunScript(script.next.helper,location)</onclick>
+					</control>
 					<!-- Accent: Right or Select moves to the stored pick's swatch. -->
 					<control type="button" id="101">
-						<top>80</top>
+						<top>160</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31802]" />
 						</include>
-						<onup>100</onup>
+						<onup>105</onup>
 						<ondown>102</ondown>
 						<onleft>101</onleft>
 						<include>NextSwatchFocusStored</include>
@@ -144,7 +162,7 @@
 					<!-- Reduce motion also sets Estuary's own switch, so the windows we
 					     haven't replaced yet follow it. -->
 					<control type="button" id="102">
-						<top>160</top>
+						<top>240</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31803]" />
 						</include>
@@ -157,7 +175,7 @@
 						<onclick>Skin.ToggleSetting(Next.ReduceMotion)</onclick>
 					</control>
 					<control type="button" id="103">
-						<top>240</top>
+						<top>320</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31804]" />
 						</include>
@@ -169,7 +187,7 @@
 					</control>
 					<!-- Clock: two options, so every direction flips it. -->
 					<control type="button" id="104">
-						<top>320</top>
+						<top>400</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31805]" />
 						</include>
@@ -187,8 +205,13 @@
 					<param name="top" value="0" />
 					<param name="label" value="$VAR[NextModeLabel]" />
 				</include>
+				<include content="NextSettingsValue">
+					<param name="row" value="105" />
+					<param name="top" value="80" />
+					<param name="label" value="$VAR[NextLocationLabel]" />
+				</include>
 				<control type="grouplist">
-					<top>80</top>
+					<top>160</top>
 					<width>688</width>
 					<height>80</height>
 					<orientation>horizontal</orientation>
@@ -222,23 +245,23 @@
 					</control>
 				</control>
 				<include content="NextSettingsToggle">
-					<param name="top" value="160" />
+					<param name="top" value="240" />
 					<param name="setting" value="Next.ReduceMotion" />
 				</include>
 				<include content="NextSettingsToggle">
-					<param name="top" value="240" />
+					<param name="top" value="320" />
 					<param name="setting" value="Next.Lite" />
 				</include>
 				<include content="NextSettingsValue">
 					<param name="row" value="104" />
-					<param name="top" value="320" />
+					<param name="top" value="400" />
 					<param name="label" value="$VAR[NextClockFormatLabel]" />
 				</include>
 
 				<!-- The focused row's help. -->
 				<control type="label">
 					<left>40</left>
-					<top>440</top>
+					<top>520</top>
 					<width>640</width>
 					<height>150</height>
 					<wrapmultiline>true</wrapmultiline>
@@ -332,11 +355,13 @@
 			</control>
 
 			<!-- Accent: two rows of swatches, then both modes' variants of the
-			     focused one, each on its own mode's room. -->
+			     focused one, each on its own mode's room. Shown only for the Accent
+			     row and its swatches; Reduce motion, Lite mode and Clock show
+			     nothing here. -->
 			<control type="group">
 				<left>960</left>
 				<top>576</top>
-				<visible>!Control.HasFocus(100)</visible>
+				<visible>Control.HasFocus(101) | ControlGroup(400).HasFocus</visible>
 				<control type="group" id="400">
 					<include>NextSwatches</include>
 				</control>
@@ -370,7 +395,7 @@
 				</control>
 			</control>
 
-			<!-- Mode: where the clock is between sunrise and sunset, or in the
+			<!-- Mode and Location: where the clock is between sunrise and sunset, or in the
 			     night around them, from the helper's Window(Home) properties. -->
 			<control type="grouplist">
 				<left>960</left>
@@ -379,7 +404,7 @@
 				<height>432</height>
 				<orientation>vertical</orientation>
 				<itemgap>24</itemgap>
-				<visible>Control.HasFocus(100)</visible>
+				<visible>Control.HasFocus(100) | Control.HasFocus(105)</visible>
 				<control type="label">
 					<width>840</width>
 					<height>48</height>

@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """The sun panel on the skin settings page: the span the clock is in now
 (sunrise to sunset, or the night around it), how far through it we are, and
-what Auto does next, as Window(Home) properties. It also publishes the clock
-as Next.Clock, since System.Time follows only the region's 12 or 24 hours.
+what Auto does next, as Window(Home) properties, with the place's name for the
+panel and the Location row. Without a location it shows Auto's default times.
+It also publishes the clock as Next.Clock, since System.Time follows only the
+region's 12 or 24 hours.
 
 The sentences are the skin's strings with our values put in, so they stay
 translatable in the skin's strings.po.
@@ -30,9 +32,8 @@ S_TURNS_LIGHT = 31837
 S_STAYS = {"light": 31838, "dark": 31839}
 S_WOULD_BE = {"light": 31840, "dark": 31841}
 S_TIMES_FOR = 31842     # "Times for %s."
-S_COORDINATES = 31843
-S_NO_LOCATION = 31844
-S_WEATHER_PLACE = 31845
+S_DEFAULT_TIMES = 31844   # no location: the default times
+S_WEATHER_PLACE = 31845   # the weather add-on has no location name
 
 
 def _text(string_id, value=None):
@@ -57,6 +58,11 @@ def span(lat, lon, now):
         day = datetime.fromtimestamp(now + offset * DAY_S, timezone.utc).date()
         times = solar.sun_times(lat, lon, day)
         events += [(t, rise) for t, rise in ((times.rise, True), (times.set, False)) if t is not None]
+    return span_of(events, now)
+
+
+def span_of(events, now):
+    """The (epoch, is_rise) events either side of now, as span() returns them."""
     before = [e for e in events if e[0] <= now]
     after = [e for e in events if e[0] > now]
     if not before or not after:
@@ -101,39 +107,37 @@ class SunPanel:
         if key == self.key and self.win.getProperty(PREFIX + "Now"):
             return
         self.key = key
-        self.publish(mode, twelve, light, now)
+        self.publish(mode, twelve, now)
 
-    def publish(self, mode, twelve, light, now):
+    def publish(self, mode, twelve, now):
         win = self.win
         win.setProperty(CLOCK_PROP, clock(now, twelve))
-        props = dict.fromkeys(("From", "FromLabel", "To", "ToLabel", "Progress", "Now"), "")
+        props = dict.fromkeys(("From", "FromLabel", "To", "ToLabel", "Progress", "Now", "Location"), "")
         found = auto_mode.located()
-        if found is None:
-            body = _text(S_NO_LOCATION)
-            place = ""
-            props["Now"] = "light" if light else "dark"
+        where = found and found[:2]
+        sun_now = "light" if auto_mode.is_light(where, now) else "dark"
+        props["Now"] = sun_now
+        if where:
+            ends = span(*where, now)
         else:
-            lat, lon, from_weather = found
-            sun_now = "light" if solar.is_light(lat, lon, now) else "dark"
-            props["Now"] = sun_now
-            ends = span(lat, lon, now)
-            if ends:
-                (start, start_rise), (end, end_rise) = ends
-                props.update(
-                    From=clock(start, twelve), FromLabel=_text(S_SUNRISE if start_rise else S_SUNSET),
-                    To=clock(end, twelve), ToLabel=_text(S_SUNRISE if end_rise else S_SUNSET),
-                    Progress=str(round(100 * (now - start) / (end - start))))
-            if mode != "auto":
-                body = _text(S_WOULD_BE[sun_now])
-            elif ends:
-                body = _text(S_TURNS_LIGHT if end_rise else S_TURNS_DARK, props["To"])
-            else:
-                body = _text(S_STAYS[sun_now])
-            if from_weather:
-                name = xbmc.getInfoLabel("Weather.Location") or _text(S_WEATHER_PLACE)
-            else:
-                name = _text(S_COORDINATES)
-            place = _text(S_TIMES_FOR, name)
+            ends = span_of(auto_mode.default_events(now), now)
+        if ends:
+            (start, start_rise), (end, end_rise) = ends
+            props.update(
+                From=clock(start, twelve), FromLabel=_text(S_SUNRISE if start_rise else S_SUNSET),
+                To=clock(end, twelve), ToLabel=_text(S_SUNRISE if end_rise else S_SUNSET),
+                Progress=str(round(100 * (now - start) / (end - start))))
+        if mode != "auto":
+            body = _text(S_WOULD_BE[sun_now])
+        elif ends:
+            body = _text(S_TURNS_LIGHT if end_rise else S_TURNS_DARK, props["To"])
+        else:
+            body = _text(S_STAYS[sun_now])
+        if found:
+            props["Location"] = found[2] or _text(S_WEATHER_PLACE)
+            place = _text(S_TIMES_FOR, props["Location"])
+        else:
+            place = _text(S_DEFAULT_TIMES)
         props.update(Body=body, Place=place)
-        for name, value in props.items():
-            win.setProperty(PREFIX + name, value)
+        for key, value in props.items():
+            win.setProperty(PREFIX + key, value)

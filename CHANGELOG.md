@@ -6,6 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+### Added
+
+- A Location row under Mode sets where Auto sees the sun rise and set, by city
+  name. Its value is the place in use, and Select offers "Same as weather", when
+  the weather add-on is one whose coordinates we can read, "None (06:00 to
+  18:00)" for the default times, and "Search for a city…", with the current
+  choice preselected. A hidden `location_choice` setting records it: `auto` (our
+  city, else the weather add-on, else the default times), `city` or `none`. A
+  pick sets `city`; "Same as weather" and None set theirs and clear the city.
+- The search, in the helper's new `location` action, is Kodi's keyboard, then
+  Open-Meteo's geocoding API in Kodi's language, with the matches listed as
+  name, region and country, and the district too where two would read the same.
+  The pick stores the city's bare name and its coordinates in the helper's
+  settings, and the sun panel, shown for this row too, names it within a second.
+  No match reopens the keyboard with that as its heading, a network or HTTP
+  failure is a notification, and cancel changes nothing. The request carries a
+  generic User-Agent and only the name typed.
+- With None chosen, or with no location at all, Auto keeps to default times,
+  06:00 to 18:00 local, so it still switches and the sun bar still shows. The
+  Location row then reads None, and the panel says these are default times and
+  to choose a Location.
+- `tools/dev/check_location.py` checks on the host, through a stubbed `urlopen`,
+  how a geocoding reply is parsed and labelled, which location wins for each
+  `location_choice`, and the order a choice is stored in. `check_sun_panel.py`
+  adds the default times either side of 06:00 and 18:00.
+
+### Changed
+
+- Unless None is chosen, our picked city comes first, then the weather add-on,
+  then the default times. The helper's Location source setting and its
+  coordinates are gone, so its own settings screen has nothing to show, and the
+  panel no longer says "your coordinates". Coordinates typed into an older
+  version, which have no name, are ignored, and "Same as weather" or None clears
+  them.
+- The lower right of the skin settings follows the focused row: the sun panel
+  for Mode and Location, the swatches and variant chips for Accent and its
+  swatches, and nothing for Reduce motion, Lite mode and Clock. The preview card
+  and its pills stay for every row.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

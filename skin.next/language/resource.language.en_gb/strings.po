@@ -1064,14 +1064,22 @@ msgctxt "#31842"
 msgid "Times for %s."
 msgstr ""
 
-msgctxt "#31843"
-msgid "your coordinates"
-msgstr ""
-
 msgctxt "#31844"
-msgid "Auto needs a location. Set one in Next Helper's settings, or a weather location it can read."
+msgid "These are default times. Choose a Location to follow the sun."
 msgstr ""
 
 msgctxt "#31845"
 msgid "the weather location"
+msgstr ""
+
+msgctxt "#31846"
+msgid "Location"
+msgstr ""
+
+msgctxt "#31847"
+msgid "Where Auto sees the sun rise and set. Search for a city, use the weather location when the weather add-on is one we can read, or choose None for default times."
+msgstr ""
+
+msgctxt "#31848"
+msgid "None"
 msgstr ""

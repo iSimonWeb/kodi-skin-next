@@ -470,6 +470,11 @@ helper's new `resources/settings.xml`):
   `weather.currentlocation`, then that add-on's own settings: Open-Meteo's
   `loc<n>lat`/`loc<n>lon`, Multi Weather's `loc<n>_lat`/`loc<n>_lon`, NOAA's
   `Location<n>LatLong`. Anything else, or an empty slot, falls back to ours.
+  Superseded in 0.4.0: `location_source` and the typed coordinates are gone.
+  A city picked by name on the skin settings' Location row (Open-Meteo's
+  geocoding) comes first, then the weather add-on, and with neither, or with
+  None chosen (`location_choice`), Auto keeps to default times, 06:00 to
+  18:00 local.
 
 What we found:
 
