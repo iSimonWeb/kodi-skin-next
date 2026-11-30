@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- The plan gains a side spike for mouse support. On Home, moving the mouse
+  scrolls the rows by pointer position, and Estuary's library lists show a
+  related fault, so we park it rather than patch Home alone.
+
 ## [0.12.3] - 2026-11-30
 
 ### Fixed

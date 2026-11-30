@@ -524,6 +524,20 @@ packaging, screenshots, icon and fanart, and releases from our own GitHub
 repository (a Kodi repository add-on so installs update themselves). The
 official repository comes later (§10).
 
+### Side spike: mouse support
+
+Found during Phase 2's Kodi 21 pass: on Home, moving the mouse scrolls the
+rows by pointer position. Kodi focuses the control under the pointer, the
+focused row slides the stack, and a new row lands under the pointer. Estuary's
+library lists misbehave too (they follow the pointer down but not back up),
+so this is Kodi's mouse model more than our Home. What we learnt from Kodi
+21's source: a zero-size `<hitrect>` stops hover focus but also wheel and
+clicks on that control; the wheel goes to the control under the pointer, not
+the focused one, and a list turns it into a sideways scroll; no skin XML
+turns the wheel into Up/Down, only a keymap does (one the helper could
+install for our windows and remove on a skin change). A spike picks the
+approach, checks Kodi 22's source and tries it on both versions.
+
 ---
 
 ## 8. Brand assets (done)
@@ -556,6 +570,7 @@ horizontal one for the top bar and everywhere else.
 | Our colour service is slow on ARM boxes | Extract only once focus settles, from the small cached thumbnails, and cache per image; `bias` falls back to the accent whenever no colour is set; Lite mode |
 | Estuary's 100+ XML files are a lot of surface | Shared includes first; recolour untouched windows early so the seams don't show |
 | Fonts lack CJK and other scripts | Arial-based fallback fontset, as Estuary does |
+| The mouse scrolls Home's rows by pointer position | A side spike (§7) picks the approach on Kodi 21 and 22 |
 
 ---
 
