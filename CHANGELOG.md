@@ -9,6 +9,11 @@ All notable changes to this project are documented here. The format follows
 - The plan gains a side spike for mouse support. On Home, moving the mouse
   scrolls the rows by pointer position, and Estuary's library lists show a
   related fault, so we park it rather than patch Home alone.
+- Phase 3 (player) splits into ten steps, from dark tokens for the player
+  to a pass on both Kodi versions, with a map of the prototype's player
+  against Kodi's windows. The flashes we saw on play, resume and stop come
+  from Kodi switching the refresh rate and toggling Windows HDR: stock
+  Estuary flashes the same way, so they are not the skin's.
 
 ## [0.12.3] - 2026-11-30
 

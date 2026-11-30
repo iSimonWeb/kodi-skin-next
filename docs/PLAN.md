@@ -503,6 +503,43 @@ the spec (§10, decision 6); `docs/decisions.md` holds what Phase 0 proved.
 
 VideoOSD, DialogSeekBar, VideoFullScreen info, pause, a basic music OSD and
 visualisation overlay, subtitle and audio selection dialogs styled to match.
+`player.html` is the spec; `docs/player-map.md` maps each of its parts to
+the Kodi window, control and info labels it becomes, and surveys Estuary's
+player windows. Kodi shows DialogSeekBar whenever VideoOSD is up, so the
+seek bar window draws everything but the buttons, and VideoOSD draws only
+the buttons and the focusable slider. The player stays dark in light mode.
+
+1. Dark tokens: fixed dark variants of the colour `$VAR`s and the accent
+   for the player windows, so light mode never puts dark text over video.
+2. Seek bar: DialogSeekBar rebuilt from the prototype: gradients, clock,
+   clearlogo or title, meta line, the track with chapter marks, times, and
+   the nub. Estuary's top bar overlay (Custom_1109) goes.
+3. Step seek: the pending span, the target dot, the 40 px lift, and the
+   offset label over the target, placed by a generated include of slides
+   on `Player.SeekBar`, as the swatches are generated.
+4. Pause: the plot and the dim. The OSD auto-closes after 5 s unless paused.
+5. VideoOSD: play/pause, stop, previous and next on the left. On the right,
+   subtitles, bookmarks, settings and info, then a three-dot button last
+   that holds the rarely used ones (playlist, 3D and the like). Record,
+   channels, guide and teletext show during live TV, and the disc menu on
+   DVD and Blu-ray. No rewind or forward: the arrows step along the bar.
+   The OSD's in and out motion, with the reduce-motion variant.
+6. Streams: the subtitles button opens Kodi 22's stream dialogs on 22 and
+   the audio and subtitle settings dialogs on 21, both restyled.
+7. Live TV: the timeshift branch of the seek bar (channel, programme times
+   and progress) in the same style, as Home's Live TV rows lead there.
+8. Music: the same bar, times and buttons with the album art in place of
+   the clearlogo, previous/play/next/repeat/shuffle, and the
+   visualisation's now-playing card on our tokens and square card.
+9. Around the player: the buffering ring, the volume bar and the process
+   info overlay restyled; Home holds still behind the busy dialog while
+   the player opens (no hero slide change, no brightening).
+10. A pass on Kodi 22 and 21 against the prototype.
+
+The flashes on play, resume and stop are not ours: stock Estuary shows them
+too. Kodi switches the refresh rate (`videoplayer.adjustrefreshrate`) and
+toggles Windows HDR (`winsystem.ishdrdisplay`), and each display reset
+blanks the screen.
 
 ### Phase 4: library browsing and info
 
