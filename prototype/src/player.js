@@ -23,7 +23,7 @@ const RESTART_GRACE = 3; // s: Previous inside this restarts the previous chapte
 const FALLBACK_RUNTIME = 45 * 60; // s, for an item without a runtime
 
 const BUTTON = 72; // px: a round OSD button, as --osd-row in player.css
-const BUTTON_ICON = iconSizeFor(BUTTON);
+const PLAY_BUTTON = 88; // px: play/pause, as --osd-play in player.css
 
 const settings = loadPrefs(); // shared with the other pages
 
@@ -65,7 +65,7 @@ function setState() {
   stage.classList.toggle('is-paused', !player.playing);
   stage.classList.toggle('is-seeking', Boolean(player.pending || player.holdTimer));
   $('#seek').classList.toggle('is-pending', Boolean(player.pending));
-  const play = $('#transport').children[1];
+  const play = $('#transport').children[0];
   if (play) {
     play.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
     setGlyph(play, player.playing ? 'pause' : 'play');
@@ -82,8 +82,12 @@ function render() {
   if (player.pending) {
     const target = player.pos + player.pending;
     $('#seek-target').style.left = share(target);
-    $('#seek-offset').style.left = share(target);
-    $('#seek-offset').textContent = offsetLabel(player.pending);
+    // Centred on the target, but kept over the bar near its ends.
+    const off = $('#seek-offset');
+    off.textContent = offsetLabel(player.pending);
+    const half = off.offsetWidth / 2, bar = $('#seek').offsetWidth;
+    const x = (Math.min(Math.max(target, 0), player.total) / player.total) * bar;
+    off.style.left = `${Math.min(Math.max(x, half), bar - half)}px`;
     const span = $('#seek-pending').style;
     span.left = share(Math.min(player.pos, target));
     span.width = share(Math.abs(player.pending));
@@ -180,11 +184,12 @@ const nav = new Nav();
 function setGlyph(b, name) {
   if (b.dataset.icon === name) return;
   b.dataset.icon = name;
-  b.replaceChildren(icon(name, { size: BUTTON_ICON }), icon(name, { size: BUTTON_ICON, fill: true }));
+  const size = iconSizeFor(b.classList.contains('osd-button--play') ? PLAY_BUTTON : BUTTON);
+  b.replaceChildren(icon(name, { size }), icon(name, { size, fill: true }));
 }
 
-function button(name, label, onSelect) {
-  const b = el('div', 'osd-button');
+function button(name, label, onSelect, cls = '') {
+  const b = el('div', `osd-button ${cls}`.trim());
   b.setAttribute('aria-label', label);
   setGlyph(b, name);
   b.onSelect = onSelect;
@@ -193,8 +198,9 @@ function button(name, label, onSelect) {
 
 function buildButtons() {
   $('#transport').replaceChildren(
+    button('pause', 'Pause', togglePause, 'osd-button--play'),
+    button('stop', 'Stop', leave),
     button('skip-back', 'Previous', () => chapter(-1)),
-    button('pause', 'Pause', togglePause),
     button('skip-forward', 'Next', () => chapter(1)),
   );
   // Dialogs Kodi would open over the OSD; the prototype has none yet.
@@ -234,7 +240,7 @@ function openOsd() {
     },
   });
   // Kodi: <defaultcontrol always="true"> on play/pause.
-  nav.focus('buttons', 1);
+  nav.focus('buttons', 0);
   armOsdTimeout();
   setState();
 }

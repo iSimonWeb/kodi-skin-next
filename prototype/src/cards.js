@@ -12,6 +12,7 @@ export function el(tag, cls, text) {
 export const ICONS = {
   play: 0xe3d0,
   pause: 0xe39e,
+  stop: 0xe46c,
   'skip-back': 0xe5a4,
   'skip-forward': 0xe5a6,
   'closed-captioning': 0xe1a4,

@@ -9,6 +9,9 @@
   --t-osd: 220ms; /* OSD in/out: gradient fades, controls slide 24 px up and fade */
   --osd-lift: 24px;
   --osd-row: 72px; /* the buttons' row, on the bottom safe margin */
+  --osd-play: 88px; /* play/pause, larger than the row's other buttons */
+  --osd-time-lift: 26px; /* the times sit this far above the bar's centre line */
+  --osd-time-h: 32px;
   --osd-bar: 900px; /* the seek bar's centre line */
   --osd-fade-max: 0.8; /* the gradient's colordiffuse alpha: CC000000 */
   --osd-fade-tall: 440px;
@@ -115,7 +118,7 @@
 .osd-info {
   position: absolute;
   left: var(--safe-x);
-  bottom: calc(1080px - var(--osd-bar) + 44px);
+  bottom: calc(1080px - var(--osd-bar) + var(--osd-time-lift) + var(--osd-time-h) + 36px); /* clear of the times */
   width: 1000px;
   display: flex;
   flex-direction: column;
@@ -208,8 +211,8 @@
 .seek.has-focus .seek__nub { width: 32px; height: 32px; margin: -16px 0 0 -16px; background: var(--accent); }
 
 /* A pending step seek. Kodi: a second progress control on Player.SeekBar draws
-   the span to the target in a fainter accent, a tick marks the target, and a
-   label above it reads Player.SeekOffset. */
+   the span to the target in a fainter accent, a smaller dot (button-fo.png
+   tinted) marks the target, and a label above it reads Player.SeekOffset. */
 .seek__pending {
   position: absolute;
   top: 0;
@@ -220,15 +223,18 @@
 .seek__target {
   position: absolute;
   top: 50%;
-  width: 4px;
-  height: 24px;
-  margin: -12px 0 0 -2px;
-  border-radius: 2px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   background: var(--screen);
+  mask-image: url('@skin/media/osd/fullscreen/buttons/button-fo.png');
+  -webkit-mask-image: url('@skin/media/osd/fullscreen/buttons/button-fo.png');
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
 }
 .seek__offset {
   position: absolute;
-  bottom: 36px;
+  bottom: calc(14px + var(--osd-time-lift) + var(--osd-time-h) + 8px); /* above the times */
   transform: translateX(-50%);
   font: 500 32px/1 'Atkinson Next', sans-serif;
   font-variant-numeric: tabular-nums;
@@ -236,22 +242,22 @@
 }
 .seek:not(.is-pending) :is(.seek__pending, .seek__target, .seek__offset) { display: none; }
 
-/* ---- The row under the bar: elapsed, buttons, remaining ---- */
+/* ---- The times above the bar's ends, and the buttons' row on the safe margin ---- */
 .osd-time {
   position: absolute;
-  bottom: var(--safe-y);
-  height: var(--osd-row);
+  bottom: calc(1080px - var(--osd-bar) + var(--osd-time-lift));
+  height: var(--osd-time-h);
   display: flex;
   align-items: center;
   font: 500 32px/1 'Atkinson Next', sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .osd-time--elapsed { left: var(--safe-x); }
-.osd-time--remaining { right: var(--safe-x); width: 180px; justify-content: flex-end; color: var(--dim); }
+.osd-time--remaining { right: var(--safe-x); justify-content: flex-end; color: var(--dim); }
 
 .osd-buttons { position: absolute; bottom: var(--safe-y); height: var(--osd-row); display: flex; align-items: center; gap: 16px; }
-.osd-buttons--transport { left: 50%; margin-left: calc(-1.5 * var(--osd-row) - 16px); }
-.osd-buttons--side { right: calc(var(--safe-x) + 180px + 32px); }
+.osd-buttons--transport { left: var(--safe-x); }
+.osd-buttons--side { right: var(--safe-x); }
 
 /* A round button: a translucent white disc, accent when focused, the glyph a
    Phosphor label in `screen`, or Fill in `room` on the accent, with the focus
@@ -276,6 +282,7 @@
   opacity: 0;
   transition: opacity var(--t-fade) var(--kodi-linear);
 }
+.osd-button--play { width: var(--osd-play); height: var(--osd-play); }
 .osd-button.is-focused::before { opacity: 1; }
 .osd-button.is-focused { color: var(--room); transform: scale(1.08); }
 .osd-button > .icon { position: absolute; inset: 0; }

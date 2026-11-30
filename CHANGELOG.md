@@ -42,8 +42,7 @@ All notable changes to this project are documented here. The format follows
   with the shared accent. No video plays: a fanart still with a slow drift
   stands in for the frame, and a clock advances playback from the item's
   resume point. Keys follow Kodi's FullscreenVideo keymap. Enter opens the OSD
-  on play/pause, with the transport buttons in the middle, subtitles,
-  bookmarks and settings to the right, and Up onto the seek slider. Space
+  on play/pause, and Up moves onto the seek slider. Space
   pauses, which adds the plot and dims the video. Left and Right gather
   presses into one seek after Kodi's seek delay, showing the bar alone with
   the target and the offset. The OSD closes itself after a few idle seconds
@@ -180,7 +179,7 @@ All notable changes to this project are documented here. The format follows
   display's native resolution or scaled down, as PNG or JPEG. Unlike Kodi's
   own screenshots, it shows what is really on screen, and isn't dim.
 - Phosphor's Bold and Fill icon fonts (MIT, release 2.1.2) join the skin,
-  subset to the 21 glyphs the plan needs, from playback and the OSD to the
+  subset to the 22 glyphs the plan needs, from playback and the OSD to the
   top-bar sections; `tools/brand/build_icons.sh` rebuilds them byte for byte
   from the pinned, hash-checked release and the checked-in glyph list. Every
   fontset names them `next_icon` and `next_icon_fill` at 26, 32, 40, 56 and
@@ -209,6 +208,14 @@ All notable changes to this project are documented here. The format follows
   glyph in `room` and the 108% focus zoom cards already use. Home's search
   and settings take the magnifying glass and the gear. The keyboard dialog
   keeps Estuary's backspace and spacebar, which Phosphor's subset lacks.
+- After the phase 1 review the player's OSD reads from the left: play/pause,
+  now 88 px against the others' 72 with a 40 px glyph, then a new stop
+  button, previous and next, while subtitles, bookmarks and settings move to
+  the right margin. The elapsed and remaining times leave the button row for
+  the ends of the seek bar, just above it, and the item's title and plot rise
+  to clear them. A pending seek's target is a dot instead of a tick, and its
+  offset label sits above the times and stays over the bar near its ends.
+  Phosphor's stop glyph joins the icon subset.
 - `sync.sh` copies only files changed since the last sync, which takes a
   no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
   removes deleted files. It now syncs the helper add-on too.

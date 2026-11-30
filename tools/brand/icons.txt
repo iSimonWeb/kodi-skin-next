@@ -3,6 +3,7 @@
 # and Fill, and a label draws it as the character &#xCODEPOINT;.
 play e3d0
 pause e39e
+stop e46c
 skip-back e5a4
 skip-forward e5a6
 closed-captioning e1a4
