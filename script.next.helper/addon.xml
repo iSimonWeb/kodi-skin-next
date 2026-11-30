@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.6.0" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.7.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.6.0: while Home's hero holds the screen, the backdrop takes the colours of the slide on screen.
+		<news>0.7.0: an in-progress feed of films and episodes merged by last played, for Home's Continue watching row.
+0.6.0: while Home's hero holds the screen, the backdrop takes the colours of the slide on screen.
 0.5.1: Details on a TV show slide opens that show, not the show that owns the episode with the same id.
 0.5.0: a hero feed for Home, the recent feed cut to five slides with fanart, and a Details action that opens Kodi's info dialog for a slide.
 0.4.1: the backdrop clears when focus moves from Home's rows to the new top bar.

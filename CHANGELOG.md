@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-30
+
+### Changed
+
+- Continue watching on Home mixes the films and episodes we left part-way,
+  most recently played first, where it used to list films only. A new helper
+  feed asks both libraries in parallel and merges them by last played, so one
+  library failing still leaves the other's items. Episodes show their own
+  still or the show's art, read as the show's title over "S2 E4  Title", and
+  keep their progress bar and resume point. The row reloads with the others
+  when the library changes.
+
 ## [0.9.0] - 2026-11-30
 
 ### Added

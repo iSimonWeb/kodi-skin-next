@@ -9,6 +9,9 @@ info=percent&value=<0-100> is one item that is that far played: a progress
 control reads only integer infolabels, and ListItem.PercentPlayed is one, where
 a window property isn't. The skin settings' sun bar uses it.
 
+info=inprogress is Home's Continue watching row: in-progress movies and
+episodes mixed, the most recently played first (resources/lib/inprogress.py).
+
 info=hero is the same feed cut to Home's hero slides (resources/lib/hero.py),
 each item carrying the hero's own Next.* properties.
 """
@@ -20,7 +23,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import hero, recent
+from resources.lib import hero, inprogress, recent
 
 BASE = "plugin://script.next.helper/"
 
@@ -45,6 +48,8 @@ def _video_item(label, art, dbid, mediatype, data):
         tag.setResumePoint(resume["position"], resume.get("total", 0))
     if data.get("runtime"):
         tag.setDuration(data["runtime"])
+    if data.get("lastplayed"):
+        tag.setLastPlayed(data["lastplayed"])
     return li
 
 
@@ -146,6 +151,16 @@ def list_hero(handle):
         xbmc.LOGINFO)
 
 
+def list_inprogress(handle):
+    started = time.monotonic()
+    items = [BUILDERS[kind](data) for kind, data in inprogress.fetch()]
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.setContent(handle, "movies")
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    log(f"inprogress: {len(items)} items, total {round((time.monotonic() - started) * 1000)} ms",
+        xbmc.LOGINFO)
+
+
 def list_percent(handle, value):
     value = min(int(value), 100)
     li = xbmcgui.ListItem(str(value), offscreen=True)
@@ -158,7 +173,7 @@ def main(argv):
     handle = int(argv[1])
     params = dict(urllib.parse.parse_qsl(argv[2].lstrip("?")))
     info = params.get("info", "")
-    feeds = {"recent": list_recent, "hero": list_hero}
+    feeds = {"recent": list_recent, "hero": list_hero, "inprogress": list_inprogress}
     if info in feeds:
         try:
             feeds[info](handle)

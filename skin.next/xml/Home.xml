@@ -109,7 +109,7 @@
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
-						<param name="content" value="special://skin/playlists/inprogress_movies.xsp" />
+						<param name="content" value="plugin://script.next.helper/?info=inprogress&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
 						<param name="sortby" value="lastplayed" />
 						<param name="target" value="videos" />
 						<param name="onup" value="3100" />
