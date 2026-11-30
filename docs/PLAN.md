@@ -487,7 +487,15 @@ the spec (§10, decision 6); `docs/decisions.md` holds what Phase 0 proved.
 7. Rows and the handoff: fixed widget rows on the colour backdrop, the
    hero-to-rows handoff, and light mode's own surfaces. The info labels
    whose values step 1 left in a named `[COLOR white]` get rethemed there.
-8. A pass on Kodi 22 and 21 against the prototype, side by side.
+8. Channel rows: "Live TV" and "Radio" rows on Home that also draw channels
+   from add-ons, not only from PVR. Kodi's radio and channels windows read
+   PVR alone, so a video add-on of live streams (World Live TV) or a music
+   add-on of stations (SomaFM) never reaches them today. We aggregate every
+   source that has channels, on square cards, and a row with no content is
+   hidden. Open: how a live add-on is told apart from the rest (a picked
+   list in skin settings, or the helper's own detection), and which other
+   sections the same aggregation could feed.
+9. A pass on Kodi 22 and 21 against the prototype, side by side.
 
 ### Phase 3: player
 
@@ -501,7 +509,8 @@ MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
 
 ### Phase 5: everything else
 
-Settings (tile layout), Live TV and radio (three-column layout, guide), the
+Settings (tile layout), Live TV and radio (three-column layout, guide, and
+the add-on channel sources of Phase 2 step 8 alongside PVR), the
 add-on browser, search, and system dialogs (select, context menu, keyboard,
 busy, notifications, yes/no, progress), plus profiles, weather, screensaver
 and shutdown menu.
