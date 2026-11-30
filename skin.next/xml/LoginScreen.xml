@@ -72,7 +72,8 @@
 						<top>-20</top>
 						<right>30</right>
 						<bottom>-20</bottom>
-						<texture border="30" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<texture border="30">buttons/dialogbutton-fo.png</texture>
 						<visible>Control.HasFocus(52)</visible>
 						<animation reversible="false" effect="fade" start="20" end="75" time="200">Focus</animation>
 					</control>

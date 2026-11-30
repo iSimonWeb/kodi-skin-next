@@ -53,7 +53,8 @@
 							<left>0</left>
 							<width>780</width>
 							<bottom>0</bottom>
-							<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+							<texture>lists/focus.png</texture>
 							<visible>Control.HasFocus(11)</visible>
 							<animation effect="fade" start="100" end="0" time="0">UnFocus</animation>
 						</control>

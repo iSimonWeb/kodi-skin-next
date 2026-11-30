@@ -60,7 +60,8 @@
 					<top>0</top>
 					<bottom>0</bottom>
 					<right>0</right>
-					<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<texture>lists/focus.png</texture>
 					<animation effect="fade" start="100" end="50" time="0">UnFocus</animation>
 				</control>
 				<control type="label">

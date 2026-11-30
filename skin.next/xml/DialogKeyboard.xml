@@ -625,7 +625,8 @@
 							<left>10</left>
 							<width>480</width>
 							<height>50</height>
-							<texture colordiffuse="$VAR[NextAccent]">colors/grey.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+							<texture>colors/grey.png</texture>
 							<include>Animation_FocusTextureFade</include>
 						</control>
 						<control type="label">

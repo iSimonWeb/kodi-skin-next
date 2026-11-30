@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-30
+
+### Fixed
+
+- A colour change now reaches a window that is already open, inside
+  containers too. On Kodi 22 a texture's own `colordiffuse` attribute inside an
+  itemlayout or focusedlayout is read again only when its item is invalidated,
+  so each list item kept the accent it had when it was first drawn focused. We
+  moved all 69 of those `$VAR[Next*]` colours, in 32 files, to the image
+  control's `<colordiffuse>`, which Kodi reads every frame. Home's menu, its
+  Categories tiles and the poster ring now take a new accent in place, with no
+  reload. Scrolling Home's poster row, four alternating runs of 48 samples had
+  median `System.FPS` values of 128 and 165 before and 179 and 139 after: the
+  spread between runs is larger than any cost. One case is still stale:
+  `[COLOR $VAR[..]]` in a list item's label. A layout `infoupdate` refreshes
+  the label's other info every second but not its colour, so the info
+  dialogs, the Shift view and `InfoList` keep their old accent prefix until
+  the window reopens.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
@@ -194,7 +213,8 @@ All notable changes to this project are documented here. The format follows
   the accent are `$VAR`s defined once in `Includes_Next.xml` and switched on
   `Skin.HasSetting(Next.Light)`, with no skin reload. On Kodi 22 a change
   shows in the next window that opens, while a window already open keeps its
-  colours, even through a change of focus, until it reopens. The mode and the accent are skin strings the helper sets:
+  colours, even through a change of focus, until it reopens. The mode and
+  the accent are skin strings the helper sets:
   `mode,<dark|light|auto>` as before, and `accent,<preset|custom|hex>`, which
   stores the pick and writes its variant for each mode to `Next.AccentDark`
   and `Next.AccentLight`. The helper's new `accent.py` copies the prototype's

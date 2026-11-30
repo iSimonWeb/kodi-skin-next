@@ -270,7 +270,8 @@
 									<bottom>-20</bottom>
 									<left>-20</left>
 									<right>-20</right>
-									<texture border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texture>
+									<colordiffuse>$VAR[NextAccent]</colordiffuse>
+									<texture border="40">buttons/dialogbutton-fo.png</texture>
 									<visible>Control.HasFocus(3)</visible>
 								</control>
 								<control type="label">
@@ -460,7 +461,8 @@
 								<bottom>-20</bottom>
 								<left>-20</left>
 								<right>-20</right>
-								<texture border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texture>
+								<colordiffuse>$VAR[NextAccent]</colordiffuse>
+								<texture border="40">buttons/dialogbutton-fo.png</texture>
 								<visible>Control.HasFocus(7)</visible>
 							</control>
 							<include>AgentControllerList</include>

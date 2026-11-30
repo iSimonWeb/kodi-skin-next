@@ -892,7 +892,8 @@
 								<top>0</top>
 								<width>462</width>
 								<height>95</height>
-								<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+								<colordiffuse>$VAR[NextAccent]</colordiffuse>
+								<texture>lists/focus.png</texture>
 								<animation effect="fade" start="100" end="0" time="0" condition="[!Control.HasFocus(9000) + !ControlGroup(700).HasFocus] | System.HasActiveModalDialog">Conditional</animation>
 							</control>
 							<control type="image">
@@ -900,7 +901,8 @@
 								<top>1</top>
 								<width>95</width>
 								<height>95</height>
-								<texture colordiffuse="$VAR[NextAccent]">$INFO[ListItem.Art(thumb)]</texture>
+								<colordiffuse>$VAR[NextAccent]</colordiffuse>
+								<texture>$INFO[ListItem.Art(thumb)]</texture>
 								<animation effect="fade" start="0" end="100" time="300" reversible="false">Focus</animation>
 							</control>
 							<control type="image">

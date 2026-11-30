@@ -73,7 +73,8 @@
 							<top>0</top>
 							<right>0</right>
 							<bottom>0</bottom>
-							<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+							<texture>lists/focus.png</texture>
 							<visible>Control.HasFocus(13)</visible>
 						</control>
 						<control type="label">

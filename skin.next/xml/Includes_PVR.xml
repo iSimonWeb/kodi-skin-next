@@ -132,7 +132,8 @@
 					<top>0</top>
 					<right>0</right>
 					<animation effect="fade" start="100" end="0" time="0">UnFocus</animation>
-					<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<texture>lists/focus.png</texture>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="progress">
@@ -226,7 +227,8 @@
 					<left>0</left>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<texture>lists/focus.png</texture>
 					<visible>Control.HasFocus($PARAM[list_id])</visible>
 				</control>
 				<control type="image">
@@ -631,7 +633,8 @@
 						<width>16</width>
 						<height>16</height>
 						<aspectratio>keep</aspectratio>
-						<texture colordiffuse="$VAR[NextAccent]">icons/pvr/premiere.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<texture>icons/pvr/premiere.png</texture>
 					</control>
 					<control type="image">
 						<left>6</left>
@@ -648,13 +651,15 @@
 						<left>2</left>
 						<width>54</width>
 						<height>54</height>
-						<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<texture>lists/focus.png</texture>
 						<visible>Control.HasFocus($PARAM[control_id])</visible>
 					</control>
 					<control type="image" id="2">
 						<width>58</width>
 						<height>58</height>
-						<texture border="8" colordiffuse="$VAR[NextAccent]">buttons/thumbnail_focused.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<texture border="8">buttons/thumbnail_focused.png</texture>
 					</control>
 					<control type="image" id="2">
 						<width>58</width>
@@ -678,7 +683,8 @@
 						<width>16</width>
 						<height>16</height>
 						<aspectratio>keep</aspectratio>
-						<texture colordiffuse="$VAR[NextAccent]">icons/pvr/premiere.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<texture>icons/pvr/premiere.png</texture>
 					</control>
 					<control type="image">
 						<left>6</left>

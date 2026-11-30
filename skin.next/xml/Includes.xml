@@ -127,7 +127,8 @@
 			<width>44</width>
 			<height>44</height>
 			<aspectratio>keep</aspectratio>
-			<texture colordiffuse="$VAR[NextAccent]">overlays/badge.png</texture>
+			<colordiffuse>$VAR[NextAccent]</colordiffuse>
+			<texture>overlays/badge.png</texture>
 		</control>
 		<control type="label">
 			<left>3</left>
@@ -265,7 +266,8 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<texture>lists/focus.png</texture>
 					<animation effect="fade" start="100" end="50" time="0">UnFocus</animation>
 				</control>
 				<control type="group">
@@ -595,7 +597,8 @@
 						<top>0</top>
 						<right>0</right>
 						<bottom>0</bottom>
-						<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<texture>lists/focus.png</texture>
 						<animation effect="fade" start="100" end="0" time="0" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
 					</control>
 					<control type="image">
@@ -1667,7 +1670,8 @@
 					<left>-5</left>
 					<width>410</width>
 					<height>270</height>
-					<texture colordiffuse="$VAR[NextAccent]">colors/grey.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<texture>colors/grey.png</texture>
 					<bordersize>20</bordersize>
 					<include>Animation_FocusTextureFade</include>
 				</control>
@@ -1732,7 +1736,8 @@
 					<top>0</top>
 					<right>0</right>
 					<bottom>0</bottom>
-					<texture colordiffuse="$VAR[NextAccent]">lists/focus.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<texture>lists/focus.png</texture>
 					<animation effect="fade" start="100" end="50" time="0">UnFocus</animation>
 				</control>
 				<control type="image">

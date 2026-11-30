@@ -117,7 +117,8 @@
 							<top>16</top>
 							<width>393</width>
 							<height>228</height>
-							<texture border="8" colordiffuse="$VAR[NextAccent]">buttons/thumbnail_focused.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+							<texture border="8">buttons/thumbnail_focused.png</texture>
 						</control>
 					</focusedlayout>
 				</control>
