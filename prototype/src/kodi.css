@@ -141,7 +141,7 @@ body { cursor: none; }
 
 /* ---- Cards: art drawn through the shape's PNG mask, ring tinted on focus ---- */
 .card { position: relative; flex: none; width: var(--w); }
-.card--poster { --w: 250px; --h: 375px; --mask: url('@skin/media/next/poster_mask.png'); --ring: url('@skin/media/next/poster_ring.png'); }
+.card--poster { --w: 216px; --h: 324px; --mask: url('@skin/media/next/poster216_mask.png'); --ring: url('@skin/media/next/poster216_ring.png'); }
 .card--landscape { --w: 400px; --h: 225px; --mask: url('@skin/media/next/landscape_mask.png'); --ring: url('@skin/media/next/landscape_ring.png'); }
 .card--square { --w: 250px; --h: 250px; --mask: url('@skin/media/next/square_mask.png'); --ring: url('@skin/media/next/square_ring.png'); }
 
@@ -211,12 +211,14 @@ body { cursor: none; }
 }
 
 /* Only the focused card is labelled. Its label sits clear of the zoomed card.
-   Kodi: <animation effect="fade" time="240">Focus</animation> on the label group. */
+   Kodi: <animation effect="fade" time="240">Focus</animation> on the label group.
+   --label-w is fixed per row (rowFit in stage.js), so a focused label never
+   crosses the right safe margin; Kodi would scroll what we ellipsize. */
 .card__label {
   position: absolute;
   left: 0;
   top: calc(var(--h) + 28px);
-  width: 640px;
+  width: var(--label-w, 640px);
   opacity: 0;
   transition: opacity var(--t-focus) var(--kodi-cubic-out);
 }

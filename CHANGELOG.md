@@ -26,6 +26,20 @@ All notable changes to this project are documented here. The format follows
   art drawn through the skin's own PNG masks, and the bias backdrop from a JS
   port of the helper's colour code. `tools/brand/build_masks.sh` now also
   makes mask and ring pairs for landscape and square cards.
+- The prototype's Home page, `home.html`, mocks PLAN §4.3–4.5 in dark and
+  light mode. A hero slideshow sits over full-bleed fanart with a slow push-in,
+  its clearlogo sliding in on each slide, with the first row peeking in below.
+  Down hands off to the rows in one 450 ms move: the hero slides up and fades,
+  the rows slide up, and the top bar compacts to the mark, the section and the
+  clock. The rows then sit on the bias backdrop of the focused card. In light
+  mode we tint clearlogos with the text colour, since a white logo would vanish
+  into the room colour. The hero fanart is drawn through a new diffuse mask,
+  `hero_fade.png` from `tools/brand/build_gradients.sh`, which fades it under
+  the top bar, under the text column and towards the rows, so the bias glow
+  shows through there. The D key flips dark and light.
+- Posters are now 216×324, as the plan specifies, drawn 1:1 through new
+  `poster216` mask and ring textures from `build_masks.sh`. The 250×375 pair
+  stays for the skin's current poster rows.
 - `tools/dev/tail-log.sh` follows `kodi.log` filtered to errors, warnings and
   skin loading. It polls, because inotify never fires on the Windows mount.
 - `tools/dev/clone-db.sh` copies the live Kodi 21 databases on the NAS
@@ -132,6 +146,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Rows in the prototype keep focus and its label inside the 120 px safe
+  margins. Focus walks only over cards that sit wholly inside them, the next
+  card peeks past the right margin, and each row has one fixed label width
+  that fits beside its last focusable card, as a Kodi focusedlayout would.
+  `tokens.html` shares this, and its posters move to 216×324 with Home's.
 - `sync.sh` copies only files changed since the last sync, which takes a
   no-change run from 4.3 s to 0.14 s; `--full` still compares everything and
   removes deleted files. It now syncs the helper add-on too.

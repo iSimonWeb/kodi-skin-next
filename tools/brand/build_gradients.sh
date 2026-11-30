@@ -21,3 +21,24 @@ glow() {
 
 glow bias_glow_tr $((w - 1)) 0
 glow bias_glow_bl 0 $((h - 1))
+
+# The hero fanart's diffuse mask: opaque right of centre, falling to `hero_floor`
+# under the text column on the left, to `hero_top` under the top bar and to
+# nothing at the bottom, so the bias glow and the room show through wherever
+# the bar, the hero's text and the first row sit.
+hero_floor=0.12
+hero_top=0.25
+hero_x0=0.22   # horizontal ramp, as a share of the width
+hero_x1=0.68
+hero_t0=0.04   # top ramp
+hero_t1=0.3
+hero_y0=0.55   # bottom ramp
+hero_y1=1.0
+convert -size "${w}x${h}" xc:black -depth 16 \
+  -fx "sx=min(max((i/w-$hero_x0)/($hero_x1-$hero_x0),0),1); sy=min(max((j/h-$hero_y0)/($hero_y1-$hero_y0),0),1);
+       st=min(max((j/h-$hero_t0)/($hero_t1-$hero_t0),0),1);
+       ($hero_floor+(1-$hero_floor)*sx*sx*(3-2*sx))*($hero_top+(1-$hero_top)*st*st*(3-2*st))*(1-sy*sy*(3-2*sy))" \
+  -colorspace Gray -alpha off "$out/hero_fade.mask.png"
+convert -size "${w}x${h}" xc:white "$out/hero_fade.mask.png" \
+  -compose CopyOpacity -composite "$out/hero_fade.png"
+rm "$out/hero_fade.mask.png"

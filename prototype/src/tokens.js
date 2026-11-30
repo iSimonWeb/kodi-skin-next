@@ -2,12 +2,13 @@
 // library data, under the Kodi-honest rules in docs/PLAN.md §3.
 import { PRESETS, accentFor } from './accent.js';
 import { Backdrop } from './bias.js';
+import { card, el, pill } from './cards.js';
 import {
   clearlogoOf, clock, fanartOf, landscapeOf, loadLibrary, metaTokens, posterOf,
   resumeOf, squareOf, subtitleOf, titleOf,
 } from './library.js';
 import { Nav } from './nav.js';
-import { STAGE_H, STAGE_W, fitStage, groupScroll, listOffset, offsetWithin } from './stage.js';
+import { STAGE_H, fitStage, groupScroll, listOffset, offsetWithin, rowFit } from './stage.js';
 
 const $ = (sel) => document.querySelector(sel);
 const root = document.documentElement;
@@ -39,21 +40,6 @@ const backdrop = new Backdrop($('#backdrop'), {
     renderSwatches();
   },
 });
-
-// ---- small DOM helpers ----
-
-function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
-}
-
-function pill(label) {
-  const p = el('div', 'pill');
-  p.append(el('span', 'pill__dot'), el('span', null, label));
-  return p;
-}
 
 // The grouplist scroll: bring a section inside the safe margins.
 function bringIntoView(section) {
@@ -179,46 +165,19 @@ function renderSpecimen() {
 
 // ---- cards and rows ----
 
-function card(shape, { item, art, title, sub, progress }) {
-  const c = el('div', `card card--${shape}`);
-  const zoom = el('div', 'card__zoom');
-  if (art) {
-    const img = el('img', 'card__art');
-    img.src = art;
-    img.alt = '';
-    img.loading = 'lazy';
-    zoom.append(img);
-  } else {
-    // A real item without art carries its title; a placeholder stays blank.
-    zoom.append(el('div', 'card__art card__art--empty t-body', item ? title : null));
-  }
-  if (progress) {
-    const bar = el('div', 'card__progress');
-    const fill = el('i');
-    fill.style.width = `${(progress * 100).toFixed(1)}%`;
-    bar.append(fill);
-    zoom.append(bar);
-  }
-  zoom.append(el('div', 'card__ring'));
-  const label = el('div', 'card__label');
-  label.append(el('div', 'card__title nowrap', title));
-  if (sub) label.append(el('div', 'card__sub nowrap', sub));
-  c.append(zoom, label);
-  return c;
-}
-
 function buildRow(id, shape, entries, { up, down }) {
   const strip = $(`#${id}`);
   const section = strip.closest('section');
   strip.replaceChildren(...entries.map((e) => card(shape, e)));
-  // The card width comes from its shape class; the row runs from the safe
-  // margin to the right edge of the stage.
+  // The card width comes from its shape class; rowFit keeps focus and its
+  // label inside the safe margins.
   const probe = card(shape, {});
   strip.append(probe);
   const width = cssNumber('--w', probe);
   probe.remove();
   const gap = cssNumber('--gap');
-  const visible = Math.floor((STAGE_W - cssNumber('--safe-x') + gap) / (width + gap));
+  const { visible, labelWidth } = rowFit(width, gap, cssNumber('--safe-x'));
+  strip.style.setProperty('--label-w', `${labelWidth}px`);
   let offset = 0;
   nav.add(id, {
     el: strip,

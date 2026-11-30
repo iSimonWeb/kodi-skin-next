@@ -1,0 +1,256 @@
+/* Home (PLAN §4.3): top bar, hero over full-bleed fanart, rows of cards. At
+   rest the hero holds the screen and the first row peeks in below it; Down
+   hands off to the rows. .stage carries .is-hero or .is-rows, which Kodi
+   would read as ControlGroup(…).HasFocus conditions. */
+
+:root {
+  --bar-top: 48px;
+  --bar-h: 96px;
+  --rows-rest: 760px; /* first row's title at rest, under the hero */
+  --rows-focus: 176px; /* the focused row's title, under the compact bar */
+  --hero-lift: 420px;
+
+  --t-handoff: 450ms; /* hero → rows: slide, fade, bar compacts */
+  --t-slide: 900ms; /* hero fanart crossfade (fadetime) */
+  --t-logo: 450ms; /* clearlogo slides in, after --t-logo-delay */
+  --t-logo-delay: 150ms;
+  --t-push: 14s; /* hero push-in, each way */
+}
+
+/* ---- Hero fanart: two slots under one zoom, drawn through hero_fade.png ---- */
+.hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Kodi: <animation effect="fade" end="0" time="450" tween="cubic" easing="inout"
+     condition="!ControlGroup(hero).HasFocus">Conditional</animation>, plus the slide. */
+  transition: opacity var(--t-handoff) var(--kodi-cubic-inout), transform var(--t-handoff) var(--kodi-cubic-inout);
+}
+.hero-art__zoom {
+  position: absolute;
+  inset: 0;
+  /* Kodi: <animation effect="zoom" start="100" end="106" time="14000" tween="sine"
+     center="auto" pulse="true">Conditional</animation> */
+  animation: push-in var(--t-push) var(--kodi-sine-inout) infinite alternate;
+}
+.hero-art__slot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* aspectratio scale: fanart is 16:9 like the screen */
+  /* diffuse="next/hero_fade.png": opaque top-right, faint under the text, gone at the bottom. */
+  mask-image: url('@skin/media/next/hero_fade.png');
+  -webkit-mask-image: url('@skin/media/next/hero_fade.png');
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  opacity: 0;
+  /* The image control's <fadetime>900</fadetime>. */
+  transition: opacity var(--t-slide) var(--kodi-linear);
+}
+.hero-art__slot.is-shown { opacity: 1; }
+@keyframes push-in { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+.is-rows .hero-art { opacity: 0; transform: translateY(calc(-1 * var(--hero-lift))); }
+/* While the hero shows, its own fanart is the picture; the backdrop's copy would
+   only muddy the text column, so the backdrop keeps just its glows. */
+.bias-fanart { transition: opacity var(--t-handoff) var(--kodi-linear); }
+.is-hero .bias-fanart { opacity: 0; }
+/* No slides to show: the hero stays hidden and the rows hold the screen. */
+.no-hero .hero,
+.no-hero .hero-art { display: none; }
+.no-hero .bias-fanart { opacity: var(--fanart-opacity); }
+
+/* ---- Top bar: full at rest, compact over the rows ---- */
+.bar {
+  position: absolute;
+  z-index: 4;
+  left: var(--safe-x);
+  right: var(--safe-x);
+  top: var(--bar-top);
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+}
+/* The Kodi mark: two white PNGs on one canvas, the icon tinted with the accent
+   and the type with `screen` (build_logos.py). 700×192 drawn at 52 high. */
+.bar__logo { position: relative; width: 190px; height: 52px; flex: none; }
+.bar__logo > i {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+.bar__logo-icon {
+  background: var(--accent);
+  mask-image: url('@skin/media/logo/logo-horizontal-icon.png');
+  -webkit-mask-image: url('@skin/media/logo/logo-horizontal-icon.png');
+}
+.bar__logo-type {
+  background: var(--screen);
+  mask-image: url('@skin/media/logo/logo-horizontal-type.png');
+  -webkit-mask-image: url('@skin/media/logo/logo-horizontal-type.png');
+}
+.bar__menu { display: flex; gap: 8px; margin-left: 56px; flex: 1; }
+.bar__item {
+  height: 60px;
+  padding: 0 28px;
+  background: none;
+  color: var(--dim);
+  font: 500 26px/1 'Atkinson Next', sans-serif;
+}
+.bar__item.is-current { color: var(--screen); }
+.bar__item.is-focused { color: var(--room); }
+/* Search and settings: the icon PNG tinted, on a round pill, at the far end. */
+.bar__item--icon { width: 60px; padding: 0; justify-content: center; }
+.bar__item--push { margin-left: auto; }
+.bar__icon {
+  width: 36px;
+  height: 36px;
+  background: currentColor;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+.bar__clock {
+  margin-left: 32px;
+  font: 500 32px/1 'Atkinson Next', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+/* The compact bar's section name, where the logotype was. */
+.bar__section {
+  position: absolute;
+  left: 76px; /* the icon's width at 52 high, plus a gap */
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font: 500 32px/1 'Atkinson Next', sans-serif;
+  opacity: 0;
+}
+/* Kodi: each part fades on Conditional, 450 ms, cubic in-out. */
+.bar__logo-type,
+.bar__menu,
+.bar__section { transition: opacity var(--t-handoff) var(--kodi-cubic-inout); }
+.is-rows .bar__logo-type,
+.is-rows .bar__menu { opacity: 0; }
+.is-rows .bar__section { opacity: 1; }
+
+/* ---- Hero: clearlogo, meta, plot, buttons, slideshow dots ---- */
+.hero {
+  position: absolute;
+  z-index: 3;
+  left: var(--safe-x);
+  top: 196px;
+  width: 1000px;
+  transition: opacity var(--t-handoff) var(--kodi-cubic-inout), transform var(--t-handoff) var(--kodi-cubic-inout);
+}
+.is-rows .hero { opacity: 0; transform: translateY(calc(-1 * var(--hero-lift))); }
+
+/* The clearlogo: aspectratio keep, aligned left and bottom in a fixed box. */
+.hero__title { position: relative; width: 600px; height: 220px; }
+.hero__logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+}
+/* In light mode a white clearlogo would vanish into `room`, so Kodi tints it
+   with colordiffuse `screen`. colordiffuse multiplies, so a coloured logo keeps
+   its hue, but at `screen`'s darkness every logo reads as near-black lettering.
+   The mask here draws that as a flat `screen` silhouette. */
+.hero__logo--tint {
+  background: var(--screen);
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: left bottom;
+  -webkit-mask-position: left bottom;
+  display: none;
+}
+[data-mode='light'] .hero__logo--tint { display: block; }
+[data-mode='light'] img.hero__logo { display: none; }
+.hero__fallback {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  /* The ellipsis stands in for Kodi's label: a wrapped label cut at its height,
+     or <scroll> on one line. */
+}
+
+.hero__meta { margin-top: 24px; }
+/* About 60 characters of Regular 26 per line, two lines at most. */
+.hero__plot {
+  width: 700px;
+  margin-top: 12px;
+  height: 73px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  /* As above: Kodi cuts a wrapped label at its height, without the ellipsis. */
+}
+
+/* Slide change: the clearlogo slides 40 px in from the left and fades in, the
+   text fades with it. Kodi: two alternating groups keyed on the slide, each
+   <animation type="Visible"><effect type="slide" start="-40,0" time="450"
+   delay="150" tween="cubic" easing="out"/><effect type="fade" …/></animation>. */
+.hero__title.is-entering { animation: logo-in var(--t-logo) var(--kodi-cubic-out) var(--t-logo-delay) both; }
+.hero__text.is-entering { animation: fade-in var(--t-logo) var(--kodi-cubic-out) var(--t-logo-delay) both; }
+@keyframes logo-in { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+
+.hero__buttons { margin-top: 32px; }
+
+/* Slideshow progress: one long track per slide that is showing, filling with
+   the accent over the slide's time; the rest are short. Kodi: a fixed list with
+   autoscroll, and the fill a zoom from 0 to 100 on its width, centred left. */
+.hero__dots { display: flex; gap: 10px; margin-top: 36px; }
+.hero__dot {
+  position: relative;
+  width: 16px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+.hero__dot.is-current { width: 64px; }
+.hero__dot > i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.hero__dot.is-current > i { animation: dot-fill var(--slide-ms) linear both; }
+@keyframes dot-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- Rows: one group sliding so the focused row sits under the bar ---- */
+.rows {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  transition: transform var(--t-scroll) var(--kodi-cubic-out);
+}
+.is-handoff .rows { transition: transform var(--t-handoff) var(--kodi-cubic-inout); }
+/* Rows that scrolled above the focused one fade, so they don't run under the bar.
+   Kodi: a fade on Conditional per row. */
+.rows .row { transition: opacity var(--t-fade) var(--kodi-linear); }
+.rows .row.is-above { opacity: 0; }
+/* Clear of the focused label above. */
+.rows .row + .row { margin-top: 24px; }
+
+/* ---- Reduce motion: fades stay, push-in and slides go ---- */
+:root.reduce-motion .hero-art__zoom { animation: none; }
+:root.reduce-motion .is-rows .hero,
+:root.reduce-motion .is-rows .hero-art { transform: none; }
+:root.reduce-motion .hero__title.is-entering { animation-name: fade-in; }
+:root.reduce-motion .is-handoff .rows { transition-duration: 0ms; }

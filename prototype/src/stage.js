@@ -41,3 +41,19 @@ export function offsetWithin(el, ancestor) {
   for (let n = el; n && n !== ancestor; n = n.offsetParent) y += n.offsetTop;
   return y;
 }
+
+// The widest a focused card's label may be.
+export const LABEL_MAX = 640;
+
+/**
+ * A row of cards `width` wide, `gap` apart, starting at the left safe margin.
+ * Focus walks only over cards that sit wholly inside the safe margins (the next
+ * one peeks past the right margin), and the label, one fixed width per row as
+ * in a Kodi focusedlayout, fits beside the last such card.
+ */
+export function rowFit(width, gap, safeX) {
+  const span = STAGE_W - 2 * safeX;
+  const visible = Math.max(1, Math.floor((span + gap) / (width + gap)));
+  const lastLeft = (visible - 1) * (width + gap);
+  return { visible, labelWidth: Math.min(LABEL_MAX, Math.max(width, span - lastLeft)) };
+}

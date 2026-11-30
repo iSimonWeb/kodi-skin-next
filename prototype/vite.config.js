@@ -17,7 +17,10 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      input: { tokens: fileURLToPath(new URL('tokens.html', import.meta.url)) },
+      input: {
+        home: fileURLToPath(new URL('home.html', import.meta.url)),
+        tokens: fileURLToPath(new URL('tokens.html', import.meta.url)),
+      },
     },
   },
 });

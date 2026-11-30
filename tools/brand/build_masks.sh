@@ -6,8 +6,10 @@
 # its ring's inner edge are exact complements and leave no seam.
 set -euo pipefail
 out="$(cd "$(dirname "$0")/../.." && pwd)/skin.next/media/next"
-pw=250      # poster width and height on screen, at 1080p
+pw=250      # poster width and height on screen, at 1080p (Phase 0 spike rows)
 ph=375
+hw=216      # Home's poster rows (PLAN §4.3)
+hh=324
 radius=14   # poster corner radius
 lw=400      # landscape width, height and corner radius
 lh=225
@@ -46,6 +48,7 @@ card() {
 }
 
 card poster $pw $ph $radius
+card poster216 $hw $hh $radius
 card landscape $lw $lh $lradius
 card square $sw $sw $sradius
 
