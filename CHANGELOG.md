@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-11-30
+
+### Fixed
+
+- The Arial fontset now defines every `next_display`, `next_display_xb`,
+  `next_body`, `next_body_medium` and `next_body_bold` size the Default fontset
+  does, mapped to Kodi's bundled Arial (bold for display and bold body), so
+  choosing it no longer leaves our labels without a font.
+  `tools/dev/check_fonts.py` checks that every fontset defines the same names
+  and that every font the skin's XML uses is defined. Its first run found one
+  more gap, inherited from Estuary: the select dialog's "Saved with" label asked
+  for a `font16` that no fontset has, and now uses `font10`.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
