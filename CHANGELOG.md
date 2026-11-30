@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-11-30
+
+### Fixed
+
+- The compact top bar named Live TV while the Radio row had focus. Both rows
+  stored the `livetv` section, since Kodi's radio comes from PVR. That went
+  unseen while focusing Radio scrolled Live TV's row away, and stood out
+  once 0.12.1 kept Live TV's row in view above Radio. Radio now stores its
+  own section, and the bar names it Radio.
+
 ## [0.12.2] - 2026-11-30
 
 ### Fixed

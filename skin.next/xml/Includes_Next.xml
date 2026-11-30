@@ -524,6 +524,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),tvshows)">$LOCALIZE[20343]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),music)">$LOCALIZE[2]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),livetv)">$LOCALIZE[31851]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
 	<!-- One of Home's rows (prototype rows, PLAN §4.3): its title, and a list

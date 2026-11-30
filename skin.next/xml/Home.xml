@@ -188,8 +188,8 @@
 					</include>
 					<!-- Live TV and Radio: PVR's channels and those of the add-ons picked
 					     in our skin settings, from the helper, which reloads them when
-					     the picks or the add-ons' listings change. Radio belongs to Live
-					     TV, as Kodi's own radio comes from PVR. -->
+					     the picks or the add-ons' listings change. Each names its own
+					     section in the compact bar. -->
 					<include content="NextHomeRow">
 						<param name="group_id" value="2610" />
 						<param name="list_id" value="2600" />
@@ -210,7 +210,7 @@
 						<param name="group_id" value="2710" />
 						<param name="list_id" value="2700" />
 						<param name="title" value="$LOCALIZE[19021]" />
-						<param name="section" value="livetv" />
+						<param name="section" value="radio" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
 						<param name="list_height" value="370" />
