@@ -48,8 +48,10 @@ rm "$out/hero_fade.mask.png"
 # smoothstep to full alpha at `osd_full` (70%) of the height and staying there,
 # so it has no visible top edge and the bottom rows sit on the full darkness.
 # The OSD draws it 440 px high with colordiffuse black at 80%, and the seek bar
-# alone draws it shorter. One column is enough: Kodi stretches it across.
-osd_w=8
+# alone draws it shorter, and Home's light wash draws it upside down. It is
+# wide, not one column: Kodi 21 samples half a texel past the right edge into
+# transparency, so a narrow strip stretched across the screen fades out there.
+osd_w=256
 osd_h=440
 osd_full=0.7
 convert -size "${osd_w}x${osd_h}" xc:black -depth 16 \

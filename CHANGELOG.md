@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-11-30
+
+### Fixed
+
+- On Kodi 21, light mode's wash behind Home's top bar faded out over the
+  right-hand sixteenth of the screen. The wash stretches `osd_fade.png`
+  across the width, and that texture was a strip only eight pixels wide.
+  Kodi 21 samples half a texel past its right edge into transparency, and
+  stretched across the screen that half texel became a visible falloff.
+  Kodi 22 clamps at the edge and drew it fine. The gradient script now
+  builds the strip wide enough that the falloff is a few screen pixels.
+
 ## [0.12.1] - 2026-11-30
 
 ### Changed
