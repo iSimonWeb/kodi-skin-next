@@ -180,7 +180,10 @@ def list_channels(handle, kind):
         else:
             _, item, name = entry
             li = xbmcgui.ListItem(item.get("label", ""), offscreen=True)
-            li.setArt(item.get("art") or {})
+            art = item.get("art") or {}
+            li.setArt(art)
+            if kind == "tv" and not (art.get("landscape") or art.get("fanart")):
+                li.setProperty("Next.Logo", "1")   # a lone thumb is a logo: not stretched to 16:9
             li.setProperty("IsPlayable", "true")
             li.setProperty("Next.Sub", name)
             items.append((item["file"], li, False))

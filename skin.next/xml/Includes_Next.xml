@@ -100,6 +100,10 @@
 				<param name="ring_height" value="332" />
 				<param name="inner_width" value="168" />
 				<param name="inner_height" value="276" />
+				<param name="logo_left" value="24" />
+				<param name="logo_top" value="24" />
+				<param name="logo_width" value="168" />
+				<param name="logo_height" value="276" />
 				<param name="bar_top" value="300" />
 				<param name="label_top" value="352" />
 				<param name="left" value="$PARAM[left]" />
@@ -135,7 +139,8 @@
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
 		<param name="label_width">640</param>
-		<param name="logo">false</param>
+		<!-- A channel logo, which the helper marks: shown whole, centred on the seat. -->
+		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="landscape" />
@@ -145,6 +150,10 @@
 				<param name="ring_height" value="233" />
 				<param name="inner_width" value="352" />
 				<param name="inner_height" value="177" />
+				<param name="logo_left" value="80" />
+				<param name="logo_top" value="45" />
+				<param name="logo_width" value="240" />
+				<param name="logo_height" value="135" />
 				<param name="bar_top" value="201" />
 				<param name="label_top" value="253" />
 				<param name="left" value="$PARAM[left]" />
@@ -191,6 +200,10 @@
 				<param name="ring_height" value="258" />
 				<param name="inner_width" value="202" />
 				<param name="inner_height" value="202" />
+				<param name="logo_left" value="24" />
+				<param name="logo_top" value="24" />
+				<param name="logo_width" value="202" />
+				<param name="logo_height" value="202" />
 				<param name="bar_top" value="226" />
 				<param name="label_top" value="278" />
 				<param name="left" value="$PARAM[left]" />
@@ -241,12 +254,12 @@
 						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
 						<visible>[$PARAM[has_art]] + ![$PARAM[logo]]</visible>
 					</control>
-					<!-- A logo keeps its shape inside the card's inset, clear of the corners. -->
+					<!-- A logo keeps its shape in its own box, clear of the corners. -->
 					<control type="image">
-						<left>24</left>
-						<top>24</top>
-						<width>$PARAM[inner_width]</width>
-						<height>$PARAM[inner_height]</height>
+						<left>$PARAM[logo_left]</left>
+						<top>$PARAM[logo_top]</top>
+						<width>$PARAM[logo_width]</width>
+						<height>$PARAM[logo_height]</height>
 						<aspectratio>keep</aspectratio>
 						<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
 						<visible>[$PARAM[has_art]] + [$PARAM[logo]]</visible>

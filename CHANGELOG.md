@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-11-30
+
+### Changed
+
+- Home's Live TV row has landscape cards, the TV shows row's shape, where it
+  had squares. Each channel's logo sits whole in a centred box about 60% of
+  the card, so a wide logo and a round one read at a similar weight on the
+  seat. Radio keeps its square cards, whose station art fills them.
+- The helper (0.8.1) marks a live TV add-on item as a logo when its art has
+  no landscape or fanart, since a lone thumb from such an add-on is almost
+  always a square logo that a 16:9 card would otherwise stretch.
+
 ## [0.11.1] - 2026-11-30
 
 ### Fixed

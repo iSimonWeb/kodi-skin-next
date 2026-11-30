@@ -318,6 +318,7 @@
 					<param name="preview" value="true" />
 					<param name="art" value="$VAR[NextPreviewArt]" />
 					<param name="has_art" value="true" />
+					<param name="logo" value="false" />
 					<param name="title" value="$VAR[NextPreviewTitle]" />
 					<param name="sub" value="$VAR[NextPreviewSub]" />
 					<param name="progress" value="Container(300).ListItem.PercentPlayed" />
