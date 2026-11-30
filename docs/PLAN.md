@@ -380,8 +380,9 @@ verify in Phase 0).
   `Skin.HasSetting(Next.Light)`. Phase 0 tries both. Themes are cleaner but
   live in a core setting; `$VAR`s let our own settings screen flip the mode.
 - **Widgets** are parameterised includes (`WidgetListPoster`, `…Episodes`,
-  `…Square`, `…Categories`, `…PVR`) fed by `content_path`. We keep that
-  pattern, with our own card layouts, so a row is one include call.
+  `…Square`, `…Categories`, `…PVR`) fed by `content_path`. We kept the
+  pattern with our own card layouts: a Home row is one `NextHomeRow` call,
+  and Estuary's widget includes are gone.
 - **Home** is a vertical main menu (`fixedlist 9000`) switching widget groups.
   Ours becomes a horizontal top bar driving one vertical stack of rows, so
   Home.xml is a rewrite, not an edit.

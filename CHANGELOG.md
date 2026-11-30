@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- Estuary's Home widget includes, which nothing used after Home's rebuild:
+  the poster, episode, square, category and PVR widget lists, their grouplist,
+  scrollbar and busy spinner, and the film and TV submenu items.
+
 ## [0.10.0] - 2026-11-30
 
 ### Changed
