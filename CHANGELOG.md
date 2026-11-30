@@ -6,6 +6,37 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-30
+
+### Added
+
+- The hero-to-rows handoff of PLAN §4.5. Down from the hero slides the hero
+  and its fanart up by the prototype's 420 px and fades them, while the rows
+  rise so the first row's title sits under the bar and the bar compacts, all
+  over 450 ms, cubic in-out. Up from the first row or Back from any row runs
+  it in reverse. Reduce motion keeps a 200 ms fade and the rows jump, as the
+  bar already did; Lite mode swaps at once.
+- While the hero holds the screen, the colour backdrop now sits under it in
+  the slide's colours: the helper (0.6.0) reads the hero's slide when no row
+  has focus, so its glows show through `hero_fade.png` and change with each
+  slide. The backdrop's own fanart stays out of the way until a row takes
+  focus, then fades in over 450 ms, linear, and follows the focused card.
+
+### Changed
+
+- Light mode has its own backdrop, as the prototype draws it: a `room` base
+  in place of Estuary's black, the glows at 55% and the fanart at 15%, where
+  dark mode keeps them at full strength and 30%. Before, rows in light mode
+  drew dark labels on a black backdrop.
+- Light mode lays a wash of `room` over the top of Home, solid behind the bar
+  and gone by the hero's text, so the bar's dim labels hold over bright
+  fanart the way the hero's text does over its fade. The prototype has no
+  such wash: we added it after testing light mode on Kodi, where More, search
+  and settings vanished into bright fanart. It is the player's bottom
+  gradient, `osd_fade.png`, drawn upside down.
+- The hero's fade when a row takes focus was 300 ms linear and is now the
+  handoff's 450 ms, cubic in-out.
+
 ## [0.8.0] - 2026-11-30
 
 ### Added

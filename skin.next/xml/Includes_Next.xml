@@ -4,16 +4,19 @@
 	<!-- Gradient backdrop in the helper's colours, under translucent fanart. Two
 	     slots crossfade: the helper writes the idle one, then flips Bias.Slot (empty
 	     reads as A). While the backdrop is hidden it refills the active slot instead,
-	     so showing or hiding it runs only the group's fade. -->
+	     so showing or hiding it runs only the group's fade. While the hero holds
+	     the screen the slots carry its slide's colours and only the glows show,
+	     under the hero's own fanart; the fanart fades in with the rows. -->
 	<include name="ColourBackdrop">
 		<control type="group">
-			<visible>ControlGroup(2000).HasFocus + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
+			<visible>[ControlGroup(2000).HasFocus | $EXP[NextHeroHasSlides]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
 			<animation effect="fade" time="300">VisibleChange</animation>
-			<!-- Opaque base: Estuary's background and fanart don't show through. -->
+			<!-- Opaque base in room: Estuary's background and fanart don't show through. -->
 			<control type="image">
 				<depth>DepthBackground</depth>
 				<include>FullScreenDimensions</include>
-				<texture colordiffuse="background">colors/white.png</texture>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextRoom]</colordiffuse>
 			</control>
 			<include content="NextBiasSlot">
 				<param name="slot" value="A" />
@@ -25,7 +28,8 @@
 			</include>
 		</control>
 	</include>
-	<!-- One backdrop slot: two corner glows and the fanart at 30%. A flip
+	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
+	     the glows at 55% and the fanart at 15%, so room stays pale. A flip
 	     crossfades the two slots over 400 ms (the prototype's FLIP_MS), glows
 	     and fanart together, so nothing dips. Lite mode drops the glows and
 	     swaps the slots at once. -->
@@ -35,23 +39,27 @@
 				<depth>DepthBackground</depth>
 				<visible>[$PARAM[active]] | !Skin.HasSetting(Next.Lite)</visible>
 				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.$PARAM[slot])]">next/bias_glow_tr.png</texture>
+				<control type="group">
 					<visible>!Skin.HasSetting(Next.Lite)</visible>
+					<animation effect="fade" start="55" end="55" time="0" reversible="false" condition="Skin.HasSetting(Next.Light)">Conditional</animation>
+					<control type="image">
+						<include>FullScreenDimensions</include>
+						<aspectratio>scale</aspectratio>
+						<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.$PARAM[slot])]">next/bias_glow_tr.png</texture>
+					</control>
+					<control type="image">
+						<include>FullScreenDimensions</include>
+						<aspectratio>scale</aspectratio>
+						<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.$PARAM[slot])]">next/bias_glow_bl.png</texture>
+					</control>
 				</control>
 				<control type="image">
 					<include>FullScreenDimensions</include>
 					<aspectratio>scale</aspectratio>
-					<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.$PARAM[slot])]">next/bias_glow_bl.png</texture>
-					<visible>!Skin.HasSetting(Next.Lite)</visible>
-				</control>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<colordiffuse>4DFFFFFF</colordiffuse>
+					<colordiffuse>$VAR[NextBiasFanart]</colordiffuse>
 					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
+					<visible>ControlGroup(2000).HasFocus | !$EXP[NextHeroHasSlides]</visible>
+					<include>NextHandoffFadeIn</include>
 				</control>
 			</control>
 		</definition>
@@ -383,6 +391,29 @@
 		</animation>
 		<animation type="WindowClose" reversible="false">
 			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
+		</animation>
+	</include>
+
+	<!-- The hero-to-rows handoff (PLAN §4.5), while a row has focus: the hero
+	     and its fanart slide up by the prototype's hero lift, 420 px, and fade, 450 ms,
+	     cubic in-out. Reduce motion keeps a short fade, and Lite swaps at once,
+	     as the bar does. -->
+	<include name="NextHandoffOut">
+		<animation type="Conditional" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="450" tween="cubic" easing="inout" />
+			<effect type="slide" end="0,-420" time="450" tween="cubic" easing="inout" />
+		</animation>
+		<animation effect="fade" start="100" end="0" time="200" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="0" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+	</include>
+	<!-- The backdrop's fanart as the rows take over: the prototype's 450 ms
+	     linear fade, kept under Reduce motion; Lite swaps at once. -->
+	<include name="NextHandoffFadeIn">
+		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="450" />
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="450" />
 		</animation>
 	</include>
 
@@ -742,6 +773,17 @@
 	<variable name="NextDim">
 		<value condition="Skin.HasSetting(Next.Light)">FF5D6070</value>
 		<value>FF9A9DAB</value>
+	</variable>
+	<!-- The backdrop's fanart: 30%, and 15% in light mode so room stays pale. -->
+	<variable name="NextBiasFanart">
+		<value condition="Skin.HasSetting(Next.Light)">26FFFFFF</value>
+		<value>4DFFFFFF</value>
+	</variable>
+	<!-- Light mode's wash over the top of Home: room, solid behind the bar and
+	     gone by the hero's text, so the bar's labels hold over bright fanart.
+	     Only light mode draws it. -->
+	<variable name="NextRoomWash">
+		<value>D9EDEFF3</value>
 	</variable>
 	<variable name="NextLine">
 		<value condition="Skin.HasSetting(Next.Light)">FFD5D8E0</value>

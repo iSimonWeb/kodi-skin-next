@@ -5,7 +5,9 @@
      and the bar compacts. Without hero slides Home rests on the rows, and with
      nothing at all it shows a hint to add a source. The rows sit in group
      2000, which the helper's colour service and the colour backdrop watch.
-     The hero-to-rows handoff comes in Phase 2 step 7. -->
+     Down from the hero hands off to the rows (PLAN §4.5): the hero and its
+     fanart lift and fade, the rows rise and the bar compacts, all over
+     450 ms; Up from the first row or Back reverses it. -->
 <window>
 	<defaultcontrol>3100</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
@@ -58,8 +60,18 @@
 				<texture background="true" diffuse="next/hero_fade.png">$INFO[Container(3001).ListItem.Art(fanart)]</texture>
 				<visible>$EXP[NextHeroHasSlides]</visible>
 				<animation effect="fade" time="300">VisibleChange</animation>
-				<animation effect="fade" start="100" end="0" time="300" condition="ControlGroup(2000).HasFocus">Conditional</animation>
+				<include>NextHandoffOut</include>
 				<animation effect="zoom" start="100" end="106" time="14000" tween="sine" easing="inout" center="960,540" pulse="true" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			</control>
+
+			<!-- Light mode's wash behind the bar: osd_fade.png upside down, solid
+			     to y=144 and gone by y=480. -->
+			<control type="image">
+				<width>1920</width>
+				<height>480</height>
+				<texture flipy="true">next/osd_fade.png</texture>
+				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				<visible>Skin.HasSetting(Next.Light)</visible>
 			</control>
 
 			<!-- The rows: a grouplist tall enough never to scroll, so hidden rows
@@ -69,9 +81,10 @@
 			     Each slide is that row's height plus the grouplist's 24 px item gap. -->
 			<control type="group" id="2000">
 				<top>176</top>
-				<!-- At rest under the hero, the first row's title sits at y=760. -->
-				<animation effect="slide" end="0,584" time="450" tween="cubic" easing="inout" condition="!Skin.HasSetting(Next.ReduceMotion) + $EXP[NextHeroRest]">Conditional</animation>
-				<animation effect="slide" end="0,584" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + $EXP[NextHeroRest]">Conditional</animation>
+				<!-- At rest under the hero, the first row's title sits at y=760. The
+				     handoff's 450 ms; Reduce motion and Lite jump. -->
+				<animation effect="slide" end="0,584" time="450" tween="cubic" easing="inout" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + $EXP[NextHeroRest]">Conditional</animation>
+				<animation effect="slide" end="0,584" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + $EXP[NextHeroRest]">Conditional</animation>
 				<control type="grouplist" id="2001">
 					<width>1920</width>
 					<height>4000</height>
@@ -194,13 +207,13 @@
 			</control>
 
 			<!-- The hero: the slide's title and text, Play or Resume and Details,
-			     and the slideshow dots, faded out while a row has focus. -->
+			     and the slideshow dots, lifted and faded while a row has focus. -->
 			<control type="group">
 				<visible>$EXP[NextHeroHasSlides]</visible>
 				<animation effect="fade" time="300">VisibleChange</animation>
 				<!-- A fade, not a visibility, so Up from the first row can still
 				     land on the buttons. -->
-				<animation effect="fade" start="100" end="0" time="300" condition="ControlGroup(2000).HasFocus">Conditional</animation>
+				<include>NextHandoffOut</include>
 				<include content="NextHeroSlide"><param name="index" value="1" /></include>
 				<include content="NextHeroSlide"><param name="index" value="2" /></include>
 				<include content="NextHeroSlide"><param name="index" value="3" /></include>

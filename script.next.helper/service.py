@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Colour service for the Next skin.
 
-Watches the focused item's fanart on Home and publishes a colour pair as
-window properties. It reads only textures Kodi has already cached and never
-downloads, so an uncached image is retried briefly and then skipped.
+Watches the focused item's fanart on Home, or the hero slide's, and publishes
+a colour pair as window properties. It reads only textures Kodi has already
+cached and never downloads, so an uncached image is retried briefly and then
+skipped.
 
 It also bumps Next.Recent.Stamp after library changes, so Home rows whose
 plugin path carries the stamp reload, switches light and dark at sunrise and
@@ -53,6 +54,12 @@ HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
 HERO_EMPTY_S = 1.0
 HOME_PILL = 9102
 FANART = "Container.ListItem.Art(fanart)"
+# While the hero holds the screen the backdrop takes its slide's colours, so
+# the glows show through hero_fade.png under the hero's own fanart.
+HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
+              + "".join(f" | ControlGroup({g}).HasFocus" for g in BAR_GROUPS)
+              + "] + Integer.IsGreater(Container(3001).NumItems,0)")
+HERO_FANART = "Container(3001).ListItem.Art(fanart)"
 
 POLL_S = 0.1
 IDLE_S = 1.0          # another skin is active
@@ -182,6 +189,14 @@ def home_focused(win):
     """True when Home's rows, hero or top bar have focus, not a dialog over them."""
     return xbmc.getCondVisibility(
         " | ".join(f"ControlGroup({g}).HasFocus" for g in (2000, HERO_GROUP, *BAR_GROUPS)))
+
+
+def fanart_label():
+    """The hero's slide while the hero or the bar has focus over slides, else
+    the focused item, which a dialog over Home leaves in place."""
+    if xbmc.getCondVisibility(HERO_SHOWN):
+        return HERO_FANART
+    return FANART
 
 
 def show_fallback(url):
@@ -315,7 +330,7 @@ def main():
                     hero_empty_at = None
             else:
                 hero_empty_at = None
-            url = xbmc.getInfoLabel(FANART)
+            url = xbmc.getInfoLabel(fanart_label())
             fallback = win.getProperty(PROP_FALLBACK)
             if url != seen:
                 seen, seen_at, tries, next_try, done = url, now, 0, 0.0, False
