@@ -9,8 +9,9 @@ skipped.
 It also bumps Next.Recent.Stamp after library changes, so Home rows whose
 plugin path carries the stamp reload, switches light and dark at sunrise and
 sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
-sun panel current (resources/lib/sun_panel.py), and runs the script entry's
-actions sent with JSONRPC.NotifyAll (see run_actions).
+sun panel current (resources/lib/sun_panel.py), lists the add-ons picked for
+Home's channel rows in the background (resources/lib/channels.py), and runs
+the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
@@ -37,6 +38,7 @@ import xbmcvfs  # noqa: E402
 
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
+from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.colours import pair_from_bytes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 
@@ -292,6 +294,7 @@ def main():
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
     sun = SunPanel()
+    channels = Refresher()
     monitor = Monitor(auto, sun)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
@@ -315,6 +318,11 @@ def main():
                 sun.tick(auto.mode)
         except Exception as e:
             log(f"sun panel failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:   # the picks are our skin's strings
+                channels.tick()
+        except Exception as e:
+            log(f"channels failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
         elif not xbmc.getCondVisibility("Window.IsActive(home)"):
@@ -393,6 +401,7 @@ def main():
         if monitor.waitForAbort(wait):
             break
 
+    channels.stop()
     store.save()
 
 

@@ -6,8 +6,41 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
+### Added
+
+- Home has a Live TV row, above Radio, and both rows draw on add-ons as well
+  as PVR. Kodi's channel windows read PVR alone, so a video add-on of live
+  streams or a music add-on of stations never reached them. Two new rows on
+  our skin settings page, Live TV sources and Radio sources, each open a
+  multi-select of the installed video or music add-ons; PVR always counts.
+  We chose picking over having the helper guess which add-ons are live. Each
+  picked add-on adds the playable items at its root, after PVR's channels,
+  and when several sources share a row's fifteen places they take turns, so
+  each one shows. A PVR channel's logo shows whole, inset on the card's seat,
+  where art would be cropped to the square; an add-on's art fills the card as
+  album art does, with the add-on's name under the title. Select plays the
+  channel or station. A row with nothing to show stays
+  hidden, and the empty-Home hint counts both rows.
+- The helper (0.8.0) serves the rows from a new channel feed. Listing another
+  add-on runs it, which takes time and can wait on a dialog of its own, so
+  the feed never does it: the helper's service lists one picked add-on at a
+  time on a thread of its own, never while something plays or a dialog is
+  open, keeps the first fifteen playable items for an hour in its add-on
+  data, and reloads the rows when a listing or the picks change, or when PVR
+  starts. The feed reads that file and asks PVR, which runs no add-on, so
+  Home never waits on a source. A source that hangs holds only that thread,
+  and nothing else is listed until it returns. On our test install SomaFM's
+  root listed its 51 stations in under a second. World Live TV's root holds
+  only folders and actions such as its settings and log upload, so it adds
+  nothing yet: reaching its channels needs a path inside the add-on, which
+  we left for later.
+
 ### Changed
 
+- The Radio row no longer needs a PVR add-on, and a PVR channel now plays
+  through the helper, as PVR hands out no path for one.
 - The 107 labels step 1 left in a named `white` now say what they are. Every
   window outside Home and the skin settings keeps Estuary's dark panels in
   light mode, so their text rightly stays light; it now uses `panel_text`, a

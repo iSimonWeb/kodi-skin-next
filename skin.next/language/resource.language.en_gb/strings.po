@@ -1101,3 +1101,25 @@ msgstr ""
 msgctxt "#31852"
 msgid "Your library is empty"
 msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the rows that pick the add-ons Home's channel rows draw from
+msgctxt "#31853"
+msgid "Live TV sources"
+msgstr ""
+
+msgctxt "#31854"
+msgid "Radio sources"
+msgstr ""
+
+msgctxt "#31855"
+msgid "Video add-ons whose channels join Home's Live TV row, after PVR's. Each adds the playable items on its first page."
+msgstr ""
+
+msgctxt "#31856"
+msgid "Music add-ons whose stations join Home's Radio row, after PVR's. Each adds the playable items on its first page."
+msgstr ""
+
+msgctxt "#31857"
+msgid "PVR only"
+msgstr ""

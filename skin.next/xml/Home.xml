@@ -90,16 +90,18 @@
 					<height>4000</height>
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + [Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-516" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + [Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + [Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + [Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-442" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + Control.HasFocus(2600)">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + [Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-516" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + [Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + [Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + [Control.HasFocus(2500) | Control.HasFocus(2600)]">Conditional</animation>
-					<animation effect="slide" end="0,-442" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + Control.HasFocus(2600)">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + [Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-516" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + [Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + [Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + [Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + [Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2610) + Control.HasFocus(2700)">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + [Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-516" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + [Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + [Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + [Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + [Control.HasFocus(2600) | Control.HasFocus(2700)]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2610) + Control.HasFocus(2700)">Conditional</animation>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2110" />
 						<param name="list_id" value="2100" />
@@ -116,7 +118,7 @@
 						<param name="onup_alt" value="9100" />
 						<param name="onup_alt_when" value="!$EXP[NextHeroHasSlides]" />
 						<param name="ondown" value="2200" />
-						<param name="above" value="Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)" />
+						<param name="above" value="Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2210" />
@@ -131,7 +133,7 @@
 						<param name="target" value="videos" />
 						<param name="onup" value="2100" />
 						<param name="ondown" value="2300" />
-						<param name="above" value="Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)" />
+						<param name="above" value="Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2310" />
@@ -146,7 +148,7 @@
 						<param name="target" value="videos" />
 						<param name="onup" value="2200" />
 						<param name="ondown" value="2400" />
-						<param name="above" value="Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600)" />
+						<param name="above" value="Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2410" />
@@ -164,7 +166,7 @@
 						<param name="onclick" value="$VAR[TVShowOnClickActionVar]" />
 						<param name="onup" value="2300" />
 						<param name="ondown" value="2500" />
-						<param name="above" value="Control.HasFocus(2500) | Control.HasFocus(2600)" />
+						<param name="above" value="Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2510" />
@@ -182,25 +184,41 @@
 						<param name="onclick" value="$VAR[AlbumOnClickActionVar]" />
 						<param name="onup" value="2400" />
 						<param name="ondown" value="2600" />
-						<param name="above" value="Control.HasFocus(2600)" />
+						<param name="above" value="Control.HasFocus(2600) | Control.HasFocus(2700)" />
 					</include>
-					<!-- Kodi's radio comes from PVR, so it belongs to Live TV. -->
+					<!-- Live TV and Radio: PVR's channels and those of the add-ons picked
+					     in our skin settings, from the helper, which reloads them when
+					     the picks or the add-ons' listings change. Radio belongs to Live
+					     TV, as Kodi's own radio comes from PVR. -->
 					<include content="NextHomeRow">
 						<param name="group_id" value="2610" />
 						<param name="list_id" value="2600" />
+						<param name="title" value="$LOCALIZE[31851]" />
+						<param name="section" value="livetv" />
+						<param name="card" value="NextSquareCard" />
+						<param name="item_width" value="298" />
+						<param name="list_height" value="370" />
+						<param name="height" value="418" />
+						<param name="content" value="plugin://script.next.helper/?info=channels&amp;kind=tv&amp;stamp=$INFO[Window(Home).Property(Next.Channels.Stamp)]" />
+						<param name="target" value="videos" />
+						<param name="fallback" value="DefaultTVShows.png" />
+						<param name="onup" value="2500" />
+						<param name="ondown" value="2700" />
+						<param name="above" value="Control.HasFocus(2700)" />
+					</include>
+					<include content="NextHomeRow">
+						<param name="group_id" value="2710" />
+						<param name="list_id" value="2700" />
 						<param name="title" value="$LOCALIZE[19021]" />
 						<param name="section" value="livetv" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
 						<param name="list_height" value="370" />
 						<param name="height" value="418" />
-						<param name="visible" value="System.HasPVRAddon" />
-						<param name="content" value="pvr://channels/radio" />
-						<param name="sortby" value="" />
-						<param name="sortorder" value="ascending" />
-						<param name="target" value="radioguide" />
+						<param name="content" value="plugin://script.next.helper/?info=channels&amp;kind=radio&amp;stamp=$INFO[Window(Home).Property(Next.Channels.Stamp)]" />
+						<param name="target" value="music" />
 						<param name="fallback" value="DefaultAudio.png" />
-						<param name="onup" value="2500" />
+						<param name="onup" value="2600" />
 						<param name="above" value="false" />
 					</include>
 				</control>

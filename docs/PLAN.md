@@ -493,9 +493,10 @@ the spec (§10, decision 6); `docs/decisions.md` holds what Phase 0 proved.
    PVR alone, so a video add-on of live streams (World Live TV) or a music
    add-on of stations (SomaFM) never reaches them today. We aggregate every
    source that has channels, on square cards, and a row with no content is
-   hidden. Open: how a live add-on is told apart from the rest (a picked
-   list in skin settings, or the helper's own detection), and which other
-   sections the same aggregation could feed.
+   hidden. The sources are picked on our skin settings page (Live TV and
+   Radio, each a multi-select of installed add-ons; PVR always counts),
+   decided over the helper guessing. Open: which other sections the same
+   aggregation could feed.
 9. A pass on Kodi 22 and 21 against the prototype, side by side.
 
 ### Phase 3: player

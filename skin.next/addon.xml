@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.10.0" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.11.0" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.10.0: Home's Continue watching mixes in-progress films and episodes, most recently played first.
+		<news>0.11.0: Home has a Live TV row, and Live TV and Radio draw on add-ons as well as PVR: pick video and music add-ons on the skin settings' new sources rows, and their channels and stations join the rows. A row with nothing to show stays hidden.
+0.10.0: Home's Continue watching mixes in-progress films and episodes, most recently played first.
 0.9.0: Down from the hero hands off to the rows: the hero lifts and fades, the rows rise under the compacting bar, and the backdrop takes the focused item's colours and fanart. Light mode gets a pale backdrop and a wash behind the top bar.
 0.8.0: An empty Home says the library is empty and offers a way to the video sources.
 0.7.1: Details on a show slide of the hero opens that show.

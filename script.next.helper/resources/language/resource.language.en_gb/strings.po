@@ -57,3 +57,19 @@ msgstr ""
 msgctxt "#32029"
 msgid "None (%s to %s)"
 msgstr ""
+
+msgctxt "#32030"
+msgid "Live TV sources"
+msgstr ""
+
+msgctxt "#32031"
+msgid "Radio sources"
+msgstr ""
+
+msgctxt "#32032"
+msgid "No video add-ons are installed. Install one with live channels to add it here."
+msgstr ""
+
+msgctxt "#32033"
+msgid "No music add-ons are installed. Install one with radio stations to add it here."
+msgstr ""

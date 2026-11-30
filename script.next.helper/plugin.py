@@ -14,6 +14,11 @@ episodes mixed, the most recently played first (resources/lib/inprogress.py).
 
 info=hero is the same feed cut to Home's hero slides (resources/lib/hero.py),
 each item carrying the hero's own Next.* properties.
+
+info=channels&kind=tv|radio is Home's Live TV or Radio row: PVR's channels and
+the picked add-ons' items from the service's cache (resources/lib/channels.py).
+It never lists another plugin itself. A PVR channel plays through
+info=play_channel&id=<channelid>, as PVR hands out no path to play.
 """
 import sys
 import time
@@ -23,7 +28,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import hero, inprogress, recent
+from resources.lib import channels, hero, inprogress, recent
 
 BASE = "plugin://script.next.helper/"
 
@@ -161,6 +166,35 @@ def list_inprogress(handle):
         xbmc.LOGINFO)
 
 
+def list_channels(handle, kind):
+    started = time.monotonic()
+    items = []
+    for entry in channels.row(kind):
+        if entry[0] == "pvr":
+            c = entry[1]
+            li = xbmcgui.ListItem(c["label"], offscreen=True)
+            li.setArt({"thumb": c.get("icon", ""), "icon": c.get("icon", "")})
+            li.setProperty("Next.Logo", "1")   # the card shows it whole
+            query = urllib.parse.urlencode({"info": "play_channel", "id": c["channelid"]})
+            items.append((f"{BASE}?{query}", li, False))
+        else:
+            _, item, name = entry
+            li = xbmcgui.ListItem(item.get("label", ""), offscreen=True)
+            li.setArt(item.get("art") or {})
+            li.setProperty("IsPlayable", "true")
+            li.setProperty("Next.Sub", name)
+            items.append((item["file"], li, False))
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.setContent(handle, "videos" if kind == "tv" else "songs")
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+    log(f"channels {kind}: {len(items)} items, total "
+        f"{round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
+
+
+def play_channel(channel_id):
+    recent.rpc("Player.Open", {"item": {"channelid": int(channel_id)}})
+
+
 def list_percent(handle, value):
     value = min(int(value), 100)
     li = xbmcgui.ListItem(str(value), offscreen=True)
@@ -183,6 +217,15 @@ def main(argv):
     elif (info == "percent" and params.get("value", "").isascii()
           and params["value"].isdigit() and len(params["value"]) <= 3):
         list_percent(handle, params["value"])
+    elif info == "channels" and params.get("kind") in channels.KINDS:
+        try:
+            list_channels(handle, params["kind"])
+        except Exception as e:
+            log(f"channels failed: {e}", xbmc.LOGERROR)
+            xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif (info == "play_channel" and params.get("id", "").isascii()
+          and params["id"].isdigit() and len(params["id"]) <= 9):
+        play_channel(params["id"])
     elif info == "open_album" and params.get("id", "").isascii() and params["id"].isdigit():
         xbmc.executebuiltin(f"ActivateWindow(Music,musicdb://albums/{params['id']}/,return)")
     else:

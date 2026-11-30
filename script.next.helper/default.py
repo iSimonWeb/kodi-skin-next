@@ -105,6 +105,12 @@ def choose_location():
     location.choose()
 
 
+def choose_sources(kind=""):
+    """The Live TV or Radio sources row's multi-select: tv or radio."""
+    from resources.lib import channels
+    channels.choose(kind)
+
+
 def show_details(value=""):
     """Kodi's info dialog for a hero slide: kind.dbid, as hero.py writes it."""
     from resources.lib import details
@@ -124,6 +130,7 @@ ARG_ACTIONS = {
     "accent": set_accent,
     "details": show_details,
     "mode": set_mode,
+    "sources": choose_sources,
 }
 
 

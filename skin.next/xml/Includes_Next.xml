@@ -90,6 +90,7 @@
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
 		<param name="label_width">640</param>
+		<param name="logo">false</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="poster216" />
@@ -115,6 +116,7 @@
 				<param name="has_progress" value="$PARAM[has_progress]" />
 				<param name="accent" value="$PARAM[accent]" />
 				<param name="label_width" value="$PARAM[label_width]" />
+				<param name="logo" value="$PARAM[logo]" />
 			</include>
 		</definition>
 	</include>
@@ -133,6 +135,7 @@
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
 		<param name="label_width">640</param>
+		<param name="logo">false</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="landscape" />
@@ -158,6 +161,7 @@
 				<param name="has_progress" value="$PARAM[has_progress]" />
 				<param name="accent" value="$PARAM[accent]" />
 				<param name="label_width" value="$PARAM[label_width]" />
+				<param name="logo" value="$PARAM[logo]" />
 			</include>
 		</definition>
 	</include>
@@ -176,6 +180,8 @@
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
 		<param name="label_width">640</param>
+		<!-- A channel logo, which the helper marks: shown whole, inset on the seat. -->
+		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -201,6 +207,7 @@
 				<param name="has_progress" value="$PARAM[has_progress]" />
 				<param name="accent" value="$PARAM[accent]" />
 				<param name="label_width" value="$PARAM[label_width]" />
+				<param name="logo" value="$PARAM[logo]" />
 			</include>
 		</definition>
 	</include>
@@ -223,7 +230,7 @@
 						<height>$PARAM[height]</height>
 						<texture>next/$PARAM[mask]_mask.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]]</visible>
+						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | $PARAM[logo]</visible>
 					</control>
 					<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly
 					     and the corners shrink. -->
@@ -232,7 +239,17 @@
 						<height>$PARAM[height]</height>
 						<aspectratio>stretch</aspectratio>
 						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-						<visible>$PARAM[has_art]</visible>
+						<visible>$PARAM[has_art] + ![$PARAM[logo]]</visible>
+					</control>
+					<!-- A logo keeps its shape inside the card's inset, clear of the corners. -->
+					<control type="image">
+						<left>24</left>
+						<top>24</top>
+						<width>$PARAM[inner_width]</width>
+						<height>$PARAM[inner_height]</height>
+						<aspectratio>keep</aspectratio>
+						<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+						<visible>$PARAM[has_art] + $PARAM[logo]</visible>
 					</control>
 					<!-- No art: the title on the seat. -->
 					<control type="label">
@@ -313,6 +330,8 @@
 	<variable name="NextCardSub">
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode, E,  ]$INFO[ListItem.Title]</value>
 		<value condition="!String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
+		<!-- An add-on's channel on Home: the add-on's name. -->
+		<value condition="!String.IsEmpty(ListItem.Property(Next.Sub))">$INFO[ListItem.Property(Next.Sub)]</value>
 		<value>$INFO[ListItem.Year]</value>
 	</variable>
 	<!-- Poster art, as the prototype's posterOf (library.js): an episode's
@@ -575,7 +594,7 @@
 	<!-- Nothing to show: no slides and every row hidden, with nothing still
 	     loading (a loading row stays visible). Holds with the helper disabled,
 	     whose hero feed then fails empty. -->
-	<expression name="NextHomeEmpty">!$EXP[NextHeroHasSlides] + !Container(3001).IsUpdating + !Control.IsVisible(2110) + !Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !Control.IsVisible(2610)</expression>
+	<expression name="NextHomeEmpty">!$EXP[NextHeroHasSlides] + !Container(3001).IsUpdating + !Control.IsVisible(2110) + !Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !Control.IsVisible(2610) + !Control.IsVisible(2710)</expression>
 	<!-- The fanart's crossfade, read when the window loads: Lite swaps at once. -->
 	<include name="NextHeroFadeTime">
 		<include condition="!Skin.HasSetting(Next.Lite)">NextHeroFadeSlow</include>
@@ -831,6 +850,8 @@
 		<value condition="Control.HasFocus(102)">$LOCALIZE[31813]</value>
 		<value condition="Control.HasFocus(103)">$LOCALIZE[31814]</value>
 		<value condition="Control.HasFocus(104)">$LOCALIZE[31815]</value>
+		<value condition="Control.HasFocus(106)">$LOCALIZE[31855]</value>
+		<value condition="Control.HasFocus(107)">$LOCALIZE[31856]</value>
 		<value>$LOCALIZE[31812]</value>
 	</variable>
 	<variable name="NextModeLabel">
@@ -872,6 +893,18 @@
 	<variable name="NextPreviewPlay">
 		<value condition="Integer.IsGreater(Container(300).NumItems,0) + !String.IsEmpty(Container(300).ListItem.Property(ResumeTimeLabel))">$LOCALIZE[31821] $INFO[Container(300).ListItem.Property(ResumeTimeLabel)]</value>
 		<value>$LOCALIZE[208]</value>
+	</variable>
+	<!-- The channel rows' sources: the picked add-ons' names, which the helper
+	     stores with their ids; PVR always counts. -->
+	<variable name="NextLiveSourcesLabel">
+		<value condition="!String.IsEmpty(Skin.String(Next.LiveSources.Label))">$INFO[Skin.String(Next.LiveSources.Label)]</value>
+		<value condition="System.HasPVRAddon">$LOCALIZE[31857]</value>
+		<value>$LOCALIZE[31848]</value>
+	</variable>
+	<variable name="NextRadioSourcesLabel">
+		<value condition="!String.IsEmpty(Skin.String(Next.RadioSources.Label))">$INFO[Skin.String(Next.RadioSources.Label)]</value>
+		<value condition="System.HasPVRAddon">$LOCALIZE[31857]</value>
+		<value>$LOCALIZE[31848]</value>
 	</variable>
 	<variable name="NextClockFormatLabel">
 		<value condition="Skin.HasSetting(Next.Clock12)">$LOCALIZE[31810]</value>

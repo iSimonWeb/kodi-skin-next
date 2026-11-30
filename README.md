@@ -14,7 +14,9 @@ and open questions.
   dialog for a slide, and dev actions such as the skin reload). Auto's location is set on the skin
   settings' Location row: a city searched by name through Open-Meteo's
   geocoding API, or the weather add-on's location when the helper can read
-  its coordinates
+  its coordinates. Home's Live TV and Radio rows show PVR's channels plus
+  those of the add-ons picked on the skin settings' Live TV sources and Radio
+  sources rows, which the helper's service lists in the background
 - `prototype/`: the Kodi-honest web prototype (Vite, vanilla JS and CSS)
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
