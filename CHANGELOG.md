@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-11-30
+
+### Fixed
+
+- Poster and landscape cards drew their art twice from 0.11.0: once at card
+  size and once smaller, centred in the card's inset. The logo variant's
+  visibility joined the card's art test with `+`, and that test is a list of
+  alternatives joined with `|`. Kodi binds `+` tighter, so only the last
+  alternative was ANDed with the logo flag and any earlier one showed the
+  logo copy too. Both parameters are now bracketed before they are combined.
+
 ## [0.11.0] - 2026-11-30
 
 ### Added

@@ -230,7 +230,7 @@
 						<height>$PARAM[height]</height>
 						<texture>next/$PARAM[mask]_mask.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | $PARAM[logo]</visible>
+						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]]</visible>
 					</control>
 					<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly
 					     and the corners shrink. -->
@@ -239,7 +239,7 @@
 						<height>$PARAM[height]</height>
 						<aspectratio>stretch</aspectratio>
 						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-						<visible>$PARAM[has_art] + ![$PARAM[logo]]</visible>
+						<visible>[$PARAM[has_art]] + ![$PARAM[logo]]</visible>
 					</control>
 					<!-- A logo keeps its shape inside the card's inset, clear of the corners. -->
 					<control type="image">
@@ -249,7 +249,7 @@
 						<height>$PARAM[inner_height]</height>
 						<aspectratio>keep</aspectratio>
 						<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-						<visible>$PARAM[has_art] + $PARAM[logo]</visible>
+						<visible>[$PARAM[has_art]] + [$PARAM[logo]]</visible>
 					</control>
 					<!-- No art: the title on the seat. -->
 					<control type="label">
