@@ -605,10 +605,17 @@ Estuary's library windows.
 1. Default backdrop: a glow for any item without fanart or colours, shared
    by the library views and Home, where the hero and rows fall back to it
    in place of the plain room colour.
-2. Library frame: the header, which reaches the miniplayer (button 9190)
-   with Up (Estuary's windows show the pill but never navigate to it), the
-   filter and sort toolbar, the list/grid toggle remembered per window,
-   and the fate of Estuary's side media menu.
+2. Library frame: a slim icon rail on the left that widens with labels
+   when focused, in place of a header (Up from deep in a grid is many
+   presses away) and of Estuary's side menu. Top to bottom: the Kodi logo
+   (Home), the sections of Home's bar, then the view's actions (search,
+   sort, filter, the list/grid toggle, and a three-dot menu for the rare
+   ones), and the miniplayer (button 9190) at the foot, cover only when
+   collapsed. Left from the first column or any list, or the Menu key from
+   anywhere, reaches it; Back still goes up a folder. Over the content, a
+   title and item count (not focusable) and the clock. The toggle is
+   remembered per window and content type. The info dialogs stay full
+   screen, without the rail (decided 2026-12-02).
 3. Card grid: the library lists also show as a grid of Home's cards (same
    shapes, focus and labels), for every content type.
 4. Poster wall: the dense view, tinted by the focused item's colours.
