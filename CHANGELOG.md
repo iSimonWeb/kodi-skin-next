@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Phase 3 gains a miniplayer as step 10, before the pass on both Kodi
+  versions: a focusable pill by the clock, in the top bar and every
+  window's header, that shows what plays while the player is hidden and
+  reopens it, with Add-ons moving into the More chip to make room.
+
 ## [0.19.0] - 2026-12-01
 
 ### Added

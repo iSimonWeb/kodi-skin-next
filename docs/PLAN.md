@@ -554,7 +554,19 @@ the buttons and the focusable slider. The player stays dark in light mode.
    info overlay restyled, the dialogs that open over video (slider, tempo,
    subtitle search) on the dark accent; Home holds still behind the busy
    dialog while the player opens (no hero slide change, no brightening).
-10. A pass on Kodi 22 and 21 against the prototype.
+10. Miniplayer: Back from the player hides it while the media plays on,
+    and Estuary leaves only a status line by the clock, which can't take
+    focus, so the way back is hard to find. A focusable pill by the clock,
+    in the top bar full and compact and in every window's header (one
+    include, so Phase 4's windows take it too), shows whenever something
+    plays and the player isn't up: the cover, logo or channel icon, a
+    play/pause glyph, and one line of title and artist or show that
+    scrolls when it overflows. Selecting it reopens the player: the
+    fullscreen video, or the visualisation for music. Space already pauses
+    and plays from any window (Kodi's keymap), and the glyph follows it.
+    To make room, Add-ons moves into the More chip; confirm the layout
+    when the step starts.
+11. A pass on Kodi 22 and 21 against the prototype.
 
 The flashes on play, resume and stop are not ours: stock Estuary shows them
 too. Kodi switches the refresh rate (`videoplayer.adjustrefreshrate`) and
