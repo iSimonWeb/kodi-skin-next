@@ -28,15 +28,14 @@ shows are marked **(Kodi source, verify)**.
 - **Kodi-owned buttons stay, hidden.** Sort (3) and order (4) are hidden buttons
   the menu clicks with `SendClick` (X/Includes_MediaMenu.xml:303-310, 384-397).
   Any toolbar keeps them and drives them the same way.
-- **The colour helper runs only on Home.** H/service.py:325-326 drops to the
-  `AWAY_S` poll off Home and the bias properties are fed from Home's containers
-  (H/service.py:75-81). Tinting library views and info dialogs needs the helper
-  to read `Container.ListItem` in Videos, Music and the info dialogs: a helper
-  change, step 1 or 4.
-- **The library windows keep Estuary's frame**: `DefaultBackground`
-  (X/Includes.xml:1221), `TopBar` with breadcrumbs and our miniplayer
-  (X/Includes.xml:984, miniplayer at :1045), `BottomBar` (:1272), `MediaFlags`
-  (:359), the side menu (X/MyVideoNav.xml:95-172).
+- **The colour helper follows Home, Videos, Music and the info dialogs**
+  (step 1): it reads `Container.ListItem` in the libraries and `ListItem` in
+  DialogVideoInfo and DialogMusicInfo, and MyVideoNav and MyMusicNav draw our
+  backdrop (`NextLibraryBackground`) in place of `DefaultBackground`.
+- **The library windows keep the rest of Estuary's frame**: `TopBar` with
+  breadcrumbs and our miniplayer (X/Includes.xml:984, miniplayer at :1045),
+  `BottomBar` (:1272), `MediaFlags` (:359), the side menu
+  (X/MyVideoNav.xml:95-172).
 
 ## 1. Content types -> views and the labels they need
 
@@ -206,8 +205,8 @@ Properties Album_* and Artist_* and Role.* (X/Includes_MusicInfo.xml).
   toolbar; the toolbar's `onright` from its last pill goes to 9190 when
   `$EXP[NextMiniPlayerShown]`; 9190 gains `ondown` 50 and `onleft` to the
   toolbar for `Window.IsActive(videos) | Window.IsActive(music)`. H's
-  `MINI_STRANDED` rescue (H/service.py:72-74) runs only on Home and needs the
-  same for library windows.
+  `MINI_STRANDED` rescue already covers the library windows, sending focus
+  to 50 (step 1).
 - **Per-window toggle**: Kodi already saves the view per path in its view
   database, so `Container.SetViewMode(<id>)` alone is remembered per folder
   **(Kodi source, verify on library nodes)**. Remembering per window (or per

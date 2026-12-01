@@ -3,33 +3,68 @@
 <includes>
 	<!-- Gradient backdrop in the helper's colours, under translucent fanart. Two
 	     slots crossfade: the helper writes the idle one, then flips Bias.Slot (empty
-	     reads as A). While the backdrop is hidden it refills the active slot instead,
-	     so showing or hiding it runs only the group's fade. While the hero holds
+	     reads as A). Until its first publish the backdrop is hidden, and that
+	     publish fills the active slot, so it arrives with the group's fade alone. While the hero holds
 	     the screen the slots carry its slide's colours and only the glows show,
-	     under the hero's own fanart; the fanart fades in with the rows. -->
+	     under the hero's own fanart; the fanart fades in with the rows. The
+	     library windows pass their own conditions: shown while nothing plays
+	     behind them, and the fanart always. -->
 	<include name="ColourBackdrop">
-		<control type="group">
-			<visible>[ControlGroup(2000).HasFocus | $EXP[NextHeroHasSlides]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
-			<animation effect="fade" time="300">VisibleChange</animation>
-			<!-- Opaque base in room: Estuary's background and fanart don't show through. -->
-			<control type="image">
-				<depth>DepthBackground</depth>
-				<include>FullScreenDimensions</include>
-				<texture>colors/white.png</texture>
-				<colordiffuse>$VAR[NextRoom]</colordiffuse>
+		<param name="shown">ControlGroup(2000).HasFocus | $EXP[NextHeroHasSlides]</param>
+		<param name="fanart_shown">ControlGroup(2000).HasFocus | !$EXP[NextHeroHasSlides]</param>
+		<definition>
+			<control type="group">
+				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
+				<animation effect="fade" time="300">VisibleChange</animation>
+				<!-- Opaque base in room: Estuary's background and fanart don't show through. -->
+				<control type="image">
+					<depth>DepthBackground</depth>
+					<include>FullScreenDimensions</include>
+					<texture>colors/white.png</texture>
+					<colordiffuse>$VAR[NextRoom]</colordiffuse>
+				</control>
+				<include content="NextBiasSlot">
+					<param name="slot" value="A" />
+					<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
+					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
+				</include>
+				<include content="NextBiasSlot">
+					<param name="slot" value="B" />
+					<param name="active" value="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
+					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
+				</include>
 			</control>
-			<include content="NextBiasSlot">
-				<param name="slot" value="A" />
-				<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
-			</include>
-			<include content="NextBiasSlot">
-				<param name="slot" value="B" />
-				<param name="active" value="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
-			</include>
+		</definition>
+	</include>
+	<!-- The library windows' background: Estuary's video and visualisation
+	     while something plays behind, under a room scrim at Estuary's
+	     strength, else our backdrop. -->
+	<include name="NextLibraryBackground">
+		<control type="videowindow">
+			<depth>DepthBackground</depth>
+			<include>FullScreenDimensions</include>
+			<visible>Player.HasVideo + !Slideshow.IsActive</visible>
 		</control>
+		<control type="visualisation">
+			<include>FullScreenDimensions</include>
+			<visible>!Slideshow.IsActive</visible>
+			<visible>Player.HasAudio + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia)) + Visualisation.Enabled</visible>
+		</control>
+		<control type="image">
+			<depth>DepthBackground</depth>
+			<include>FullScreenDimensions</include>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextRoom]</colordiffuse>
+			<animation effect="fade" start="bg_alpha" end="bg_alpha" time="0" condition="true">Conditional</animation>
+		</control>
+		<include content="ColourBackdrop">
+			<param name="shown" value="![Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] | !String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))" />
+			<param name="fanart_shown" value="true" />
+		</include>
 	</include>
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
-	     the glows at 55% and the fanart at 15%, so room stays pale. A flip
+	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
+	     pair from the helper (no art) draws the accent's default glow. A flip
 	     crossfades the two slots over 400 ms (the prototype's FLIP_MS), glows
 	     and fanart together, so nothing dips. Lite mode drops the glows and
 	     swaps the slots at once. -->
@@ -45,12 +80,12 @@
 					<control type="image">
 						<include>FullScreenDimensions</include>
 						<aspectratio>scale</aspectratio>
-						<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias.$PARAM[slot])]">next/bias_glow_tr.png</texture>
+						<texture colordiffuse="$VAR[NextBias$PARAM[slot]]">next/bias_glow_tr.png</texture>
 					</control>
 					<control type="image">
 						<include>FullScreenDimensions</include>
 						<aspectratio>scale</aspectratio>
-						<texture colordiffuse="$INFO[Window(Home).Property(Next.Bias2.$PARAM[slot])]">next/bias_glow_bl.png</texture>
+						<texture colordiffuse="$VAR[NextBias2$PARAM[slot]]">next/bias_glow_bl.png</texture>
 					</control>
 				</control>
 				<control type="image">
@@ -58,7 +93,7 @@
 					<aspectratio>scale</aspectratio>
 					<colordiffuse>$VAR[NextBiasFanart]</colordiffuse>
 					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
-					<visible>ControlGroup(2000).HasFocus | !$EXP[NextHeroHasSlides]</visible>
+					<visible>$PARAM[fanart_shown]</visible>
 					<include>NextHandoffFadeIn</include>
 				</control>
 			</control>
@@ -1115,6 +1150,37 @@
 		<value condition="Skin.HasSetting(Next.Light)">30177498</value>
 		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),59]</value>
 		<value>5930AEE0</value>
+	</variable>
+	<!-- Each slot's glows: the helper's pair, or with an empty pair (an item
+	     with no art) the default glow in the accent, low so it only lights the
+	     room. The slot's light-mode fade applies on top. -->
+	<variable name="NextBiasA">
+		<value condition="String.IsEmpty(Window(Home).Property(Next.Bias.A))">$VAR[NextBiasDefault]</value>
+		<value>$INFO[Window(Home).Property(Next.Bias.A)]</value>
+	</variable>
+	<variable name="NextBiasB">
+		<value condition="String.IsEmpty(Window(Home).Property(Next.Bias.B))">$VAR[NextBiasDefault]</value>
+		<value>$INFO[Window(Home).Property(Next.Bias.B)]</value>
+	</variable>
+	<variable name="NextBias2A">
+		<value condition="String.IsEmpty(Window(Home).Property(Next.Bias2.A))">$VAR[NextBiasDefault2]</value>
+		<value>$INFO[Window(Home).Property(Next.Bias2.A)]</value>
+	</variable>
+	<variable name="NextBias2B">
+		<value condition="String.IsEmpty(Window(Home).Property(Next.Bias2.B))">$VAR[NextBiasDefault2]</value>
+		<value>$INFO[Window(Home).Property(Next.Bias2.B)]</value>
+	</variable>
+	<variable name="NextBiasDefault">
+		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),80]</value>
+		<value condition="Skin.HasSetting(Next.Light)">80177498</value>
+		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),66]</value>
+		<value>6630AEE0</value>
+	</variable>
+	<variable name="NextBiasDefault2">
+		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),4D]</value>
+		<value condition="Skin.HasSetting(Next.Light)">4D177498</value>
+		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),3D]</value>
+		<value>3D30AEE0</value>
 	</variable>
 	<!-- The clock in the format Skin.HasSetting(Next.Clock12) picks, which the
 	     helper publishes: System.Time follows only the region's format. -->

@@ -107,14 +107,15 @@ How it works (`script.next.helper/service.py`, `resources/lib/colours.py`,
   fanart at 30%. The slots crossfade over 0.4 s with conditional animations,
   so the incoming fanart is already loaded at the flip and arrives together
   with its colours.
-- On items without fanart (genres, categories) the service clears
-  `Next.Backdrop`, and Estuary's default backdrop returns.
-- Showing or hiding the backdrop runs a single fade. Estuary's backdrop stays
-  up and still under ours, so ours fades straight into it; over a hidden
-  backdrop a publish refills the active slot rather than crossfading. On the
-  widgets Estuary's backdrop shows only fanart the service can't colour
-  (`Next.Fallback`); an item reached from a no-fanart item while its fanart
-  is still downloading still shows two steps, Estuary's fanart and then ours.
+- On items without fanart the service takes the colours from the next art
+  Kodi has cached (poster, cover, thumb, then a channel's icon or logo),
+  passing over art with no hue. With none left (genres, categories) it
+  publishes an empty pair, and the slots draw a default glow in the accent
+  at low strength, so the room never drops to flat `room`.
+- Showing the backdrop runs a single fade: the first publish fills the active
+  slot rather than crossfading. While a fanart is still uncached the slot
+  shows it over the best pair found so far, which makes Kodi cache it, and
+  the fanart's own colours crossfade in once the service can read them.
 
 What we measured:
 

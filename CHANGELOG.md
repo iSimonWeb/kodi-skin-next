@@ -6,6 +6,40 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-02
+
+### Added
+
+- The bias backdrop leaves Home: Videos and Music draw it in place of
+  Estuary's background, and the helper follows the focused item there and in
+  the video and music info dialogs at Home's poll rate, so a movie's fanart
+  tints its library row and stays behind its information. Estuary's views
+  stay for now. While a video or visualisation plays behind a library, the
+  library keeps Estuary's video under a room scrim instead. The miniplayer's
+  stranded-focus rescue now hands focus to a library's view too.
+- An item without fanart takes its colours from the next art Kodi has
+  cached: the poster, landscape art, cover or thumb, then a channel's icon or
+  logo, whose transparent pixels no longer count (they used to read as
+  whatever colour sat under them). A Live TV row now tints from each
+  channel's logo, and albums from their cover.
+- Art with no hue at all (only white, grey or black, such as a white channel
+  logo) passes to the item's next art, so a grey fanart lets a coloured
+  poster tint the room. An item with no art, or none with a hue, lights the
+  room with a default glow in the accent, at low strength and in the light
+  accent in light mode, where Home and the libraries used to drop to flat
+  room or a fixed blue-grey pair. Art with a single hue among greys builds
+  both glows from that hue; greys never count. Hueless results are cached
+  like any other, so grey art is measured once.
+
+### Changed
+
+- An uncached fanart no longer hides our backdrop behind Estuary's: the
+  backdrop shows the fanart at once over the next best pair, which makes
+  Kodi cache it, and crossfades to the fanart's own colours once it can read
+  them. Estuary's fallback image on Home is gone with it. The helper's
+  colour cache starts over, as hueless art used to be stored with the old
+  neutral pair. Helper 0.12.0.
+
 ## [0.23.0] - 2026-12-01
 
 ### Added

@@ -2,6 +2,7 @@
 """Pick a two-colour bias pair from a piece of art."""
 import colorsys
 import io
+import itertools
 import math
 
 from PIL import Image
@@ -17,7 +18,8 @@ HUE_BINS = 36
 MIN_SATURATION = 0.2      # below this a pixel is grey and says nothing about hue
 MIN_VALUE = 0.15          # too dark
 MAX_VALUE = 0.95          # too bright
-NEUTRAL_MIN_WEIGHT = 0.02  # mean S*V per pixel under which the art counts as neutral
+MIN_ALPHA = 128           # a logo's or cover's pixel more transparent than this is ignored
+NEUTRAL_MIN_WEIGHT = 0.02  # mean S*V per pixel under which the art has no hue
 SECONDARY_MIN_DEGREES = 40
 SECONDARY_MIN_SHARE = 0.15  # of the primary bin's weight, so noise doesn't win
 SECONDARY_SHIFT_DEGREES = 25
@@ -27,9 +29,9 @@ PRIMARY_SATURATION = 0.60
 SECONDARY_LIGHTNESS = 0.28
 SECONDARY_SATURATION = 0.55
 
-NEUTRAL_HUE = 215
-NEUTRAL_PRIMARY = (NEUTRAL_HUE, 0.34, 0.12)      # hue, lightness, saturation
-NEUTRAL_SECONDARY = (NEUTRAL_HUE + 20, 0.22, 0.10)
+# Art with no hue, only white, grey or black, gives this empty pair; the
+# service then tries the item's next art.
+NO_HUE = ("", "")
 
 # Light mode seats logos on white. A logo pixel closer to white than this
 # contrast ratio (accent.contrast, the rule the accent holds at 4.5 for text)
@@ -63,19 +65,27 @@ def _mean_hue(bins, indices):
 
 
 def pair_from_bytes(data):
-    """Return (primary, secondary) as "FFrrggbb" strings."""
+    """Return (primary, secondary) as "FFrrggbb" strings, or NO_HUE. Greys
+    never count, so art with one hue builds both from it."""
     img = Image.open(io.BytesIO(data))
     img.draft("RGB", (SAMPLE_SIZE * 2, SAMPLE_SIZE * 2))
-    img = img.convert("RGB")
+    # A channel logo's transparent pixels hold whatever colour was left under
+    # them, so only the visible ones count.
+    clear = img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info
+    img = img.convert("RGBA" if clear else "RGB")
     img.thumbnail((SAMPLE_SIZE, SAMPLE_SIZE))
-    hsv = img.convert("HSV").tobytes()
-    count = len(hsv) // 3
+    alphas = img.getchannel("A").tobytes() if clear else itertools.repeat(255)
+    hsv = img.convert("RGB").convert("HSV").tobytes()
+    count = 0
     it = iter(hsv)
 
     # Each bin: [weight, weighted cos, weighted sin].
     bins = [[0.0, 0.0, 0.0] for _ in range(HUE_BINS)]
     total = 0.0
-    for h, s, v in zip(it, it, it):
+    for (h, s, v), a in zip(zip(it, it, it), alphas):
+        if a < MIN_ALPHA:
+            continue
+        count += 1
         s /= 255
         v /= 255
         if s < MIN_SATURATION or v < MIN_VALUE or v > MAX_VALUE:
@@ -90,7 +100,7 @@ def pair_from_bytes(data):
         total += w
 
     if not count or total / count < NEUTRAL_MIN_WEIGHT:
-        return _argb(*NEUTRAL_PRIMARY), _argb(*NEUTRAL_SECONDARY)
+        return NO_HUE
 
     top = max(range(HUE_BINS), key=lambda i: bins[i][0])
     primary = _mean_hue(bins, [(top + d) % HUE_BINS for d in (-1, 0, 1)])

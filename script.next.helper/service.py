@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Colour service for the Next skin.
 
-Watches the focused item's fanart on Home, or the hero slide's, and publishes
-a colour pair as window properties. It reads only textures Kodi has already
-cached and never downloads, so an uncached image is retried briefly and then
-skipped.
+Watches the focused item's art on Home (or the hero slide's), in the video and
+music libraries and in their info dialogs, and publishes a colour pair as
+window properties: from the fanart, else the poster, cover or thumb, else a
+channel's icon or logo, passing over art with no hue. With none left it
+publishes an empty pair, which the skin draws as a glow in the accent. It
+reads only textures Kodi has already cached and never downloads: while art
+ahead of the chosen one is still uncached we retry briefly, and the backdrop
+shows an uncached fanart, so Kodi caches it.
 
 It also bumps Next.Recent.Stamp after library changes, so Home rows whose
 plugin path carries the stamp reload, switches light and dark at sunrise and
@@ -38,7 +42,7 @@ import xbmcvfs  # noqa: E402
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
-from resources.lib.colours import pair_from_bytes  # noqa: E402
+from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
@@ -69,20 +73,31 @@ MOVIES_PILL = 9103
 # Kodi's focus left on it unseen; we hand focus to Movies.
 HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
-# we hand focus to search, its neighbour in the bar.
+# we hand focus to search, its neighbour in Home's bar, or to a library's view.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
 SEARCH = 9151
-FANART = "Container.ListItem.Art(fanart)"
+LIBRARY_VIEW = 50
+LIBRARIES = "Window.IsActive(videos) | Window.IsActive(music)"
+# DialogMusicInfo serves both music windows. Their ListItem is the dialog's
+# item, whatever has focus inside.
+INFO_DIALOGS = ("Window.IsActive(movieinformation) | Window.IsActive(musicinformation)"
+                " | Window.IsActive(songinformation)")
+FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {INFO_DIALOGS}"
+# The art we take colours from, best first: the fanart, which the backdrop
+# also shows, then the item's own picture, then a channel's icon or logo. Art
+# with no hue passes to the next.
+ART_CHAIN = ("fanart", "poster", "landscape", "thumb", "icon", "clearlogo")
 # While the hero holds the screen the backdrop takes its slide's colours, so
 # the glows show through hero_fade.png under the hero's own fanart.
 HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
               + "".join(f" | ControlGroup({g}).HasFocus" for g in BAR_GROUPS)
               + "] + Integer.IsGreater(Container(3001).NumItems,0)")
-HERO_FANART = "Container(3001).ListItem.Art(fanart)"
+# With no art, or none with a hue, the skin draws its default glow.
+DEFAULT_PAIR = NO_HUE
 
 POLL_S = 0.1
 IDLE_S = 1.0          # another skin is active
-AWAY_S = 0.3          # Home is not the active window
+AWAY_S = 0.3          # none of FOLLOWED is active
 SETTLE_S = 0.15       # the fanart must hold this long before we extract
 RETRY_S = 0.3         # between looks at the texture cache
 RETRIES = 5
@@ -92,12 +107,11 @@ IDLE_SAVE_MIN_S = 5   # least gap between idle saves
 CACHE_MAX = 4000
 CACHE_DIR = "special://profile/addon_data/script.next.helper/"
 CACHE_FILE = CACHE_DIR + "colours.json"
-CACHE_VERSION = 1
+CACHE_VERSION = 2     # 2: art with no hue gives the empty pair
 
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
-PROP_FALLBACK = "Next.Fallback"
 PROP_RECENT = "Next.Recent.Stamp"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
@@ -178,42 +192,54 @@ class Store:
             log(f"cache save failed: {e}", xbmc.LOGWARNING)
 
 
-def home_focused(win):
-    """True when Home's rows, hero or top bar have focus, not a dialog over them."""
-    return xbmc.getCondVisibility(
-        " | ".join(f"ControlGroup({g}).HasFocus" for g in (2000, HERO_GROUP, *BAR_GROUPS)))
+def item_label():
+    """The info dialog's item, else the hero's slide while the hero or the bar
+    has focus over slides, else the focused item, which a dialog over Home or
+    a library leaves in place."""
+    if xbmc.getCondVisibility(INFO_DIALOGS):
+        return "ListItem"
+    if xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_SHOWN}"):
+        return "Container(3001).ListItem"
+    return "Container.ListItem"
 
 
-def fanart_label():
-    """The hero's slide while the hero or the bar has focus over slides, else
-    the focused item, which a dialog over Home leaves in place."""
-    if xbmc.getCondVisibility(HERO_SHOWN):
-        return HERO_FANART
-    return FANART
+def item_art():
+    """The focused item's art along ART_CHAIN, without blanks, repeats or the
+    skin's default icons, which Kodi never caches. The first entry is always
+    the fanart, empty without one."""
+    item = item_label()
+    found = []
+    for kind in ART_CHAIN:
+        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        if url and ("/" in url or "\\" in url) and url not in found:
+            found.append(url)
+        elif kind == "fanart":
+            found.append("")
+    return tuple(found)
 
 
-def show_fallback(url):
-    """Estuary's backdrop under ours loads url, so Kodi caches it for a retry;
-    an empty url returns it to its default."""
-    win = xbmcgui.Window(HOME_WINDOW_ID)
-    if home_focused(win):
-        win.setProperty(PROP_FALLBACK, url)
-
-
-def clear_backdrop(fallback=""):
-    """Fade our backdrop out over Estuary's, which shows fallback or its default.
-    The slots stay as they are, so only the backdrop's own fade runs."""
-    win = xbmcgui.Window(HOME_WINDOW_ID)
-    if not home_focused(win):
-        return
-    win.setProperty(PROP_FALLBACK, fallback)
-    win.setProperty(PROP_BACKDROP, "")
+def colours_of(store, url):
+    """The pair for url and how long it took ("cache" from the store), or None
+    when Kodi hasn't cached it."""
+    if cached_path(url):
+        pair = store.get(url)
+        if pair:
+            return pair, "cache"
+    started = time.monotonic()
+    data = cached_texture(url)
+    if data is None:
+        return None
+    pair = pair_from_bytes(data)
+    ms = round((time.monotonic() - started) * 1000)
+    store.put(url, pair)
+    log(f"{ms} ms {pair[0]} {pair[1]} {url[-60:]}")
+    return pair, str(ms)
 
 
 def publish(pair, ms, url):
-    """A visible backdrop crossfades to the idle slot. A hidden one gets the
-    active slot refilled, so it fades in once, already showing the new art.
-    Next.Fallback stays until ours has faded in (see main)."""
+    """A visible backdrop crossfades to the idle slot. Before our first publish,
+    or after a skin reload wipes our properties, it is hidden: we fill the
+    active slot, so it fades in once, already showing the new art."""
     win = xbmcgui.Window(HOME_WINDOW_ID)
     active = win.getProperty(PROP_SLOT) or "A"   # the skin shows A while it's empty
     if win.getProperty(PROP_BACKDROP):
@@ -290,12 +316,12 @@ def main():
     monitor = Monitor(auto, sun)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
-    seen = None          # the fanart URL we are tracking
+    seen = None          # the art we are tracking, from item_art
     seen_at = 0.0
     tries = 0
     next_try = 0.0
     done = True
-    published = None     # the URL currently shown in the active slot
+    shown = None         # the pair and fanart in the active slot
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
@@ -322,12 +348,13 @@ def main():
             log(f"channels failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
-        elif not xbmc.getCondVisibility("Window.IsActive(home)"):
+        elif not xbmc.getCondVisibility(FOLLOWED):
             wait = AWAY_S
         else:
             wait = POLL_S
             now = time.monotonic()
-            if xbmc.getCondVisibility(HERO_EMPTY):
+            home = xbmc.getCondVisibility("Window.IsActive(home)")
+            if home and xbmc.getCondVisibility(HERO_EMPTY):
                 if hero_empty_at is None:
                     hero_empty_at = now
                 elif now - hero_empty_at >= HERO_EMPTY_S:
@@ -337,60 +364,46 @@ def main():
             else:
                 hero_empty_at = None
             if xbmc.getCondVisibility(MINI_STRANDED):
-                xbmc.executebuiltin(f"SetFocus({SEARCH})")
-            if xbmc.getCondVisibility(HINT_STRANDED):
+                xbmc.executebuiltin(f"SetFocus({SEARCH if home else LIBRARY_VIEW})")
+            if home and xbmc.getCondVisibility(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
-            url = xbmc.getInfoLabel(fanart_label())
-            fallback = win.getProperty(PROP_FALLBACK)
-            if url != seen:
-                seen, seen_at, tries, next_try, done = url, now, 0, 0.0, False
-                # With ours hidden, another item's fallback would stay on screen.
-                if fallback and fallback != url and not win.getProperty(PROP_BACKDROP):
-                    show_fallback("")
-            elif fallback and published == url and now - last_pub >= FADE_S:
-                show_fallback("")    # ours covers it now
-            elif done and url and url == published and not win.getProperty(PROP_SLOT):
+            art = item_art()
+            if art != seen:
+                seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False
+            elif done and shown is not None and not win.getProperty(PROP_SLOT):
                 done = False     # a skin reload wiped our properties
+                shown = None
             elif (not done and now - seen_at >= SETTLE_S and now >= next_try
                   and now - last_pub >= FADE_S
                   and not xbmc.getCondVisibility("Container.Scrolling")):
-                try:
+                # The first cached art with a hue gives the colours; the store
+                # keeps hueless results too, so none is measured twice. While
+                # art ahead of it is uncached we publish the best pair so far
+                # and look again: the backdrop shows an uncached fanart, which
+                # makes Kodi cache it, and the views load the rest.
+                fanart = art[0]
+                found = None
+                waiting = False
+                for url in art:
                     if not url:
-                        clear_backdrop()
-                        published = None
-                        done = True
-                    else:
-                        pair = store.get(url) if cached_path(url) else None
-                        if pair:
-                            publish(pair, "cache", url)
-                            published = url
-                            done = True
-                        else:
-                            started = time.monotonic()
-                            data = cached_texture(url)
-                            if data is not None:
-                                pair = pair_from_bytes(data)
-                                ms = round((time.monotonic() - started) * 1000)
-                                store.put(url, pair)
-                                publish(pair, str(ms), url)
-                                published = url
-                                log(f"{ms} ms {pair[0]} {pair[1]} {url[-60:]}")
-                                done = True
-                            else:
-                                tries += 1
-                                next_try = now + RETRY_S
-                                done = tries >= RETRIES
-                                if done:
-                                    clear_backdrop(url)
-                                    published = None
-                                elif tries == 1:
-                                    show_fallback(url)
-                except Exception as e:
-                    log(f"extract failed for {url[-60:]}: {e}", xbmc.LOGWARNING)
-                    clear_backdrop(url)
-                    published = None
-                    done = True
-                if done:
+                        continue
+                    try:
+                        found = colours_of(store, url)
+                        waiting = waiting or found is None
+                    except Exception as e:
+                        log(f"extract failed for {url[-60:]}: {e}", xbmc.LOGWARNING)
+                        found = None
+                    if found and found[0] != NO_HUE:
+                        break
+                    found = None     # uncached, failed or no hue: try the next
+                tries += 1
+                done = not waiting or tries >= RETRIES
+                if not done:
+                    next_try = now + RETRY_S
+                pair, ms = found or (DEFAULT_PAIR, "default")
+                if (pair, fanart) != shown:
+                    publish(pair, ms, fanart)
+                    shown = (pair, fanart)
                     last_pub = time.monotonic()
 
         run_actions(monitor)
