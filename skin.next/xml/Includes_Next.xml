@@ -844,9 +844,11 @@
 		<fadetime>0</fadetime>
 	</include>
 	<!-- In light mode a white clearlogo would vanish into room, so it takes
-	     screen: colordiffuse multiplies, so every logo reads as dark lettering. -->
+	     screen: colordiffuse multiplies, so it reads as dark lettering. Only a
+	     logo the helper has measured as coloured keeps its colours, so one not
+	     measured yet is inked too. -->
 	<variable name="NextHeroLogoTint">
-		<value condition="Skin.HasSetting(Next.Light)">$VAR[NextScreen]</value>
+		<value condition="Skin.HasSetting(Next.Light) + String.IsEmpty(Container(3001).ListItem.Property(Next.LogoColour))">$VAR[NextScreen]</value>
 		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="NextHeroPlay">

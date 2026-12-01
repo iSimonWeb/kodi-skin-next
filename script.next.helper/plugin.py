@@ -13,7 +13,8 @@ info=inprogress is Home's Continue watching row: in-progress movies and
 episodes mixed, the most recently played first (resources/lib/inprogress.py).
 
 info=hero is the same feed cut to Home's hero slides (resources/lib/hero.py),
-each item carrying the hero's own Next.* properties.
+each item carrying the hero's own Next.* properties, and Next.LogoColour once
+its clearlogo is measured as coloured (see _mark_logos).
 
 info=channels&kind=tv|radio is Home's Live TV or Radio row: PVR's channels and
 the picked add-ons' items from the service's cache (resources/lib/channels.py).
@@ -154,6 +155,8 @@ def list_hero(handle):
             li.getVideoInfoTag().setPlot(extra["plot"])
         li.setProperties(hero.slide_properties(kind, data, extra))
         items.append((url, li, folder))
+    _mark_logos([(li, li.getArt("clearlogo")) for _, li, _ in items
+                 if li.getArt("clearlogo")])
     xbmcplugin.addDirectoryItems(handle, items, len(items))
     xbmcplugin.setContent(handle, "movies")
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
@@ -181,19 +184,20 @@ WINDOW_CARD = {"tv": (32034, "\ue0f2", "TVChannels"),         # broadcast
                "radio": (32035, "\ue77e", "RadioChannels")}   # radio
 
 
-def _mark_light_logos(items):
-    """Next.LogoLight on the logo cards whose logo is white or grey, for the
-    skin to ink in the text colour in light mode."""
-    cards = [(li, li.getArt("thumb")) for _, li, _ in items
-             if li.getProperty("Next.Logo")]
+def _mark_logos(cards):
+    """Next.LogoLight on the items whose logo is white or grey, and
+    Next.LogoColour on those measured as anything else; a logo not measured yet
+    gets neither. Light mode inks a channel card's logo only when it is marked
+    light, and a hero clearlogo unless it is marked coloured.
+    cards: (ListItem, logo url) pairs."""
     try:
-        light = logos.light(url for _, url in cards)
+        known = logos.verdicts(url for _, url in cards)
     except Exception as e:
         log(f"logo check failed: {e}", xbmc.LOGWARNING)
         return
     for li, url in cards:
-        if url in light:
-            li.setProperty("Next.LogoLight", "1")
+        if url in known:
+            li.setProperty("Next.LogoLight" if known[url] else "Next.LogoColour", "1")
 
 
 def list_channels(handle, kind):
@@ -221,7 +225,8 @@ def list_channels(handle, kind):
             li.setProperty("IsPlayable", "true")
             li.setProperty("Next.Sub", name)
             items.append((item["file"], li, False))
-    _mark_light_logos(items)
+    _mark_logos([(li, li.getArt("thumb")) for _, li, _ in items
+                 if li.getProperty("Next.Logo")])
     if with_card:
         label = xbmcaddon.Addon().getLocalizedString(WINDOW_CARD[kind][0])
         li = xbmcgui.ListItem(label, offscreen=True)

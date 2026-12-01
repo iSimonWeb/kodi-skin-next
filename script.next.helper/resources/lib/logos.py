@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Which channel logos are white or grey, so light mode inks them in the text colour.
+"""Which channel logos and hero clearlogos are white or grey, so light mode inks
+them in the text colour.
 
-The verdict per logo url is kept in CACHE_FILE, so a row measures a logo once.
+The verdict per logo url is kept in CACHE_FILE, so a feed measures a logo once.
 A logo Kodi hasn't cached yet gets no verdict and is measured on a later load
-of the row; we never download it ourselves.
+of the feed; we never download it ourselves.
 """
 import json
 import os
@@ -62,10 +63,10 @@ def _write(logos):
                 pass
 
 
-def light(urls):
-    """The urls among these whose logo is light, measuring the ones not yet known.
-    Only Kodi-cached remote art is measured: a local icon would cost the cache
-    probes on every load of the row."""
+def verdicts(urls):
+    """{url: whether its logo is light} for the urls among these with a verdict,
+    measuring the ones not yet known. Only Kodi-cached remote art is measured: a
+    local icon would cost the cache probes on every load of the feed."""
     urls = {u for u in urls if u}
     logos = _read()
     fresh = {}
@@ -86,4 +87,4 @@ def light(urls):
         if len(logos) > CACHE_MAX:   # oldest first, as dicts keep insertion order
             logos = dict(list(logos.items())[-CACHE_MAX:])
         _write(logos)
-    return {u for u, is_light in logos.items() if is_light and u in urls}
+    return {u: logos[u] for u in urls if u in logos}

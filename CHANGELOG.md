@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.10] - 2026-12-01
+
+### Changed
+
+- In light mode the hero's clearlogo keeps its own colours once our helper
+  has measured it as coloured, by the rule channel logos follow; white and
+  grey logos, and any not measured yet, are still drawn in the text colour
+  as before, so a new white logo never vanishes on its first showing.
+
 ## [0.21.9] - 2026-12-01
 
 ### Fixed

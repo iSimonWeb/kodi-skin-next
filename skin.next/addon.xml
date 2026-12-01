@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.21.9" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.21.10" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.21.9: An empty Home focuses the button to add a source.
+		<news>0.21.10: In light mode a coloured clearlogo on the hero keeps its colours.
+0.21.9: An empty Home focuses the button to add a source.
 0.21.8: The subtitle search names its active service in the player's accent in light mode too.
 0.21.7: After Kodi starts, Up from Home's hero lands on Movies, not the logo.
 0.21.6: The Home pill leaves the top bar, and Add-ons comes back into it from More.
