@@ -14,7 +14,7 @@
 	<expression name="NextPlayerPendingBack">Player.Seeking + String.StartsWith(Player.SeekStepSize,-)</expression>
 	<!-- VideoOSD's buttons and Details show while it is up, and give way to
 	     the dialogs Estuary hid them under, and to the info Details opens. -->
-	<expression name="NextOsdCovered">Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(movieinformation)</expression>
+	<expression name="NextOsdCovered">Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(movieinformation) | Window.IsVisible(subtitlesearch) | Window.IsVisible(filebrowser)</expression>
 	<expression name="NextOsdButtons">Window.IsActive(videoosd) + ![$EXP[NextOsdCovered]]</expression>
 	<!-- Details opens a library film or episode; VideoPlayer.DBTYPE stays empty
 	     on Kodi 22, so the content says which. -->
@@ -306,6 +306,166 @@
 				<font>next_body26</font>
 				<textcolor>$VAR[NextDimDark]</textcolor>
 				<label>$PARAM[value]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- The audio and subtitles menu (Custom_1108): each column's heading,
+	     its tracks' rows, and the slides that drop a column by its unused
+	     list rows. A list shows four rows and scrolls past them. -->
+	<variable name="NextStreamsSubtitlesState">
+		<value condition="VideoPlayer.SubtitlesEnabled">$LOCALIZE[16041]</value>
+		<value>$LOCALIZE[351]</value>
+	</variable>
+	<!-- The chosen subtitle stays chosen while they are off, marked in the dim. -->
+	<variable name="NextStreamsSubtitleMark">
+		<value condition="VideoPlayer.SubtitlesEnabled">$VAR[NextAccentDark]</value>
+		<value>$VAR[NextDimDark]</value>
+	</variable>
+	<include name="NextStreamsHeading">
+		<definition>
+			<control type="group">
+				<width>480</width>
+				<height>64</height>
+				<control type="image">
+					<width>480</width>
+					<height>56</height>
+					<texture border="28">next/disc56.png</texture>
+					<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+				</control>
+				<control type="image">
+					<top>28</top>
+					<width>480</width>
+					<height>36</height>
+					<texture>colors/white.png</texture>
+					<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+				</control>
+				<control type="label">
+					<left>56</left>
+					<top>12</top>
+					<width>368</width>
+					<height>52</height>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextDimDark]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextStreamsListSlides">
+		<definition>
+			<animation effect="slide" start="0,0" end="0,320" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,0)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,240" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,1)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,2)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,80" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,3)">Conditional</animation>
+		</definition>
+	</include>
+	<!-- A track: its language, the detail under it, and a check on the playing one. -->
+	<include name="NextStreamsRow">
+		<definition>
+			<control type="image">
+				<width>480</width>
+				<height>80</height>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>16</left>
+				<width>448</width>
+				<height>80</height>
+				<texture border="12">next/disc24.png</texture>
+				<colordiffuse>$VAR[NextLineDark]</colordiffuse>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
+			</control>
+			<control type="image">
+				<left>16</left>
+				<top>16</top>
+				<width>6</width>
+				<height>48</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<width>336</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>6</top>
+				<width>336</width>
+				<height>42</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>!String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>44</top>
+				<width>336</width>
+				<height>28</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$INFO[ListItem.Label2]</label>
+			</control>
+			<control type="label">
+				<left>400</left>
+				<width>32</width>
+				<height>80</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon26</font>
+				<textcolor>$PARAM[markcolor]</textcolor>
+				<label>&#xE182;</label>
+				<visible>!String.IsEmpty(ListItem.Property(Next.Current))</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="NextStreamsLayouts">
+		<definition>
+			<itemlayout width="480" height="80">
+				<include content="NextStreamsRow">
+					<param name="list" value="$PARAM[list]" />
+					<param name="markcolor" value="$PARAM[markcolor]" />
+					<param name="focused" value="false" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="480" height="80">
+				<include content="NextStreamsRow">
+					<param name="list" value="$PARAM[list]" />
+					<param name="markcolor" value="$PARAM[markcolor]" />
+					<param name="focused" value="true" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+	<!-- Shown only past four tracks, when the list fills the column down to its foot. -->
+	<include name="NextStreamsScrollbar">
+		<definition>
+			<control type="scrollbar" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>592</top>
+				<width>6</width>
+				<height>304</height>
+				<orientation>vertical</orientation>
+				<showonepage>false</showonepage>
+				<texturesliderbackground border="3" colordiffuse="$VAR[NextLineDark]">next/disc6.png</texturesliderbackground>
+				<texturesliderbar border="3" colordiffuse="$VAR[NextDimDark]">next/disc6.png</texturesliderbar>
+				<texturesliderbarfocus border="3" colordiffuse="$VAR[NextDimDark]">next/disc6.png</texturesliderbarfocus>
+				<textureslidernib />
+				<textureslidernibfocus />
+				<onleft>$PARAM[list]</onleft>
+				<onright>$PARAM[list]</onright>
+				<visible>Integer.IsGreater(Container($PARAM[list]).NumItems,4)</visible>
 			</control>
 		</definition>
 	</include>

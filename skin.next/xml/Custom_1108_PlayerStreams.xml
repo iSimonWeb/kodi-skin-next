@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The OSD's audio and subtitles menu: two columns over the button, each
+     with its actions over its tracks (resources/lib/streams.py), so a long
+     list never pushes them out of reach. Each column is a top-aligned
+     grouplist; conditional slides take it down by what hidden rows and a
+     short list leave, so the panel grows upward as 1106's does. The slides
+     and the visible conditions must agree. -->
+<window type="dialog" id="1108">
+	<defaultcontrol always="true">11091</defaultcontrol>
+	<onload condition="!VideoPlayer.HasSubtitles + !VideoPlayer.Content(livetv)">SetFocus(11093)</onload>
+	<onload condition="!VideoPlayer.HasSubtitles + VideoPlayer.Content(livetv)">SetFocus(11081)</onload>
+	<depth>DepthOSD+</depth>
+	<controls>
+		<!-- Out of the way while an offset slider or the file browser it opens is up. -->
+		<control type="group">
+			<visible>!Window.IsVisible(SliderDialog) + !Window.IsVisible(filebrowser)</visible>
+			<include>NextOsdSlide</include>
+			<!-- The panels' rounded feet; their tops are the columns' last rows. -->
+			<control type="image">
+				<left>824</left>
+				<top>864</top>
+				<width>480</width>
+				<height>56</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>1320</left>
+				<top>864</top>
+				<width>480</width>
+				<height>56</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+
+			<!-- Audio: heading, offset, tracks. -->
+			<control type="grouplist" id="11080">
+				<left>824</left>
+				<top>440</top>
+				<width>480</width>
+				<height>464</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<include content="NextStreamsListSlides"><param name="list" value="11082" /></include>
+				<include content="NextStreamsHeading"><param name="label" value="$LOCALIZE[292]" /></include>
+				<control type="group">
+					<width>480</width>
+					<height>80</height>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="480" /></include>
+					<control type="button" id="11081">
+						<include content="NextPlayerMenuButton"><param name="width" value="448" /></include>
+						<onup>noop</onup>
+						<ondown condition="Integer.IsGreater(Container(11082).NumItems,0)">11082</ondown>
+						<ondown condition="!Integer.IsGreater(Container(11082).NumItems,0)">Dialog.Close(1108)</ondown>
+						<onleft>noop</onleft>
+						<onright condition="VideoPlayer.HasSubtitles">11091</onright>
+						<onright condition="!VideoPlayer.HasSubtitles + !VideoPlayer.Content(livetv)">11093</onright>
+						<onright condition="!VideoPlayer.HasSubtitles + VideoPlayer.Content(livetv)">noop</onright>
+						<label>$LOCALIZE[297]</label>
+						<!-- Kodi's player takes these actions after the dialog lets them pass;
+						     sent to fullscreen video instead, as 1106's view mode is, they are lost. -->
+						<onclick>Action(AudioDelay)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11081" /><param name="value" value="$INFO[Player.AudioDelay]" /></include>
+				</control>
+				<!-- In a group, as a grouplist's own child loses its up and down to it. -->
+				<control type="group">
+					<width>480</width>
+					<height>320</height>
+					<control type="list" id="11082">
+						<width>480</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<scrolltime tween="cubic" easing="out">220</scrolltime>
+						<pagecontrol>11083</pagecontrol>
+						<onup>11081</onup>
+						<ondown>Dialog.Close(1108)</ondown>
+						<onleft>noop</onleft>
+						<onright condition="Integer.IsGreater(Container(11095).NumItems,0)">11095</onright>
+						<onright condition="!Integer.IsGreater(Container(11095).NumItems,0) + VideoPlayer.HasSubtitles">11091</onright>
+						<onright condition="!Integer.IsGreater(Container(11095).NumItems,0) + !VideoPlayer.HasSubtitles + !VideoPlayer.Content(livetv)">11093</onright>
+						<onclick>RunScript(script.next.helper,stream,audio.$INFO[ListItem.Property(Next.Index)])</onclick>
+						<include content="NextStreamsLayouts"><param name="list" value="11082" /><param name="markcolor" value="$VAR[NextAccentDark]" /></include>
+						<content>plugin://script.next.helper/?info=audio&amp;stamp=$INFO[Window(Home).Property(Next.Streams)]</content>
+					</control>
+				</control>
+			</control>
+			<include content="NextStreamsScrollbar">
+				<param name="id" value="11083" />
+				<param name="left" value="1280" />
+				<param name="list" value="11082" />
+			</include>
+
+			<!-- Subtitles: heading, on/off, offset, download, browse, tracks. -->
+			<control type="grouplist" id="11090">
+				<left>1320</left>
+				<top>200</top>
+				<width>480</width>
+				<height>704</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<include content="NextStreamsListSlides"><param name="list" value="11095" /></include>
+				<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="!VideoPlayer.HasSubtitles">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="VideoPlayer.Content(livetv)">Conditional</animation>
+				<include content="NextStreamsHeading"><param name="label" value="$LOCALIZE[287]" /></include>
+				<!-- Kodi's toggle, which keeps the chosen track. -->
+				<control type="group">
+					<width>480</width>
+					<height>80</height>
+					<visible>VideoPlayer.HasSubtitles</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="480" /></include>
+					<control type="button" id="11091">
+						<include content="NextPlayerMenuButton"><param name="width" value="448" /></include>
+						<onup>noop</onup>
+						<ondown>11092</ondown>
+						<onleft>11081</onleft>
+						<onright>noop</onright>
+						<label>$LOCALIZE[13397]</label>
+						<onclick>Action(ShowSubtitles)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11091" /><param name="value" value="$VAR[NextStreamsSubtitlesState]" /></include>
+				</control>
+				<control type="group">
+					<width>480</width>
+					<height>80</height>
+					<visible>VideoPlayer.HasSubtitles</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="480" /></include>
+					<control type="button" id="11092">
+						<include content="NextPlayerMenuButton"><param name="width" value="448" /></include>
+						<onup>11091</onup>
+						<ondown>11093</ondown>
+						<onleft>11081</onleft>
+						<onright>noop</onright>
+						<label>$LOCALIZE[22006]</label>
+						<onclick>Action(SubtitleDelay)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11092" /><param name="value" value="$INFO[Player.SubtitleDelay]" /></include>
+				</control>
+				<!-- Kodi's subtitle search, which the menu gives way to. -->
+				<control type="group">
+					<width>480</width>
+					<height>80</height>
+					<visible>!VideoPlayer.Content(livetv)</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="480" /></include>
+					<control type="button" id="11093">
+						<include content="NextPlayerMenuButton"><param name="width" value="448" /></include>
+						<onup>11092</onup>
+						<ondown>11094</ondown>
+						<onleft>11081</onleft>
+						<onright>noop</onright>
+						<label>$LOCALIZE[33003]</label>
+						<onclick>Dialog.Close(1108)</onclick>
+						<onclick>ActivateWindow(SubtitleSearch)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11093" /></include>
+				</control>
+				<control type="group">
+					<width>480</width>
+					<height>80</height>
+					<visible>!VideoPlayer.Content(livetv)</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="480" /></include>
+					<control type="button" id="11094">
+						<include content="NextPlayerMenuButton"><param name="width" value="448" /></include>
+						<onup>11093</onup>
+						<ondown condition="Integer.IsGreater(Container(11095).NumItems,0)">11095</ondown>
+						<ondown condition="!Integer.IsGreater(Container(11095).NumItems,0)">Dialog.Close(1108)</ondown>
+						<onleft>11081</onleft>
+						<onright>noop</onright>
+						<label>$LOCALIZE[1024]</label>
+						<onclick>RunScript(script.next.helper,browse_subtitle)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11094" /></include>
+				</control>
+				<control type="group">
+					<width>480</width>
+					<height>320</height>
+					<control type="list" id="11095">
+						<width>480</width>
+						<height>320</height>
+						<orientation>vertical</orientation>
+						<scrolltime tween="cubic" easing="out">220</scrolltime>
+						<pagecontrol>11096</pagecontrol>
+						<onup condition="!VideoPlayer.Content(livetv)">11094</onup>
+						<onup condition="VideoPlayer.Content(livetv)">11092</onup>
+						<ondown>Dialog.Close(1108)</ondown>
+						<onleft condition="Integer.IsGreater(Container(11082).NumItems,0)">11082</onleft>
+						<onleft condition="!Integer.IsGreater(Container(11082).NumItems,0)">11081</onleft>
+						<onright>noop</onright>
+						<onclick>RunScript(script.next.helper,stream,subtitles.$INFO[ListItem.Property(Next.Index)])</onclick>
+						<include content="NextStreamsLayouts"><param name="list" value="11095" /><param name="markcolor" value="$VAR[NextStreamsSubtitleMark]" /></include>
+						<content>plugin://script.next.helper/?info=subtitles&amp;stamp=$INFO[Window(Home).Property(Next.Streams)]</content>
+					</control>
+				</control>
+			</control>
+			<include content="NextStreamsScrollbar">
+				<param name="id" value="11096" />
+				<param name="left" value="1776" />
+				<param name="list" value="11095" />
+			</include>
+		</control>
+	</controls>
+</window>

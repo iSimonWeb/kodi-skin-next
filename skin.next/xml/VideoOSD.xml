@@ -3,8 +3,9 @@
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<depth>DepthOSD</depth>
-	<!-- The three-dot menu belongs to the OSD and goes with it. -->
+	<!-- The OSD's menus belong to it and go with it. -->
 	<onunload>Dialog.Close(1106)</onunload>
+	<onunload>Dialog.Close(1108)</onunload>
 	<controls>
 		<control type="button">
 			<description>background close area</description>
@@ -81,14 +82,13 @@
 					<orientation>horizontal</orientation>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include>NextOsdSlide</include>
-					<!-- Audio and subtitles: Kodi's subtitle settings hold its place
-					     until our two-column menu (PLAN §7, Phase 3 step 6). -->
+					<!-- Audio and subtitles opens its two-column menu over the buttons (Custom_1108). -->
 					<include content="NextOsdButton">
 						<param name="id" value="70046" />
 						<param name="left" value="607" />
 						<param name="right" value="70044" />
 						<param name="glyph" value="&#xE1A4;" />
-						<param name="onclick" value="ActivateWindow(osdsubtitlesettings)" />
+						<param name="onclick" value="ActivateWindow(1108)" />
 						<param name="visible" value="!VideoPlayer.Content(LiveTV) | VideoPlayer.HasSubtitles" />
 					</include>
 					<include content="NextOsdButton">

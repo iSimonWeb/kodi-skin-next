@@ -117,8 +117,20 @@ def show_details(value=""):
     details.show(value)
 
 
+def pick_stream(value=""):
+    """The OSD menu's audio or subtitle track: kind.index."""
+    from resources.lib import streams
+    streams.pick(value)
+
+
+def browse_subtitle():
+    from resources.lib import streams
+    streams.browse()
+
+
 ACTIONS = {
     "accent_input": input_accent,
+    "browse_subtitle": browse_subtitle,
     "location": choose_location,
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "refresh_accent": lambda: refresh_accent(),
@@ -131,6 +143,7 @@ ARG_ACTIONS = {
     "details": show_details,
     "mode": set_mode,
     "sources": choose_sources,
+    "stream": pick_stream,
 }
 
 

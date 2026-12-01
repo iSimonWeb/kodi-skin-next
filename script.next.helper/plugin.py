@@ -19,6 +19,10 @@ info=channels&kind=tv|radio is Home's Live TV or Radio row: PVR's channels and
 the picked add-ons' items from the service's cache (resources/lib/channels.py).
 It never lists another plugin itself. A PVR channel plays through
 info=play_channel&id=<channelid>, as PVR hands out no path to play.
+
+info=audio and info=subtitles are the playing video's tracks for the OSD's
+audio and subtitles menu (resources/lib/streams.py); default.py sets the one
+picked.
 """
 import sys
 import time
@@ -29,7 +33,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import channels, hero, inprogress, recent
+from resources.lib import channels, hero, inprogress, recent, streams
 
 BASE = "plugin://script.next.helper/"
 
@@ -238,6 +242,20 @@ def play_channel(channel_id):
     recent.rpc("Player.Open", {"item": {"channelid": int(channel_id)}})
 
 
+def list_streams(handle, kind):
+    items = []
+    for label, detail, index, current in streams.tracks(kind):
+        li = xbmcgui.ListItem(label, detail, offscreen=True)
+        li.setProperty("Next.Index", str(index))
+        if current:
+            li.setProperty("Next.Current", "1")
+        # Never opened (the menu's onclick picks), but Kodi keeps the
+        # focused item through a reload by its path, so each has its own.
+        items.append((f"{BASE}?{urllib.parse.urlencode({'track': f'{kind}.{index}'})}", li, False))
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+
+
 def list_percent(handle, value):
     value = min(int(value), 100)
     li = xbmcgui.ListItem(str(value), offscreen=True)
@@ -254,6 +272,12 @@ def main(argv):
     if info in feeds:
         try:
             feeds[info](handle)
+        except Exception as e:
+            log(f"{info} failed: {e}", xbmc.LOGERROR)
+            xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif info in streams.KINDS:
+        try:
+            list_streams(handle, info)
         except Exception as e:
             log(f"{info} failed: {e}", xbmc.LOGERROR)
             xbmcplugin.endOfDirectory(handle, succeeded=False)

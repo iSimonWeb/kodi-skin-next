@@ -6,10 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-- Phase 3's step 6 becomes a two-column audio and subtitles menu over the
-  OSD, the same on Kodi 21 and 22, with the actions above the track lists
-  so a long list never hides them. The gear turns into picture and
-  playback, with Kodi's full settings dialogs under Advanced.
+## [0.17.0] - 2026-12-01
+
+### Added
+
+- The video OSD's audio and subtitles button opens its own menu, the same on
+  Kodi 21 and 22: two columns on the player's dark seat, over the button and
+  ending where the three-dot menu does. Audio on the left holds its offset
+  and the audio tracks; subtitles on the right hold on/off, offset, download
+  and browse, then the subtitle tracks. The actions come first, so a long
+  list never pushes them out of reach; past four tracks a list scrolls, with
+  a thin bar to say so. Each column grows upward from its foot by the rows
+  that apply: no subtitle streams hides on/off and offset, live TV hides
+  download and browse. Focus starts on subtitles on/off, left and right
+  cross between columns, and Down from the bottom closes the menu, as the
+  three-dot menu does. We found a list that is a grouplist's own child
+  loses its up and down to the grouplist and wraps, so each list sits in a
+  group.
+- Each track reads as its language's full name, with what tells it apart
+  under it: codec and channels for audio, forced and SDH for subtitles, and
+  whatever the track's name adds beyond that, so "Sub Ita Forced" shows as
+  Italian, Forced, and a file picked from disk as External. The playing
+  track carries a check, dimmed while subtitles are off. Our helper reads
+  the tracks over JSON-RPC and sets the one picked; it stamps a property the
+  lists' paths carry, so they load again and the check moves, while each
+  track's own path keeps focus on the row picked. Picking a subtitle turns
+  subtitles on.
+- On/off is Kodi's toggle, which keeps the chosen track. Download opens
+  Kodi's subtitle search, and browse opens Kodi's file browser on subtitle
+  files, starting in the video's folder when it sits on a disk or a share
+  (a plugin, stream or stack, or a path carrying a login, starts at the
+  sources); the file picked becomes the subtitle. The OSD's buttons step aside under both, as under the other
+  dialogs opened from it.
+- Kodi's offset slider is a dark band along the top of the screen, with the
+  heading and value over the seek bar's track and disc, so the picture stays
+  clear for judging sync. The menu steps aside while it is up and comes
+  back with the new value. Kodi's player takes the offset and toggle
+  actions once the menu lets them pass; sent to the fullscreen video
+  window, as the three-dot menu's view mode is, they are lost.
+
+### Changed
+
 - We dropped a preview frame over the seek target. Kodi's own frame
   extraction takes no time, only a chapter or a point a third of the way
   in, and keeps every frame in its texture cache until a slow sweep;
