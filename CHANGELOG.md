@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-01
+
+### Added
+
+- Back to live comes to the music player's OSD too, beside Details while PVR
+  radio plays behind live, seeking to the end of the timeshift window as on
+  video, and the now-playing card makes room for it. It mirrors the video
+  pill line for line; our Kodi 21 setup has no radio station with timeshift,
+  so we have not seen it on one yet.
+
 ## [0.22.0] - 2026-12-01
 
 ### Added

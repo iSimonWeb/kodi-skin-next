@@ -253,7 +253,7 @@
 	</include>
 	<include name="NextMusicDetailsRoom">
 		<include content="NextPlayerRise">
-			<param name="condition" value="$EXP[NextMusicOsdButtons] + [$EXP[NextMusicHasDetails]]" />
+			<param name="condition" value="$EXP[NextMusicOsdButtons] + [$EXP[NextMusicHasDetails] | [$EXP[NextPlayerPvr] + PVR.IsTimeShift]]" />
 			<param name="height" value="92" />
 		</include>
 	</include>

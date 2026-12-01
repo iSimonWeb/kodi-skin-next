@@ -56,8 +56,8 @@
 		     then its artist, album and year. Radio shows the channel's logo, its
 		     name, and Live or how far behind live it plays with the programme;
 		     an endless stream shows Live under its song. It rises over
-		     MusicOSD's Details pill and on a pending seek, as the video item
-		     does, and gives way to the album's information. -->
+		     MusicOSD's Details or Back to live pill and on a pending seek, as
+		     the video item does, and gives way to the album's information. -->
 		<control type="group">
 			<left>120</left>
 			<top>336</top>

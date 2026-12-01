@@ -118,7 +118,8 @@
 			</control>
 			<!-- Details, as on video: a library song opens its album's
 			     information through our helper; radio opens the programme's,
-			     through the channel guide as live TV does (VideoOSD). -->
+			     through the channel guide as live TV does (VideoOSD). Back to
+			     live joins it while radio plays behind live, as on video. -->
 			<control type="grouplist" id="709">
 				<left>120</left>
 				<top>734</top>
@@ -129,10 +130,12 @@
 				<ondown>87</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
-				<visible>$EXP[NextMusicHasDetails]</visible>
+				<itemgap>16</itemgap>
+				<visible>$EXP[NextMusicHasDetails] | [$EXP[NextPlayerPvr] + PVR.IsTimeShift]</visible>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
 				<control type="button" id="710">
+					<visible>$EXP[NextMusicHasDetails]</visible>
 					<include content="NextHeroPill">
 						<param name="label" value="$LOCALIZE[31820]" />
 						<param name="textcolor" value="$VAR[NextScreenDark]" />
@@ -143,6 +146,17 @@
 					<onclick condition="![$EXP[NextPlayerPvr]]">RunScript(script.next.helper,details,song.$INFO[MusicPlayer.DBID])</onclick>
 					<onclick condition="$EXP[NextPlayerPvr]">SetProperty(Next.ProgrammeInfo,1,home)</onclick>
 					<onclick condition="$EXP[NextPlayerPvr]">ActivateWindow(pvrosdguide)</onclick>
+				</control>
+				<control type="button" id="711">
+					<visible>$EXP[NextPlayerPvr] + PVR.IsTimeShift</visible>
+					<include content="NextHeroPill">
+						<param name="label" value="$LOCALIZE[31863]" />
+						<param name="textcolor" value="$VAR[NextScreenDark]" />
+						<param name="focusedcolor" value="$VAR[NextRoomDark]" />
+						<param name="focuscolor" value="$VAR[NextAccentDark]" />
+						<param name="nofocuscolor" value="24FFFFFF" />
+					</include>
+					<onclick>PlayerControl(SeekPercentage(100))</onclick>
 				</control>
 			</control>
 			<!-- Button 87 steps along the bar; an add-on's live stream has none. -->

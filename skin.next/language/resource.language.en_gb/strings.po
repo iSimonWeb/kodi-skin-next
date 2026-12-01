@@ -1134,7 +1134,8 @@ msgid "TV"
 msgstr ""
 
 #: /xml/VideoOSD.xml
-#. Player: the pill that seeks live TV playing behind live back to live
+#: /xml/MusicOSD.xml
+#. Player: the pill that seeks live TV or radio playing behind live back to live
 msgctxt "#31863"
 msgid "Back to live"
 msgstr ""
