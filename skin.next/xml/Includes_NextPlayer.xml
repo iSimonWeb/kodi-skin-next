@@ -247,7 +247,7 @@
 	     20 px gap. MusicOSD's does the same under the now-playing card. -->
 	<include name="NextPlayerDetailsRoom">
 		<include content="NextPlayerRise">
-			<param name="condition" value="$EXP[NextOsdButtons] + $EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails]]" />
+			<param name="condition" value="$EXP[NextOsdButtons] + $EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails] | PVR.IsTimeShift]" />
 			<param name="height" value="92" />
 		</include>
 	</include>

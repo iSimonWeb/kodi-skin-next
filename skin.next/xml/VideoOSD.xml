@@ -124,7 +124,9 @@
 			     On live TV it opens the programme's information: Kodi's channel
 			     guide selects the playing programme, and our property has it
 			     open its info at once and close with it (DialogPVRChannelGuide,
-			     DialogPVRInfo). -->
+			     DialogPVRInfo). Back to live joins it while live TV plays behind
+			     live: Kodi has no seek to live, so it seeks to the end of the
+			     timeshift window, as close to live as the stream can play. -->
 			<control type="grouplist" id="709">
 				<left>120</left>
 				<top>734</top>
@@ -135,10 +137,12 @@
 				<ondown>87</ondown>
 				<onleft>noop</onleft>
 				<onright>noop</onright>
-				<visible>$EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails]]</visible>
+				<itemgap>16</itemgap>
+				<visible>$EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails] | PVR.IsTimeShift]</visible>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
 				<control type="button" id="710">
+					<visible>$EXP[NextPlayerHasDetails]</visible>
 					<include content="NextHeroPill">
 						<param name="label" value="$LOCALIZE[31820]" />
 						<param name="textcolor" value="$VAR[NextScreenDark]" />
@@ -150,6 +154,17 @@
 					<onclick condition="VideoPlayer.Content(episodes)">RunScript(script.next.helper,details,episode.$INFO[VideoPlayer.DBID])</onclick>
 					<onclick condition="VideoPlayer.Content(LiveTV)">SetProperty(Next.ProgrammeInfo,1,home)</onclick>
 					<onclick condition="VideoPlayer.Content(LiveTV)">ActivateWindow(pvrosdguide)</onclick>
+				</control>
+				<control type="button" id="711">
+					<visible>PVR.IsTimeShift</visible>
+					<include content="NextHeroPill">
+						<param name="label" value="$LOCALIZE[31863]" />
+						<param name="textcolor" value="$VAR[NextScreenDark]" />
+						<param name="focusedcolor" value="$VAR[NextRoomDark]" />
+						<param name="focuscolor" value="$VAR[NextAccentDark]" />
+						<param name="nofocuscolor" value="24FFFFFF" />
+					</include>
+					<onclick>PlayerControl(SeekPercentage(100))</onclick>
 				</control>
 			</control>
 			<!-- Button 87 steps along the bar, on video and on live TV's

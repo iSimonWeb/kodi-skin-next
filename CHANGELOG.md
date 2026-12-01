@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-01
+
+### Added
+
+- Back to live, a pill beside Details in the player's OSD, shows while live
+  TV plays behind live and seeks it back. Kodi has no seek to live, and
+  re-playing the channel does nothing while it plays, so the pill seeks to
+  the end of the timeshift window with PlayerControl(SeekPercentage(100)).
+  On Kodi 21 with an IPTV Simple channel through inputstream.adaptive, it
+  lands on the stream's last segment, as close to live as the stream plays.
+  That client keeps reporting the offset it had when playback resumed
+  after a pause, so there the "behind live" line and the pill stay up after
+  the seek; a client that reports its times clears both. Without a guide
+  the pill shows alone, and the item makes room for it as it does for
+  Details.
+
 ## [0.21.17] - 2026-12-01
 
 ### Changed
