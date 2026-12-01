@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.20.2" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.20.3" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.20.2: A new, minimal busy spinner: a single notched circle turning in the accent.
+		<news>0.20.3: The progress bar on Continue watching cards lines up with its track.
+0.20.2: A new, minimal busy spinner: a single notched circle turning in the accent.
 0.20.1: Home holds still behind the busy dialog while a video opens: no brightening, and the hero no longer changes slide under a dialog.
 0.20.0: The volume bar, buffering ring, process info, play speed and subtitle search share the player's dark style. The volume bar is a band along the top with a speaker that shows mute and the level.
 0.19.0: Music gets the video player's seek bar and OSD over the visualisation: the album cover, song, artist, album and year, repeat and shuffle that show their state, a menu with the visualisation's settings, the playlist, lyrics and audio settings, and Details for the album. Radio uses the same layout.

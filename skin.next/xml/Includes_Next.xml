@@ -302,9 +302,10 @@
 						<top>$PARAM[bar_top]</top>
 						<width>$PARAM[inner_width]</width>
 						<height>6</height>
-						<texturebg />
-						<midtexture border="3">next/disc6.png</midtexture>
-						<colordiffuse>$PARAM[accent]</colordiffuse>
+						<!-- Kodi sizes the fill from the background's texture: an empty
+						     one drew it low. The track is the image above. -->
+						<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+						<midtexture border="3" colordiffuse="$PARAM[accent]">next/disc6.png</midtexture>
 						<info>$PARAM[progress]</info>
 						<visible>$PARAM[has_progress]</visible>
 					</control>

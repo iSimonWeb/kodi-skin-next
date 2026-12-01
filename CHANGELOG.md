@@ -11,6 +11,15 @@ All notable changes to this project are documented here. The format follows
   window's header, that shows what plays while the player is hidden and
   reopens it, with Add-ons moving into the More chip to make room.
 
+## [0.20.3] - 2026-12-01
+
+### Fixed
+
+- The watched part of a Continue watching card's progress bar sits on its
+  track, where it was drawn a little low. Kodi sizes a progress bar's fill
+  from its background texture, and the card's had none; it now has a
+  transparent one, as the seek bar does.
+
 ## [0.20.2] - 2026-12-01
 
 ### Changed
