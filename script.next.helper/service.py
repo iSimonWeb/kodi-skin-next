@@ -50,12 +50,13 @@ BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then the miniplayer, 
 HERO_GROUP = 3100           # Home's hero buttons
 # Home opens on the hero's buttons before its feed loads. Kodi leaves focus on
 # them once the feed proves empty and the hero stays hidden, so after this long
-# with no slides and no load under way we move it to the bar's Home pill.
+# with no slides and no load under way we move it to the bar's first section,
+# Movies.
 HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
               " + !Integer.IsGreater(Container(3001).NumItems,0)"
               " + !Container(3001).IsUpdating")
 HERO_EMPTY_S = 1.0
-HOME_PILL = 9102
+MOVIES_PILL = 9103
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
 # we hand focus to search, its neighbour in the bar.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
@@ -319,7 +320,7 @@ def main():
                 if hero_empty_at is None:
                     hero_empty_at = now
                 elif now - hero_empty_at >= HERO_EMPTY_S:
-                    xbmc.executebuiltin(f"SetFocus({HOME_PILL})")
+                    xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
                     hero_empty_at = None
             else:
                 hero_empty_at = None

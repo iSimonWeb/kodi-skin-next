@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.11.4" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.11.5" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.11.4: measures channel logos and marks the white, colourless ones for the skin to tint in light mode.
+		<news>0.11.5: an empty Home hands focus to Movies, the bar's first section.
+0.11.4: measures channel logos and marks the white, colourless ones for the skin to tint in light mode.
 0.11.3: Details for a song with no album opens the song's information.
 0.11.2: the All channels card carries a glyph for the skin to draw, in place of a white icon.
 0.11.1: focus moves to search when playback stops while the miniplayer holds it.

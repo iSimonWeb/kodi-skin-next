@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.6] - 2026-12-01
+
+### Changed
+
+- Home's own pill leaves the top bar: every other pill opens a library
+  window, and the bar already lives on Home. Add-ons comes back out of the
+  More list into the freed seat, between TV and More. Up from the hero
+  lands on Movies, and our helper's fallback for an empty Home moves focus
+  there too.
 - Phase 3 gains step 10b: Home's own pill leaves the top bar and Add-ons
   comes back out of More. Phase 4 opens with a default glow backdrop shared
   by the library views and Home, and its library lists gain a grid of

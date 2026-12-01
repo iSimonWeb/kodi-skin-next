@@ -328,11 +328,11 @@
 				<top>66</top>
 				<width>1400</width>
 				<!-- Tall enough to hold the More list, which it would clip. -->
-				<height>800</height>
+				<height>720</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
-				<!-- Up from the hero lands on Home the first time, not the logo. -->
-				<defaultcontrol always="false">9102</defaultcontrol>
+				<!-- Up from the hero lands on Movies the first time, not the logo. -->
+				<defaultcontrol always="false">9103</defaultcontrol>
 				<onleft>9101</onleft>
 				<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
 				<onright condition="!$EXP[NextMiniPlayerShown]">9151</onright>
@@ -349,18 +349,11 @@
 					<onclick>ActivateWindow(shutdownmenu)</onclick>
 				</control>
 				<!-- The prototype's 56 px from the logo to the first pill. Without
-				     an id, Left from Home stops here instead of reaching the logo. -->
+				     an id, Left from Movies stops here instead of reaching the logo. -->
 				<control type="image" id="9111">
 					<width>16</width>
 					<height>60</height>
 					<texture />
-				</control>
-				<control type="button" id="9102">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[10000]" />
-						<param name="textcolor" value="$VAR[NextScreen]" />
-					</include>
-					<onclick>noop</onclick>
 				</control>
 				<control type="button" id="9103">
 					<include content="NextBarPill">
@@ -388,6 +381,12 @@
 					</include>
 					<onclick>ActivateWindow(TVChannels)</onclick>
 				</control>
+				<control type="button" id="9107">
+					<include content="NextBarPill">
+						<param name="label" value="$LOCALIZE[24001]" />
+					</include>
+					<onclick>ActivateWindow(1100)</onclick>
+				</control>
 				<!-- Select opens the More list: Next.More marks it as asked for. -->
 				<control type="button" id="9108">
 					<include content="NextBarPill">
@@ -408,7 +407,7 @@
 						<left>-408</left>
 						<top>84</top>
 						<width>400</width>
-						<height>672</height>
+						<height>592</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
 						<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable)</visible>
@@ -418,7 +417,7 @@
 						<left>-408</left>
 						<top>84</top>
 						<width>400</width>
-						<height>592</height>
+						<height>512</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
 						<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable)</visible>
@@ -430,7 +429,7 @@
 						<left>-392</left>
 						<top>100</top>
 						<width>368</width>
-						<height>640</height>
+						<height>560</height>
 						<visible allowhiddenfocus="true">Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More))</visible>
 						<animation effect="fade" time="200">VisibleChange</animation>
 						<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextMiniPlayerShown]">SetFocus(9190)</onfocus>
@@ -478,11 +477,6 @@
 							</control>
 						</focusedlayout>
 						<content>
-							<item>
-								<label>$LOCALIZE[24001]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick>ActivateWindow(1100)</onclick>
-							</item>
 							<item>
 								<label>$LOCALIZE[20389]</label>
 								<onclick>SetFocus(9108)</onclick>
