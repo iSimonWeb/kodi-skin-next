@@ -12,6 +12,15 @@
 		<stop>!Window.IsActive(videoosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),5)</stop>
 		<onstop>Dialog.Close(videoosd)</onstop>
 	</timer>
+	<!-- The music OSD, the same way over the visualisation. -->
+	<timer>
+		<name>autoclosemusicosd</name>
+		<description>Closes the music OSD after 5 s without input while playing</description>
+		<start reset="true">Window.IsActive(musicosd)</start>
+		<reset>Window.IsActive(musicosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosemusicosd),1) | Player.Paused | !Window.IsModalDialogTopmost(musicosd)</reset>
+		<stop>!Window.IsActive(musicosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosemusicosd),5)</stop>
+		<onstop>Dialog.Close(musicosd)</onstop>
+	</timer>
 	<!-- The video OSD's Details pill on live TV sets Next.ProgrammeInfo to 1
 	     and opens the channel guide, which selects the playing programme
 	     only after its onload has run. Once the guide is on top with the

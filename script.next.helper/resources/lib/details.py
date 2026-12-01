@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""The hero's Details button: Kodi's own info dialog for a library item.
+"""The Details buttons, the hero's and the OSDs': Kodi's own info dialog for
+a library item.
 
-Kodi opens that dialog only for the focused item of a list, and the hero's
-list never takes focus, so we build the item from the library and hand it
-to Dialog().info()."""
+Kodi opens that dialog only for the focused item of a list, and neither the
+hero's list nor the player has one, so we build the item from the library
+and hand it to Dialog().info()."""
 import xbmc
 import xbmcgui
 
@@ -99,13 +100,25 @@ def _album(dbid):
     return li
 
 
+def _song_album(dbid):
+    """The album of a library song: the music OSD knows only the song's id."""
+    d = recent.rpc("AudioLibrary.GetSongDetails",
+                   {"songid": dbid, "properties": ["albumid"]})["songdetails"]
+    return _album(d["albumid"])
+
+
 def show(value):
     kind, _, dbid = value.partition(".")
-    if not dbid.isascii() or not dbid.isdigit() or kind not in (*VIDEO, "album"):
+    if not dbid.isascii() or not dbid.isdigit() or kind not in (*VIDEO, "album", "song"):
         xbmc.log(f"script.next.helper: bad details {value!r}", xbmc.LOGWARNING)
         return
     try:
-        li = _album(int(dbid)) if kind == "album" else _video(kind, int(dbid))
+        if kind == "album":
+            li = _album(int(dbid))
+        elif kind == "song":
+            li = _song_album(int(dbid))
+        else:
+            li = _video(kind, int(dbid))
     except Exception as e:
         xbmc.log(f"script.next.helper: details {value!r}: {e}", xbmc.LOGWARNING)
         return

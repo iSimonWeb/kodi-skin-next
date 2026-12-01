@@ -24,3 +24,6 @@ television e754
 music-notes e340
 broadcast e0f2
 puzzle-piece e596
+repeat e3f6
+repeat-once e3f8
+shuffle e422

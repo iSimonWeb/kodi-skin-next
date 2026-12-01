@@ -34,6 +34,11 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
 | Live TV item and meta (step 7) | - | DialogSeekBar, same item: channel logo in the clearlogo's place (`Player.Icon`; a channel without one has `image://pvrchannel_tv@name`, which draws nothing, so the logo needs an encoded slash), channel name as text without; line: accent dot + Live, or `PVR.TimeshiftOffset` behind live, then number and name (dim) and the programme | `PVR.IsTimeShift`, `VideoPlayer.ChannelNumberLabel`, `VideoPlayer.ChannelName`, `Player.Title` (programme; `VideoPlayer.Title` gives the channel on 22), `VideoPlayer.Plot` |
 | Live TV track (step 7) | - | `NextPlayerTrack` with PVR infos: buffer span `info2`/`info`, fill and nub on the play position, pending marks and offset slides on `PVR.TimeshiftSeekbar`; times at the window's ends | `PVR.TimeshiftProgressBufferStart/End`, `.PlayPos`, `PVR.TimeshiftSeekbar`, `PVR.TimeshiftProgressStartTime/EndTime` (programme's span, or the buffer's with no guide); `Player.Progress`/`Player.SeekBar` are meaningless on PVR |
 | Add-on live stream (step 7) | - | item + Live, no track, times, slider or button 87 | `Player.IsLive + !VideoPlayer.Content(LiveTV)` |
+| Music bar (step 8) | - | DialogSeekBar's group shows over `visualisation` too (`NextPlayerMusic`): clock, top gradient, `NextPlayerTrack` and times as on video; the pause dim, bottom gradient and item move under it into MusicVisualisation, as the dialog would cover them there | `Player.Progress`, `Player.Time`, `Player.TimeRemaining`; `Window.IsVisible(seekbar)` for the gradient |
+| Music now-playing card (step 8) | - | MusicVisualisation: 250 px cover on the square card (seat, `square_mask.png` diffuse, music-notes glyph without art) where the clearlogo goes, song title (Bricolage 56, 2 lines), artist then album and year in the dim with dots; on `NextPlayerInfo`, rises 92 over Details and 40 on a pending seek; hidden under `musicinformation`/`songinformation` | `MusicPlayer.Cover` (`DefaultAlbumCover.png` when none), `Player.Title`, `MusicPlayer.Artist`, `.Album`, `.Year` |
+| MusicOSD (step 8) | - | VideoOSD's layout: play/pause, stop, previous, next; repeat (repeat/repeat-once glyph, accent and a dot when on), shuffle, three-dot menu (Custom_1105); Details 710 runs `details,song.<dbid>` (helper looks up the album); auto-close timer `autoclosemusicosd` | `Playlist.IsRepeat`, `Playlist.IsRepeatOne`, `Playlist.IsRandom`, `PlayerControl(Repeat/Random)`, `MusicPlayer.DBID` (the song; no album id label on 22) |
+| Music menu (step 8) | - | Custom_1105 in 1106's style: radio's record, channels, guide, RDS; visualisation settings and presets (`Visualisation.Enabled`); playlist; lyrics (`Skin.String(LyricScript_Path)` or `script.cu.lrclyrics`); Advanced opens `osdaudiosettings` | `Addon.Default.OpenSettings(xbmc.player.musicviz)`, `visualisationpresetlist` |
+| Radio (step 8) | - | over the visualisation: channel logo inset on the card's seat (broadcast glyph without), channel name, Live or the offset and the programme; PVR track and slider; Details through the guide as live TV | `NextPlayerPvr` now also `MusicPlayer.Content(LiveTV)`; `MusicPlayer.ChannelName`; unverified, no radio channels on the test install |
 | Live TV Details (step 7) | - | VideoOSD 710 sets `Next.ProgrammeInfo`=1 and opens `pvrosdguide` (selects the playing programme, after its onload); Timers.xml `nextprogrammeinfo` sends Info once the list is in; DialogPVRInfo's unload closes the hidden guide | no builtin opens the playing programme's info; Info in the OSD only toggles `Player.ShowInfo` |
 | Nub, focus grows | H:39, C:252-267 | VideoOSD `slider` `<info>Player.Progress</info>` `<action>seek</action>` (as X/VideoOSD.xml:252-307), nib button-fo.png 20 px screen / 32 px accent focused; DialogSeekBar draws a 20 px nub (non-focusable slider) when VideoOSD isn't up | nib sizing: Kodi slider nib takes texture size/`nibwidth`? verify on 21 |
 | Pending span | H:33, C:269-278 | second progress on `Player.SeekBar` at accent 45% (73 alpha); backward seek swaps the layering on `String.StartsWith(Player.SeekStepSize,-)` | `Player.SeekBar`, `Player.SeekStepSize` (both in 21 binary) |
@@ -71,11 +76,12 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
   `$VAR[PlayerLabel1/2]`, prev/play/stop/next/repeat/shuffle, thumb). Out of the prototype; keep
   Estuary panel (Phase 5) or restyle buttons only.
 - **MusicOSD.xml** (348): same structure as VideoOSD: transport, extras (PVR, RDS, playlist,
-  rating, repeat, shuffle, lyrics, settings -> 1105), seek sliders.
+  rating, repeat, shuffle, lyrics, settings -> 1105), seek sliders. Rebuilt in step 8 (§1).
 - **MusicVisualisation.xml** (149): visualisation control, fanart/ArtistSlideshow background,
   `ColoredBackgroundImages` fallback, now-playing card (cover, title, artist, year, genre, album,
-  next) on `Player.ShowInfo | musicosd`.
+  next) on `Player.ShowInfo | musicosd`. Rebuilt in step 8 (§1).
 - **Custom_1105_MusicOSDSettings.xml** (79): music OSD settings list (vis settings, presets...).
+  Became MusicOSD's three-dot menu in step 8; the fanart toggles and the lyrics picker went.
 - **VideoOSDBookmarks.xml** (136): bottom panel of bookmark thumbnails (panel 11) + buttons.
 - **DialogPlayerProcessInfo.xml** (345): "o" key tech overlay, multi-page on
   `PlayerInfoDialogFocus`. Restyle only (dark panel).
@@ -92,15 +98,15 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
   Phase 5, but busy over video (`!Player.Caching`) is visible during playback.
 - Shared: OSDButton (Includes_Buttons.xml:3), Animation_BottomSlide (Includes_Animations.xml:50),
   HiddenObject (Includes.xml:99), Variables.xml:304-318 SeekLabel/SeekTimeLabelVar, :333
-  OSDHelpTextVar, :557 PlayerControlsPlayImageVar, :413 OSDNextLabelVar.
+  OSDHelpTextVar (removed in step 8, only Estuary's MusicOSD read it), :557 PlayerControlsPlayImageVar, :413 OSDNextLabelVar.
 
 ## 3. Phase 3 items the prototype doesn't cover
 
-- **Music OSD**: Estuary's MusicOSD + DialogSeekBar (also visible over `visualisation`). Cheapest
-  path: reuse the video bar/times/buttons includes; buttons prev/play/next/repeat/shuffle;
-  item = album art square + title/artist instead of clearlogo. Needs a design call (no spec).
-- **Visualisation overlay**: MusicVisualisation now-playing card; restyle with tokens, square card
-  mask (`square_mask.png`), bias/fanart backdrop. No spec.
+- **Music OSD**: done in step 8 (§1 rows): the video bar, times and buttons, with the cover,
+  song and artist/album/year in the clearlogo's place.
+- **Visualisation overlay**: done in step 8: the now-playing card is the item above, drawn by
+  MusicVisualisation under the seek bar; without a visualisation, the artist's fanart at 30% on
+  room. Kodi 21 and an active visualisation, lyrics add-on and radio channel are unverified.
 - **Audio/subtitle selection**: Kodi 21 has no dedicated stream dialog: streams are chosen in
   osdaudiosettings/osdsubtitlesettings (DialogSettings) whose list settings open DialogSelect, or
   cycled with AudioNextLanguage/NextSubtitle. Kodi 22 adds builtins `DialogSelectAudio/
@@ -129,8 +135,8 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
 - Subtitles button: one dialog on both versions (our own DialogSelect-based picker via 1101/settings)
   or version-split (22 builtins)? `$MAP` and the 22 actions are off-limits for a 21+22 skin.
 - Tabular digits: Atkinson Next times/offset may shift width each second.
-- LiveTV/PVR timeshift branch of DialogSeekBar: done in step 7 (§1 rows). Estuary's PVR bar
-  now shows only for radio over the visualisation. Seeking (step and slider) unverified: the
+- LiveTV/PVR timeshift branch of DialogSeekBar: done in step 7 (§1 rows). Since step 8 radio
+  takes the same bar over the visualisation, and Estuary's bar shows only for games. Seeking (step and slider) unverified: the
   test channels are add-on-resolved streams with IPTV Simple's timeshift off, where Kodi
   reports seek enabled but every seek is a no-op and the buffer infos are out of range.
 - OSD auto-close: settled in step 4, on at 5 s with no setting.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<visible>Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)</visible>
-	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo) | Window.IsActive(1110) | Window.IsActive(movieinformation)]</visible>
+	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo) | Window.IsActive(1110) | Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation)]</visible>
 	<visible>Player.Seeking | Player.HasPerformedSeek(3) | [Player.Paused + !Player.Caching] | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | !String.IsEmpty(Player.SeekNumeric) | !String.IsEmpty(PVR.ChannelNumberInput)</visible>
 	<depth>DepthOSD</depth>
 	<zorder>0</zorder>
@@ -9,9 +9,12 @@
 		<include>PVRChannelNumberInput</include>
 		<!-- Video and live TV (prototype/player.html): the gradients, the
 		     clock, the item, the track and the times. VideoOSD draws only its
-		     buttons and the focusable slider over the track. -->
+		     buttons and the focusable slider over the track. Over the
+		     visualisation, music and radio share the clock, the track and the
+		     times; MusicVisualisation draws the dim, the bottom gradient and
+		     the now-playing card under them, as this window would cover it. -->
 		<control type="group">
-			<visible>$EXP[NextPlayerVideo]</visible>
+			<visible>$EXP[NextPlayerVideo] | $EXP[NextPlayerMusic]</visible>
 			<!-- Pause dims the video a quarter, under everything else. -->
 			<control type="image">
 				<left>0</left>
@@ -19,7 +22,7 @@
 				<width>1920</width>
 				<height>1080</height>
 				<texture colordiffuse="40000000">colors/white.png</texture>
-				<visible>Player.Paused</visible>
+				<visible>Player.Paused + $EXP[NextPlayerVideo]</visible>
 				<include>NextOsdFade</include>
 			</control>
 			<!-- osd_fade.png stretched and tinted black at 80%, and flipped and
@@ -30,6 +33,7 @@
 				<width>1920</width>
 				<height>440</height>
 				<texture colordiffuse="CC000000">next/osd_fade.png</texture>
+				<visible>$EXP[NextPlayerVideo]</visible>
 				<include>NextOsdFade</include>
 			</control>
 			<control type="image">
@@ -65,7 +69,7 @@
 			<control type="group">
 				<left>120</left>
 				<top>448</top>
-				<visible>$EXP[NextPlayerInfo]</visible>
+				<visible>[$EXP[NextPlayerInfo]] + $EXP[NextPlayerVideo]</visible>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
 				<include>NextPlayerDetailsRoom</include>
@@ -250,10 +254,9 @@
 				</include>
 			</control>
 		</control>
-		<!-- Audio, radio and games: Estuary's bar, which opens and closes as
-		     every window does. -->
+		<!-- Games: Estuary's bar, which opens and closes as every window does. -->
 		<control type="group">
-			<visible>![$EXP[NextPlayerVideo]]</visible>
+			<visible>![$EXP[NextPlayerVideo]] + ![$EXP[NextPlayerMusic]]</visible>
 			<include>NextWindowOpenClose</include>
 			<control type="group">
 				<animation effect="slide" start="0,200" end="0,0" time="300" tween="cubic" easing="out">VisibleChange</animation>

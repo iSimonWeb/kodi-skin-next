@@ -1,77 +1,180 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- MusicOSD's three-dot menu, in the video menu's style (Custom_1106): one
+     column over its button, holding what applies to the playing item.
+     Radio's entries come first, then the visualisation's, the playlist and
+     lyrics, and Advanced at the bottom, next to the button, where focus
+     starts. Down from there closes it. The rows hide when they don't apply,
+     and the panel grows upward. -->
 <window type="dialog" id="1105">
-	<defaultcontrol always="true">5000</defaultcontrol>
-	<include>Animation_DialogPopupOpenClose</include>
+	<defaultcontrol always="true">11059</defaultcontrol>
+	<depth>DepthOSD+</depth>
 	<controls>
 		<control type="group">
-			<centerleft>50%</centerleft>
-			<width>600</width>
-			<centertop>50%</centertop>
-			<height>700</height>
-			<include content="DialogBackgroundCommons">
-				<param name="width" value="600" />
-				<param name="height" value="80" />
-				<param name="header_label" value="$LOCALIZE[5]" />
-				<param name="header_id" value="" />
-			</include>
-			<control type="group">
-				<left>0</left>
-				<top>80</top>
-				<control type="grouplist" id="5000">
-					<width>600</width>
-					<height>700</height>
-					<itemgap>0</itemgap>
-					<onup>5000</onup>
-					<ondown>5000</ondown>
-					<orientation>vertical</orientation>
-					<control type="radiobutton" id="5001">
-						<width>600</width>
-						<include>DialogSettingButton</include>
-						<label>$LOCALIZE[31163]</label>
-						<onclick>Skin.ToggleSetting(hide_background_fanart)</onclick>
-						<selected>!Skin.HasSetting(hide_background_fanart)</selected>
+			<include>NextOsdSlide</include>
+			<!-- The panel's rounded foot; its top is the grouplist's first row. -->
+			<control type="image">
+				<left>1240</left>
+				<top>864</top>
+				<width>560</width>
+				<height>56</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+			<!-- Bottom-aligned, so hidden rows drop out at the top. -->
+			<control type="grouplist" id="11050">
+				<left>1240</left>
+				<top>8</top>
+				<width>560</width>
+				<height>896</height>
+				<orientation>vertical</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<control type="group">
+					<width>560</width>
+					<height>16</height>
+					<control type="image">
+						<width>560</width>
+						<height>56</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
 					</control>
-					<control type="radiobutton" id="5002">
-						<label>$LOCALIZE[31167]</label>
-						<include>DialogSettingButton</include>
-						<onclick>Skin.ToggleSetting(animate_background_fanart)</onclick>
-						<selected>Skin.HasSetting(animate_background_fanart)</selected>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$EXP[NextPlayerPvr] + PVR.CanRecordPlayingChannel</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11051">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>noop</onup>
+						<ondown>11052</ondown>
+						<label>$VAR[NextPlayerMenuRecord]</label>
+						<onclick>PVR.ToggleRecordPlayingChannel</onclick>
 					</control>
-					<control type="button" id="5004">
-						<width>600</width>
-						<include>DialogSettingButton</include>
-						<label>$LOCALIZE[250]</label>
-						<label2>[B]$INFO[Visualisation.Name][/B]</label2>
-						<onclick>Dialog.Close(all)</onclick>
-						<onclick>SendClick(500)</onclick>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11051" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$EXP[NextPlayerPvr]</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11052">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11051</onup>
+						<ondown>11053</ondown>
+						<label>$LOCALIZE[19019]</label>
+						<onclick>Dialog.Close(MusicOSD)</onclick>
+						<onclick>ActivateWindow(PVROSDChannels)</onclick>
 					</control>
-					<control type="button" id="5005">
-						<width>600</width>
-						<include>DialogSettingButton</include>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11052" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$EXP[NextPlayerPvr] + VideoPlayer.HasEPG</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11053">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11052</onup>
+						<ondown>11054</ondown>
+						<label>$LOCALIZE[19069]</label>
+						<onclick>Dialog.Close(MusicOSD)</onclick>
+						<onclick>ActivateWindow(pvrchannelguide)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11053" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$EXP[NextPlayerPvr] + RDS.HasRadioText</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11054">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11053</onup>
+						<ondown>11055</ondown>
+						<label>$LOCALIZE[29900]</label>
+						<onclick>Dialog.Close(MusicOSD)</onclick>
+						<onclick>ActivateWindow(PVRRadioRDSInfo)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11054" /></include>
+				</control>
+				<!-- The visualisation's own settings and presets, while one plays. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Visualisation.Enabled</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11055">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11054</onup>
+						<ondown>11056</ondown>
 						<label>$LOCALIZE[31084]</label>
+						<onclick>Dialog.Close(1105)</onclick>
 						<onclick>Addon.Default.OpenSettings(xbmc.player.musicviz)</onclick>
 					</control>
-					<control type="button" id="5006">
-						<width>600</width>
-						<include>DialogSettingButton</include>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11055" /><param name="value" value="$INFO[Visualisation.Name]" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Visualisation.Enabled + Visualisation.HasPresets</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11056">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11055</onup>
+						<ondown>11057</ondown>
 						<label>$LOCALIZE[31068]</label>
+						<onclick>Dialog.Close(1105)</onclick>
 						<onclick>ActivateWindow(visualisationpresetlist)</onclick>
-						<visible>Visualisation.HasPresets</visible>
 					</control>
-					<control type="button" id="5007">
-						<width>600</width>
-						<include>DialogSettingButton</include>
-						<label>$LOCALIZE[31082]</label>
-						<label2>[B]$INFO[Skin.String(LyricScript_Path)][/B]</label2>
-						<onclick>Skin.SetAddon(LyricScript_Path,xbmc.python.lyrics)</onclick>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11056" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Integer.IsGreater(Playlist.Length(music),1)</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11057">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11056</onup>
+						<ondown>11058</ondown>
+						<label>$LOCALIZE[559]</label>
+						<onclick>Dialog.Close(all,true)</onclick>
+						<onclick>ActivateWindow(musicplaylist)</onclick>
 					</control>
-					<control type="button" id="5008">
-						<width>600</width>
-						<include>DialogSettingButton</include>
-						<label>$LOCALIZE[31083]</label>
-						<onclick>Addon.OpenSettings($INFO[Skin.String(LyricScript_Path)])</onclick>
-						<visible>!String.IsEmpty(Skin.String(LyricScript_Path))</visible>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11057" /></include>
+				</control>
+				<!-- Lyrics: the add-on picked in Estuary's old setting, else CU LRC Lyrics when installed. Its window takes the screen, so the OSD closes for it. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>!String.IsEmpty(Skin.String(LyricScript_Path)) | System.HasAddon(script.cu.lrclyrics)</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11058">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11057</onup>
+						<ondown>11059</ondown>
+						<label>$LOCALIZE[24013]</label>
+						<onclick>Dialog.Close(MusicOSD)</onclick>
+						<onclick condition="!String.IsEmpty(Skin.String(LyricScript_Path))">RunScript($INFO[Skin.String(LyricScript_Path)])</onclick>
+						<onclick condition="String.IsEmpty(Skin.String(LyricScript_Path))">RunScript(script.cu.lrclyrics)</onclick>
 					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11058" /></include>
+				</control>
+				<!-- Advanced: Kodi's audio settings, which keep what the menu leaves out. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11059">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11058</onup>
+						<ondown>Dialog.Close(1105)</ondown>
+						<label>$LOCALIZE[10038]</label>
+						<onclick>Dialog.Close(1105)</onclick>
+						<onclick>ActivateWindow(osdaudiosettings)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11059" /></include>
 				</control>
 			</control>
 		</control>

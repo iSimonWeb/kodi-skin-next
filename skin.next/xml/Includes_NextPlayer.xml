@@ -2,17 +2,19 @@
 <!-- The video player (PLAN §4.3, §4.5, Phase 3), from prototype/player.html.
      The player stays dark in light mode, so it reads only the dark tokens. -->
 <includes>
-	<!-- DialogSeekBar draws the new bar over video and live TV; audio and
-	     games keep Estuary's. -->
+	<!-- DialogSeekBar draws the new bar over video and live TV, and over the
+	     visualisation for music and radio; games keep Estuary's. -->
 	<expression name="NextPlayerVideo">Window.IsActive(fullscreenvideo) + !Player.HasGame</expression>
-	<!-- Live TV from PVR runs its bar over the timeshift window. An add-on's
-	     live stream has no window to seek in: it shows its item and Live. -->
-	<expression name="NextPlayerPvr">VideoPlayer.Content(LiveTV)</expression>
-	<expression name="NextPlayerStream">Player.IsLive + !VideoPlayer.Content(LiveTV)</expression>
-	<expression name="NextPlayerLive">VideoPlayer.Content(LiveTV) | Player.IsLive</expression>
+	<expression name="NextPlayerMusic">Window.IsActive(visualisation)</expression>
+	<!-- Live TV and radio from PVR run their bar over the timeshift window.
+	     An add-on's live stream has no window to seek in: it shows its item
+	     and Live. -->
+	<expression name="NextPlayerPvr">[VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
+	<expression name="NextPlayerStream">Player.IsLive + ![VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
+	<expression name="NextPlayerLive">VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV) | Player.IsLive</expression>
 	<!-- What the prototype shows on .is-osd and .is-paused: the top gradient,
 	     the clock and the item. Show info counts as the OSD. -->
-	<expression name="NextPlayerInfo">Window.IsActive(videoosd) | Player.Paused | Player.ShowInfo | Window.IsActive(fullscreeninfo)</expression>
+	<expression name="NextPlayerInfo">Window.IsActive(videoosd) | Window.IsActive(musicosd) | Player.Paused | Player.ShowInfo | Window.IsActive(fullscreeninfo)</expression>
 	<!-- A step seek gathering presses, before it runs: Player.Seeking holds
 	     through the seek delay, and the step size is set only while it lasts. -->
 	<expression name="NextPlayerPending">Player.Seeking + !String.IsEmpty(Player.SeekStepSize)</expression>
@@ -21,6 +23,12 @@
 	     the dialogs Estuary hid them under, and to the info Details opens. -->
 	<expression name="NextOsdCovered">Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(movieinformation) | Window.IsVisible(subtitlesearch) | Window.IsVisible(filebrowser)</expression>
 	<expression name="NextOsdButtons">Window.IsActive(videoosd) + ![$EXP[NextOsdCovered]]</expression>
+	<!-- MusicOSD's, under the same dialogs and those its menu opens. -->
+	<expression name="NextMusicOsdCovered">$EXP[NextOsdCovered] | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(addonsettings) | Window.IsVisible(pvrradiordsinfo)</expression>
+	<expression name="NextMusicOsdButtons">Window.IsActive(musicosd) + ![$EXP[NextMusicOsdCovered]]</expression>
+	<!-- Details opens a library song's album, or the programme on a radio
+	     channel with a guide. -->
+	<expression name="NextMusicHasDetails">[!String.IsEmpty(MusicPlayer.DBID) + ![$EXP[NextPlayerPvr]]] | [$EXP[NextPlayerPvr] + VideoPlayer.HasEpg]</expression>
 	<!-- Details opens a library film or episode, or the programme on a PVR
 	     channel with a guide; VideoPlayer.DBTYPE stays empty on Kodi 22, so the
 	     content says which. -->
@@ -42,6 +50,20 @@
 		<value condition="VideoPlayer.Content(LiveTV)">$INFO[VideoPlayer.ChannelName]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
+	</variable>
+	<!-- Music's now-playing card (MusicVisualisation): the song or the radio
+	     channel, the cover unless Kodi falls back to its default, the
+	     channel's logo as on video, and the artist's fanart, or Artist
+	     Slideshow's when it runs. -->
+	<variable name="NextMusicTitle">
+		<value condition="$EXP[NextPlayerPvr] + !String.IsEmpty(MusicPlayer.ChannelName)">$INFO[MusicPlayer.ChannelName]</value>
+		<value>$INFO[Player.Title]</value>
+	</variable>
+	<expression name="NextMusicHasCover">!String.IsEmpty(MusicPlayer.Cover) + !String.IsEqual(MusicPlayer.Cover,DefaultAlbumCover.png)</expression>
+	<expression name="NextMusicHasLogo">String.Contains(Player.Icon,%2f) | String.Contains(Player.Icon,%5c)</expression>
+	<variable name="NextMusicFanart">
+		<value condition="!String.IsEmpty(Window(Visualisation).Property(ArtistSlideshow.Image))">$INFO[Window(Visualisation).Property(ArtistSlideshow.Image)]</value>
+		<value>$INFO[Player.Art(fanart)]</value>
 	</variable>
 	<!-- Live TV's times at the bar's ends, in the clock's format as the
 	     helper rewrites them (resources/lib/live_times.py): Kodi formats PVR
@@ -93,6 +115,21 @@
 				<font>next_body32</font>
 				<textcolor>$VAR[NextScreenDark]</textcolor>
 				<label>$PARAM[label]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The dot between the music card's artist, album and year. -->
+	<include name="NextMusicMetaDot">
+		<definition>
+			<control type="label">
+				<width>auto</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>·</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
@@ -176,10 +213,16 @@
 	</include>
 	<!-- VideoOSD's Details pill sits under the item, so the item makes room
 	     for it while the pill shows: the pill's 72 px and the item's own
-	     20 px gap. -->
+	     20 px gap. MusicOSD's does the same under the now-playing card. -->
 	<include name="NextPlayerDetailsRoom">
 		<include content="NextPlayerRise">
 			<param name="condition" value="$EXP[NextOsdButtons] + $EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails]]" />
+			<param name="height" value="92" />
+		</include>
+	</include>
+	<include name="NextMusicDetailsRoom">
+		<include content="NextPlayerRise">
+			<param name="condition" value="$EXP[NextMusicOsdButtons] + [$EXP[NextMusicHasDetails]]" />
 			<param name="height" value="92" />
 		</include>
 	</include>
@@ -350,10 +393,16 @@
 	     The button sits in a group, which a grouplist can't navigate into,
 	     so each names its neighbours; Kodi passes over a hidden one along
 	     its own left or right. A button runs altclick instead of onclick
-	     while altif holds. -->
+	     while altif holds. While on holds (repeat, shuffle) the glyph takes
+	     the accent and a dot sits under it, in room on the focused accent. -->
 	<variable name="NextOsdPlayGlyph">
 		<value condition="Player.Paused">&#xE3D0;</value>
 		<value>&#xE39E;</value>
+	</variable>
+	<!-- Repeat shows its mode: off, all, or one. -->
+	<variable name="NextOsdRepeatGlyph">
+		<value condition="Playlist.IsRepeatOne">&#xE3F8;</value>
+		<value>&#xE3F6;</value>
 	</variable>
 	<include name="NextOsdButton">
 		<param name="groupid">0</param>
@@ -363,6 +412,7 @@
 		<param name="visible">true</param>
 		<param name="altif">false</param>
 		<param name="altclick">noop</param>
+		<param name="on">false</param>
 		<definition>
 			<control type="group" id="$PARAM[groupid]">
 				<top>$PARAM[top]</top>
@@ -394,7 +444,33 @@
 					<font>next_icon$PARAM[glyphsize]</font>
 					<textcolor>$VAR[NextScreenDark]</textcolor>
 					<label>$PARAM[glyph]</label>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
+					<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[on]]</visible>
+				</control>
+				<control type="label">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon$PARAM[glyphsize]</font>
+					<textcolor>$VAR[NextAccentDark]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<left>33</left>
+					<top>58</top>
+					<width>6</width>
+					<height>6</height>
+					<texture colordiffuse="$VAR[NextAccentDark]">next/disc6.png</texture>
+					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<left>33</left>
+					<top>58</top>
+					<width>6</width>
+					<height>6</height>
+					<texture colordiffuse="$VAR[NextRoomDark]">next/disc6.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + [$PARAM[on]]</visible>
 				</control>
 				<control type="label">
 					<width>$PARAM[size]</width>

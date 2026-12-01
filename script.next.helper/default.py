@@ -112,7 +112,8 @@ def choose_sources(kind=""):
 
 
 def show_details(value=""):
-    """Kodi's info dialog for a hero slide: kind.dbid, as hero.py writes it."""
+    """Kodi's info dialog for a hero slide or the playing item: kind.dbid, as
+    hero.py writes it; a song opens its album."""
     from resources.lib import details
     details.show(value)
 

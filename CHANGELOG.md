@@ -6,6 +6,45 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-01
+
+### Added
+
+- Music has the video player's seek bar, times and OSD over the
+  visualisation. The album's cover sits on a square card where a film's
+  clearlogo goes, with the song's title under it and a line of artist,
+  album and year. The OSD keeps play/pause, stop, previous and next on the
+  left; on the right, repeat shows off, all or one in its glyph and shuffle
+  its state, both in the accent with a dot under the glyph while on, and a
+  three-dot menu holds the visualisation's settings and presets while one
+  plays, the playlist, lyrics when a lyrics add-on is installed, and Kodi's
+  audio settings under Advanced. Details opens the album's information for
+  a library song. The OSD closes after five seconds as on video, except
+  while paused or under a dialog. Without a visualisation the screen is
+  room with the artist's fanart dimmed, or Artist Slideshow's when it runs.
+- Radio over PVR takes the same layout: the channel's logo on the card, its
+  name, Live or how far behind live it plays with the programme, live TV's
+  track over the timeshift window, and channels, guide, RadioText and
+  recording in the menu. We had no radio channels to try it on, so these
+  rows are untested, as are the visualisation's rows and lyrics.
+
+### Changed
+
+- The now-playing card lives in the visualisation window rather than the
+  seek bar's dialog: that dialog draws over the window, so the card, the
+  pause dim and the bottom gradient sit in the window under the track, and
+  the dialog draws only the clock, the track and the times there. Kodi
+  shows its info for a few seconds when the visualisation opens, so the
+  card greets each fullscreen visit, and Info toggles it.
+- Kodi gives the playing song's id but not its album's, so the music OSD's
+  Details asks our helper, which looks the album up from the song.
+- Estuary's music OSD extras go: rewind and forward (the arrows step along
+  the bar), the rating button, the help text over the buttons, and the old
+  settings dialog's fanart toggles and lyrics add-on picker. Estuary's bar
+  now shows only for games.
+- Phosphor's repeat, repeat-once and shuffle glyphs join the icon subset,
+  which holds 26 glyphs.
+
 ## [0.18.2] - 2026-12-01
 
 ### Fixed
