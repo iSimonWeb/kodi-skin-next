@@ -31,46 +31,45 @@
 				<shadowcolor>black</shadowcolor>
 			</control>
 		</control>
+		<!-- The buffering ring: the cache level as an accent arc on a dark disc. -->
 		<control type="group" id="1">
 			<depth>DepthOSD+</depth>
 			<visible>Player.Caching + Integer.IsGreater(Player.CacheLevel,0)</visible>
 			<animation effect="fade" delay="300" time="200">Visible</animation>
 			<animation effect="fade" delay="200" time="150">Hidden</animation>
 			<centerleft>50%</centerleft>
-			<width>110</width>
+			<width>128</width>
 			<centertop>50%</centertop>
-			<height>110</height>
+			<height>128</height>
 			<control type="image" id="1">
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>110</width>
-				<height>110</height>
-				<texture colordiffuse="BFFFFFFF">osd/buffer-bg.png</texture>
+				<width>128</width>
+				<height>128</height>
+				<texture>next/disc88.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
 			</control>
 			<control type="image" id="1">
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>92</width>
-				<height>92</height>
-				<texture>dialogs/extendedprogress/loading-back.png</texture>
+				<left>12</left>
+				<top>12</top>
+				<width>104</width>
+				<height>104</height>
+				<texture colordiffuse="$VAR[NextLineDark]">dialogs/extendedprogress/loading-back.png</texture>
 			</control>
 			<control type="image" id="1">
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>92</width>
-				<height>92</height>
-				<texture colordiffuse="$VAR[NextAccent]">$INFO[Player.CacheLevel,dialogs/volume/progress/p,.png]</texture>
+				<left>12</left>
+				<top>12</top>
+				<width>104</width>
+				<height>104</height>
+				<texture colordiffuse="$VAR[NextAccentDark]">$INFO[Player.CacheLevel,dialogs/volume/progress/p,.png]</texture>
 			</control>
 			<control type="label" id="1">
 				<description>buffering value</description>
-				<label>$INFO[Player.CacheLevel]</label>
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>200</width>
-				<height>200</height>
+				<label>$INFO[Player.CacheLevel,,%]</label>
+				<width>128</width>
+				<height>128</height>
 				<aligny>center</aligny>
 				<align>center</align>
-				<font>font13</font>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
 			</control>
 		</control>
 	</controls>

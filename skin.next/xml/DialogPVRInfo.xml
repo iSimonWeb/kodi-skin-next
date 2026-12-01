@@ -3,6 +3,7 @@
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<onload>SetProperty(infobackground,$ESCINFO[ListItem.Art(fanart)],home)</onload>
 	<onunload>ClearProperty(infobackground,home)</onunload>
+	<onunload condition="!String.IsEmpty(Window(home).Property(Next.ProgrammeInfo))">Dialog.Close(pvrchannelguide)</onunload>
 	<controls>
 		<control type="group">
 			<animation effect="fade" start="0" end="100" time="100">WindowOpen</animation>

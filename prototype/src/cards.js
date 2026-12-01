@@ -19,6 +19,7 @@ export const ICONS = {
   'speaker-high': 0xe44a,
   'bookmark-simple': 0xe0ea,
   gear: 0xe270,
+  'dots-three-outline-vertical': 0xe206,
   'magnifying-glass': 0xe30c,
   star: 0xe46a,
   'caret-left': 0xe138,

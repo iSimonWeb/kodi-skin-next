@@ -30,7 +30,6 @@ import json  # noqa: E402
 import os  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
-import urllib.parse  # noqa: E402
 from collections import OrderedDict  # noqa: E402
 
 import xbmcgui  # noqa: E402
@@ -40,21 +39,39 @@ import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.colours import pair_from_bytes  # noqa: E402
+from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
+from resources.lib.textures import cached_path, cached_texture  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
-BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then search and settings
+BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then the miniplayer, search and settings
 HERO_GROUP = 3100           # Home's hero buttons
+# Home's rows' lists and their loaders, which decide when a row shows: keep in
+# step with the list_id and loader_id params of Home.xml's rows.
+ROW_LISTS = (*range(2100, 2800, 100), *range(2101, 2801, 100))
 # Home opens on the hero's buttons before its feed loads. Kodi leaves focus on
 # them once the feed proves empty and the hero stays hidden, so after this long
-# with no slides and no load under way we move it to the bar's Home pill.
+# with no slides and nothing on Home still loading we move it on: to the button
+# of the hint Home shows when it has nothing at all, or else to the bar's first
+# section, Movies, above the rows. The rows count too, as the hero's feed can
+# prove empty before theirs and the hint shows only once every row has.
 HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
               " + !Integer.IsGreater(Container(3001).NumItems,0)"
-              " + !Container(3001).IsUpdating")
+              " + !Container(3001).IsUpdating"
+              + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS))
 HERO_EMPTY_S = 1.0
-HOME_PILL = 9102
+HOME_HINT = 3210            # the hint's group, visible only when Home is empty
+HINT_BUTTON = 3201          # its call to action, to add a video source
+MOVIES_PILL = 9103
+# Content can arrive with focus on the hint's button, which then hides with
+# Kodi's focus left on it unseen; we hand focus to Movies.
+HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
+# The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
+# we hand focus to search, its neighbour in the bar.
+MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
+SEARCH = 9151
 FANART = "Container.ListItem.Art(fanart)"
 # While the hero holds the screen the backdrop takes its slide's colours, so
 # the glows show through hero_fade.png under the hero's own fanart.
@@ -76,7 +93,6 @@ CACHE_MAX = 4000
 CACHE_DIR = "special://profile/addon_data/script.next.helper/"
 CACHE_FILE = CACHE_DIR + "colours.json"
 CACHE_VERSION = 1
-THUMBS = "special://thumbnails/"
 
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
@@ -95,31 +111,6 @@ LIBRARY_EVENTS = {
 
 def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log(f"script.next.helper: {msg}", level)
-
-
-def cached_path(url):
-    """Path of Kodi's cached copy of url, or None when it isn't cached."""
-    raw = url.replace("image://", "")
-    unquoted = urllib.parse.unquote(raw).rstrip("/")
-    for source in (unquoted, url):
-        name = xbmc.getCacheThumbName(source)
-        stem = name.rsplit(".", 1)[0]
-        for path in (f"{THUMBS}{name[0]}/{stem}.jpg", f"{THUMBS}{name[0]}/{stem}.png"):
-            if xbmcvfs.exists(path):
-                return path
-    return None
-
-
-def cached_texture(url):
-    """Bytes of Kodi's cached copy of url, or None when it isn't cached."""
-    path = cached_path(url)
-    if path is None:
-        return None
-    f = xbmcvfs.File(path)
-    try:
-        return bytes(f.readBytes())
-    finally:
-        f.close()
 
 
 class Store:
@@ -294,6 +285,7 @@ def main():
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
     sun = SunPanel()
+    live = LiveTimes()
     channels = Refresher()
     monitor = Monitor(auto, sun)
     store = Store()
@@ -319,6 +311,11 @@ def main():
         except Exception as e:
             log(f"sun panel failed: {e}", xbmc.LOGWARNING)
         try:
+            if xbmc.getSkinDir() == SKIN:
+                live.tick()
+        except Exception as e:
+            log(f"live times failed: {e}", xbmc.LOGWARNING)
+        try:
             if xbmc.getSkinDir() == SKIN:   # the picks are our skin's strings
                 channels.tick()
         except Exception as e:
@@ -334,10 +331,15 @@ def main():
                 if hero_empty_at is None:
                     hero_empty_at = now
                 elif now - hero_empty_at >= HERO_EMPTY_S:
-                    xbmc.executebuiltin(f"SetFocus({HOME_PILL})")
+                    hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
                     hero_empty_at = None
             else:
                 hero_empty_at = None
+            if xbmc.getCondVisibility(MINI_STRANDED):
+                xbmc.executebuiltin(f"SetFocus({SEARCH})")
+            if xbmc.getCondVisibility(HINT_STRANDED):
+                xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
             url = xbmc.getInfoLabel(fanart_label())
             fallback = win.getProperty(PROP_FALLBACK)
             if url != seen:

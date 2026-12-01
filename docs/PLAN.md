@@ -503,11 +503,107 @@ the spec (§10, decision 6); `docs/decisions.md` holds what Phase 0 proved.
 
 VideoOSD, DialogSeekBar, VideoFullScreen info, pause, a basic music OSD and
 visualisation overlay, subtitle and audio selection dialogs styled to match.
+`player.html` is the spec; `docs/player-map.md` maps each of its parts to
+the Kodi window, control and info labels it becomes, and surveys Estuary's
+player windows. Kodi shows DialogSeekBar whenever VideoOSD is up, so the
+seek bar window draws everything but the buttons, and VideoOSD draws only
+the buttons and the focusable slider. The player stays dark in light mode.
+
+1. Dark tokens: fixed dark variants of the colour `$VAR`s and the accent
+   for the player windows, so light mode never puts dark text over video.
+2. Seek bar: DialogSeekBar rebuilt from the prototype: gradients, clock,
+   clearlogo or title, meta line, the track with chapter marks, times, and
+   the nub. Estuary's top bar overlay (Custom_1109) goes.
+3. Step seek: the pending span, the target dot, the 40 px lift, and the
+   offset label over the target, placed by a generated include of slides
+   on `Player.SeekBar`, as the swatches are generated.
+4. Pause: the plot and the dim. The OSD auto-closes after 5 s unless paused.
+5. VideoOSD: play/pause, stop, previous and next on the left; on the
+   right only audio and subtitles, bookmarks, and a three-dot button. No
+   rewind or forward: the arrows step along the bar. Details, the same
+   pill as the hero's on Home, sits under the item (logo, meta, plot) and
+   above the times, reached by moving up from the bar; it opens the
+   video's info, and later the programme's (step 7) or the album's (step
+   8). It lives in VideoOSD, so while the OSD is up the seek bar window
+   moves the item up by its height, and it rises with the item on a
+   pending seek. The three-dot button opens a single-column menu above it,
+   in the style of the audio and subtitles menu: zoom and view mode,
+   playback speed, the video track when there is a choice, 3D mode on 3D
+   files, the playlist, and Kodi's full audio, subtitle and video settings
+   under Advanced, which keep what the menus leave out, "set as default
+   for all media" included. Record, channels, guide and teletext during
+   live TV, and the disc menu on DVD and Blu-ray, join the top of that
+   menu when they apply (to confirm when the step starts). The buttons'
+   in and out motion, with the reduce-motion variant.
+6. Audio and subtitles: the button opens a two-column menu above it, the
+   same on Kodi 21 and 22. Audio on the left: offset on top, then the
+   audio tracks. Subtitles on the right: on/off (Kodi's toggle, which keeps
+   the chosen track), offset, download and browse on top, then the
+   subtitle tracks. The actions come first so a long track list never
+   pushes them out of reach; the lists scroll. The helper lists the tracks
+   from Kodi's JSON-RPC (language, name, channels, forced and SDH) and sets
+   the one picked; it also runs browse, a file dialog filtered to subtitle
+   files. Offset opens Kodi's slider, restyled as a bar along the top.
+   Download opens Kodi's subtitle search.
+7. Live TV: the timeshift branch of the seek bar (channel, programme times
+   and progress) in the same style, as Home's Live TV rows lead there.
+8. Music: the same bar, times and buttons with the album art in place of
+   the clearlogo, previous/play/next/repeat/shuffle, and the
+   visualisation's now-playing card on our tokens and square card.
+9. Around the player: the buffering ring, the volume bar and the process
+   info overlay restyled, the dialogs that open over video (slider, tempo,
+   subtitle search) on the dark accent; Home holds still behind the busy
+   dialog while the player opens (no hero slide change, no brightening).
+10. Miniplayer: Back from the player hides it while the media plays on,
+    and Estuary leaves only a status line by the clock, which can't take
+    focus, so the way back is hard to find. A focusable pill by the clock,
+    in the top bar full and compact and in every window's header (one
+    include, so Phase 4's windows take it too), shows whenever something
+    plays and the player isn't up: a play/pause glyph first, then the
+    cover or channel icon (with none, a tile with a glyph for the kind of
+    media: film, episode, song, live TV, radio), and two lines:
+    the title over the artist, show or channel, each scrolling when it
+    overflows. Selecting it reopens the player: the
+    fullscreen video, or the visualisation for music. Space already pauses
+    and plays from any window (Kodi's keymap), and the glyph follows it.
+    The pill leads the bar's right-hand group, before search, so search,
+    settings and the clock keep their seats. To make room, Add-ons moves
+    into the More list, and two pills take shorter names: TV shows becomes
+    "Series" and Live TV becomes "TV" (confirmed 2026-12-01).
+10b. Home's own pill goes: every other pill opens a library window, and
+    Home is where the bar already lives, so the logo leads straight to
+    Movies and Back returns to the top. Add-ons comes back out of More
+    into the freed seat. Up from the hero lands on Movies the first time.
+11. A pass on Kodi 22 and 21 against the prototype.
+
+The flashes on play, resume and stop are not ours: stock Estuary shows them
+too. Kodi switches the refresh rate (`videoplayer.adjustrefreshrate`) and
+toggles Windows HDR (`winsystem.ishdrdisplay`), and each display reset
+blanks the screen.
+
+Dropped: a preview frame over the seek target. Kodi's own frame extraction
+takes no time: it gives a frame a third of the way in, or the start of
+chapter N (`CDVDFileInfo::ExtractThumbToTexture`, Omega and master), and
+caches each one in the texture cache until its slow sweep removes it.
+Frames at any point would need ffmpeg or a media server, which Android
+and most boxes lack; chapter frames alone are too coarse for the machinery
+they'd need. No Kodi skin or add-on does it today. Reopen only with a new
+way to get frames.
 
 ### Phase 4: library browsing and info
 
 MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
 (content-tinted, cast row, seasons), music library views and album info.
+
+- First, a default backdrop: a glow for any item without fanart or
+  colours, shared by the library views and Home, where the hero and rows
+  fall back to it in place of the plain room colour.
+- The library lists also show as a grid of Home's cards (same shapes,
+  focus and labels), with a list/grid toggle beside the filter and sort
+  toolbar, remembered per window.
+- Each rebuilt window's header reaches the miniplayer (button 9190) with
+  Up: Estuary's windows show the pill in their header but never navigate
+  to it.
 
 ### Phase 5: everything else
 

@@ -3,6 +3,9 @@
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<depth>DepthOSD</depth>
+	<!-- The OSD's menus belong to it and go with it. -->
+	<onunload>Dialog.Close(1106)</onunload>
+	<onunload>Dialog.Close(1108)</onunload>
 	<controls>
 		<control type="button">
 			<description>background close area</description>
@@ -15,297 +18,213 @@
 			<onclick>Action(close)</onclick>
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackOSDButton</include>
+		<!-- prototype/player.html: play/pause, stop, previous and next on the
+		     left, audio and subtitles, bookmarks and the three-dot menu on the
+		     right, on the bottom safe margin, and Details under the item that
+		     DialogSeekBar draws. Each group comes and goes on its own, as the
+		     seek bar's parts do; the window itself doesn't animate. -->
 		<control type="group">
-			<include>Animation_BottomSlide</include>
-			<bottom>0</bottom>
-			<height>180</height>
-			<visible>![Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide)]</visible>
-			<animation effect="fade" time="200">VisibleChange</animation>
-			<control type="label">
-				<animation effect="slide" end="0,-20" time="150" condition="VideoPlayer.Content(LiveTV)">conditional</animation>
-				<right>20</right>
-				<top>0</top>
-				<align>right</align>
-				<aligny>center</aligny>
-				<width>1000</width>
-				<height>50</height>
-				<label>$VAR[OSDHelpTextVar]</label>
-				<shadowcolor>black</shadowcolor>
-			</control>
+			<visible>![$EXP[NextOsdCovered]]</visible>
 			<control type="group" id="200">
-				<include>Animation_BottomSlide</include>
 				<control type="grouplist" id="201">
-					<left>20</left>
-					<top>90</top>
-					<width>100%</width>
-					<height>135</height>
-					<itemgap>10</itemgap>
-					<scrolltime tween="sine">200</scrolltime>
+					<left>120</left>
+					<top>920</top>
+					<width>800</width>
+					<height>88</height>
+					<itemgap>16</itemgap>
 					<orientation>horizontal</orientation>
-					<onup>87</onup>
-					<ondown>noop</ondown>
-					<onleft>70048</onleft>
-					<onright>804</onright>
-					<control type="radiobutton" id="600">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/previous.png"/>
-						</include>
-						<onclick>PlayerControl(Previous)</onclick>
-						<visible>Player.HasSceneMarkers | Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1) | [Player.SeekEnabled + VideoPlayer.Content(livetv)]</visible>
-					</control>
-					<control type="radiobutton" id="601">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/rewind.png"/>
-						</include>
-						<onclick condition="Player.Paused">PlayerControl(Play)</onclick>
-						<onclick condition="!Player.Paused">PlayerControl(Rewind)</onclick>
-						<visible>Player.SeekEnabled + !VideoPlayer.Content(livetv)</visible>
-					</control>
-					<control type="group" id="698">
-						<width>76</width>
-						<height>76</height>
-						<visible>Player.PauseEnabled</visible>
-						<control type="button" id="602">
-							<left>0</left>
-							<top>0</top>
-							<width>74</width>
-							<height>74</height>
-							<label></label>
-							<font></font>
-							<texturefocus colordiffuse="$VAR[NextAccent]">osd/fullscreen/buttons/button-fo.png</texturefocus>
-							<texturenofocus />
-							<onleft>601</onleft>
-							<onright>603</onright>
-							<onup>87</onup>
-							<ondown>noop</ondown>
-							<onclick>PlayerControl(Play)</onclick>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<width>74</width>
-							<height>74</height>
-							<animation center="38,38" effect="zoom" end="100" reversible="false" start="95" time="480" tween="back" condition="Control.HasFocus(602)">Conditional</animation>
-							<texture colordiffuse="white">$VAR[PlayerControlsPlayImageVar]</texture>
-						</control>
-					</control>
-					<control type="radiobutton" id="603">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/stop.png"/>
-						</include>
-						<onclick>PlayerControl(Stop)</onclick>
-					</control>
-					<control type="radiobutton" id="606">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/forward.png"/>
-						</include>
-						<onclick condition="Player.Paused">PlayerControl(Play)</onclick>
-						<onclick condition="!Player.Paused">PlayerControl(Forward)</onclick>
-						<visible>Player.SeekEnabled + !VideoPlayer.Content(livetv)</visible>
-					</control>
-					<control type="radiobutton" id="607">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/next.png"/>
-						</include>
-						<onclick>PlayerControl(Next)</onclick>
-						<visible>Player.HasSceneMarkers | Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1) | PVR.IsTimeShift</visible>
-					</control>
-					<control type="radiobutton" id="608">
-						<textureradioonfocus colordiffuse="white">osd/fullscreen/buttons/record-white.png</textureradioonfocus>
-						<textureradioonnofocus>osd/fullscreen/buttons/record-white.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="white">osd/fullscreen/buttons/record.png</textureradioofffocus>
-						<textureradiooffnofocus>osd/fullscreen/buttons/record.png</textureradiooffnofocus>
-						<texturefocus colordiffuse="$VAR[NextAccent]">osd/fullscreen/buttons/button-fo.png</texturefocus>
-						<width>76</width>
-						<animation center="38,38" effect="zoom" end="100" reversible="false" start="95" time="480" tween="back">Focus</animation>
-						<height>76</height>
-						<radiowidth>74</radiowidth>
-						<radioheight>74</radioheight>
-						<font></font>
-						<texturenofocus />
-						<radioposx>1</radioposx>
-						<radioposy>0</radioposy>
-						<selected>!PVR.IsRecordingPlayingChannel</selected>
-						<onclick>PVR.ToggleRecordPlayingChannel</onclick>
-						<visible>PVR.CanRecordPlayingChannel</visible>
-						<visible>VideoPlayer.Content(livetv)</visible>
-					</control>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include>NextOsdSlide</include>
+					<include content="NextOsdButton">
+						<param name="groupid" value="698" />
+						<param name="id" value="602" />
+						<param name="left" value="70048" />
+						<param name="right" value="603" />
+						<param name="size" value="88" />
+						<param name="glyphsize" value="40" />
+						<param name="top" value="0" />
+						<param name="glyph" value="$VAR[NextOsdPlayGlyph]" />
+						<param name="onclick" value="PlayerControl(Play)" />
+						<param name="visible" value="Player.PauseEnabled" />
+					</include>
+					<include content="NextOsdButton">
+						<param name="id" value="603" />
+						<param name="left" value="602" />
+						<param name="right" value="600" />
+						<param name="glyph" value="&#xE46C;" />
+						<param name="onclick" value="PlayerControl(Stop)" />
+					</include>
+					<!-- Previous and next skip chapters, scene markers or playlist
+					     items; on live TV they step down and up the channels. An
+					     add-on's live stream has neither, unless it is in a playlist. -->
+					<include content="NextOsdButton">
+						<param name="id" value="600" />
+						<param name="left" value="603" />
+						<param name="right" value="607" />
+						<param name="glyph" value="&#xE5A4;" />
+						<param name="onclick" value="PlayerControl(Previous)" />
+						<param name="altif" value="$EXP[NextPlayerPvr]" />
+						<param name="altclick" value="Action(ChannelDown)" />
+						<param name="visible" value="$EXP[NextPlayerPvr] | Integer.IsGreater(Playlist.Length(video),1) | [![$EXP[NextPlayerLive]] + [Player.HasSceneMarkers | Player.ChapterCount]]" />
+					</include>
+					<include content="NextOsdButton">
+						<param name="id" value="607" />
+						<param name="left" value="600" />
+						<param name="right" value="70046" />
+						<param name="glyph" value="&#xE5A6;" />
+						<param name="onclick" value="PlayerControl(Next)" />
+						<param name="altif" value="$EXP[NextPlayerPvr]" />
+						<param name="altclick" value="Action(ChannelUp)" />
+						<param name="visible" value="$EXP[NextPlayerPvr] | Integer.IsGreater(Playlist.Length(video),1) | [![$EXP[NextPlayerLive]] + [Player.HasSceneMarkers | Player.ChapterCount]]" />
+					</include>
 				</control>
 				<control type="grouplist" id="202">
-					<right>20</right>
-					<top>90</top>
-					<width>1800</width>
-					<height>135</height>
+					<right>120</right>
+					<top>920</top>
+					<width>800</width>
+					<height>88</height>
 					<align>right</align>
-					<itemgap>10</itemgap>
-					<scrolltime tween="sine">200</scrolltime>
+					<itemgap>16</itemgap>
 					<orientation>horizontal</orientation>
-					<onup>87</onup>
-					<ondown condition="Control.HasFocus(70043)">11104</ondown>
-					<ondown condition="Control.HasFocus(704)">12104</ondown>
-					<ondown condition="Control.HasFocus(255)">13103</ondown>
-					<onleft>608</onleft>
-					<onright>600</onright>
-					<control type="radiobutton" id="804">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/home.png"/>
-						</include>
-						<onclick>PlayerControl(ShowVideoMenu)</onclick>
-						<visible>VideoPlayer.HasMenu</visible>
-					</control>
-					<control type="radiobutton" id="70040">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/channels.png"/>
-						</include>
-						<onclick>Dialog.Close(VideoOSD)</onclick>
-						<onclick>ActivateWindow(PVROSDChannels)</onclick>
-						<visible>VideoPlayer.Content(livetv)</visible>
-					</control>
-					<control type="radiobutton" id="70041">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/guide.png"/>
-						</include>
-						<onclick>Dialog.Close(VideoOSD)</onclick>
-						<onclick>ActivateWindow(pvrchannelguide)</onclick>
-						<visible>VideoPlayer.Content(livetv) + VideoPlayer.HasEPG</visible>
-					</control>
-					<control type="radiobutton" id="70042">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/playlist.png"/>
-						</include>
-						<onclick>Dialog.Close(all, true)</onclick>
-						<onclick>ActivateWindow(videoplaylist)</onclick>
-						<visible>Integer.IsGreater(Playlist.Length(video),1)</visible>
-					</control>
-					<control type="radiobutton" id="70043">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/information.png"/>
-						</include>
-						<onclick>Info</onclick>
-					</control>
-					<control type="radiobutton" id="70044">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/bookmarks.png"/>
-						</include>
-						<onclick>ActivateWindow(videobookmarks)</onclick>
-						<visible>!VideoPlayer.Content(livetv)</visible>
-					</control>
-					<control type="radiobutton" id="70045">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/teletext.png"/>
-						</include>
-						<onclick>Dialog.Close(VideoOSD)</onclick>
-						<onclick>ActivateWindow(Teletext)</onclick>
-						<visible>VideoPlayer.HasTeletext</visible>
-					</control>
-					<control type="radiobutton" id="70046">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/settings-subtitle.png"/>
-						</include>
-						<onclick>ActivateWindow(osdsubtitlesettings)</onclick>
-						<visible>!VideoPlayer.Content(LiveTV) | VideoPlayer.HasSubtitles</visible>
-					</control>
-					<control type="radiobutton" id="70047">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/stereoscopic.png"/>
-						</include>
-						<visible>VideoPlayer.IsStereoscopic</visible>
-						<onclick>SetProperty(settingslist_content,3d,home)</onclick>
-						<onclick>SetProperty(settingslist_header,$LOCALIZE[36501],home)</onclick>
-						<onclick>ActivateWindow(1101)</onclick>
-					</control>
-					<control type="radiobutton" id="70048">
-						<include content="OSDButton">
-							<param name="texture" value="osd/fullscreen/buttons/settings.png"/>
-						</include>
-						<onclick>SetProperty(settingslist_content,osd,home)</onclick>
-						<onclick>SetProperty(settingslist_header,$LOCALIZE[5],home)</onclick>
-						<onclick>ActivateWindow(1101)</onclick>
-					</control>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include>NextOsdSlide</include>
+					<!-- Audio and subtitles opens its two-column menu over the buttons (Custom_1108). -->
+					<include content="NextOsdButton">
+						<param name="id" value="70046" />
+						<param name="left" value="607" />
+						<param name="right" value="70044" />
+						<param name="glyph" value="&#xE1A4;" />
+						<param name="onclick" value="ActivateWindow(1108)" />
+						<param name="visible" value="!VideoPlayer.Content(LiveTV) | VideoPlayer.HasSubtitles" />
+					</include>
+					<include content="NextOsdButton">
+						<param name="id" value="70044" />
+						<param name="left" value="70046" />
+						<param name="right" value="70048" />
+						<param name="glyph" value="&#xE0EA;" />
+						<param name="onclick" value="ActivateWindow(videobookmarks)" />
+						<param name="visible" value="!VideoPlayer.Content(livetv)" />
+					</include>
+					<!-- The three-dot menu opens over this button (Custom_1106). -->
+					<include content="NextOsdButton">
+						<param name="id" value="70048" />
+						<param name="left" value="70044" />
+						<param name="right" value="602" />
+						<param name="glyph" value="&#xE206;" />
+						<param name="onclick" value="ActivateWindow(1106)" />
+					</include>
 				</control>
 			</control>
+			<!-- Details, the hero's pill, under the item and over the elapsed
+			     time: DialogSeekBar lifts the item to make room for it, and it
+			     rises with the item on a pending seek. It opens the library's
+			     information on the film or episode through our helper, as Home's
+			     Details does: Estuary's Info only toggles the player's info
+			     overlay, and Kodi opens the info dialog only for a list's item.
+			     On live TV it opens the programme's information: Kodi's channel
+			     guide selects the playing programme, and our property has it
+			     open its info at once and close with it (DialogPVRChannelGuide,
+			     DialogPVRInfo). Back to live joins it while live TV plays behind
+			     live: Kodi has no seek to live, so it seeks to the end of the
+			     timeshift window, as close to live as the stream can play. -->
+			<control type="grouplist" id="709">
+				<left>120</left>
+				<top>734</top>
+				<width>1000</width>
+				<height>72</height>
+				<orientation>horizontal</orientation>
+				<onup>noop</onup>
+				<ondown>87</ondown>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<itemgap>16</itemgap>
+				<visible>$EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails] | PVR.IsTimeShift]</visible>
+				<include>NextOsdSlide</include>
+				<include>NextPlayerLift</include>
+				<control type="button" id="710">
+					<visible>$EXP[NextPlayerHasDetails]</visible>
+					<include content="NextHeroPill">
+						<param name="label" value="$LOCALIZE[31820]" />
+						<param name="textcolor" value="$VAR[NextScreenDark]" />
+						<param name="focusedcolor" value="$VAR[NextRoomDark]" />
+						<param name="focuscolor" value="$VAR[NextAccentDark]" />
+						<param name="nofocuscolor" value="24FFFFFF" />
+					</include>
+					<onclick condition="VideoPlayer.Content(movies)">RunScript(script.next.helper,details,movie.$INFO[VideoPlayer.DBID])</onclick>
+					<onclick condition="VideoPlayer.Content(episodes)">RunScript(script.next.helper,details,episode.$INFO[VideoPlayer.DBID])</onclick>
+					<onclick condition="VideoPlayer.Content(LiveTV)">SetProperty(Next.ProgrammeInfo,1,home)</onclick>
+					<onclick condition="VideoPlayer.Content(LiveTV)">ActivateWindow(pvrosdguide)</onclick>
+				</control>
+				<control type="button" id="711">
+					<visible>PVR.IsTimeShift</visible>
+					<include content="NextHeroPill">
+						<param name="label" value="$LOCALIZE[31863]" />
+						<param name="textcolor" value="$VAR[NextScreenDark]" />
+						<param name="focusedcolor" value="$VAR[NextRoomDark]" />
+						<param name="focuscolor" value="$VAR[NextAccentDark]" />
+						<param name="nofocuscolor" value="24FFFFFF" />
+					</include>
+					<onclick>PlayerControl(SeekPercentage(100))</onclick>
+				</control>
+			</control>
+			<!-- Button 87 steps along the bar, on video and on live TV's
+			     timeshift window; an add-on's live stream has no bar. -->
 			<control type="group" id="6000">
-				<top>60</top>
-				<animation type="WindowOpen" condition="!Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="0" end="100" time="300"/>
-					<effect type="slide" start="0,200" end="0,0" time="300" tween="cubic" easing="out" />
-				</animation>
-				<animation type="WindowClose" condition="!Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="100" end="0" time="300"/>
-					<effect type="slide" start="0,0" end="0,200" time="300" tween="cubic" easing="out" />
-				</animation>
-				<animation type="WindowOpen" condition="Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="0" end="100" time="300"/>
-				</animation>
-				<animation type="WindowClose" condition="Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="100" end="0" time="300"/>
-				</animation>
-				<visible>Player.SeekEnabled</visible>
+				<visible>Player.SeekEnabled + ![$EXP[NextPlayerStream]]</visible>
 				<control type="button" id="87">
 					<include>HiddenObject</include>
-					<onup>200</onup>
+					<onup condition="Control.IsVisible(709)">709</onup>
+					<onup condition="!Control.IsVisible(709)">200</onup>
 					<ondown>200</ondown>
 					<onleft>StepBack</onleft>
-					<onright condition="!Player.Paused">StepForward</onright>
-					<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright>
-				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib>osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccent]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>Player.Progress</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>seek</action>
-					<visible>!Control.HasFocus(87) + !VideoPlayer.Content(LiveTV)</visible>
-				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib colordiffuse="$VAR[NextAccent]">osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccent]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>Player.Progress</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>seek</action>
-					<visible>Control.HasFocus(87) + !VideoPlayer.Content(LiveTV)</visible>
-				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib>osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccent]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>PVR.TimeshiftProgressPlayPos</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>pvr.seek</action>
-					<visible>!Control.HasFocus(87) + VideoPlayer.Content(LiveTV)</visible>
-				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib colordiffuse="$VAR[NextAccent]">osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccent]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>PVR.TimeshiftProgressPlayPos</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>pvr.seek</action>
-					<visible>Control.HasFocus(87) + VideoPlayer.Content(LiveTV)</visible>
+					<onright>StepForward</onright>
 				</control>
 			</control>
+		</control>
+		<!-- The focusable slider over DialogSeekBar's track (Includes_NextPlayer.xml),
+		     outside the buttons' group so it holds still while they move in. The
+		     track draws the resting nub, so this one shows only with focus: on
+		     the slider, or on button 87 that steps along it. Live TV's reads
+		     and seeks the timeshift window. -->
+		<control type="group">
+			<visible>![$EXP[NextOsdCovered]]</visible>
+			<visible>Player.SeekEnabled + ![$EXP[NextPlayerLive]]</visible>
+			<include content="NextPlayerSlider">
+				<param name="nibcolor" value="00FFFFFF" />
+				<param name="visible" value="!Control.HasFocus(87)" />
+				<param name="onup" value="709" />
+				<param name="onupif" value="Control.IsVisible(709)" />
+			</include>
+			<include content="NextPlayerSlider">
+				<param name="size" value="32" />
+				<param name="top" value="884" />
+				<param name="nibcolor" value="$VAR[NextAccentDark]" />
+				<param name="visible" value="Control.HasFocus(87)" />
+				<param name="onup" value="709" />
+				<param name="onupif" value="Control.IsVisible(709)" />
+			</include>
+		</control>
+		<control type="group">
+			<visible>![$EXP[NextOsdCovered]]</visible>
+			<visible>Player.SeekEnabled + $EXP[NextPlayerPvr]</visible>
+			<include content="NextPlayerSlider">
+				<param name="nibcolor" value="00FFFFFF" />
+				<param name="info" value="PVR.TimeshiftProgressPlayPos" />
+				<param name="action" value="pvr.seek" />
+				<param name="visible" value="!Control.HasFocus(87)" />
+				<param name="onup" value="709" />
+				<param name="onupif" value="Control.IsVisible(709)" />
+			</include>
+			<include content="NextPlayerSlider">
+				<param name="size" value="32" />
+				<param name="top" value="884" />
+				<param name="nibcolor" value="$VAR[NextAccentDark]" />
+				<param name="info" value="PVR.TimeshiftProgressPlayPos" />
+				<param name="action" value="pvr.seek" />
+				<param name="visible" value="Control.HasFocus(87)" />
+				<param name="onup" value="709" />
+				<param name="onupif" value="Control.IsVisible(709)" />
+			</include>
 		</control>
 	</controls>
 </window>

@@ -6,9 +6,597 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-01
+
+### Added
+
+- Back to live comes to the music player's OSD too, beside Details while PVR
+  radio plays behind live, seeking to the end of the timeshift window as on
+  video, and the now-playing card makes room for it. It mirrors the video
+  pill line for line; our Kodi 21 setup has no radio station with timeshift,
+  so we have not seen it on one yet.
+
+## [0.22.0] - 2026-12-01
+
+### Added
+
+- Back to live, a pill beside Details in the player's OSD, shows while live
+  TV plays behind live and seeks it back. Kodi has no seek to live, and
+  re-playing the channel does nothing while it plays, so the pill seeks to
+  the end of the timeshift window with PlayerControl(SeekPercentage(100)).
+  On Kodi 21 with an IPTV Simple channel through inputstream.adaptive, it
+  lands on the stream's last segment, as close to live as the stream plays.
+  That client keeps reporting the offset it had when playback resumed
+  after a pause, so there the "behind live" line and the pill stay up after
+  the seek; a client that reports its times clears both. Without a guide
+  the pill shows alone, and the item makes room for it as it does for
+  Details.
+
+## [0.21.17] - 2026-12-01
+
+### Changed
+
+- The volume bar leaves its band across the top for a capsule that floats
+  off the right edge, centred down it: the level above a track that fills
+  upward in the accent, and the speaker below. It slides in from the right,
+  keeps the seat colour of the mode or, over the player, the dark one, and
+  mutes as before, dimming and fading a second after. Kodi's progress
+  control only runs across, so the track is one stood up on a quarter turn.
+  The tempo band stays along the top.
+
+## [0.21.16] - 2026-12-01
+
+### Fixed
+
+- An endless stream, such as SomaFM's radio, shows an accent dot and Live
+  under its song in the music player, as PVR radio does, where it showed a
+  clock counting up over an empty progress line. Kodi doesn't report these
+  streams as live, so the player now also treats an internet stream with no
+  duration as one, and the card's Live line, which only PVR radio showed,
+  follows that. We checked on Kodi 21 that a library song still reports a
+  duration, and that the miniplayer, which has no progress line, needs
+  nothing.
+
+## [0.21.15] - 2026-12-01
+
+### Fixed
+
+- A Home row that was empty, such as recently added albums before any music,
+  now shows up as soon as a library update fills it, where it waited for Kodi
+  to restart. A row hides while empty, and Kodi never reloads a hidden list,
+  so the row could never learn it had items. Each row now has an unseen
+  one-item loader list outside the rows, always processed, that decides when
+  the row shows, and our helper (0.11.8) waits for the loaders too before it
+  moves focus off an empty Home. The library rows also carry
+  the helper's library stamp in their paths, as the hero and Continue
+  watching already did, because Kodi's own reload on a library update proved
+  unreliable on Kodi 21: a row we kept visible emptied on one update and did
+  not refill on the next. Recently added movies and episodes now use
+  `videodb://` paths with the smart playlist inline, since a stamp can't be
+  added to an `.xsp` file's path, and their two playlist files are gone; they
+  drop the playlists' rule hiding items added before 2012, which only served
+  libraries with bad dates. We
+  tested this on Kodi 21 by switching the music row to songs rated 7 and
+  rating a song in and out of it twice: the row appeared and went each time.
+
+## [0.21.14] - 2026-12-01
+
+### Fixed
+
+- Mute shows the volume bar, muted, for a second before it fades. The fade
+  waited on Player.Muted, and Kodi starts a conditional animation already
+  finished when its condition holds as the window opens, so a mute that
+  opened the bar opened it invisible; only a mute while the bar was already
+  up showed it. A skin timer now counts from the mute, and the bar fades once
+  it reaches a second. We found this on Kodi 21.
+
+## [0.21.13] - 2026-12-01
+
+### Fixed
+
+- A yellow "(Hash)" no longer drifts over the subtitle search's results as
+  focus moves. The unseen textbox that measures the focused name, added in
+  0.21.11, hid its text with a clear colour, and OpenSubtitles wraps "(Hash)"
+  in its own colour tag, which overrides it. Both of our measuring textboxes,
+  this one and the music player's title probe from 0.21.4, are now faded out
+  instead, which hides colour tags too and still lets them measure: we checked
+  that the faded probe reports an overflow and the row switches to its
+  scrolling line.
+
+## [0.21.12] - 2026-12-01
+
+### Changed
+
+- The subtitle search keeps everything but its results in one column on the
+  left: the services, three rows that scroll past that, then the status, the
+  manual search button and the local subtitle notice. The results take the room the right column held, and a
+  name's column grows from 440 to 744 pixels, so on OpenSubtitles every
+  result for the episode we checked fits its two lines, where 14 of 25 ran
+  past them at the old width. Down from the last service reaches manual
+  search, and Right from either goes to the results.
+
+## [0.21.11] - 2026-12-01
+
+### Fixed
+
+- A subtitle search result whose name runs past its two lines scrolls on one
+  line once focused, as the player's titles do, where the textbox cut it with
+  no sign of more. Release names rarely break at spaces, so on OpenSubtitles
+  most results for an episode overflowed (14 of the 25 we checked). The
+  name's textbox now holds two lines exactly, so the unfocused rows no longer
+  show a third line cut in half at the row's edge.
+
+## [0.21.10] - 2026-12-01
+
+### Changed
+
+- In light mode the hero's clearlogo keeps its own colours once our helper
+  has measured it as coloured, by the rule channel logos follow; white and
+  grey logos, and any not measured yet, are still drawn in the text colour
+  as before, so a new white logo never vanishes on its first showing.
+
+## [0.21.9] - 2026-12-01
+
+### Fixed
+
+- An empty Home hands focus to the hint's button to add a source, where our
+  helper moved it to Movies before the hint even showed: the hero's feed
+  proves empty before the rows', so the helper now waits for every row.
+  With slides or rows present it still lands on Movies, and should content
+  arrive while the hint's button holds focus, focus moves on to Movies.
+
+## [0.21.8] - 2026-12-01
+
+### Fixed
+
+- The subtitle search's active service is named in the player's dark
+  accent, where light mode drew it in the light theme's accent on the dark
+  panel.
+
+## [0.21.7] - 2026-12-01
+
+### Fixed
+
+- After Kodi starts, the first Up from Home's hero lands on Movies, where
+  it landed on the logo. Kodi's grouplist ignores its default control and
+  focuses its first child the first time, so the logo now sits beside the
+  sections' grouplist inside a plain group, which honours it. Later Ups
+  return to the control last used, as before.
+
+## [0.21.6] - 2026-12-01
+
+### Changed
+
+- Home's own pill leaves the top bar: every other pill opens a library
+  window, and the bar already lives on Home. Add-ons comes back out of the
+  More list into the freed seat, between TV and More. Up from the hero
+  lands on Movies, and our helper's fallback for an empty Home moves focus
+  there too.
+- Phase 3 gains step 10b: Home's own pill leaves the top bar and Add-ons
+  comes back out of More. Phase 4 opens with a default glow backdrop shared
+  by the library views and Home, and its library lists gain a grid of
+  Home's cards with a list/grid toggle by the filter and sort toolbar.
+
+## [0.21.5] - 2026-12-01
+
+### Fixed
+
+- In light mode, a channel logo that is white or grey with no colour of its
+  own is drawn in the text colour, so it reads on the white card seat where
+  it vanished (Iris, Tv8 and 20 Mediaset on our install). Our helper
+  measures each logo once from Kodi's texture cache and remembers the
+  verdict. A logo counts as light when more than half of its visible pixels
+  fall under 2:1 contrast against white, and as colourless when no more
+  than 5% are saturated; La7's yellow stroke measured 53% and keeps its
+  colours, as does any logo without a transparent background. We tried a
+  dark seat for those cards first, and dropped it as a dark tile breaks the
+  row. `tools/dev/check_logos.py` pins the rule on synthetic logos.
+
+## [0.21.4] - 2026-12-01
+
+### Fixed
+
+- A song title too long for the music player's two lines runs on a single
+  line that scrolls, where it was cut at the end of the second line with no
+  sign of more. Kodi can't end a text box with an ellipsis, and the
+  justified two lines we tried first spread the words apart.
+
+## [0.21.3] - 2026-12-01
+
+### Fixed
+
+- Dark mode gets light mode's wash behind Home's top bar, in the room
+  colour at 70%, so the idle pills, search and settings stay legible over
+  bright fanart, where they faded into it.
+
+## [0.21.2] - 2026-12-01
+
+### Fixed
+
+- Details on the music player opens the song's own information when the
+  song belongs to no album, such as a single, where it did nothing.
+
+## [0.21.1] - 2026-12-01
+
+### Fixed
+
+- The All channels card at the end of Home's Live TV and Radio rows shows a
+  glyph on its seat, broadcast or radio, as the More card shows its
+  chevron. It drew a white icon that vanished on light mode's white seat.
+
+## [0.21.0] - 2026-12-01
+
+### Added
+
+- A miniplayer in the top bar. While something plays and the player is
+  hidden, a pill leads the bar's right-hand group, before search: a
+  play/pause glyph that follows the player, the cover or channel icon, and
+  the title over the artist, show or channel, each line scrolling when too
+  long. With no artwork the cover's seat shows a glyph for the kind of
+  media: a film, an episode, a song, live TV, radio, or any other video.
+  Selecting the pill reopens the player, the fullscreen video or the
+  visualisation. In the compact bar it slides into the seat search and
+  settings leave. The other windows' headers show the same pill in place
+  of Estuary's now-playing line, except music's Now Playing view; they
+  reach it by keys once Phase 4 rebuilds them.
+- Phase 3 gained the miniplayer as its step 10 in the plan, before the pass
+  on both Kodi versions.
+
+### Changed
+
+- Add-ons moved from the top bar into the More list, as its first entry,
+  and two pills took shorter names: TV shows is now Series and Live TV is
+  TV.
+
+### Fixed
+
+- Our helper moves focus to search when playback stops while the
+  miniplayer holds it, where Kodi left focus on the hidden pill.
+
+## [0.20.3] - 2026-12-01
+
+### Fixed
+
+- The watched part of a Continue watching card's progress bar sits on its
+  track, where it was drawn a little low. Kodi sizes a progress bar's fill
+  from its background texture, and the card's had none; it now has a
+  transparent one, as the seek bar does.
+
+## [0.20.2] - 2026-12-01
+
+### Changed
+
+- The busy spinner is our own: Phosphor's circle-notch in bold, turning
+  clockwise in the accent, the player's dark one over video and the
+  visualisation. It replaces Estuary's pair of counter-turning rings, on
+  the busy dialog and on the weather window while it loads, and turns from
+  the start instead of after a short delay. The icon font gains the glyph.
+
+## [0.20.1] - 2026-12-01
+
+### Fixed
+
+- Home holds still behind the busy dialog while the player opens. The busy
+  dim gave way whenever Kodi reported caching, which it does for a moment
+  as playback starts, so Home brightened behind it for a few frames
+  (measured at about half to nine tenths of full brightness, from a tenth
+  under the dim); it now gives way only over the fullscreen video, where
+  the buffering ring takes over. The hero's slides no longer advance under
+  a dialog: the busy one, the resume menu or an item's information.
+
+## [0.20.0] - 2026-12-01
+
+### Changed
+
+- The overlays around the player share its dark style. The volume bar is a
+  band along the top like the offset slider's: a speaker glyph that shows
+  mute and the level, the level's track in the accent, and the percentage.
+  It takes the player's dark tokens over video and the visualisation, and
+  the mode's own everywhere else. The buffering ring is the accent's arc on
+  a dark disc with the cached percentage. The process info overlay (the "o"
+  key) is a dark panel along the bottom with its pages as pills. Play speed
+  is a band along the top with its value between two arrows, and the
+  subtitle search is a dark panel: services on the left, results in the
+  middle, the manual search and status on the right.
+- The icon font gains Phosphor's low, silent and muted speakers.
+
+## [0.19.0] - 2026-12-01
+
+### Added
+
+- Music has the video player's seek bar, times and OSD over the
+  visualisation. The album's cover sits on a square card where a film's
+  clearlogo goes, with the song's title under it and a line of artist,
+  album and year. The OSD keeps play/pause, stop, previous and next on the
+  left; on the right, repeat shows off, all or one in its glyph and shuffle
+  its state, both in the accent with a dot under the glyph while on, and a
+  three-dot menu holds the visualisation's settings and presets while one
+  plays, the playlist, lyrics when a lyrics add-on is installed, and Kodi's
+  audio settings under Advanced. Details opens the album's information for
+  a library song. The OSD closes after five seconds as on video, except
+  while paused or under a dialog. Without a visualisation the screen is
+  room with the artist's fanart dimmed, or Artist Slideshow's when it runs.
+- Radio over PVR takes the same layout: the channel's logo on the card, its
+  name, Live or how far behind live it plays with the programme, live TV's
+  track over the timeshift window, and channels, guide, RadioText and
+  recording in the menu. We had no radio channels to try it on, so these
+  rows are untested, as are the visualisation's rows and lyrics.
+
+### Changed
+
+- The now-playing card lives in the visualisation window rather than the
+  seek bar's dialog: that dialog draws over the window, so the card, the
+  pause dim and the bottom gradient sit in the window under the track, and
+  the dialog draws only the clock, the track and the times there. Kodi
+  shows its info for a few seconds when the visualisation opens, so the
+  card greets each fullscreen visit, and Info toggles it.
+- Kodi gives the playing song's id but not its album's, so the music OSD's
+  Details asks our helper, which looks the album up from the song.
+- Estuary's music OSD extras go: rewind and forward (the arrows step along
+  the bar), the rating button, the help text over the buttons, and the old
+  settings dialog's fanart toggles and lyrics add-on picker. Estuary's bar
+  now shows only for games.
+- Phosphor's repeat, repeat-once and shuffle glyphs join the icon subset,
+  which holds 26 glyphs.
+
+## [0.18.2] - 2026-12-01
+
+### Fixed
+
+- The card Kodi adds at the end of Home's recently added albums, its "More..."
+  item, showed an empty seat: it carries only the white folder icon, drawn
+  as album art across the card, which vanished on the light theme's seat.
+  We recognise it by the node type Kodi marks it with rather than by its
+  label, so it holds in any language, and draw a chevron on the seat in the
+  dim token, in both themes. Any card row Kodi caps the same way gets the
+  same card. Selecting it already opened the full list of recently added
+  albums.
+
+## [0.18.1] - 2026-12-01
+
+### Fixed
+
+- Live TV's times over the seek bar's ends follow the skin's clock setting,
+  as the clock does. Kodi formats PVR times only in the region's 12 or 24
+  hours, whatever format a skin asks for, so in a 12-hour region a 24-hour
+  clock sat over "11:55 AM" and "1:30 PM". Our helper now reads Kodi's two
+  labels while live TV plays and writes them again in the clock's format,
+  which keeps them on the track's own ends; without the helper the skin
+  falls back to Kodi's labels.
+
+## [0.18.0] - 2026-12-01
+
+### Added
+
+- Live TV has the video player's seek bar. The channel's logo stands where
+  a film's clearlogo does, or its name when it has none, over a line that
+  says Live with an accent dot at the live edge, or how far behind live it
+  plays, then the channel's number and name and the programme. Paused, the
+  programme's plot shows under it, as a film's does. The track spans Kodi's
+  timeshift window, the programme's span or, on a channel with no guide,
+  the buffer's, with the buffered part a shade lighter, the accent fill to
+  the play position and the clock times at its ends. Left and right on the
+  bar step through the window with the same pending span, dot and offset
+  as video, placed on Kodi's timeshift seek bar, and the slider seeks with
+  `pvr.seek`, where Estuary's sliders sat over the bar. On live TV,
+  previous and next step down and up the channels; an add-on's live stream
+  shows them only in a playlist. The times at the bar's ends are in the
+  region's format: Kodi gives PVR times in the region's 12 or 24 hours
+  whatever format a skin asks for, so (HH:mm) in a 12-hour region reads
+  1:00 for 13:00. We couldn't watch the
+  buffer or a seek on our install: its channels are add-on streams that
+  IPTV Simple hands to Kodi with its own timeshift off. Kodi still pauses
+  them on its cache and reports how far behind live they play, but every
+  seek, from the arrows or JSON-RPC, leaves the position where it was, and
+  the buffer's start and end come out about three hours past the window's
+  end, so the lighter span draws nothing. `Player.Progress` and
+  `Player.SeekBar` read the same stream clock, which is why live TV's bar
+  reads only the PVR values.
+- Details on live TV opens the playing programme's information. Kodi has no
+  builtin for it, and Info in the OSD only toggles the player's info, so
+  the pill opens Kodi's channel guide hidden, which selects the playing
+  programme, and a skin timer asks it for the info once the programme on air
+  is selected: asking from the guide's onload opened the previous day's
+  programme, before the guide had moved to the current one. The guide
+  closes with the info, and focus comes back to Details; if the programme
+  isn't selected within two seconds the guide simply shows.
+- A live stream from an add-on, which Home's Live TV row can play, shows its
+  title and Live, with no track or times: it has no window to seek in.
+
+## [0.17.1] - 2026-12-01
+
+### Fixed
+
+- Right on the video OSD's seek bar steps forward while paused, as left
+  steps back. It advanced a single frame, a rule we had kept from Estuary.
+
+## [0.17.0] - 2026-12-01
+
+### Added
+
+- The video OSD's audio and subtitles button opens its own menu, the same on
+  Kodi 21 and 22: two columns on the player's dark seat, over the button and
+  ending where the three-dot menu does. Audio on the left holds its offset
+  and the audio tracks; subtitles on the right hold on/off, offset, download
+  and browse, then the subtitle tracks. The actions come first, so a long
+  list never pushes them out of reach; past four tracks a list scrolls, with
+  a thin bar to say so. Each column grows upward from its foot by the rows
+  that apply: no subtitle streams hides on/off and offset, live TV hides
+  download and browse. Focus starts on subtitles on/off, left and right
+  cross between columns, and Down from the bottom closes the menu, as the
+  three-dot menu does. We found a list that is a grouplist's own child
+  loses its up and down to the grouplist and wraps, so each list sits in a
+  group.
+- Each track reads as its language's full name, with what tells it apart
+  under it: codec and channels for audio, forced and SDH for subtitles, and
+  whatever the track's name adds beyond that, so "Sub Ita Forced" shows as
+  Italian, Forced, and a file picked from disk as External. The playing
+  track carries a check, dimmed while subtitles are off. Our helper reads
+  the tracks over JSON-RPC and sets the one picked; it stamps a property the
+  lists' paths carry, so they load again and the check moves, while each
+  track's own path keeps focus on the row picked. Picking a subtitle turns
+  subtitles on.
+- On/off is Kodi's toggle, which keeps the chosen track. Download opens
+  Kodi's subtitle search, and browse opens Kodi's file browser on subtitle
+  files, starting in the video's folder when it sits on a disk or a share
+  (a plugin, stream or stack, or a path carrying a login, starts at the
+  sources); the file picked becomes the subtitle. The OSD's buttons step aside under both, as under the other
+  dialogs opened from it.
+- Kodi's offset slider is a dark band along the top of the screen, with the
+  heading and value over the seek bar's track and disc, so the picture stays
+  clear for judging sync. The menu steps aside while it is up and comes
+  back with the new value. Kodi's player takes the offset and toggle
+  actions once the menu lets them pass; sent to the fullscreen video
+  window, as the three-dot menu's view mode is, they are lost.
+
+### Changed
+
+- We dropped a preview frame over the seek target. Kodi's own frame
+  extraction takes no time, only a chapter or a point a third of the way
+  in, and keeps every frame in its texture cache until a slow sweep;
+  frames at any point would need ffmpeg or a media server, which Android
+  and most boxes lack.
+
+## [0.16.1] - 2026-12-01
+
+### Fixed
+
+- The focused cursor on the video seek bar sits on the track's centre line,
+  where it sat 6 px low. Kodi draws a slider's nib from the slider's top at
+  the nib texture's height, so the 32 px focused disc on a 20 px slider hung
+  below it; the slider, its bar and its nib now share one disc size, with the
+  top set from it. Measured on Kodi 22, the nib's centre and the track's
+  agree to the pixel.
+
+## [0.16.0] - 2026-12-01
+
+### Added
+
+- The video OSD has its own buttons: play/pause, stop, previous and next on
+  the left, and on the right audio and subtitles, bookmarks and a three-dot
+  menu, round glass discs with Phosphor glyphs that fill and zoom on the
+  accent when focused. Rewind and forward are gone, as the arrows step
+  along the bar. Each side slides 24 px up and fades in on its own, and
+  only fades under reduce motion; the window no longer animates as a
+  whole. Audio and subtitles opens Kodi's subtitle settings until its own
+  menu arrives. The icon fonts gain Phosphor's vertical three dots. We found a
+  grouplist gives no navigation to a button inside a group, which each
+  disc needs for its glyphs, so each button names its neighbours and Kodi
+  passes over a hidden one, as in the menu below.
+- Details, the hero's pill on Home, sits under the title of a library film
+  or episode, one step up from the bar. The title rises to make room for it
+  while the OSD is up, and both rise with the times on a pending seek. We
+  found Estuary's Info button only toggles the player's info overlay, and
+  Kodi opens its info dialog only for a list's item, so Details goes
+  through our helper, as Home's does; the bar and buttons step aside while
+  the dialog is up. VideoPlayer.DBTYPE stays empty on Kodi 22, so the
+  playing content tells a film from an episode.
+- The three-dot menu opens over its button, one column on the dark seat in
+  the style of Home's More list, and shows only what applies: record,
+  channels, guide and teletext during live TV, the disc menu on DVD and
+  Blu-ray, then view mode, play speed, the video stream when there is a
+  choice, 3D mode on 3D files, the playlist, and Advanced with Kodi's full
+  audio, subtitle and video settings. Kodi 21 has no count of video
+  streams, so that row shows on Kodi 22 only. Focus starts at the bottom,
+  next to the button, and Down from there closes it. The OSD stays up
+  under it, as the menu is a modal dialog. View mode cycles in place: a
+  modal menu swallows the action, so we send it to fullscreen video, where
+  the first press names the mode and the next ones change it.
+
+## [0.15.0] - 2026-12-01
+
+### Added
+
+- Pausing a video now dims it a quarter and shows the plot under the title
+  and the episode or film line, three lines at most in the dim colour,
+  fading in. The item moves up at once to make room for it, and stays where
+  it was when there is no plot. The prototype placed a second, higher set of item
+  controls for the pause; we found the item's bottom-aligned grouplist
+  already grows upward, so the plot joins it instead.
+
+### Changed
+
+- The video OSD closes by itself after five seconds without input while
+  playing, with no setting to turn it on: Estuary's timer waited for a skin
+  setting our settings page no longer offers. A pause holds the count, so
+  the OSD stays until play resumes, and so does a dialog opened over it:
+  the timer runs only while the OSD is the topmost modal dialog. We
+  measured this with bookmarks; the subtitle and settings dialogs are modal
+  too and should hold it the same way. On Kodi 22 we found
+  Window.IsDialogTopmost never holds for the OSD, while
+  Window.IsModalDialogTopmost does.
+
+## [0.14.0] - 2026-12-01
+
+### Added
+
+- A step seek on the video bar now shows where it will land while Kodi
+  gathers the presses: the accent runs fainter from the playing position to
+  the target, a small dot marks the target, and the offset reads above it.
+  Seeking back, the fill stops at the target and the fainter span runs on to
+  the position. The times and the title rise to make room for the offset;
+  reduce motion cuts them to each place and fades them in there, and Lite
+  only cuts. Kodi can't place a label at a percentage, so a script in
+  `tools/brand/` generates a slide per percent for the offset, clamped so it
+  stays inside the safe margins near either end. We found that
+  Player.Seeking holds through the seek delay, and that Player.SeekOffset
+  keeps the last absolute seek rather than the pending step, so the offset
+  reads Player.SeekStepSize, which Kodi sets only while the step is pending
+  and already clamps at the start and end of the video. It reads as Kodi
+  formats it, with a two-digit minute.
+
+## [0.13.0] - 2026-12-01
+
+### Added
+
+- Video playback has a new seek bar, rebuilt from the prototype's player.
+  A thin rounded track runs between the safe margins with the accent fill,
+  the cache a shade lighter, and chapter starts cut into it; a small nub
+  marks the playing position and grows into an accent dot when the bar has
+  focus in the OSD. The elapsed and remaining times sit over the track's
+  ends. With the OSD up, on pause or on show info, the clearlogo (or the
+  title in Bricolage when there is none) stands above an episode's number
+  and title or a film's year and stream tokens, worded as Home's hero, and
+  the clock shows where Home's does, over gradients at the bottom and the
+  top. The bar slides up and fades in with the OSD and leaves the same way,
+  and the logo and its line do the same as pause or show info bring them;
+  reduce motion keeps the fades and Lite shows them at once. The track
+  marks chapters only, as the prototype does: Estuary's marks for cuts,
+  scene markers and the edit list are gone from video. The bar keeps
+  the dark tokens in light mode. Step seeking, the paused plot and the OSD's
+  buttons follow in the next steps of Phase 3, so the buttons are still
+  Estuary's for now.
+
+### Removed
+
+- Estuary's top bar during playback (its seek label, time, chapter count,
+  second progress bar and clock). The prototype has no top bar, and the new
+  seek bar carries what it showed for video. Music and Live TV lose the top
+  bar and its clock too, and keep Estuary's bottom bar with its seek label
+  until their own steps restyle them.
+
+## [0.12.4] - 2026-11-30
+
+### Fixed
+
+- In light mode the player took the accent's light-mode shade, darkened to
+  hold contrast on a pale room, so its focus and progress sat dim over
+  video. The dark values are now tokens of their own (`NextRoomDark`,
+  `NextScreenDark`, `NextDimDark`, `NextLineDark`, `NextAccentDark`), the
+  mode tokens fall back to them, and the player windows and the OSD button
+  they share read the dark accent whatever the mode. The other dark tokens
+  are in place for the player's rebuild. This is Phase 3's first step.
+
+### Changed
+
 - The plan gains a side spike for mouse support. On Home, moving the mouse
   scrolls the rows by pointer position, and Estuary's library lists show a
   related fault, so we park it rather than patch Home alone.
+- Phase 3 (player) splits into ten steps, from dark tokens for the player
+  to a pass on both Kodi versions, with a map of the prototype's player
+  against Kodi's windows. The flashes we saw on play, resume and stop come
+  from Kodi switching the refresh rate and toggling Windows HDR: stock
+  Estuary flashes the same way, so they are not the skin's.
 
 ## [0.12.3] - 2026-11-30
 

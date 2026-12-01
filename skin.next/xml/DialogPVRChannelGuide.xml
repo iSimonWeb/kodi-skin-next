@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">11</defaultcontrol>
+	<!-- The player's Details pill opens the playing programme's information
+	     through this guide, which selects it: the guide stays hidden while
+	     a timer opens the info (Timers.xml), and DialogPVRInfo closes it on
+	     the way out. -->
+	<onunload>ClearProperty(Next.ProgrammeInfo,home)</onunload>
 	<controls>
 		<control type="group">
 			<animation effect="fade" start="0" end="100" time="100">WindowOpen</animation>
@@ -11,6 +16,7 @@
 		</control>
 		<control type="group">
 			<depth>DepthOSD</depth>
+			<visible>String.IsEmpty(Window(home).Property(Next.ProgrammeInfo))</visible>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
 			<control type="group">
 				<include>OpenClose_Left</include>

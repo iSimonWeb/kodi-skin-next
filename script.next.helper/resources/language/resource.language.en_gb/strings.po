@@ -81,3 +81,11 @@ msgstr ""
 msgctxt "#32035"
 msgid "All stations"
 msgstr ""
+
+msgctxt "#32036"
+msgid "Forced"
+msgstr ""
+
+msgctxt "#32037"
+msgid "SDH"
+msgstr ""

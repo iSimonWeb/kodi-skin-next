@@ -1,62 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Playback speed (tempo), from the OSD's settings: a band along the top in
+     the slider's style (DialogSlider), the heading on the left and the speed
+     between its down and up steps on the right. -->
 <window id="1110" type="dialog">
 	<defaultcontrol>11</defaultcontrol>
-	<include>Animation_DialogPopupOpenClose</include>
 	<depth>DepthOSD+</depth>
 	<controls>
 		<control type="group">
-			<top>20</top>
-			<centerleft>50%</centerleft>
-			<width>840</width>
+			<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,-24" end="0,0" time="220" tween="cubic" easing="out" />
+				<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+			</animation>
+			<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+				<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+			</animation>
+			<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,0" end="0,-24" time="220" tween="cubic" easing="out" />
+				<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+			</animation>
+			<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+				<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+			</animation>
 			<control type="image">
-				<left>-20</left>
-				<top>-30</top>
-				<width>840</width>
-				<height>100</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
-				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-				<bordersize>20</bordersize>
+				<width>1920</width>
+				<height>112</height>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
 			</control>
 			<control type="label">
 				<description>Dialog header</description>
-				<left>40</left>
-				<top>10</top>
-				<width>550</width>
-				<height>20</height>
+				<left>120</left>
+				<top>32</top>
+				<width>1200</width>
+				<height>48</height>
 				<aligny>center</aligny>
-				<font>font14</font>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
 				<label>$LOCALIZE[31142]</label>
 			</control>
-			<control type="label">
-				<left>120</left>
-				<top>10</top>
-				<width>550</width>
-				<height>20</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<font>font14</font>
-				<label>$INFO[Player.playspeed]</label>
-			</control>
 			<control type="button" id="11">
-				<left>690</left>
-				<top>10</top>
-				<width>28</width>
-				<height>20</height>
+				<left>1528</left>
+				<top>28</top>
+				<width>56</width>
+				<height>56</height>
+				<label>&#xE138;</label>
+				<font>next_icon26</font>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<focusedcolor>$VAR[NextAccentDark]</focusedcolor>
+				<texturefocus border="28" colordiffuse="$VAR[NextLineDark]">next/disc56.png</texturefocus>
+				<texturenofocus />
 				<onleft>12</onleft>
 				<onright>12</onright>
-				<texturefocus colordiffuse="$VAR[NextAccent]">overlays/arrowdown.png</texturefocus>
-				<texturenofocus>overlays/arrowdown.png</texturenofocus>
 				<onclick>PlayerControl(TempoDown)</onclick>
 			</control>
+			<control type="label">
+				<left>1584</left>
+				<top>32</top>
+				<width>160</width>
+				<height>48</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$INFO[Player.PlaySpeed,,×]</label>
+			</control>
 			<control type="button" id="12">
-				<left>730</left>
-				<top>10</top>
-				<width>28</width>
-				<height>20</height>
+				<left>1744</left>
+				<top>28</top>
+				<width>56</width>
+				<height>56</height>
+				<label>&#xE13A;</label>
+				<font>next_icon26</font>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<focusedcolor>$VAR[NextAccentDark]</focusedcolor>
+				<texturefocus border="28" colordiffuse="$VAR[NextLineDark]">next/disc56.png</texturefocus>
+				<texturenofocus />
 				<onleft>11</onleft>
 				<onright>11</onright>
-				<texturefocus flipy="true" colordiffuse="$VAR[NextAccent]">overlays/arrowdown.png</texturefocus>
-				<texturenofocus flipy="true">overlays/arrowdown.png</texturenofocus>
 				<onclick>PlayerControl(TempoUp)</onclick>
 			</control>
 		</control>

@@ -1,147 +1,242 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Fullscreen music and radio: the visualisation, or the artist's fanart
+     dimmed on room when none plays, and the now-playing card where video
+     shows its clearlogo. DialogSeekBar draws the clock, the track and the
+     times over this window, and MusicOSD the buttons; what sits under the
+     track lives here, as that window would cover it. The player's dark
+     tokens hold in light mode. -->
 <window>
 	<defaultcontrol></defaultcontrol>
-	<backgroundcolor>background</backgroundcolor>
-	<onload condition="System.AddonIsEnabled(script.artistslideshow) + !Skin.HasSetting(hide_background_fanart)">RunScript(script.artistslideshow)</onload>
+	<onload condition="System.AddonIsEnabled(script.artistslideshow)">RunScript(script.artistslideshow)</onload>
 	<controls>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="$VAR[NextRoomDark]">colors/white.png</texture>
+		</control>
+		<control type="group">
+			<visible>!Visualisation.Enabled</visible>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>1080</height>
+				<aspectratio>scale</aspectratio>
+				<fadetime>400</fadetime>
+				<texture background="true" colordiffuse="4DFFFFFF">$VAR[NextMusicFanart]</texture>
+			</control>
+		</control>
 		<control type="visualisation" id="2">
 			<include>FullScreenDimensions</include>
 			<visible>Player.HasAudio</visible>
 		</control>
-		<control type="group">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<visible>!Skin.HasSetting(hide_background_fanart)</visible>
-			<animation effect="zoom" start="105" end="130" center="auto" time="10000" tween="sine" easing="inout" pulse="true" condition="Skin.HasSetting(animate_background_fanart)">Conditional</animation>
-			<animation effect="slide" start="-30,-30" end="30,30" time="6000" tween="sine" easing="inout" pulse="true" condition="Skin.HasSetting(animate_background_fanart)">Conditional</animation>
-			<control type="image">
-				<aspectratio>scale</aspectratio>
-				<fadetime>400</fadetime>
-				<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-				<animation effect="fade" start="100" end="50" time="0" condition="Visualisation.Enabled">Conditional</animation>
-				<texture background="true">$INFO[Player.Art(fanart)]</texture>
-				<visible>String.IsEmpty(Window(Visualisation).Property(ArtistSlideshow.Image))</visible>
-			</control>
-			<control type="image">
-				<aspectratio>scale</aspectratio>
-				<fadetime>400</fadetime>
-				<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-				<animation effect="fade" start="100" end="50" time="0" condition="Visualisation.Enabled">Conditional</animation>
-				<texture background="true">$INFO[Window(Visualisation).Property(ArtistSlideshow.Image)]</texture>
-			</control>
+		<!-- Pause dims a quarter, as on video. -->
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="40000000">colors/white.png</texture>
+			<visible>Player.Paused</visible>
+			<include>NextOsdFade</include>
 		</control>
-		<control type="group">
-			<visible>!Visualisation.Enabled + [[String.IsEmpty(Player.Art(fanart)) + String.IsEmpty(Window(Visualisation).Property(ArtistSlideshow.Image))] | Skin.HasSetting(hide_background_fanart)]</visible>
-			<include>ColoredBackgroundImages</include>
-		</control>
-		<control type="group">
-			<visible>[Player.ShowInfo | Window.IsActive(musicosd)] + !MusicPlayer.Content(livetv)</visible>
-			<height>460</height>
-			<include>OpenClose_Left</include>
-			<include>Visible_Left</include>
+		<!-- The seek bar's bottom gradient, while the seek bar shows. -->
+		<control type="image">
+			<left>0</left>
 			<bottom>0</bottom>
-			<control type="image">
-				<left>0</left>
-				<width>120%</width>
-				<height>280</height>
-				<texture colordiffuse="80FFFFFF">dialogs/dialog-bg-nobo.png</texture>
+			<width>1920</width>
+			<height>440</height>
+			<texture colordiffuse="CC000000">next/osd_fade.png</texture>
+			<visible>Window.IsVisible(seekbar) | [$EXP[NextPlayerInfo]]</visible>
+			<include>NextOsdFade</include>
+		</control>
+		<!-- The now-playing card: the album's cover on a square card, the song,
+		     then its artist, album and year. Radio shows the channel's logo, its
+		     name, and Live or how far behind live it plays with the programme;
+		     an endless stream shows Live under its song. It rises over
+		     MusicOSD's Details or Back to live pill and on a pending seek, as
+		     the video item does, and gives way to the album's information. -->
+		<control type="group">
+			<left>120</left>
+			<top>336</top>
+			<visible>$EXP[NextPlayerInfo]</visible>
+			<visible>!Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation)</visible>
+			<include>NextOsdSlide</include>
+			<include>NextPlayerLift</include>
+			<include>NextMusicDetailsRoom</include>
+			<!-- Unseen, it tells the title below whether it runs past two lines.
+			     Faded out rather than given a clear colour, which an add-on's own
+			     colour tags in a title override. -->
+			<control type="textbox" id="3901">
+				<width>1000</width>
+				<height>140</height>
+				<font>next_display_xb56</font>
+				<label>$VAR[NextMusicTitle]</label>
+				<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 			</control>
-			<control type="image">
-				<left>20</left>
-				<top>-140</top>
-				<include>Visible_Left</include>
-				<visible>[Player.ShowInfo | Window.IsActive(musicosd)] + !MusicPlayer.Content(livetv)</visible>
-				<width>400</width>
-				<height>400</height>
-				<fadetime>400</fadetime>
-				<aspectratio aligny="bottom">keep</aspectratio>
-				<texture fallback="DefaultAlbumCover.png" border="2">$INFO[MusicPlayer.Cover]</texture>
-				<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-				<bordersize>4</bordersize>
-			</control>
-			<control type="group">
-				<visible>[Player.ShowInfo | Window.IsActive(musicosd)] + ![Window.IsActive(playerprocessinfo) | MusicPlayer.Content(livetv)]</visible>
-				<include>Visible_Left</include>
-				<left>440</left>
-				<top>10</top>
-				<control type="label">
-					<top>10</top>
-					<width>1450</width>
-					<height>50</height>
-					<aligny>center</aligny>
-					<label>[B]$INFO[MusicPlayer.TrackNumber,,. ]$INFO[Player.Title][/B]</label>
-					<font>font45</font>
-					<shadowcolor>black</shadowcolor>
-					<scroll>true</scroll>
-				</control>
-				<control type="label">
-					<top>65</top>
-					<width>1450</width>
-					<height>50</height>
-					<aligny>center</aligny>
-					<label>$INFO[MusicPlayer.Artist]</label>
-					<font>font45</font>
-					<shadowcolor>black</shadowcolor>
-					<scroll>true</scroll>
-				</control>
-				<control type="grouplist">
-					<top>120</top>
-					<width>1450</width>
-					<height>40</height>
-					<align>left</align>
-					<orientation>horizontal</orientation>
-					<itemgap>20</itemgap>
+			<control type="grouplist">
+				<width>1000</width>
+				<height>470</height>
+				<orientation>vertical</orientation>
+				<align>right</align>
+				<itemgap>20</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="group">
+					<width>250</width>
+					<height>250</height>
+					<control type="image">
+						<width>250</width>
+						<height>250</height>
+						<texture colordiffuse="$VAR[NextSeatDark]">next/square_mask.png</texture>
+					</control>
+					<!-- Stretch, as the cards: scale maps the diffuse mask wrongly. -->
+					<control type="image">
+						<width>250</width>
+						<height>250</height>
+						<aspectratio>stretch</aspectratio>
+						<fadetime>200</fadetime>
+						<texture background="true" diffuse="next/square_mask.png">$INFO[MusicPlayer.Cover]</texture>
+						<visible>![$EXP[NextPlayerPvr]] + [$EXP[NextMusicHasCover]]</visible>
+					</control>
 					<control type="label">
-						<width>100</width>
-						<height>35</height>
-						<label>$INFO[MusicPlayer.Year]</label>
-						<font>font37</font>
-						<shadowcolor>black</shadowcolor>
+						<width>250</width>
+						<height>250</height>
+						<align>center</align>
 						<aligny>center</aligny>
-						<align>left</align>
+						<font>next_icon88</font>
+						<textcolor>$VAR[NextDimDark]</textcolor>
+						<label>&#xE340;</label>
+						<visible>![$EXP[NextPlayerPvr]] + ![$EXP[NextMusicHasCover]]</visible>
+					</control>
+					<!-- A channel's logo keeps its shape, inset on the seat as on Home's cards. -->
+					<control type="image">
+						<left>24</left>
+						<top>24</top>
+						<width>202</width>
+						<height>202</height>
+						<aspectratio>keep</aspectratio>
+						<texture background="true">$INFO[Player.Icon]</texture>
+						<visible>$EXP[NextPlayerPvr] + [$EXP[NextMusicHasLogo]]</visible>
+					</control>
+					<control type="label">
+						<width>250</width>
+						<height>250</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon88</font>
+						<textcolor>$VAR[NextDimDark]</textcolor>
+						<label>&#xE0F2;</label>
+						<visible>$EXP[NextPlayerPvr] + ![$EXP[NextMusicHasLogo]]</visible>
+					</control>
+				</control>
+				<control type="textbox">
+					<width>1000</width>
+					<height max="140">auto</height>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<label>$VAR[NextMusicTitle]</label>
+					<visible>!Container(3901).HasNext</visible>
+				</control>
+				<!-- A title past two lines: Kodi cuts a textbox without an ellipsis,
+				     so it runs on one line and scrolls, under Reduce motion too, as a
+				     still line would hide its end. -->
+				<control type="label">
+					<width>1000</width>
+					<height>67</height>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<scroll>true</scroll>
+					<label>$VAR[NextMusicTitle]</label>
+					<visible>Container(3901).HasNext</visible>
+				</control>
+				<!-- The artist, then album and year in the dim, a dot between those present. -->
+				<control type="grouplist">
+					<width>1000</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<itemgap>16</itemgap>
+					<visible>![$EXP[NextPlayerPvr]]</visible>
+					<control type="label">
+						<width max="440">auto</width>
+						<height>40</height>
+						<aligny>center</aligny>
+						<font>next_body32</font>
+						<textcolor>$VAR[NextScreenDark]</textcolor>
+						<label>$INFO[MusicPlayer.Artist]</label>
+						<visible>!String.IsEmpty(MusicPlayer.Artist)</visible>
+					</control>
+					<include content="NextMusicMetaDot">
+						<param name="visible" value="!String.IsEmpty(MusicPlayer.Artist) + [!String.IsEmpty(MusicPlayer.Album) | !String.IsEmpty(MusicPlayer.Year)]" />
+					</include>
+					<control type="label">
+						<width max="440">auto</width>
+						<height>40</height>
+						<aligny>center</aligny>
+						<font>next_body32</font>
+						<textcolor>$VAR[NextDimDark]</textcolor>
+						<label>$INFO[MusicPlayer.Album]</label>
+						<visible>!String.IsEmpty(MusicPlayer.Album)</visible>
+					</control>
+					<include content="NextMusicMetaDot">
+						<param name="visible" value="!String.IsEmpty(MusicPlayer.Album) + !String.IsEmpty(MusicPlayer.Year)" />
+					</include>
+					<control type="label">
+						<width>auto</width>
+						<height>40</height>
+						<aligny>center</aligny>
+						<font>next_body32</font>
+						<textcolor>$VAR[NextDimDark]</textcolor>
+						<label>$INFO[MusicPlayer.Year]</label>
 						<visible>!String.IsEmpty(MusicPlayer.Year)</visible>
 					</control>
-					<control type="label">
-						<width min="0" max="1130">auto</width>
-						<height>35</height>
-						<label>$INFO[MusicPlayer.Genre]</label>
-						<font>font37</font>
-						<shadowcolor>black</shadowcolor>
-						<aligny>center</aligny>
-						<align>left</align>
-						<scroll>true</scroll>
-						<visible>!String.IsEmpty(MusicPlayer.Genre)</visible>
-					</control>
+				</control>
+				<!-- Radio and endless streams: an accent dot and Live, or how far
+				     behind live it plays, then the programme when the channel has
+				     a guide. -->
+				<control type="grouplist">
+					<width>1000</width>
+					<height>40</height>
+					<orientation>horizontal</orientation>
+					<itemgap>28</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>$EXP[NextPlayerLive]</visible>
 					<control type="image">
-						<width>190</width>
-						<height>40</height>
-						<texture fallback="flags/starrating/0.png">$INFO[MusicPlayer.UserRating,flags/starrating/,.png]</texture>
-						<aspectratio>keep</aspectratio>
-						<aligny>center</aligny>
-						<align>left</align>
+						<top>12</top>
+						<width>16</width>
+						<height>16</height>
+						<texture colordiffuse="$VAR[NextAccentDark]">next/disc16.png</texture>
+						<visible>!PVR.IsTimeShift</visible>
 					</control>
-				</control>
-				<control type="label">
-					<top>165</top>
-					<width>1450</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<label>$INFO[MusicPlayer.Album]$VAR[MultiDiscVar]</label>
-					<font>font37</font>
-					<shadowcolor>black</shadowcolor>
-					<scroll>true</scroll>
-				</control>
-				<control type="label">
-					<top>210</top>
-					<width>1450</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<label>$VAR[OSDNextLabelVar]</label>
-					<shadowcolor>black</shadowcolor>
-					<scroll>true</scroll>
-					<visible>Integer.IsGreater(Playlist.Length(music),1)</visible>
+					<control type="label">
+						<left>-16</left>
+						<width>auto</width>
+						<height>40</height>
+						<aligny>center</aligny>
+						<font>next_body_medium32</font>
+						<textcolor>$VAR[NextAccentDark]</textcolor>
+						<label>$LOCALIZE[31859]</label>
+						<visible>!PVR.IsTimeShift</visible>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>40</height>
+						<aligny>center</aligny>
+						<font>next_body_medium32</font>
+						<textcolor>$VAR[NextScreenDark]</textcolor>
+						<label>$INFO[PVR.TimeshiftOffset,, ]$LOCALIZE[31860]</label>
+						<visible>PVR.IsTimeShift</visible>
+					</control>
+					<control type="label">
+						<width max="760">auto</width>
+						<height>40</height>
+						<aligny>center</aligny>
+						<font>next_body32</font>
+						<textcolor>$VAR[NextDimDark]</textcolor>
+						<label>$INFO[Player.Title]</label>
+						<visible>VideoPlayer.HasEpg</visible>
+					</control>
 				</control>
 			</control>
 		</control>

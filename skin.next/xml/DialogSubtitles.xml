@@ -1,269 +1,376 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Kodi's subtitle search (the streams menu's Download): a dark panel over
+     the video in the player's style. Services, the status, manual search and
+     the local subtitle notice on the left; their results take the rest. -->
 <window>
-	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
 		<control type="group">
-			<centertop>50%</centertop>
-			<height>750</height>
-			<centerleft>50%</centerleft>
-			<width>1720</width>
+			<left>120</left>
+			<top>120</top>
+			<width>1680</width>
+			<height>840</height>
+			<include>NextOsdSlide</include>
 			<control type="group" id="250">
-				<include content="DialogBackgroundCommons">
-					<param name="width" value="1720" />
-					<param name="height" value="750" />
-					<param name="header_label" value="$LOCALIZE[24012]" />
-					<param name="header_id" value="100" />
-				</include>
-				<control type="group">
-					<left>1320</left>
-					<control type="grouplist">
-						<top>110</top>
-						<left>-20</left>
-						<onright>150</onright>
-						<onleft>73</onleft>
-						<orientation>vertical</orientation>
-						<include content="DefaultDialogButton">
-							<param name="id" value="160" />
-							<param name="label" value="$LOCALIZE[24120]" />
-							<param name="width" value="420" />
-							<param name="height" value="150" />
-						</include>
-					</control>
-					<control type="label" id="140">
-						<description>textarea</description>
-						<top>280</top>
-						<width>380</width>
-						<height>40</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<wrapmultiline>true</wrapmultiline>
-					</control>
-					<control type="grouplist" id="130">
-						<top>630</top>
-						<width>380</width>
-						<height>300</height>
-						<orientation>vertical</orientation>
-						<itemgap>15</itemgap>
-						<control type="image">
-							<width>380</width>
-							<height>50</height>
-							<aspectratio align="center">keep</aspectratio>
-							<texture>DefaultIconInfo.png</texture>
-						</control>
-						<control type="label">
-							<description>notification</description>
-							<width>380</width>
-							<height>30</height>
-							<label>$LOCALIZE[31096]</label>
-							<align>center</align>
-							<aligny>center</aligny>
-						</control>
-					</control>
-				</control>
-			</control>
-			<control type="group">
-				<top>130</top>
-				<left>360</left>
 				<control type="image">
-					<left>-20</left>
-					<top>-20</top>
-					<width>960</width>
-					<height>640</height>
-					<texture border="40">buttons/dialogbutton-nofo.png</texture>
+					<width>1680</width>
+					<height>840</height>
+					<texture border="28">next/disc56.png</texture>
+					<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+				</control>
+				<control type="label" id="100">
+					<left>56</left>
+					<top>32</top>
+					<width>880</width>
+					<height>64</height>
+					<aligny>center</aligny>
+					<font>next_body_bold40</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<label>$LOCALIZE[24012]</label>
 				</control>
 				<control type="label">
 					<description>Video label</description>
-					<top>-45</top>
-					<width>920</width>
-					<height>30</height>
-					<font>font30_title</font>
-					<label>$INFO[Player.Filename]</label>
-					<align>center</align>
+					<right>56</right>
+					<top>32</top>
+					<width>640</width>
+					<height>64</height>
+					<align>right</align>
 					<aligny>center</aligny>
-					<textcolor>grey</textcolor>
-					<shadowcolor>black</shadowcolor>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDimDark]</textcolor>
+					<label>$INFO[Player.Filename]</label>
 					<scroll>true</scroll>
 				</control>
+			</control>
+			<!-- Results. -->
+			<control type="group">
+				<left>424</left>
+				<top>128</top>
+				<!-- Unseen, it tells the focused row whether its name runs past
+				     the two lines its textbox shows. Faded out rather than given a
+				     clear colour, which a service's own colour tags override. -->
+				<control type="textbox" id="3902">
+					<width>744</width>
+					<height>70</height>
+					<font>next_body26</font>
+					<label>$INFO[Container(120).ListItem.Label2]</label>
+					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+				</control>
 				<control type="list" id="120">
-					<width>920</width>
-					<height>600</height>
+					<width>1184</width>
+					<height>672</height>
 					<onleft>150</onleft>
 					<onright>73</onright>
 					<onup>120</onup>
 					<ondown>120</ondown>
 					<pagecontrol>73</pagecontrol>
-					<scrolltime>200</scrolltime>
-					<itemlayout width="920" height="100">
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<itemlayout width="1184" height="96">
 						<control type="image">
-							<left>25</left>
-							<top>5</top>
-							<width>50</width>
-							<height>50</height>
+							<left>48</left>
+							<top>12</top>
+							<width>48</width>
+							<height>32</height>
 							<texture>$INFO[ListItem.Thumb,windows/subtitles/flags/,.png]</texture>
-							<aspectratio>keep</aspectratio>
+							<aspectratio align="left">keep</aspectratio>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>20</top>
-							<width>100</width>
-							<height>100</height>
-							<font>font12</font>
-							<textcolor>grey</textcolor>
-							<align>center</align>
+							<left>48</left>
+							<top>48</top>
+							<width>192</width>
+							<height>36</height>
 							<aligny>center</aligny>
+							<font>next_body22</font>
+							<textcolor>$VAR[NextDimDark]</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
-						<control type="image">
-							<left>810</left>
-							<top>60</top>
-							<width>30</width>
-							<height>20</height>
-							<texture>windows/subtitles/icon_close_caption.png</texture>
-							<visible>ListItem.property(hearing_imp)</visible>
-						</control>
-						<control type="image">
-							<left>850</left>
-							<top>60</top>
-							<width>60</width>
-							<height>20</height>
-							<texture>windows/subtitles/icon_sync.png</texture>
-							<visible>ListItem.property(sync)</visible>
-						</control>
+						<!-- 70 holds two lines of next_body26 exactly, so a third is
+						     never drawn cut in half at the row's edge; probe 3902 and
+						     the focused row's textbox keep the same size. -->
 						<control type="textbox">
-							<left>130</left>
-							<width>645</width>
-							<height>100</height>
+							<left>256</left>
+							<top>13</top>
+							<width>744</width>
+							<height>70</height>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
 							<label>$INFO[ListItem.Label2]</label>
 						</control>
 						<control type="image">
-							<left>810</left>
-							<top>10</top>
-							<width>100</width>
-							<height>45</height>
+							<left>1024</left>
+							<top>12</top>
+							<width>120</width>
+							<height>36</height>
 							<texture fallback="flags/starrating/rating0.png">$INFO[ListItem.ActualIcon,flags/starrating/rating,.png]</texture>
-							<aspectratio>keep</aspectratio>
+							<aspectratio align="right">keep</aspectratio>
+						</control>
+						<control type="image">
+							<left>1048</left>
+							<top>60</top>
+							<width>30</width>
+							<height>20</height>
+							<texture colordiffuse="$VAR[NextDimDark]">windows/subtitles/icon_close_caption.png</texture>
+							<visible>ListItem.property(hearing_imp)</visible>
+						</control>
+						<control type="image">
+							<left>1084</left>
+							<top>60</top>
+							<width>60</width>
+							<height>20</height>
+							<texture colordiffuse="$VAR[NextDimDark]">windows/subtitles/icon_sync.png</texture>
+							<visible>ListItem.property(sync)</visible>
 						</control>
 					</itemlayout>
-					<focusedlayout width="920" height="100">
+					<focusedlayout width="1184" height="96">
 						<control type="image">
-							<left>0</left>
-							<right>0</right>
-							<bottom>0</bottom>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture>lists/focus.png</texture>
+							<left>16</left>
+							<width>1152</width>
+							<height>96</height>
+							<texture border="12">next/disc24.png</texture>
+							<colordiffuse>$VAR[NextLineDark]</colordiffuse>
 							<visible>Control.HasFocus(120)</visible>
 						</control>
 						<control type="image">
-							<left>25</left>
-							<top>5</top>
-							<width>50</width>
-							<height>50</height>
-							<texture>$INFO[ListItem.Thumb,windows/subtitles/flags/,.png]</texture>
-							<aspectratio>keep</aspectratio>
-						</control>
-						<control type="label">
-							<left>0</left>
+							<left>16</left>
 							<top>20</top>
-							<width>100</width>
-							<height>100</height>
-							<font>font12</font>
-							<textcolor>grey</textcolor>
-							<align>center</align>
-							<aligny>center</aligny>
-							<label>$INFO[ListItem.Label]</label>
+							<width>6</width>
+							<height>56</height>
+							<texture border="3">next/disc6.png</texture>
+							<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
+							<visible>Control.HasFocus(120)</visible>
 						</control>
 						<control type="image">
-							<left>810</left>
+							<left>48</left>
+							<top>12</top>
+							<width>48</width>
+							<height>32</height>
+							<texture>$INFO[ListItem.Thumb,windows/subtitles/flags/,.png]</texture>
+							<aspectratio align="left">keep</aspectratio>
+						</control>
+						<control type="label">
+							<left>48</left>
+							<top>48</top>
+							<width>192</width>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>next_body22</font>
+							<textcolor>$VAR[NextDimDark]</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="textbox">
+							<left>256</left>
+							<top>13</top>
+							<width>744</width>
+							<height>70</height>
+							<aligny>center</aligny>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<label>$INFO[ListItem.Label2]</label>
+							<visible>!Container(3902).HasNext | !Control.HasFocus(120)</visible>
+						</control>
+						<!-- A name past two lines: the textbox cuts it with no sign of
+						     more, so it runs on one line and scrolls, as the player's
+						     titles do. Kodi scrolls it only while the list has focus. -->
+						<control type="label">
+							<left>256</left>
+							<width>744</width>
+							<height>96</height>
+							<aligny>center</aligny>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<scroll>true</scroll>
+							<label>$INFO[ListItem.Label2]</label>
+							<visible>Container(3902).HasNext + Control.HasFocus(120)</visible>
+						</control>
+						<control type="image">
+							<left>1024</left>
+							<top>12</top>
+							<width>120</width>
+							<height>36</height>
+							<texture fallback="flags/starrating/rating0.png">$INFO[ListItem.ActualIcon,flags/starrating/rating,.png]</texture>
+							<aspectratio align="right">keep</aspectratio>
+						</control>
+						<control type="image">
+							<left>1048</left>
 							<top>60</top>
 							<width>30</width>
 							<height>20</height>
-							<texture>windows/subtitles/icon_close_caption.png</texture>
+							<texture colordiffuse="$VAR[NextDimDark]">windows/subtitles/icon_close_caption.png</texture>
 							<visible>ListItem.property(hearing_imp)</visible>
 						</control>
 						<control type="image">
-							<left>850</left>
+							<left>1084</left>
 							<top>60</top>
 							<width>60</width>
 							<height>20</height>
-							<texture>windows/subtitles/icon_sync.png</texture>
+							<texture colordiffuse="$VAR[NextDimDark]">windows/subtitles/icon_sync.png</texture>
 							<visible>ListItem.property(sync)</visible>
-						</control>
-						<control type="textbox">
-							<left>130</left>
-							<width>645</width>
-							<height>100</height>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<label>$INFO[ListItem.Label2]</label>
-						</control>
-						<control type="image">
-							<left>810</left>
-							<top>10</top>
-							<width>100</width>
-							<height>45</height>
-							<texture fallback="flags/starrating/rating0.png">$INFO[ListItem.ActualIcon,flags/starrating/rating,.png]</texture>
-							<aspectratio>keep</aspectratio>
 						</control>
 					</focusedlayout>
 				</control>
 				<control type="scrollbar" id="73">
-					<left>925</left>
-					<width>12</width>
-					<height>600</height>
+					<left>1194</left>
+					<width>6</width>
+					<height>672</height>
 					<onleft>120</onleft>
-					<onright>160</onright>
+					<onright>150</onright>
 					<ondown>73</ondown>
 					<onup>73</onup>
 					<orientation>vertical</orientation>
+					<showonepage>false</showonepage>
+					<texturesliderbackground border="3" colordiffuse="$VAR[NextLineDark]">next/disc6.png</texturesliderbackground>
+					<texturesliderbar border="3" colordiffuse="$VAR[NextDimDark]">next/disc6.png</texturesliderbar>
+					<texturesliderbarfocus border="3" colordiffuse="$VAR[NextAccentDark]">next/disc6.png</texturesliderbarfocus>
+					<textureslidernib />
+					<textureslidernibfocus />
 				</control>
 			</control>
+			<!-- Services, then the status, manual search, the logo and the notice. -->
 			<control type="group">
-				<left>20</left>
-				<top>130</top>
-				<control type="image">
-					<left>-20</left>
-					<top>-20</top>
-					<width>360</width>
-					<height>520</height>
-					<texture border="40">buttons/dialogbutton-nofo.png</texture>
-				</control>
+				<left>24</left>
+				<top>128</top>
 				<control type="label">
-					<left>0</left>
-					<top>-50</top>
-					<width>320</width>
-					<height>26</height>
+					<left>32</left>
+					<width>328</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextDimDark]</textcolor>
 					<label>$LOCALIZE[24018]</label>
-					<align>center</align>
-					<font>font30_title</font>
+				</control>
+				<control type="list" id="150">
+					<top>48</top>
+					<width>360</width>
+					<height>240</height>
+					<onright>120</onright>
+					<onup>150</onup>
+					<ondown>160</ondown>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<itemlayout width="360" height="80">
+						<control type="label">
+							<left>48</left>
+							<width>240</width>
+							<height>80</height>
+							<aligny>center</aligny>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<selectedcolor>$VAR[NextAccentDark]</selectedcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="label">
+							<left>296</left>
+							<width>32</width>
+							<height>80</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>next_icon26</font>
+							<textcolor>$VAR[NextAccentDark]</textcolor>
+							<label>&#xE182;</label>
+							<visible>ListItem.IsSelected</visible>
+						</control>
+					</itemlayout>
+					<focusedlayout width="360" height="80">
+						<control type="image">
+							<left>16</left>
+							<width>328</width>
+							<height>80</height>
+							<texture border="12">next/disc24.png</texture>
+							<colordiffuse>$VAR[NextLineDark]</colordiffuse>
+							<visible>Control.HasFocus(150)</visible>
+						</control>
+						<control type="image">
+							<left>16</left>
+							<top>16</top>
+							<width>6</width>
+							<height>48</height>
+							<texture border="3">next/disc6.png</texture>
+							<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
+							<visible>Control.HasFocus(150)</visible>
+						</control>
+						<control type="label">
+							<left>48</left>
+							<width>240</width>
+							<height>80</height>
+							<aligny>center</aligny>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<selectedcolor>$VAR[NextAccentDark]</selectedcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="label">
+							<left>296</left>
+							<width>32</width>
+							<height>80</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>next_icon26</font>
+							<textcolor>$VAR[NextAccentDark]</textcolor>
+							<label>&#xE182;</label>
+							<visible>ListItem.IsSelected</visible>
+						</control>
+					</focusedlayout>
+				</control>
+				<control type="label" id="140">
+					<description>textarea</description>
+					<left>48</left>
+					<top>304</top>
+					<width>280</width>
+					<height>72</height>
 					<aligny>top</aligny>
-					<textcolor>$VAR[NextAccent]</textcolor>
-					<shadowcolor>black</shadowcolor>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDimDark]</textcolor>
 					<wrapmultiline>true</wrapmultiline>
+				</control>
+				<control type="button" id="160">
+					<left>16</left>
+					<top>392</top>
+					<width>328</width>
+					<height>72</height>
+					<label>$LOCALIZE[24120]</label>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<focusedcolor>$VAR[NextRoomDark]</focusedcolor>
+					<texturefocus border="28" colordiffuse="$VAR[NextAccentDark]">next/disc56.png</texturefocus>
+					<texturenofocus border="28" colordiffuse="$VAR[NextLineDark]">next/disc56.png</texturenofocus>
+					<onup>150</onup>
+					<onright>120</onright>
 				</control>
 				<control type="image" id="110">
 					<description>Service Logo</description>
-					<top>500</top>
-					<width>320</width>
+					<left>48</left>
+					<top>488</top>
+					<width>280</width>
 					<height>80</height>
 					<fadetime>200</fadetime>
-					<aspectratio>keep</aspectratio>
+					<aspectratio align="left">keep</aspectratio>
 				</control>
-				<control type="list" id="150">
-					<width>320</width>
-					<height>480</height>
-					<onleft>160</onleft>
-					<onright>120</onright>
-					<onup>150</onup>
-					<ondown>150</ondown>
-					<scrolltime>200</scrolltime>
-					<include content="DefaultSimpleListLayout">
-						<param name="width" value="320" />
-						<param name="height" value="80" />
-						<param name="list_id" value="150" />
-						<param name="align" value="center" />
-					</include>
+				<control type="grouplist" id="130">
+					<left>48</left>
+					<top>592</top>
+					<width>280</width>
+					<height>80</height>
+					<orientation>horizontal</orientation>
+					<itemgap>12</itemgap>
+					<control type="label">
+						<width>32</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>next_icon32</font>
+						<textcolor>$VAR[NextAccentDark]</textcolor>
+						<label>&#xE2CE;</label>
+					</control>
+					<control type="label">
+						<description>notification</description>
+						<width>236</width>
+						<height>80</height>
+						<label>$LOCALIZE[31096]</label>
+						<aligny>center</aligny>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextDimDark]</textcolor>
+						<wrapmultiline>true</wrapmultiline>
+					</control>
 				</control>
 			</control>
 		</control>

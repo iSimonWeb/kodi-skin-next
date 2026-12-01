@@ -1,0 +1,737 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The video player (PLAN §4.3, §4.5, Phase 3), from prototype/player.html.
+     The player stays dark in light mode, so it reads only the dark tokens. -->
+<includes>
+	<!-- DialogSeekBar draws the new bar over video and live TV, and over the
+	     visualisation for music and radio; games keep Estuary's. -->
+	<expression name="NextPlayerVideo">Window.IsActive(fullscreenvideo) + !Player.HasGame</expression>
+	<expression name="NextPlayerMusic">Window.IsActive(visualisation)</expression>
+	<!-- Live TV and radio from PVR run their bar over the timeshift window.
+	     An add-on's live stream has no window to seek in: it shows its item
+	     and Live. So does an internet stream with no duration, such as an
+	     add-on's radio, which Kodi doesn't report as live. -->
+	<expression name="NextPlayerPvr">[VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
+	<expression name="NextPlayerStream">[Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]] + ![VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
+	<expression name="NextPlayerLive">VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV) | Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]</expression>
+	<!-- What the prototype shows on .is-osd and .is-paused: the top gradient,
+	     the clock and the item. Show info counts as the OSD. -->
+	<expression name="NextPlayerInfo">Window.IsActive(videoosd) | Window.IsActive(musicosd) | Player.Paused | Player.ShowInfo | Window.IsActive(fullscreeninfo)</expression>
+	<!-- A step seek gathering presses, before it runs: Player.Seeking holds
+	     through the seek delay, and the step size is set only while it lasts. -->
+	<expression name="NextPlayerPending">Player.Seeking + !String.IsEmpty(Player.SeekStepSize)</expression>
+	<expression name="NextPlayerPendingBack">Player.Seeking + String.StartsWith(Player.SeekStepSize,-)</expression>
+	<!-- VideoOSD's buttons and Details show while it is up, and give way to
+	     the dialogs Estuary hid them under, and to the info Details opens. -->
+	<expression name="NextOsdCovered">Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(movieinformation) | Window.IsVisible(subtitlesearch) | Window.IsVisible(filebrowser)</expression>
+	<expression name="NextOsdButtons">Window.IsActive(videoosd) + ![$EXP[NextOsdCovered]]</expression>
+	<!-- MusicOSD's, under the same dialogs and those its menu opens. -->
+	<expression name="NextMusicOsdCovered">$EXP[NextOsdCovered] | Window.IsVisible(musicinformation) | Window.IsVisible(songinformation) | Window.IsVisible(visualisationpresetlist) | Window.IsVisible(addonsettings) | Window.IsVisible(pvrradiordsinfo)</expression>
+	<expression name="NextMusicOsdButtons">Window.IsActive(musicosd) + ![$EXP[NextMusicOsdCovered]]</expression>
+	<!-- Details opens a library song's album, or the programme on a radio
+	     channel with a guide. -->
+	<expression name="NextMusicHasDetails">[!String.IsEmpty(MusicPlayer.DBID) + ![$EXP[NextPlayerPvr]]] | [$EXP[NextPlayerPvr] + VideoPlayer.HasEpg]</expression>
+	<!-- Details opens a library film or episode, or the programme on a PVR
+	     channel with a guide; VideoPlayer.DBTYPE stays empty on Kodi 22, so the
+	     content says which. -->
+	<expression name="NextPlayerHasDetails">[!String.IsEmpty(VideoPlayer.DBID) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]] | [VideoPlayer.Content(LiveTV) + VideoPlayer.HasEpg]</expression>
+	<!-- A channel's logo stands in for the clearlogo. A channel without one
+	     still has an icon, image://pvrchannel_tv@ and its name, which draws
+	     nothing: a real one carries a URL or a path, an encoded slash. -->
+	<expression name="NextPlayerHasLogo">!String.IsEmpty(Player.Art(clearlogo)) | !String.IsEmpty(Player.Art(tvshow.clearlogo)) | [VideoPlayer.Content(LiveTV) + [String.Contains(Player.Icon,%2f) | String.Contains(Player.Icon,%5c)]]</expression>
+	<expression name="NextPlayerEpisode">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)</expression>
+	<expression name="NextPlayerHasMeta">!String.IsEmpty(VideoPlayer.Year) | String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720) | !String.IsEmpty(VideoPlayer.HdrType) | Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)</expression>
+
+	<!-- The volume bar takes the player's dark tokens over fullscreen video and
+	     the visualisation, and the mode's own everywhere else. -->
+	<expression name="NextVolumeDark">Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)</expression>
+	<variable name="NextVolumeSeat">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextSeatDark]</value>
+		<value>$VAR[NextSeat]</value>
+	</variable>
+	<variable name="NextVolumeScreen">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextScreenDark]</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
+	<variable name="NextVolumeDim">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextDimDark]</value>
+		<value>$VAR[NextDim]</value>
+	</variable>
+	<variable name="NextVolumeLine">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextLineDark]</value>
+		<value>$VAR[NextLine]</value>
+	</variable>
+	<variable name="NextVolumeAccent">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextAccentDark]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<!-- Phosphor's speaker: crossed out when muted, its waves by the level. -->
+	<variable name="NextVolumeGlyph">
+		<value condition="Player.Muted">&#xE45C;</value>
+		<value condition="Integer.IsGreater(Player.Volume,50) | Player.Passthrough">&#xE44A;</value>
+		<value condition="Integer.IsGreater(Player.Volume,0)">&#xE44C;</value>
+		<value>&#xE44E;</value>
+	</variable>
+	<!-- The item: an episode stands for its show, a programme for its channel. -->
+	<variable name="NextPlayerLogo">
+		<value condition="VideoPlayer.Content(LiveTV)">$INFO[Player.Icon]</value>
+		<value condition="!String.IsEmpty(Player.Art(clearlogo))">$INFO[Player.Art(clearlogo)]</value>
+		<value>$INFO[Player.Art(tvshow.clearlogo)]</value>
+	</variable>
+	<variable name="NextPlayerTitle">
+		<value condition="VideoPlayer.Content(LiveTV)">$INFO[VideoPlayer.ChannelName]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
+		<value>$INFO[VideoPlayer.Title]</value>
+	</variable>
+	<!-- Music's now-playing card (MusicVisualisation): the song or the radio
+	     channel, the cover unless Kodi falls back to its default, the
+	     channel's logo as on video, and the artist's fanart, or Artist
+	     Slideshow's when it runs. -->
+	<variable name="NextMusicTitle">
+		<value condition="$EXP[NextPlayerPvr] + !String.IsEmpty(MusicPlayer.ChannelName)">$INFO[MusicPlayer.ChannelName]</value>
+		<value>$INFO[Player.Title]</value>
+	</variable>
+	<expression name="NextMusicHasCover">!String.IsEmpty(MusicPlayer.Cover) + !String.IsEqual(MusicPlayer.Cover,DefaultAlbumCover.png)</expression>
+	<expression name="NextMusicHasLogo">String.Contains(Player.Icon,%2f) | String.Contains(Player.Icon,%5c)</expression>
+	<variable name="NextMusicFanart">
+		<value condition="!String.IsEmpty(Window(Visualisation).Property(ArtistSlideshow.Image))">$INFO[Window(Visualisation).Property(ArtistSlideshow.Image)]</value>
+		<value>$INFO[Player.Art(fanart)]</value>
+	</variable>
+	<!-- Live TV's times at the bar's ends, in the clock's format as the
+	     helper rewrites them (resources/lib/live_times.py): Kodi formats PVR
+	     times only in the region's 12 or 24 hours. Without the helper, a
+	     12-hour clock is honoured by asking for the meridiem. -->
+	<variable name="NextPlayerLiveStart">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.LiveStart))">$INFO[Window(Home).Property(Next.LiveStart)]</value>
+		<value condition="Skin.HasSetting(Next.Clock12)">$INFO[PVR.TimeshiftProgressStartTime(hh:mm xx)]</value>
+		<value>$INFO[PVR.TimeshiftProgressStartTime]</value>
+	</variable>
+	<variable name="NextPlayerLiveEnd">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.LiveEnd))">$INFO[Window(Home).Property(Next.LiveEnd)]</value>
+		<value condition="Skin.HasSetting(Next.Clock12)">$INFO[PVR.TimeshiftProgressEndTime(hh:mm xx)]</value>
+		<value>$INFO[PVR.TimeshiftProgressEndTime]</value>
+	</variable>
+	<!-- A film's stream tokens, worded as Home's hero meta. -->
+	<variable name="NextPlayerResolution">
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K)">4K</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,1080)">1080p</value>
+		<value condition="String.IsEqual(VideoPlayer.VideoResolution,720)">720p</value>
+	</variable>
+	<variable name="NextPlayerHdr">
+		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">HDR</value>
+	</variable>
+	<variable name="NextPlayerChannels">
+		<value condition="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,8)">7.1</value>
+		<value condition="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)">5.1</value>
+	</variable>
+
+	<!-- The span to a pending target: the accent at 45%. Seeking back, the
+	     fill to the position takes it and the target's fill goes on top. -->
+	<variable name="NextPlayerPendingColour">
+		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),73]</value>
+		<value>7330AEE0</value>
+	</variable>
+	<variable name="NextPlayerFill">
+		<value condition="$EXP[NextPlayerPendingBack]">$VAR[NextPlayerPendingColour]</value>
+		<value>$VAR[NextAccentDark]</value>
+	</variable>
+
+	<!-- One of a film's tokens on the item's line, shown only when it has a value. -->
+	<include name="NextPlayerMeta">
+		<definition>
+			<control type="label">
+				<width>auto</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The dot between the music card's artist, album and year. -->
+	<include name="NextMusicMetaDot">
+		<definition>
+			<control type="label">
+				<width>auto</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>·</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The OSD's parts come and go together: 24 px up and a fade, 220 ms,
+	     cubic out, on the window's open and close and on their own condition.
+	     Reduce motion keeps the fade, and Lite swaps at once. -->
+	<include name="NextOsdSlide">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,24" end="0,0" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="0,24" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,24" end="0,0" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="0,24" time="220" tween="cubic" easing="out" />
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+	</include>
+	<!-- The gradients and the clock only fade, linear, 220 ms; Lite swaps at once. -->
+	<include name="NextOsdFade">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" />
+		</animation>
+		<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="220" />
+		</animation>
+		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="220" />
+		</animation>
+	</include>
+
+	<!-- What sits above the bar rises while a condition holds, 220 ms, cubic
+	     out. Reduce motion cuts to each place and fades in there, and Lite
+	     only cuts. -->
+	<include name="NextPlayerRise">
+		<definition>
+			<animation type="Conditional" condition="[$PARAM[condition]] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,0" end="0,-$PARAM[height]" time="220" tween="cubic" easing="out" />
+			</animation>
+			<animation type="Conditional" condition="[$PARAM[condition]] + Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,0" end="0,-$PARAM[height]" time="0" />
+			</animation>
+			<animation type="Conditional" reversible="false" condition="[$PARAM[condition]] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,0" end="0,-$PARAM[height]" time="0" />
+				<effect type="fade" start="0" end="100" time="220" />
+			</animation>
+			<animation type="Conditional" reversible="false" condition="![$PARAM[condition]] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="fade" start="0" end="100" time="220" />
+			</animation>
+		</definition>
+	</include>
+	<!-- A pending seek makes room for its offset label: 40 px. -->
+	<include name="NextPlayerLift">
+		<include content="NextPlayerRise">
+			<param name="condition" value="$EXP[NextPlayerPending]" />
+			<param name="height" value="40" />
+		</include>
+	</include>
+	<!-- VideoOSD's Details pill sits under the item, so the item makes room
+	     for it while the pill shows: the pill's 72 px and the item's own
+	     20 px gap. MusicOSD's does the same under the now-playing card. -->
+	<include name="NextPlayerDetailsRoom">
+		<include content="NextPlayerRise">
+			<param name="condition" value="$EXP[NextOsdButtons] + $EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails] | PVR.IsTimeShift]" />
+			<param name="height" value="92" />
+		</include>
+	</include>
+	<include name="NextMusicDetailsRoom">
+		<include content="NextPlayerRise">
+			<param name="condition" value="$EXP[NextMusicOsdButtons] + [$EXP[NextMusicHasDetails] | [$EXP[NextPlayerPvr] + PVR.IsTimeShift]]" />
+			<param name="height" value="92" />
+		</include>
+	</include>
+
+	<!-- The seek bar's slider, 1680 wide on the safe margins with its centre
+	     line at 900, as DialogSeekBar's track. Kodi draws the nib from the
+	     slider's top at its texture height times height over the bar
+	     texture's, so the slider, its bar and its nib share one disc size and
+	     top is 900 less half of it: a taller nib would sit low. Up goes to
+	     onup while onupif holds, else to the buttons. Live TV reads and seeks
+	     the timeshift window: info PVR.TimeshiftProgressPlayPos, action pvr.seek. -->
+	<include name="NextPlayerSlider">
+		<param name="size">20</param>
+		<param name="top">890</param>
+		<param name="nibcolor">$VAR[NextScreenDark]</param>
+		<param name="info">Player.Progress</param>
+		<param name="action">seek</param>
+		<param name="onup">200</param>
+		<param name="onupif">true</param>
+		<definition>
+			<control type="slider">
+				<left>120</left>
+				<top>$PARAM[top]</top>
+				<width>1680</width>
+				<height>$PARAM[size]</height>
+				<texturesliderbar colordiffuse="00FFFFFF">next/disc$PARAM[size].png</texturesliderbar>
+				<textureslidernib colordiffuse="$PARAM[nibcolor]">next/disc$PARAM[size].png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">next/disc$PARAM[size].png</textureslidernibfocus>
+				<info>$PARAM[info]</info>
+				<action>$PARAM[action]</action>
+				<onup condition="$PARAM[onupif]">$PARAM[onup]</onup>
+				<onup condition="![$PARAM[onupif]]">200</onup>
+				<ondown>200</ondown>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The seek bar's track on DialogSeekBar: the line, the buffered span a
+	     shade lighter (from bufferstart when the buffer doesn't start at the
+	     beginning), the accent fill to the position, the chapter starts cut
+	     into it, and the nub. A pending step seek adds the span to the
+	     target, the target's dot and the offset label over it. -->
+	<include name="NextPlayerTrack">
+		<param name="bufferstart"></param>
+		<param name="action">seek</param>
+		<definition>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info2>$PARAM[bufferstart]</info2>
+				<info>$PARAM[buffer]</info>
+				<texturebg border="3" colordiffuse="$VAR[NextLineDark]">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="26FFFFFF">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+			</control>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info>$PARAM[target]</info>
+				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="$VAR[NextPlayerPendingColour]">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+				<visible>$EXP[NextPlayerPending] + ![$EXP[NextPlayerPendingBack]]</visible>
+			</control>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info>$PARAM[position]</info>
+				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="$VAR[NextPlayerFill]">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+			</control>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info>$PARAM[target]</info>
+				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="$VAR[NextAccentDark]">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+				<visible>$EXP[NextPlayerPendingBack]</visible>
+			</control>
+			<control type="ranges">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<texturebg colordiffuse="00FFFFFF">colors/white.png</texturebg>
+				<righttexture colordiffuse="FF000000">colors/white.png</righttexture>
+				<info>Player.Chapters</info>
+			</control>
+			<!-- The target dot, its centre on the nub's line: a bar the nib's
+			     size shows the nib at its own. -->
+			<control type="slider">
+				<left>122</left>
+				<top>892</top>
+				<width>1676</width>
+				<height>16</height>
+				<texturesliderbar colordiffuse="00FFFFFF">next/disc16.png</texturesliderbar>
+				<textureslidernib colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernibfocus>
+				<info>$PARAM[target]</info>
+				<visible>$EXP[NextPlayerPending]</visible>
+			</control>
+			<control type="label">
+				<left>NextSeekOffsetLeft</left>
+				<top>846</top>
+				<width>NextSeekOffsetWidth</width>
+				<height>32</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$INFO[Player.SeekStepSize]</label>
+				<visible>$EXP[NextPlayerPending]</visible>
+				<include content="NextSeekOffsetSlide">
+					<param name="target" value="$PARAM[target]" />
+				</include>
+			</control>
+			<include content="NextPlayerSlider">
+				<param name="info" value="$PARAM[position]" />
+				<param name="action" value="$PARAM[action]" />
+				<param name="visible" value="Player.SeekEnabled" />
+			</include>
+		</definition>
+	</include>
+	<!-- The times over the bar's ends, the end one dim. -->
+	<include name="NextPlayerTimes">
+		<definition>
+			<control type="label">
+				<left>120</left>
+				<top>842</top>
+				<width>600</width>
+				<height>32</height>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$PARAM[start]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="label">
+				<right>120</right>
+				<top>842</top>
+				<width>600</width>
+				<height>32</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$PARAM[end]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The OSD's round buttons: a disc of white glass, the accent when
+	     focused, and the glyph in Phosphor Bold, or Fill in room on the accent.
+	     Focus zooms the button to 108%, except under reduce motion. Play/pause
+	     is 88 px with a 40 px glyph; the rest are 72 px, centred on its row.
+	     The button sits in a group, which a grouplist can't navigate into,
+	     so each names its neighbours; Kodi passes over a hidden one along
+	     its own left or right. A button runs altclick instead of onclick
+	     while altif holds. While on holds (repeat, shuffle) the glyph takes
+	     the accent and a dot sits under it, in room on the focused accent. -->
+	<variable name="NextOsdPlayGlyph">
+		<value condition="Player.Paused">&#xE3D0;</value>
+		<value>&#xE39E;</value>
+	</variable>
+	<!-- Repeat shows its mode: off, all, or one. -->
+	<variable name="NextOsdRepeatGlyph">
+		<value condition="Playlist.IsRepeatOne">&#xE3F8;</value>
+		<value>&#xE3F6;</value>
+	</variable>
+	<include name="NextOsdButton">
+		<param name="groupid">0</param>
+		<param name="size">72</param>
+		<param name="glyphsize">32</param>
+		<param name="top">8</param>
+		<param name="visible">true</param>
+		<param name="altif">false</param>
+		<param name="altclick">noop</param>
+		<param name="on">false</param>
+		<definition>
+			<control type="group" id="$PARAM[groupid]">
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<visible>$PARAM[visible]</visible>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !Skin.HasSetting(Next.ReduceMotion)">
+					<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
+				</animation>
+				<control type="button" id="$PARAM[id]">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<label></label>
+					<font></font>
+					<texturefocus colordiffuse="$VAR[NextAccentDark]">next/disc$PARAM[size].png</texturefocus>
+					<texturenofocus colordiffuse="24FFFFFF">next/disc$PARAM[size].png</texturenofocus>
+					<onleft>$PARAM[left]</onleft>
+					<onright>$PARAM[right]</onright>
+					<onup>87</onup>
+					<ondown>noop</ondown>
+					<onclick condition="![$PARAM[altif]]">$PARAM[onclick]</onclick>
+					<onclick condition="$PARAM[altif]">$PARAM[altclick]</onclick>
+				</control>
+				<control type="label">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon$PARAM[glyphsize]</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>!Control.HasFocus($PARAM[id]) + ![$PARAM[on]]</visible>
+				</control>
+				<control type="label">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon$PARAM[glyphsize]</font>
+					<textcolor>$VAR[NextAccentDark]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<left>33</left>
+					<top>58</top>
+					<width>6</width>
+					<height>6</height>
+					<texture colordiffuse="$VAR[NextAccentDark]">next/disc6.png</texture>
+					<visible>!Control.HasFocus($PARAM[id]) + [$PARAM[on]]</visible>
+				</control>
+				<control type="image">
+					<left>33</left>
+					<top>58</top>
+					<width>6</width>
+					<height>6</height>
+					<texture colordiffuse="$VAR[NextRoomDark]">next/disc6.png</texture>
+					<visible>Control.HasFocus($PARAM[id]) + [$PARAM[on]]</visible>
+				</control>
+				<control type="label">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon_fill$PARAM[glyphsize]</font>
+					<textcolor>$VAR[NextRoomDark]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The player's menus (the three-dot menu, and the audio and subtitles
+	     menu after it): rows of 80 on a seat panel, in the More list's style
+	     with the dark tokens. A row is a group holding a seat strip, its
+	     button, then its accent bar and value over the button's highlight,
+	     so a bottom-aligned grouplist of rows grows the panel upward. -->
+	<variable name="NextPlayerMenuRecord">
+		<value condition="PVR.IsRecordingPlayingChannel">$LOCALIZE[19059]</value>
+		<value>$LOCALIZE[264]</value>
+	</variable>
+	<include name="NextPlayerMenuRowBack">
+		<definition>
+			<control type="image">
+				<width>$PARAM[width]</width>
+				<height>80</height>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+		</definition>
+	</include>
+	<include name="NextPlayerMenuButton">
+		<definition>
+			<left>16</left>
+			<width>$PARAM[width]</width>
+			<height>80</height>
+			<textoffsetx>40</textoffsetx>
+			<aligny>center</aligny>
+			<font>next_body32</font>
+			<textcolor>$VAR[NextScreenDark]</textcolor>
+			<focusedcolor>$VAR[NextScreenDark]</focusedcolor>
+			<texturefocus border="12" colordiffuse="$VAR[NextLineDark]">next/disc24.png</texturefocus>
+			<texturenofocus />
+		</definition>
+	</include>
+	<include name="NextPlayerMenuRowFront">
+		<param name="value"></param>
+		<definition>
+			<control type="image">
+				<left>16</left>
+				<top>16</top>
+				<width>6</width>
+				<height>48</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<right>48</right>
+				<width>240</width>
+				<height>80</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$PARAM[value]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- The audio and subtitles menu (Custom_1108): each column's heading,
+	     its tracks' rows, and the slides that drop a column by its unused
+	     list rows. A list shows four rows and scrolls past them. -->
+	<variable name="NextStreamsSubtitlesState">
+		<value condition="VideoPlayer.SubtitlesEnabled">$LOCALIZE[16041]</value>
+		<value>$LOCALIZE[351]</value>
+	</variable>
+	<!-- The chosen subtitle stays chosen while they are off, marked in the dim. -->
+	<variable name="NextStreamsSubtitleMark">
+		<value condition="VideoPlayer.SubtitlesEnabled">$VAR[NextAccentDark]</value>
+		<value>$VAR[NextDimDark]</value>
+	</variable>
+	<include name="NextStreamsHeading">
+		<definition>
+			<control type="group">
+				<width>480</width>
+				<height>64</height>
+				<control type="image">
+					<width>480</width>
+					<height>56</height>
+					<texture border="28">next/disc56.png</texture>
+					<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+				</control>
+				<control type="image">
+					<top>28</top>
+					<width>480</width>
+					<height>36</height>
+					<texture>colors/white.png</texture>
+					<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+				</control>
+				<control type="label">
+					<left>56</left>
+					<top>12</top>
+					<width>368</width>
+					<height>52</height>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextDimDark]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextStreamsListSlides">
+		<definition>
+			<animation effect="slide" start="0,0" end="0,320" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,0)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,240" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,1)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,2)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,80" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,3)">Conditional</animation>
+		</definition>
+	</include>
+	<!-- A track: its language, the detail under it, and a check on the playing one. -->
+	<include name="NextStreamsRow">
+		<definition>
+			<control type="image">
+				<width>480</width>
+				<height>80</height>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>16</left>
+				<width>448</width>
+				<height>80</height>
+				<texture border="12">next/disc24.png</texture>
+				<colordiffuse>$VAR[NextLineDark]</colordiffuse>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
+			</control>
+			<control type="image">
+				<left>16</left>
+				<top>16</top>
+				<width>6</width>
+				<height>48</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<width>336</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>6</top>
+				<width>336</width>
+				<height>42</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>!String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>44</top>
+				<width>336</width>
+				<height>28</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$INFO[ListItem.Label2]</label>
+			</control>
+			<control type="label">
+				<left>400</left>
+				<width>32</width>
+				<height>80</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon26</font>
+				<textcolor>$PARAM[markcolor]</textcolor>
+				<label>&#xE182;</label>
+				<visible>!String.IsEmpty(ListItem.Property(Next.Current))</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="NextStreamsLayouts">
+		<definition>
+			<itemlayout width="480" height="80">
+				<include content="NextStreamsRow">
+					<param name="list" value="$PARAM[list]" />
+					<param name="markcolor" value="$PARAM[markcolor]" />
+					<param name="focused" value="false" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="480" height="80">
+				<include content="NextStreamsRow">
+					<param name="list" value="$PARAM[list]" />
+					<param name="markcolor" value="$PARAM[markcolor]" />
+					<param name="focused" value="true" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+	<!-- Shown only past four tracks, when the list fills the column down to its foot. -->
+	<include name="NextStreamsScrollbar">
+		<definition>
+			<control type="scrollbar" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>592</top>
+				<width>6</width>
+				<height>304</height>
+				<orientation>vertical</orientation>
+				<showonepage>false</showonepage>
+				<texturesliderbackground border="3" colordiffuse="$VAR[NextLineDark]">next/disc6.png</texturesliderbackground>
+				<texturesliderbar border="3" colordiffuse="$VAR[NextDimDark]">next/disc6.png</texturesliderbar>
+				<texturesliderbarfocus border="3" colordiffuse="$VAR[NextDimDark]">next/disc6.png</texturesliderbarfocus>
+				<textureslidernib />
+				<textureslidernibfocus />
+				<onleft>$PARAM[list]</onleft>
+				<onright>$PARAM[list]</onright>
+				<visible>Integer.IsGreater(Container($PARAM[list]).NumItems,4)</visible>
+			</control>
+		</definition>
+	</include>
+</includes>

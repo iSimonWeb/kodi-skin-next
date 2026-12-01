@@ -6,7 +6,9 @@
 		<control type="group">
 			<visible>String.IsEmpty(Window(Home).Property(script.cinemavision.running))</visible>
 			<animation effect="fade" time="400">VisibleChange</animation>
-			<visible>!Window.IsActive(startup) + !Player.Caching</visible>
+			<!-- Caching gives way to the buffering ring, which only the fullscreen
+			     video draws: over Home, while the player opens, the dim holds. -->
+			<visible>!Window.IsActive(startup) + ![Player.Caching + Window.IsVisible(fullscreenvideo)]</visible>
 			<control type="image">
 				<texture>colors/black.png</texture>
 				<include>FullScreenDimensions</include>
@@ -19,24 +21,7 @@
 				<centertop>50%</centertop>
 				<width>80</width>
 				<height>80</height>
-				<control type="image">
-					<centerleft>50%</centerleft>
-					<centertop>50%</centertop>
-					<width>80</width>
-					<height>80</height>
-					<aspectratio>keep</aspectratio>
-					<animation effect="rotate" end="-45" center="auto" time="200" delay="600" loop="true" reversible="false" condition="true">Conditional</animation>
-					<texture colordiffuse="$VAR[NextAccent]">spinner.png</texture>
-				</control>
-				<control type="image">
-					<centerleft>50%</centerleft>
-					<centertop>50%</centertop>
-					<width>50</width>
-					<height>50</height>
-					<aspectratio>keep</aspectratio>
-					<animation effect="rotate" end="45" center="auto" time="200" delay="600" loop="true" reversible="false" condition="true">Conditional</animation>
-					<texture flipx="true" colordiffuse="$VAR[NextAccent]">spinner.png</texture>
-				</control>
+				<include>NextBusySpinner</include>
 				<control type="image">
 					<centerleft>50%</centerleft>
 					<centertop>50%</centertop>

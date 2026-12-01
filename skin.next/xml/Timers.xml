@@ -1,18 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <timers>
-    <timer>
-        <name>autoclosevideoosd</name>
-        <description>Timer to auto close the video OSD (if enabled in the skin settings)</description>
-        <start reset="true">Window.IsActive(videoosd) + Skin.HasSetting(OSDAutoClose) + !String.IsEqual(window(home).Property(settingslist_content),osd) + !Window.IsActive(osdsubtitlesettings) + !Window.IsActive(osdaudiosettings) + !Window.IsActive(osdvideosettings) + !Window.IsActive(OSDCMSSettings)</start>
-        <reset>Window.IsActive(videoosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 1) | String.IsEqual(window(home).Property(settingslist_content),osd) | Window.IsActive(osdsubtitlesettings) | Window.IsActive(osdaudiosettings) | Window.IsActive(osdvideosettings) | Window.IsActive(OSDCMSSettings)</reset>
-        <stop>!Window.IsActive(videoosd) | String.IsEmpty(Skin.String(OSDAutoCloseTime)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd), 4) | !String.IsEmpty(Skin.String(OSDAutoCloseTime)) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),Skin.Numeric(OSDAutoCloseTime))</stop>
-        <onstop>Dialog.Close(videoosd)</onstop>
-    </timer>
-    <timer>
-        <name>1109_topbaroverlay</name>
-        <description>A timer that is activated when the topbaroverlay is loaded and stops automatically after 5 seconds (or playback is resumed)</description>
-        <start reset="true">[Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo)] | [Window.IsActive(1109) + [Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)]]</start>
-        <reset>Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)</reset>
-        <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(1109_topbaroverlay),5) | Player.Playing</stop>
-    </timer>
+	<!-- The video OSD closes after 5 s without input while playing. Input
+	     within the last second restarts the count; a pause, or a dialog opened
+	     from the OSD, holds it at zero, so the OSD stays until play resumes or
+	     the dialog closes. -->
+	<timer>
+		<name>autoclosevideoosd</name>
+		<description>Closes the video OSD after 5 s without input while playing</description>
+		<start reset="true">Window.IsActive(videoosd)</start>
+		<reset>Window.IsActive(videoosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),1) | Player.Paused | !Window.IsModalDialogTopmost(videoosd)</reset>
+		<stop>!Window.IsActive(videoosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),5)</stop>
+		<onstop>Dialog.Close(videoosd)</onstop>
+	</timer>
+	<!-- The music OSD, the same way over the visualisation. -->
+	<timer>
+		<name>autoclosemusicosd</name>
+		<description>Closes the music OSD after 5 s without input while playing</description>
+		<start reset="true">Window.IsActive(musicosd)</start>
+		<reset>Window.IsActive(musicosd) + !System.IdleTime(1) + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosemusicosd),1) | Player.Paused | !Window.IsModalDialogTopmost(musicosd)</reset>
+		<stop>!Window.IsActive(musicosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosemusicosd),5)</stop>
+		<onstop>Dialog.Close(musicosd)</onstop>
+	</timer>
+	<!-- Counts from the mute, so a volume bar opened by the mute starts
+	     visible and fades a second later. -->
+	<timer>
+		<name>nextvolumemuted</name>
+		<description>Counts how long sound has been muted</description>
+		<start reset="true">Player.Muted</start>
+		<stop>!Player.Muted</stop>
+	</timer>
+	<!-- The video OSD's Details pill on live TV sets Next.ProgrammeInfo to 1
+	     and opens the channel guide, which selects the playing programme
+	     only after its onload has run. Once the guide is on top with the
+	     programme on air selected (its progress between the ends), this opens
+	     that programme's info and marks it opened, so the guide doesn't ask
+	     again when the info closes. Otherwise it gives up after two seconds
+	     and clears the property: a guide that opened shows itself, and one
+	     that never opened leaves nothing behind. The give-up goes first, so
+	     the 2 the others set can't trigger it. Timers.xml takes no
+	     expressions, so the ready condition is spelt out each time. -->
+	<timer>
+		<name>nextprogrammeinfo</name>
+		<description>Opens the playing programme's info from the channel guide</description>
+		<start reset="true">String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1)</start>
+		<stop>[String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(nextprogrammeinfo),2)</stop>
+		<onstop condition="![String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)]">ClearProperty(Next.ProgrammeInfo,home)</onstop>
+		<onstop condition="String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)">Action(Info)</onstop>
+		<onstop condition="String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)">SetProperty(Next.ProgrammeInfo,2,home)</onstop>
+	</timer>
 </timers>

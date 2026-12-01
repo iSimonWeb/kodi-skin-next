@@ -8,8 +8,12 @@ skip-back e5a4
 skip-forward e5a6
 closed-captioning e1a4
 speaker-high e44a
+speaker-low e44c
+speaker-none e44e
+speaker-x e45c
 bookmark-simple e0ea
 gear e270
+dots-three-outline-vertical e206
 magnifying-glass e30c
 star e46a
 caret-left e138
@@ -23,3 +27,10 @@ television e754
 music-notes e340
 broadcast e0f2
 puzzle-piece e596
+repeat e3f6
+repeat-once e3f8
+shuffle e422
+circle-notch eb44
+video e740
+music-note e33c
+radio e77e

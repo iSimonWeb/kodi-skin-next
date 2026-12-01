@@ -13,12 +13,17 @@ info=inprogress is Home's Continue watching row: in-progress movies and
 episodes mixed, the most recently played first (resources/lib/inprogress.py).
 
 info=hero is the same feed cut to Home's hero slides (resources/lib/hero.py),
-each item carrying the hero's own Next.* properties.
+each item carrying the hero's own Next.* properties, and Next.LogoColour once
+its clearlogo is measured as coloured (see _mark_logos).
 
 info=channels&kind=tv|radio is Home's Live TV or Radio row: PVR's channels and
 the picked add-ons' items from the service's cache (resources/lib/channels.py).
 It never lists another plugin itself. A PVR channel plays through
 info=play_channel&id=<channelid>, as PVR hands out no path to play.
+
+info=audio and info=subtitles are the playing video's tracks for the OSD's
+audio and subtitles menu (resources/lib/streams.py); default.py sets the one
+picked.
 """
 import sys
 import time
@@ -29,7 +34,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import channels, hero, inprogress, recent
+from resources.lib import channels, hero, inprogress, logos, recent, streams
 
 BASE = "plugin://script.next.helper/"
 
@@ -150,6 +155,8 @@ def list_hero(handle):
             li.getVideoInfoTag().setPlot(extra["plot"])
         li.setProperties(hero.slide_properties(kind, data, extra))
         items.append((url, li, folder))
+    _mark_logos([(li, li.getArt("clearlogo")) for _, li, _ in items
+                 if li.getArt("clearlogo")])
     xbmcplugin.addDirectoryItems(handle, items, len(items))
     xbmcplugin.setContent(handle, "movies")
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
@@ -171,9 +178,26 @@ def list_inprogress(handle):
 BUSY_WAIT_STEP = 0.1
 BUSY_WAIT_STEPS = 30
 BUSY_DIALOG = "Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)"
-# kind: the card's label string, its skin icon and the window it opens.
-WINDOW_CARD = {"tv": (32034, "icons/sidemenu/livetv.png", "TVChannels"),
-               "radio": (32035, "icons/sidemenu/radio.png", "RadioChannels")}
+# kind: the card's label string, its Phosphor glyph (the skin draws it on the
+# card's seat) and the window it opens.
+WINDOW_CARD = {"tv": (32034, "\ue0f2", "TVChannels"),         # broadcast
+               "radio": (32035, "\ue77e", "RadioChannels")}   # radio
+
+
+def _mark_logos(cards):
+    """Next.LogoLight on the items whose logo is white or grey, and
+    Next.LogoColour on those measured as anything else; a logo not measured yet
+    gets neither. Light mode inks a channel card's logo only when it is marked
+    light, and a hero clearlogo unless it is marked coloured.
+    cards: (ListItem, logo url) pairs."""
+    try:
+        known = logos.verdicts(url for _, url in cards)
+    except Exception as e:
+        log(f"logo check failed: {e}", xbmc.LOGWARNING)
+        return
+    for li, url in cards:
+        if url in known:
+            li.setProperty("Next.LogoLight" if known[url] else "Next.LogoColour", "1")
 
 
 def list_channels(handle, kind):
@@ -201,12 +225,12 @@ def list_channels(handle, kind):
             li.setProperty("IsPlayable", "true")
             li.setProperty("Next.Sub", name)
             items.append((item["file"], li, False))
+    _mark_logos([(li, li.getArt("thumb")) for _, li, _ in items
+                 if li.getProperty("Next.Logo")])
     if with_card:
         label = xbmcaddon.Addon().getLocalizedString(WINDOW_CARD[kind][0])
         li = xbmcgui.ListItem(label, offscreen=True)
-        icon = WINDOW_CARD[kind][1]
-        li.setArt({"thumb": icon, "icon": icon})
-        li.setProperty("Next.Logo", "1")
+        li.setProperty("Next.Glyph", WINDOW_CARD[kind][1])
         query = urllib.parse.urlencode({"info": "open_window", "kind": kind})
         items.append((f"{BASE}?{query}", li, False))
     xbmcplugin.addDirectoryItems(handle, items, len(items))
@@ -238,6 +262,20 @@ def play_channel(channel_id):
     recent.rpc("Player.Open", {"item": {"channelid": int(channel_id)}})
 
 
+def list_streams(handle, kind):
+    items = []
+    for label, detail, index, current in streams.tracks(kind):
+        li = xbmcgui.ListItem(label, detail, offscreen=True)
+        li.setProperty("Next.Index", str(index))
+        if current:
+            li.setProperty("Next.Current", "1")
+        # Never opened (the menu's onclick picks), but Kodi keeps the
+        # focused item through a reload by its path, so each has its own.
+        items.append((f"{BASE}?{urllib.parse.urlencode({'track': f'{kind}.{index}'})}", li, False))
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+
+
 def list_percent(handle, value):
     value = min(int(value), 100)
     li = xbmcgui.ListItem(str(value), offscreen=True)
@@ -254,6 +292,12 @@ def main(argv):
     if info in feeds:
         try:
             feeds[info](handle)
+        except Exception as e:
+            log(f"{info} failed: {e}", xbmc.LOGERROR)
+            xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif info in streams.KINDS:
+        try:
+            list_streams(handle, info)
         except Exception as e:
             log(f"{info} failed: {e}", xbmc.LOGERROR)
             xbmcplugin.endOfDirectory(handle, succeeded=False)

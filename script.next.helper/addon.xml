@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.9.0" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.11.8" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,18 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.9.0: the channel feed ends with a card that opens Kodi's TV or radio channels window when PVR has channels of that kind, and an album from the feeds opens reliably.
+		<news>0.11.8: an empty Home waits for the rows' loaders before moving focus.
+0.11.7: marks the hero's clearlogos as light or coloured for the skin.
+0.11.6: an empty Home hands focus to the hint's button, once every row has loaded.
+0.11.5: an empty Home hands focus to Movies, the bar's first section.
+0.11.4: measures channel logos and marks the white, colourless ones for the skin to tint in light mode.
+0.11.3: Details for a song with no album opens the song's information.
+0.11.2: the All channels card carries a glyph for the skin to draw, in place of a white icon.
+0.11.1: focus moves to search when playback stops while the miniplayer holds it.
+0.11.0: Details for a song opens its album's information, for the music OSD.
+0.10.1: live TV's programme or buffer times, published in the skin's clock format while live TV plays.
+0.10.0: audio and subtitle feeds of the playing video's tracks, with language, codec, channels and forced or SDH flags, an action that switches to the one picked, and a browser for a subtitle file in the video's folder.
+0.9.0: the channel feed ends with a card that opens Kodi's TV or radio channels window when PVR has channels of that kind, and an album from the feeds opens reliably.
 0.8.1: a live TV add-on item with only a thumb is marked as a logo, so the skin shows it whole on a landscape card.
 0.8.0: a channel feed for Home's Live TV and Radio rows, PVR's channels plus the playable items of the add-ons picked in the skin settings, which the service lists in the background and caches for an hour.
 0.7.0: an in-progress feed of films and episodes merged by last played, for Home's Continue watching row.
