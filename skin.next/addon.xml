@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.21.3" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.21.4" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.21.3: In dark mode Home's top bar stays legible over bright fanart.
+		<news>0.21.4: A song title too long for the music player's two lines scrolls on one line.
+0.21.3: In dark mode Home's top bar stays legible over bright fanart.
 0.21.2: Details on the music player opens a single's own information, where it did nothing.
 0.21.1: The All channels card on Home shows a broadcast or radio glyph, where its icon vanished in light mode.
 0.21.0: A miniplayer in the top bar shows what plays while the player is hidden and reopens it. Add-ons moved into More, and the TV shows and Live TV pills are now Series and TV.

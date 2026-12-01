@@ -65,6 +65,14 @@
 			<include>NextOsdSlide</include>
 			<include>NextPlayerLift</include>
 			<include>NextMusicDetailsRoom</include>
+			<!-- Unseen, it tells the title below whether it runs past two lines. -->
+			<control type="textbox" id="3901">
+				<width>1000</width>
+				<height>140</height>
+				<font>next_display_xb56</font>
+				<textcolor>00FFFFFF</textcolor>
+				<label>$VAR[NextMusicTitle]</label>
+			</control>
 			<control type="grouplist">
 				<width>1000</width>
 				<height>470</height>
@@ -126,6 +134,19 @@
 					<font>next_display_xb56</font>
 					<textcolor>$VAR[NextScreenDark]</textcolor>
 					<label>$VAR[NextMusicTitle]</label>
+					<visible>!Container(3901).HasNext</visible>
+				</control>
+				<!-- A title past two lines: Kodi cuts a textbox without an ellipsis,
+				     so it runs on one line and scrolls, under Reduce motion too, as a
+				     still line would hide its end. -->
+				<control type="label">
+					<width>1000</width>
+					<height>67</height>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<scroll>true</scroll>
+					<label>$VAR[NextMusicTitle]</label>
+					<visible>Container(3901).HasNext</visible>
 				</control>
 				<!-- The artist, then album and year in the dim, a dot between those present. -->
 				<control type="grouplist">

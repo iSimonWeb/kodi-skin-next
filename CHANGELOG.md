@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.4] - 2026-12-01
+
+### Fixed
+
+- A song title too long for the music player's two lines runs on a single
+  line that scrolls, where it was cut at the end of the second line with no
+  sign of more. Kodi can't end a text box with an ellipsis, and the
+  justified two lines we tried first spread the words apart.
+
 ## [0.21.3] - 2026-12-01
 
 ### Fixed
