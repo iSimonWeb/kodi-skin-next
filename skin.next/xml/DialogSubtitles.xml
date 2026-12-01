@@ -46,13 +46,14 @@
 				<left>424</left>
 				<top>128</top>
 				<!-- Unseen, it tells the focused row whether its name runs past
-				     the two lines its textbox shows. -->
+				     the two lines its textbox shows. Faded out rather than given a
+				     clear colour, which a service's own colour tags override. -->
 				<control type="textbox" id="3902">
 					<width>744</width>
 					<height>70</height>
 					<font>next_body26</font>
-					<textcolor>00FFFFFF</textcolor>
 					<label>$INFO[Container(120).ListItem.Label2]</label>
+					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 				<control type="list" id="120">
 					<width>1184</width>

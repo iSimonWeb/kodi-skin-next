@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.13] - 2026-12-01
+
+### Fixed
+
+- A yellow "(Hash)" no longer drifts over the subtitle search's results as
+  focus moves. The unseen textbox that measures the focused name, added in
+  0.21.11, hid its text with a clear colour, and OpenSubtitles wraps "(Hash)"
+  in its own colour tag, which overrides it. Both of our measuring textboxes,
+  this one and the music player's title probe from 0.21.4, are now faded out
+  instead, which hides colour tags too and still lets them measure: we checked
+  that the faded probe reports an overflow and the row switches to its
+  scrolling line.
+
 ## [0.21.12] - 2026-12-01
 
 ### Changed

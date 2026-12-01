@@ -65,13 +65,15 @@
 			<include>NextOsdSlide</include>
 			<include>NextPlayerLift</include>
 			<include>NextMusicDetailsRoom</include>
-			<!-- Unseen, it tells the title below whether it runs past two lines. -->
+			<!-- Unseen, it tells the title below whether it runs past two lines.
+			     Faded out rather than given a clear colour, which an add-on's own
+			     colour tags in a title override. -->
 			<control type="textbox" id="3901">
 				<width>1000</width>
 				<height>140</height>
 				<font>next_display_xb56</font>
-				<textcolor>00FFFFFF</textcolor>
 				<label>$VAR[NextMusicTitle]</label>
+				<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 			</control>
 			<control type="grouplist">
 				<width>1000</width>
