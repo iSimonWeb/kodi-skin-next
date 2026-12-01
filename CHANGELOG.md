@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-12-01
+
+### Fixed
+
+- The card Kodi adds at the end of Home's recently added albums, its "More..."
+  item, showed an empty seat: it carries only the white folder icon, drawn
+  as album art across the card, which vanished on the light theme's seat.
+  We recognise it by the node type Kodi marks it with rather than by its
+  label, so it holds in any language, and draw a chevron on the seat in the
+  dim token, in both themes. Any card row Kodi caps the same way gets the
+  same card. Selecting it already opened the full list of recently added
+  albums.
+
 ## [0.18.1] - 2026-12-01
 
 ### Fixed

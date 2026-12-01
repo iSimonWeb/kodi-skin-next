@@ -243,7 +243,7 @@
 						<height>$PARAM[height]</height>
 						<texture>next/$PARAM[mask]_mask.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]]</visible>
+						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | $EXP[NextCardMore]</visible>
 					</control>
 					<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly
 					     and the corners shrink. -->
@@ -252,7 +252,7 @@
 						<height>$PARAM[height]</height>
 						<aspectratio>stretch</aspectratio>
 						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-						<visible>[$PARAM[has_art]] + ![$PARAM[logo]]</visible>
+						<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + !$EXP[NextCardMore]</visible>
 					</control>
 					<!-- A logo keeps its shape in its own box, clear of the corners. -->
 					<control type="image">
@@ -262,7 +262,7 @@
 						<height>$PARAM[logo_height]</height>
 						<aspectratio>keep</aspectratio>
 						<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-						<visible>[$PARAM[has_art]] + [$PARAM[logo]]</visible>
+						<visible>[$PARAM[has_art]] + [$PARAM[logo]] + !$EXP[NextCardMore]</visible>
 					</control>
 					<!-- No art: the title on the seat. -->
 					<control type="label">
@@ -275,7 +275,18 @@
 						<font>next_body26</font>
 						<textcolor>$VAR[NextDim]</textcolor>
 						<label>$PARAM[title]</label>
-						<visible>![$PARAM[has_art]]</visible>
+						<visible>![$PARAM[has_art]] + !$EXP[NextCardMore]</visible>
+					</control>
+					<!-- The More item Kodi ends a capped row with: a chevron on the seat. -->
+					<control type="label">
+						<width>$PARAM[width]</width>
+						<height>$PARAM[height]</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon88</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>&#xE13A;</label>
+						<visible>$EXP[NextCardMore]</visible>
 					</control>
 					<control type="image">
 						<left>24</left>
@@ -333,6 +344,9 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
+	     which opens the whole list; it marks it with this node type. -->
+	<expression name="NextCardMore">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>
 	<!-- A card's title and subtitle (prototype's titleOf and subtitleOf): an
 	     episode is its show over its number and title, music its artist, else
 	     the year. -->
