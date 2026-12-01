@@ -1130,6 +1130,27 @@
 			</control>
 		</definition>
 	</include>
+	<!-- The busy spinner: Phosphor's circle-notch turning in the accent, the
+	     player's dark one over fullscreen video and the visualisation. It
+	     turns under reduce motion too, being a small indicator. -->
+	<variable name="NextBusyAccent">
+		<value condition="Window.IsVisible(fullscreenvideo) | Window.IsActive(visualisation)">$VAR[NextAccentDark]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<include name="NextBusySpinner">
+		<control type="label">
+			<centerleft>50%</centerleft>
+			<centertop>50%</centertop>
+			<width>88</width>
+			<height>88</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>next_icon88</font>
+			<textcolor>$VAR[NextBusyAccent]</textcolor>
+			<label>&#xEB44;</label>
+			<animation effect="rotate" end="-360" center="auto" time="900" loop="true" reversible="false" condition="true">Conditional</animation>
+		</control>
+	</include>
 	<!-- One end of the sun bar: Sunrise or Sunset over its time. -->
 	<include name="NextSunEnd">
 		<definition>

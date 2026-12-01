@@ -11,6 +11,16 @@ All notable changes to this project are documented here. The format follows
   window's header, that shows what plays while the player is hidden and
   reopens it, with Add-ons moving into the More chip to make room.
 
+## [0.20.2] - 2026-12-01
+
+### Changed
+
+- The busy spinner is our own: Phosphor's circle-notch in bold, turning
+  clockwise in the accent, the player's dark one over video and the
+  visualisation. It replaces Estuary's pair of counter-turning rings, on
+  the busy dialog and on the weather window while it loads, and turns from
+  the start instead of after a short delay. The icon font gains the glyph.
+
 ## [0.20.1] - 2026-12-01
 
 ### Fixed
