@@ -101,6 +101,15 @@
 			<control type="group">
 				<left>424</left>
 				<top>128</top>
+				<!-- Unseen, it tells the focused row whether its name runs past
+				     the two lines its textbox shows. -->
+				<control type="textbox" id="3902">
+					<width>440</width>
+					<height>70</height>
+					<font>next_body26</font>
+					<textcolor>00FFFFFF</textcolor>
+					<label>$INFO[Container(120).ListItem.Label2]</label>
+				</control>
 				<control type="list" id="120">
 					<width>880</width>
 					<height>672</height>
@@ -129,10 +138,14 @@
 							<textcolor>$VAR[NextDimDark]</textcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
+						<!-- 70 holds two lines of next_body26 exactly, so a third is
+						     never drawn cut in half at the row's edge; probe 3902 and
+						     the focused row's textbox keep the same size. -->
 						<control type="textbox">
 							<left>256</left>
+							<top>13</top>
 							<width>440</width>
-							<height>96</height>
+							<height>70</height>
 							<aligny>center</aligny>
 							<font>next_body26</font>
 							<textcolor>$VAR[NextScreenDark]</textcolor>
@@ -201,12 +214,28 @@
 						</control>
 						<control type="textbox">
 							<left>256</left>
+							<top>13</top>
+							<width>440</width>
+							<height>70</height>
+							<aligny>center</aligny>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<label>$INFO[ListItem.Label2]</label>
+							<visible>!Container(3902).HasNext | !Control.HasFocus(120)</visible>
+						</control>
+						<!-- A name past two lines: the textbox cuts it with no sign of
+						     more, so it runs on one line and scrolls, as the player's
+						     titles do. Kodi scrolls it only while the list has focus. -->
+						<control type="label">
+							<left>256</left>
 							<width>440</width>
 							<height>96</height>
 							<aligny>center</aligny>
 							<font>next_body26</font>
 							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<scroll>true</scroll>
 							<label>$INFO[ListItem.Label2]</label>
+							<visible>Container(3902).HasNext + Control.HasFocus(120)</visible>
 						</control>
 						<control type="image">
 							<left>720</left>

@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.11] - 2026-12-01
+
+### Fixed
+
+- A subtitle search result whose name runs past its two lines scrolls on one
+  line once focused, as the player's titles do, where the textbox cut it with
+  no sign of more. Release names rarely break at spaces, so on OpenSubtitles
+  most results for an episode overflowed (14 of the 25 we checked). The
+  name's textbox now holds two lines exactly, so the unfocused rows no longer
+  show a third line cut in half at the row's edge.
+
 ## [0.21.10] - 2026-12-01
 
 ### Changed
