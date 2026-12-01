@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.12] - 2026-12-01
+
+### Changed
+
+- The subtitle search keeps everything but its results in one column on the
+  left: the services, three rows that scroll past that, then the status, the
+  manual search button and the local subtitle notice. The results take the room the right column held, and a
+  name's column grows from 440 to 744 pixels, so on OpenSubtitles every
+  result for the episode we checked fits its two lines, where 14 of 25 ran
+  past them at the old width. Down from the last service reaches manual
+  search, and Right from either goes to the results.
+
 ## [0.21.11] - 2026-12-01
 
 ### Fixed
