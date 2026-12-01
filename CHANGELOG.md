@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.14] - 2026-12-01
+
+### Fixed
+
+- Mute shows the volume bar, muted, for a second before it fades. The fade
+  waited on Player.Muted, and Kodi starts a conditional animation already
+  finished when its condition holds as the window opens, so a mute that
+  opened the bar opened it invisible; only a mute while the bar was already
+  up showed it. A skin timer now counts from the mute, and the bar fades once
+  it reaches a second. We found this on Kodi 21.
+
 ## [0.21.13] - 2026-12-01
 
 ### Fixed

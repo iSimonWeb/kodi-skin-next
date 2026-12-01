@@ -21,6 +21,14 @@
 		<stop>!Window.IsActive(musicosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosemusicosd),5)</stop>
 		<onstop>Dialog.Close(musicosd)</onstop>
 	</timer>
+	<!-- Counts from the mute, so a volume bar opened by the mute starts
+	     visible and fades a second later. -->
+	<timer>
+		<name>nextvolumemuted</name>
+		<description>Counts how long sound has been muted</description>
+		<start reset="true">Player.Muted</start>
+		<stop>!Player.Muted</stop>
+	</timer>
 	<!-- The video OSD's Details pill on live TV sets Next.ProgrammeInfo to 1
 	     and opens the channel guide, which selects the playing programme
 	     only after its onload has run. Once the guide is on top with the
