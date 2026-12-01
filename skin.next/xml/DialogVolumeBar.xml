@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The volume bar: a band along the top in the slider's style (DialogSlider),
-     the speaker on the left, the level, and the percent on the right. Dark
-     over fullscreen video and the visualisation, the mode's tokens elsewhere.
-     Kodi keeps it up while muted, so then it fades a second after the mute,
-     timed by Timers.xml's nextvolumemuted. -->
+<!-- The volume bar: a capsule floating off the right edge, centred down
+     it, on the seat colour: the level above its track, which fills upward
+     in the accent, and the speaker below. Dark over fullscreen video and the
+     visualisation, the mode's tokens elsewhere. Kodi keeps it up while
+     muted, so then it fades a second after the mute, timed by Timers.xml's
+     nextvolumemuted. -->
 <window>
 	<zorder>4</zorder>
 	<controls>
@@ -11,14 +12,14 @@
 			<visible>!Window.IsActive(startup) + !Window.IsActive(GameVolume)</visible>
 			<animation effect="fade" start="100" end="0" time="200" condition="Player.Muted + Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(nextvolumemuted),1)">Conditional</animation>
 			<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
-				<effect type="slide" start="0,-24" end="0,0" time="220" tween="cubic" easing="out" />
+				<effect type="slide" start="24,0" end="0,0" time="220" tween="cubic" easing="out" />
 				<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
 			</animation>
 			<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 				<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
 			</animation>
 			<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
-				<effect type="slide" start="0,0" end="0,-24" time="220" tween="cubic" easing="out" />
+				<effect type="slide" start="0,0" end="24,0" time="220" tween="cubic" easing="out" />
 				<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
 			</animation>
 			<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
@@ -28,61 +29,68 @@
 				<include>HiddenObject</include>
 				<info>Player.Volume</info>
 			</control>
-			<control type="image">
-				<width>1920</width>
-				<height>112</height>
-				<texture>colors/white.png</texture>
-				<colordiffuse>$VAR[NextVolumeSeat]</colordiffuse>
-			</control>
-			<control type="label">
-				<left>112</left>
-				<top>32</top>
-				<width>48</width>
-				<height>48</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>next_icon32</font>
-				<textcolor>$VAR[NextVolumeScreen]</textcolor>
-				<label>$VAR[NextVolumeGlyph]</label>
-				<animation effect="fade" start="100" end="50" time="200" condition="Player.Muted">Conditional</animation>
-			</control>
-			<!-- The level over its track, the seek bar's line and fill. -->
-			<control type="progress">
-				<left>192</left>
-				<top>53</top>
-				<width>1488</width>
-				<height>6</height>
-				<info>Player.Volume</info>
-				<texturebg border="3" colordiffuse="$VAR[NextVolumeLine]">next/disc6.png</texturebg>
-				<midtexture border="3" colordiffuse="$VAR[NextVolumeAccent]">next/disc6.png</midtexture>
-				<lefttexture />
-				<righttexture />
-				<overlaytexture />
-				<animation effect="fade" start="100" end="30" time="200" condition="Player.Muted">Conditional</animation>
-			</control>
-			<control type="label">
-				<right>120</right>
-				<top>32</top>
-				<width>160</width>
-				<height>48</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<font>next_body_medium32</font>
-				<textcolor>$VAR[NextVolumeScreen]</textcolor>
-				<label>$INFO[Control.GetLabel(29999),,%]</label>
-				<visible>!Player.Muted</visible>
-			</control>
-			<control type="label">
-				<right>120</right>
-				<top>32</top>
-				<width>160</width>
-				<height>48</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<font>next_body_medium32</font>
-				<textcolor>$VAR[NextVolumeDim]</textcolor>
-				<label>$INFO[Control.GetLabel(29999),,%]</label>
-				<visible>Player.Muted</visible>
+			<control type="group">
+				<left>1776</left>
+				<top>320</top>
+				<width>72</width>
+				<height>440</height>
+				<control type="image">
+					<width>72</width>
+					<height>440</height>
+					<texture border="36">next/disc72.png</texture>
+					<colordiffuse>$VAR[NextVolumeSeat]</colordiffuse>
+				</control>
+				<control type="label">
+					<top>24</top>
+					<width>72</width>
+					<height>32</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextVolumeScreen]</textcolor>
+					<label>$INFO[Control.GetLabel(29999)]</label>
+					<visible>!Player.Muted</visible>
+				</control>
+				<control type="label">
+					<top>24</top>
+					<width>72</width>
+					<height>32</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextVolumeDim]</textcolor>
+					<label>$INFO[Control.GetLabel(29999)]</label>
+					<visible>Player.Muted</visible>
+				</control>
+				<!-- The level over its track, the seek bar's line and fill: a
+				     progress control only runs across, so it stands up on a
+				     quarter turn about its centre, its start at the bottom. -->
+				<control type="progress">
+					<left>-104</left>
+					<top>213</top>
+					<width>280</width>
+					<height>6</height>
+					<info>Player.Volume</info>
+					<texturebg border="3" colordiffuse="$VAR[NextVolumeLine]">next/disc6.png</texturebg>
+					<midtexture border="3" colordiffuse="$VAR[NextVolumeAccent]">next/disc6.png</midtexture>
+					<lefttexture />
+					<righttexture />
+					<overlaytexture />
+					<animation effect="rotate" end="90" center="auto" time="0" condition="true">Conditional</animation>
+					<animation effect="fade" start="100" end="30" time="200" condition="Player.Muted">Conditional</animation>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<top>372</top>
+					<width>48</width>
+					<height>48</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon32</font>
+					<textcolor>$VAR[NextVolumeScreen]</textcolor>
+					<label>$VAR[NextVolumeGlyph]</label>
+					<animation effect="fade" start="100" end="50" time="200" condition="Player.Muted">Conditional</animation>
+				</control>
 			</control>
 		</control>
 	</controls>

@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.17] - 2026-12-01
+
+### Changed
+
+- The volume bar leaves its band across the top for a capsule that floats
+  off the right edge, centred down it: the level above a track that fills
+  upward in the accent, and the speaker below. It slides in from the right,
+  keeps the seat colour of the mode or, over the player, the dark one, and
+  mutes as before, dimming and fading a second after. Kodi's progress
+  control only runs across, so the track is one stood up on a quarter turn.
+  The tempo band stays along the top.
+
 ## [0.21.16] - 2026-12-01
 
 ### Fixed
