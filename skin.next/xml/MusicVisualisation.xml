@@ -54,9 +54,10 @@
 		</control>
 		<!-- The now-playing card: the album's cover on a square card, the song,
 		     then its artist, album and year. Radio shows the channel's logo, its
-		     name, and Live or how far behind live it plays with the programme.
-		     It rises over MusicOSD's Details pill and on a pending seek, as the
-		     video item does, and gives way to the album's information. -->
+		     name, and Live or how far behind live it plays with the programme;
+		     an endless stream shows Live under its song. It rises over
+		     MusicOSD's Details pill and on a pending seek, as the video item
+		     does, and gives way to the album's information. -->
 		<control type="group">
 			<left>120</left>
 			<top>336</top>
@@ -191,15 +192,16 @@
 						<visible>!String.IsEmpty(MusicPlayer.Year)</visible>
 					</control>
 				</control>
-				<!-- Radio: an accent dot and Live, or how far behind live it
-				     plays, then the programme when the channel has a guide. -->
+				<!-- Radio and endless streams: an accent dot and Live, or how far
+				     behind live it plays, then the programme when the channel has
+				     a guide. -->
 				<control type="grouplist">
 					<width>1000</width>
 					<height>40</height>
 					<orientation>horizontal</orientation>
 					<itemgap>28</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<visible>$EXP[NextPlayerPvr]</visible>
+					<visible>$EXP[NextPlayerLive]</visible>
 					<control type="image">
 						<top>12</top>
 						<width>16</width>

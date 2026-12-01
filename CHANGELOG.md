@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.16] - 2026-12-01
+
+### Fixed
+
+- An endless stream, such as SomaFM's radio, shows an accent dot and Live
+  under its song in the music player, as PVR radio does, where it showed a
+  clock counting up over an empty progress line. Kodi doesn't report these
+  streams as live, so the player now also treats an internet stream with no
+  duration as one, and the card's Live line, which only PVR radio showed,
+  follows that. We checked on Kodi 21 that a library song still reports a
+  duration, and that the miniplayer, which has no progress line, needs
+  nothing.
+
 ## [0.21.15] - 2026-12-01
 
 ### Fixed
