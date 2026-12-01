@@ -54,14 +54,18 @@
 						<param name="glyph" value="&#xE46C;" />
 						<param name="onclick" value="PlayerControl(Stop)" />
 					</include>
-					<!-- Previous and next skip chapters, scene markers or playlist items. -->
+					<!-- Previous and next skip chapters, scene markers or playlist
+					     items; on live TV they step down and up the channels. An
+					     add-on's live stream has neither, unless it is in a playlist. -->
 					<include content="NextOsdButton">
 						<param name="id" value="600" />
 						<param name="left" value="603" />
 						<param name="right" value="607" />
 						<param name="glyph" value="&#xE5A4;" />
 						<param name="onclick" value="PlayerControl(Previous)" />
-						<param name="visible" value="Player.HasSceneMarkers | Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1) | [Player.SeekEnabled + VideoPlayer.Content(livetv)]" />
+						<param name="altif" value="$EXP[NextPlayerPvr]" />
+						<param name="altclick" value="Action(ChannelDown)" />
+						<param name="visible" value="$EXP[NextPlayerPvr] | Integer.IsGreater(Playlist.Length(video),1) | [![$EXP[NextPlayerLive]] + [Player.HasSceneMarkers | Player.ChapterCount]]" />
 					</include>
 					<include content="NextOsdButton">
 						<param name="id" value="607" />
@@ -69,7 +73,9 @@
 						<param name="right" value="70046" />
 						<param name="glyph" value="&#xE5A6;" />
 						<param name="onclick" value="PlayerControl(Next)" />
-						<param name="visible" value="Player.HasSceneMarkers | Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1) | PVR.IsTimeShift" />
+						<param name="altif" value="$EXP[NextPlayerPvr]" />
+						<param name="altclick" value="Action(ChannelUp)" />
+						<param name="visible" value="$EXP[NextPlayerPvr] | Integer.IsGreater(Playlist.Length(video),1) | [![$EXP[NextPlayerLive]] + [Player.HasSceneMarkers | Player.ChapterCount]]" />
 					</include>
 				</control>
 				<control type="grouplist" id="202">
@@ -114,7 +120,11 @@
 			     rises with the item on a pending seek. It opens the library's
 			     information on the film or episode through our helper, as Home's
 			     Details does: Estuary's Info only toggles the player's info
-			     overlay, and Kodi opens the info dialog only for a list's item. -->
+			     overlay, and Kodi opens the info dialog only for a list's item.
+			     On live TV it opens the programme's information: Kodi's channel
+			     guide selects the playing programme, and our property has it
+			     open its info at once and close with it (DialogPVRChannelGuide,
+			     DialogPVRInfo). -->
 			<control type="grouplist" id="709">
 				<left>120</left>
 				<top>734</top>
@@ -138,27 +148,14 @@
 					</include>
 					<onclick condition="VideoPlayer.Content(movies)">RunScript(script.next.helper,details,movie.$INFO[VideoPlayer.DBID])</onclick>
 					<onclick condition="VideoPlayer.Content(episodes)">RunScript(script.next.helper,details,episode.$INFO[VideoPlayer.DBID])</onclick>
+					<onclick condition="VideoPlayer.Content(LiveTV)">SetProperty(Next.ProgrammeInfo,1,home)</onclick>
+					<onclick condition="VideoPlayer.Content(LiveTV)">ActivateWindow(pvrosdguide)</onclick>
 				</control>
 			</control>
-			<!-- Button 87 steps along the bar; Live TV keeps Estuary's slider,
-			     where it was, until its own bar (PLAN §7, Phase 3 step 7). -->
+			<!-- Button 87 steps along the bar, on video and on live TV's
+			     timeshift window; an add-on's live stream has no bar. -->
 			<control type="group" id="6000">
-				<top>960</top>
-				<animation type="WindowOpen" condition="!Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="0" end="100" time="300"/>
-					<effect type="slide" start="0,200" end="0,0" time="300" tween="cubic" easing="out" />
-				</animation>
-				<animation type="WindowClose" condition="!Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="100" end="0" time="300"/>
-					<effect type="slide" start="0,0" end="0,200" time="300" tween="cubic" easing="out" />
-				</animation>
-				<animation type="WindowOpen" condition="Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="0" end="100" time="300"/>
-				</animation>
-				<animation type="WindowClose" condition="Window.IsVisible(fullscreeninfo)" reversible="False">
-					<effect type="fade" start="100" end="0" time="300"/>
-				</animation>
-				<visible>Player.SeekEnabled</visible>
+				<visible>Player.SeekEnabled + ![$EXP[NextPlayerStream]]</visible>
 				<control type="button" id="87">
 					<include>HiddenObject</include>
 					<onup condition="Control.IsVisible(709)">709</onup>
@@ -167,43 +164,16 @@
 					<onleft>StepBack</onleft>
 					<onright>StepForward</onright>
 				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib>osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>PVR.TimeshiftProgressPlayPos</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>pvr.seek</action>
-					<visible>!Control.HasFocus(87) + VideoPlayer.Content(LiveTV)</visible>
-				</control>
-				<control type="slider">
-					<top>-5</top>
-					<left>0</left>
-					<width>100%</width>
-					<height>26</height>
-					<texturesliderbar colordiffuse="00FFFFFF">osd/progress/nub_leftright.png</texturesliderbar>
-					<textureslidernib colordiffuse="$VAR[NextAccentDark]">osd/progress/nub_leftright.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">osd/progress/nub_leftright.png</textureslidernibfocus>
-					<info>PVR.TimeshiftProgressPlayPos</info>
-					<onup>200</onup>
-					<ondown>200</ondown>
-					<action>pvr.seek</action>
-					<visible>Control.HasFocus(87) + VideoPlayer.Content(LiveTV)</visible>
-				</control>
 			</control>
 		</control>
 		<!-- The focusable slider over DialogSeekBar's track (Includes_NextPlayer.xml),
 		     outside the buttons' group so it holds still while they move in. The
 		     track draws the resting nub, so this one shows only with focus: on
-		     the slider, or on button 87 that steps along it. -->
+		     the slider, or on button 87 that steps along it. Live TV's reads
+		     and seeks the timeshift window. -->
 		<control type="group">
 			<visible>![$EXP[NextOsdCovered]]</visible>
-			<visible>Player.SeekEnabled + !VideoPlayer.Content(LiveTV)</visible>
+			<visible>Player.SeekEnabled + ![$EXP[NextPlayerLive]]</visible>
 			<include content="NextPlayerSlider">
 				<param name="nibcolor" value="00FFFFFF" />
 				<param name="visible" value="!Control.HasFocus(87)" />
@@ -214,6 +184,28 @@
 				<param name="size" value="32" />
 				<param name="top" value="884" />
 				<param name="nibcolor" value="$VAR[NextAccentDark]" />
+				<param name="visible" value="Control.HasFocus(87)" />
+				<param name="onup" value="709" />
+				<param name="onupif" value="Control.IsVisible(709)" />
+			</include>
+		</control>
+		<control type="group">
+			<visible>![$EXP[NextOsdCovered]]</visible>
+			<visible>Player.SeekEnabled + $EXP[NextPlayerPvr]</visible>
+			<include content="NextPlayerSlider">
+				<param name="nibcolor" value="00FFFFFF" />
+				<param name="info" value="PVR.TimeshiftProgressPlayPos" />
+				<param name="action" value="pvr.seek" />
+				<param name="visible" value="!Control.HasFocus(87)" />
+				<param name="onup" value="709" />
+				<param name="onupif" value="Control.IsVisible(709)" />
+			</include>
+			<include content="NextPlayerSlider">
+				<param name="size" value="32" />
+				<param name="top" value="884" />
+				<param name="nibcolor" value="$VAR[NextAccentDark]" />
+				<param name="info" value="PVR.TimeshiftProgressPlayPos" />
+				<param name="action" value="pvr.seek" />
 				<param name="visible" value="Control.HasFocus(87)" />
 				<param name="onup" value="709" />
 				<param name="onupif" value="Control.IsVisible(709)" />

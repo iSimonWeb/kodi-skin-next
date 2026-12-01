@@ -31,6 +31,10 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
 | Pause dim | H:15, C:91-100 | black image, fade to 25% (diffuse 40000000) on `Player.Paused`, lowest layer of DialogSeekBar (or VideoFullScreen) | - |
 | Seek track + fill | H:31-34, C:214-242 | progress control `Player.Progress`, 6 px, rounded bg/mid textures (new, border-sliced), bg `$VAR[NextLine]`-dark, mid accent; optional cache bar `Player.ProgressCache` | - |
 | Chapter marks | H:35, C:243-251, J:328-334 | `ranges` on `Player.Chapters` (as X/DialogSeekBar.xml:281-289), 4 px black right/left textures | also `Player.SceneMarkers`, `Player.Editlist`, `Player.Cuts` (Estuary draws all four) |
+| Live TV item and meta (step 7) | - | DialogSeekBar, same item: channel logo in the clearlogo's place (`Player.Icon`; a channel without one has `image://pvrchannel_tv@name`, which draws nothing, so the logo needs an encoded slash), channel name as text without; line: accent dot + Live, or `PVR.TimeshiftOffset` behind live, then number and name (dim) and the programme | `PVR.IsTimeShift`, `VideoPlayer.ChannelNumberLabel`, `VideoPlayer.ChannelName`, `Player.Title` (programme; `VideoPlayer.Title` gives the channel on 22), `VideoPlayer.Plot` |
+| Live TV track (step 7) | - | `NextPlayerTrack` with PVR infos: buffer span `info2`/`info`, fill and nub on the play position, pending marks and offset slides on `PVR.TimeshiftSeekbar`; times at the window's ends | `PVR.TimeshiftProgressBufferStart/End`, `.PlayPos`, `PVR.TimeshiftSeekbar`, `PVR.TimeshiftProgressStartTime/EndTime` (programme's span, or the buffer's with no guide); `Player.Progress`/`Player.SeekBar` are meaningless on PVR |
+| Add-on live stream (step 7) | - | item + Live, no track, times, slider or button 87 | `Player.IsLive + !VideoPlayer.Content(LiveTV)` |
+| Live TV Details (step 7) | - | VideoOSD 710 sets `Next.ProgrammeInfo`=1 and opens `pvrosdguide` (selects the playing programme, after its onload); Timers.xml `nextprogrammeinfo` sends Info once the list is in; DialogPVRInfo's unload closes the hidden guide | no builtin opens the playing programme's info; Info in the OSD only toggles `Player.ShowInfo` |
 | Nub, focus grows | H:39, C:252-267 | VideoOSD `slider` `<info>Player.Progress</info>` `<action>seek</action>` (as X/VideoOSD.xml:252-307), nib button-fo.png 20 px screen / 32 px accent focused; DialogSeekBar draws a 20 px nub (non-focusable slider) when VideoOSD isn't up | nib sizing: Kodi slider nib takes texture size/`nibwidth`? verify on 21 |
 | Pending span | H:33, C:269-278 | second progress on `Player.SeekBar` at accent 45% (73 alpha); backward seek swaps the layering on `String.StartsWith(Player.SeekStepSize,-)` | `Player.SeekBar`, `Player.SeekStepSize` (both in 21 binary) |
 | Target dot | H:37, C:279-290 | non-focusable slider on `Player.SeekBar`, nib 16 px button-fo.png | - |
@@ -125,5 +129,8 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
 - Subtitles button: one dialog on both versions (our own DialogSelect-based picker via 1101/settings)
   or version-split (22 builtins)? `$MAP` and the 22 actions are off-limits for a 21+22 skin.
 - Tabular digits: Atkinson Next times/offset may shift width each second.
-- LiveTV/PVR timeshift branch of DialogSeekBar: restyle in Phase 3 or leave for Phase 5?
+- LiveTV/PVR timeshift branch of DialogSeekBar: done in step 7 (§1 rows). Estuary's PVR bar
+  now shows only for radio over the visualisation. Seeking (step and slider) unverified: the
+  test channels are add-on-resolved streams with IPTV Simple's timeshift off, where Kodi
+  reports seek enabled but every seek is a no-op and the buffer infos are out of range.
 - OSD auto-close: settled in step 4, on at 5 s with no setting.

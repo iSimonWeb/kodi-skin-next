@@ -12,4 +12,23 @@
 		<stop>!Window.IsActive(videoosd) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(autoclosevideoosd),5)</stop>
 		<onstop>Dialog.Close(videoosd)</onstop>
 	</timer>
+	<!-- The video OSD's Details pill on live TV sets Next.ProgrammeInfo to 1
+	     and opens the channel guide, which selects the playing programme
+	     only after its onload has run. Once the guide is on top with the
+	     programme on air selected (its progress between the ends), this opens
+	     that programme's info and marks it opened, so the guide doesn't ask
+	     again when the info closes. Otherwise it gives up after two seconds
+	     and clears the property: a guide that opened shows itself, and one
+	     that never opened leaves nothing behind. The give-up goes first, so
+	     the 2 the others set can't trigger it. Timers.xml takes no
+	     expressions, so the ready condition is spelt out each time. -->
+	<timer>
+		<name>nextprogrammeinfo</name>
+		<description>Opens the playing programme's info from the channel guide</description>
+		<start reset="true">String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1)</start>
+		<stop>[String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)] | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(nextprogrammeinfo),2)</stop>
+		<onstop condition="![String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)]">ClearProperty(Next.ProgrammeInfo,home)</onstop>
+		<onstop condition="String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)">Action(Info)</onstop>
+		<onstop condition="String.IsEqual(Window(home).Property(Next.ProgrammeInfo),1) + Window.IsModalDialogTopmost(pvrchannelguide) + Integer.IsGreater(Container(11).ListItem.Progress,0) + Integer.IsLess(Container(11).ListItem.Progress,100)">SetProperty(Next.ProgrammeInfo,2,home)</onstop>
+	</timer>
 </timers>

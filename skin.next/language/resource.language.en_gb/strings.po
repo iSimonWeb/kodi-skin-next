@@ -1127,3 +1127,15 @@ msgstr ""
 msgctxt "#31858"
 msgid "Disc menu"
 msgstr ""
+
+#: /xml/DialogSeekBar.xml
+#. Player: live TV playing at the live edge
+msgctxt "#31859"
+msgid "Live"
+msgstr ""
+
+#: /xml/DialogSeekBar.xml
+#. Player: after how far live TV plays behind live, as in "00:19 behind live"
+msgctxt "#31860"
+msgid "behind live"
+msgstr ""

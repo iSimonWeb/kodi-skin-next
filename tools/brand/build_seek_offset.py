@@ -2,8 +2,9 @@
 """Writes skin.next/xml/Includes_NextSeekOffset.xml, the slides that carry the
 video seek bar's offset label over a pending seek's target. Kodi can't place a
 label at a percentage, so the label gets one Conditional slide per whole
-percent of Player.SeekBar, the value the target dot's slider reads, clamped so
-the label stays inside the safe margins. Run it after changing the track's
+percent of the value the target dot's slider reads (the include's target
+param: Player.SeekBar for video, PVR.TimeshiftSeekbar for live TV), clamped
+so the label stays inside the safe margins. Run it after changing the track's
 geometry; --check fails when the file is stale.
 
     python3 -I tools/brand/build_seek_offset.py [--check]
@@ -25,7 +26,7 @@ NUB = 20
 # the margins, and a step that runs to hours reaches a little past them.
 LABEL_HALF_W = 64
 LABEL_W = 400       # the label's box, centred on the track's start
-COND = "Integer.IsEqual(Player.SeekBar,{})"
+COND = "Integer.IsEqual($PARAM[target],{})"
 
 
 def centre(percent):
@@ -40,7 +41,7 @@ def build():
     for n in range(101):
         x = round(min(max(centre(n), lo), hi) - origin)
         anims.append(
-            f'\t\t<animation type="Conditional" condition="{COND.format(n)}">'
+            f'\t\t\t<animation type="Conditional" condition="{COND.format(n)}">'
             f'<effect type="slide" end="{x},0" time="0" /></animation>')
     return "\n".join([
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -52,7 +53,9 @@ def build():
         f"\t<constant name=\"NextSeekOffsetWidth\">{LABEL_W}</constant>",
         "\t<!-- Over the target, one slide per percent, kept inside the margins. -->",
         '\t<include name="NextSeekOffsetSlide">',
+        "\t\t<definition>",
         *anims,
+        "\t\t</definition>",
         "\t</include>",
         "</includes>",
         "",

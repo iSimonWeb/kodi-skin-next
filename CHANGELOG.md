@@ -6,6 +6,45 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-01
+
+### Added
+
+- Live TV has the video player's seek bar. The channel's logo stands where
+  a film's clearlogo does, or its name when it has none, over a line that
+  says Live with an accent dot at the live edge, or how far behind live it
+  plays, then the channel's number and name and the programme. Paused, the
+  programme's plot shows under it, as a film's does. The track spans Kodi's
+  timeshift window, the programme's span or, on a channel with no guide,
+  the buffer's, with the buffered part a shade lighter, the accent fill to
+  the play position and the clock times at its ends. Left and right on the
+  bar step through the window with the same pending span, dot and offset
+  as video, placed on Kodi's timeshift seek bar, and the slider seeks with
+  `pvr.seek`, where Estuary's sliders sat over the bar. On live TV,
+  previous and next step down and up the channels; an add-on's live stream
+  shows them only in a playlist. The times at the bar's ends are in the
+  region's format: Kodi gives PVR times in the region's 12 or 24 hours
+  whatever format a skin asks for, so (HH:mm) in a 12-hour region reads
+  1:00 for 13:00. We couldn't watch the
+  buffer or a seek on our install: its channels are add-on streams that
+  IPTV Simple hands to Kodi with its own timeshift off. Kodi still pauses
+  them on its cache and reports how far behind live they play, but every
+  seek, from the arrows or JSON-RPC, leaves the position where it was, and
+  the buffer's start and end come out about three hours past the window's
+  end, so the lighter span draws nothing. `Player.Progress` and
+  `Player.SeekBar` read the same stream clock, which is why live TV's bar
+  reads only the PVR values.
+- Details on live TV opens the playing programme's information. Kodi has no
+  builtin for it, and Info in the OSD only toggles the player's info, so
+  the pill opens Kodi's channel guide hidden, which selects the playing
+  programme, and a skin timer asks it for the info once the programme on air
+  is selected: asking from the guide's onload opened the previous day's
+  programme, before the guide had moved to the current one. The guide
+  closes with the info, and focus comes back to Details; if the programme
+  isn't selected within two seconds the guide simply shows.
+- A live stream from an add-on, which Home's Live TV row can play, shows its
+  title and Live, with no track or times: it has no window to seek in.
+
 ## [0.17.1] - 2026-12-01
 
 ### Fixed

@@ -7,9 +7,9 @@
 	<zorder>0</zorder>
 	<controls>
 		<include>PVRChannelNumberInput</include>
-		<!-- Video (prototype/player.html): the gradients, the clock, the item,
-		     the track and the times. VideoOSD draws only its buttons and the
-		     focusable slider over the track. -->
+		<!-- Video and live TV (prototype/player.html): the gradients, the
+		     clock, the item, the track and the times. VideoOSD draws only its
+		     buttons and the focusable slider over the track. -->
 		<control type="group">
 			<visible>$EXP[NextPlayerVideo]</visible>
 			<!-- Pause dims the video a quarter, under everything else. -->
@@ -56,8 +56,9 @@
 				<include>NextOsdFade</include>
 			</control>
 			<!-- The item, clear of the times: the clearlogo or the title, over the
-			     episode's number and title or the film's year and stream tokens,
-			     and the plot under them when paused. A vertical grouplist's right
+			     episode's number and title, the film's year and stream tokens, or
+			     live TV's channel, programme and how far behind live it plays, and
+			     the plot under them when paused. A vertical grouplist's right
 			     alignment is its bottom, so what sits above a missing line or plot
 			     drops to its place, and the plot pushes the rest up. While the OSD's
 			     buttons show, it rises over VideoOSD's Details pill. -->
@@ -83,7 +84,7 @@
 							<height>150</height>
 							<aspectratio align="left" aligny="bottom">keep</aspectratio>
 							<texture background="true">$VAR[NextPlayerLogo]</texture>
-							<visible>!String.IsEmpty(Player.Art(clearlogo)) | !String.IsEmpty(Player.Art(tvshow.clearlogo))</visible>
+							<visible>$EXP[NextPlayerHasLogo]</visible>
 						</control>
 						<control type="grouplist">
 							<width>1000</width>
@@ -91,7 +92,7 @@
 							<orientation>vertical</orientation>
 							<align>right</align>
 							<usecontrolcoords>true</usecontrolcoords>
-							<visible>String.IsEmpty(Player.Art(clearlogo)) + String.IsEmpty(Player.Art(tvshow.clearlogo))</visible>
+							<visible>![$EXP[NextPlayerHasLogo]]</visible>
 							<control type="textbox">
 								<width>1000</width>
 								<height max="124">auto</height>
@@ -129,11 +130,67 @@
 						<height>40</height>
 						<orientation>horizontal</orientation>
 						<itemgap>28</itemgap>
-						<visible>![$EXP[NextPlayerEpisode]] + [$EXP[NextPlayerHasMeta]]</visible>
+						<visible>![$EXP[NextPlayerEpisode]] + ![$EXP[NextPlayerLive]] + [$EXP[NextPlayerHasMeta]]</visible>
 						<include content="NextPlayerMeta"><param name="label" value="$INFO[VideoPlayer.Year]" /><param name="visible" value="!String.IsEmpty(VideoPlayer.Year)" /></include>
 						<include content="NextPlayerMeta"><param name="label" value="$VAR[NextPlayerResolution]" /><param name="visible" value="String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720)" /></include>
 						<include content="NextPlayerMeta"><param name="label" value="$VAR[NextPlayerHdr]" /><param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)" /></include>
 						<include content="NextPlayerMeta"><param name="label" value="$VAR[NextPlayerChannels]" /><param name="visible" value="Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)" /></include>
+					</control>
+					<!-- Live TV: an accent dot and Live, or how far behind live
+					     it plays, then the channel's number and name and the
+					     programme, which gives way at the line's end. An add-on's
+					     stream says Live alone. -->
+					<control type="grouplist">
+						<width>1000</width>
+						<height>40</height>
+						<orientation>horizontal</orientation>
+						<itemgap>28</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>$EXP[NextPlayerLive]</visible>
+						<control type="image">
+							<top>12</top>
+							<width>16</width>
+							<height>16</height>
+							<texture colordiffuse="$VAR[NextAccentDark]">next/disc16.png</texture>
+							<visible>!PVR.IsTimeShift</visible>
+						</control>
+						<control type="label">
+							<left>-16</left>
+							<width>auto</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>next_body_medium32</font>
+							<textcolor>$VAR[NextAccentDark]</textcolor>
+							<label>$LOCALIZE[31859]</label>
+							<visible>!PVR.IsTimeShift</visible>
+						</control>
+						<control type="label">
+							<width>auto</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>next_body_medium32</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<label>$INFO[PVR.TimeshiftOffset,, ]$LOCALIZE[31860]</label>
+							<visible>PVR.IsTimeShift</visible>
+						</control>
+						<control type="label">
+							<width>auto</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>next_body32</font>
+							<textcolor>$VAR[NextDimDark]</textcolor>
+							<label>$INFO[VideoPlayer.ChannelNumberLabel,, ]$INFO[VideoPlayer.ChannelName]</label>
+							<visible>$EXP[NextPlayerPvr]</visible>
+						</control>
+						<control type="label">
+							<width max="760">auto</width>
+							<height>40</height>
+							<aligny>center</aligny>
+							<font>next_body32</font>
+							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<label>$INFO[Player.Title]</label>
+							<visible>$EXP[NextPlayerPvr] + VideoPlayer.HasEpg</visible>
+						</control>
 					</control>
 					<!-- Three lines at most, 16 px under the line: the top pulls
 					     the grouplist's gap in. -->
@@ -149,121 +206,51 @@
 					</control>
 				</control>
 			</control>
-			<!-- The track: line, the cache a shade lighter, the accent fill and the
-			     chapter starts cut into it; the nub at the playing position. A
-			     pending step seek adds the span to its target, the target's dot
-			     and the offset label over it. -->
+			<!-- The track, its nub and a pending seek's marks (NextPlayerTrack):
+			     a video's runs over its length, live TV's over Kodi's timeshift
+			     window, the programme's span or, with no guide, the buffer's. An
+			     add-on's live stream has no track or times. -->
 			<control type="group">
+				<visible>![$EXP[NextPlayerStream]]</visible>
 				<include>NextOsdSlide</include>
-				<control type="progress">
-					<left>120</left>
-					<top>897</top>
-					<width>1680</width>
-					<height>6</height>
-					<info>Player.ProgressCache</info>
-					<texturebg border="3" colordiffuse="$VAR[NextLineDark]">next/disc6.png</texturebg>
-					<midtexture border="3" colordiffuse="26FFFFFF">next/disc6.png</midtexture>
-					<reveal>true</reveal>
+				<control type="group">
+					<visible>![$EXP[NextPlayerPvr]]</visible>
+					<include content="NextPlayerTrack">
+						<param name="buffer" value="Player.ProgressCache" />
+						<param name="position" value="Player.Progress" />
+						<param name="target" value="Player.SeekBar" />
+					</include>
 				</control>
-				<control type="progress">
-					<left>120</left>
-					<top>897</top>
-					<width>1680</width>
-					<height>6</height>
-					<info>Player.SeekBar</info>
-					<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
-					<midtexture border="3" colordiffuse="$VAR[NextPlayerPendingColour]">next/disc6.png</midtexture>
-					<reveal>true</reveal>
-					<visible>$EXP[NextPlayerPending] + ![$EXP[NextPlayerPendingBack]]</visible>
+				<control type="group">
+					<visible>$EXP[NextPlayerPvr]</visible>
+					<include content="NextPlayerTrack">
+						<param name="bufferstart" value="PVR.TimeshiftProgressBufferStart" />
+						<param name="buffer" value="PVR.TimeshiftProgressBufferEnd" />
+						<param name="position" value="PVR.TimeshiftProgressPlayPos" />
+						<param name="target" value="PVR.TimeshiftSeekbar" />
+						<param name="action" value="pvr.seek" />
+					</include>
 				</control>
-				<control type="progress">
-					<left>120</left>
-					<top>897</top>
-					<width>1680</width>
-					<height>6</height>
-					<info>Player.Progress</info>
-					<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
-					<midtexture border="3" colordiffuse="$VAR[NextPlayerFill]">next/disc6.png</midtexture>
-					<reveal>true</reveal>
-				</control>
-				<control type="progress">
-					<left>120</left>
-					<top>897</top>
-					<width>1680</width>
-					<height>6</height>
-					<info>Player.SeekBar</info>
-					<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
-					<midtexture border="3" colordiffuse="$VAR[NextAccentDark]">next/disc6.png</midtexture>
-					<reveal>true</reveal>
-					<visible>$EXP[NextPlayerPendingBack]</visible>
-				</control>
-				<control type="ranges">
-					<left>120</left>
-					<top>897</top>
-					<width>1680</width>
-					<height>6</height>
-					<texturebg colordiffuse="00FFFFFF">colors/white.png</texturebg>
-					<righttexture colordiffuse="FF000000">colors/white.png</righttexture>
-					<info>Player.Chapters</info>
-				</control>
-				<!-- The target dot, its centre on the nub's line: a bar the nib's
-				     size shows the nib at its own. -->
-				<control type="slider">
-					<left>122</left>
-					<top>892</top>
-					<width>1676</width>
-					<height>16</height>
-					<texturesliderbar colordiffuse="00FFFFFF">next/disc16.png</texturesliderbar>
-					<textureslidernib colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernib>
-					<textureslidernibfocus colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernibfocus>
-					<info>Player.SeekBar</info>
-					<visible>$EXP[NextPlayerPending]</visible>
-				</control>
-				<control type="label">
-					<left>NextSeekOffsetLeft</left>
-					<top>846</top>
-					<width>NextSeekOffsetWidth</width>
-					<height>32</height>
-					<align>center</align>
-					<aligny>center</aligny>
-					<font>next_body_medium32</font>
-					<textcolor>$VAR[NextScreenDark]</textcolor>
-					<label>$INFO[Player.SeekStepSize]</label>
-					<visible>$EXP[NextPlayerPending]</visible>
-					<include>NextSeekOffsetSlide</include>
-				</control>
-				<include content="NextPlayerSlider">
-					<param name="visible" value="Player.SeekEnabled" />
-				</include>
 			</control>
-			<!-- The times over the bar's ends, the remaining one dim. -->
+			<!-- The times over the bar's ends: a video's elapsed and, dim, its
+			     remaining; live TV's clock times at the window's ends. -->
 			<control type="group">
+				<visible>![$EXP[NextPlayerStream]]</visible>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
-				<control type="label">
-					<left>120</left>
-					<top>842</top>
-					<width>600</width>
-					<height>32</height>
-					<aligny>center</aligny>
-					<font>next_body_medium32</font>
-					<textcolor>$VAR[NextScreenDark]</textcolor>
-					<label>$INFO[Player.Time]</label>
-				</control>
-				<control type="label">
-					<right>120</right>
-					<top>842</top>
-					<width>600</width>
-					<height>32</height>
-					<align>right</align>
-					<aligny>center</aligny>
-					<font>next_body_medium32</font>
-					<textcolor>$VAR[NextDimDark]</textcolor>
-					<label>$INFO[Player.TimeRemaining,−,]</label>
-				</control>
+				<include content="NextPlayerTimes">
+					<param name="start" value="$INFO[Player.Time]" />
+					<param name="end" value="$INFO[Player.TimeRemaining,−,]" />
+					<param name="visible" value="![$EXP[NextPlayerPvr]]" />
+				</include>
+				<include content="NextPlayerTimes">
+					<param name="start" value="$VAR[NextPlayerLiveStart]" />
+					<param name="end" value="$VAR[NextPlayerLiveEnd]" />
+					<param name="visible" value="$EXP[NextPlayerPvr]" />
+				</include>
 			</control>
 		</control>
-		<!-- Audio, Live TV and games: Estuary's bar, which opens and closes as
+		<!-- Audio, radio and games: Estuary's bar, which opens and closes as
 		     every window does. -->
 		<control type="group">
 			<visible>![$EXP[NextPlayerVideo]]</visible>

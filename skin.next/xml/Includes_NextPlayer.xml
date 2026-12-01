@@ -2,9 +2,14 @@
 <!-- The video player (PLAN §4.3, §4.5, Phase 3), from prototype/player.html.
      The player stays dark in light mode, so it reads only the dark tokens. -->
 <includes>
-	<!-- DialogSeekBar draws the new bar over video; audio, Live TV and games
-	     keep Estuary's. -->
-	<expression name="NextPlayerVideo">Window.IsActive(fullscreenvideo) + !VideoPlayer.Content(LiveTV) + !Player.HasGame</expression>
+	<!-- DialogSeekBar draws the new bar over video and live TV; audio and
+	     games keep Estuary's. -->
+	<expression name="NextPlayerVideo">Window.IsActive(fullscreenvideo) + !Player.HasGame</expression>
+	<!-- Live TV from PVR runs its bar over the timeshift window. An add-on's
+	     live stream has no window to seek in: it shows its item and Live. -->
+	<expression name="NextPlayerPvr">VideoPlayer.Content(LiveTV)</expression>
+	<expression name="NextPlayerStream">Player.IsLive + !VideoPlayer.Content(LiveTV)</expression>
+	<expression name="NextPlayerLive">VideoPlayer.Content(LiveTV) | Player.IsLive</expression>
 	<!-- What the prototype shows on .is-osd and .is-paused: the top gradient,
 	     the clock and the item. Show info counts as the OSD. -->
 	<expression name="NextPlayerInfo">Window.IsActive(videoosd) | Player.Paused | Player.ShowInfo | Window.IsActive(fullscreeninfo)</expression>
@@ -14,22 +19,41 @@
 	<expression name="NextPlayerPendingBack">Player.Seeking + String.StartsWith(Player.SeekStepSize,-)</expression>
 	<!-- VideoOSD's buttons and Details show while it is up, and give way to
 	     the dialogs Estuary hid them under, and to the info Details opens. -->
-	<expression name="NextOsdCovered">Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(movieinformation) | Window.IsVisible(subtitlesearch) | Window.IsVisible(filebrowser)</expression>
+	<expression name="NextOsdCovered">Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(movieinformation) | Window.IsVisible(subtitlesearch) | Window.IsVisible(filebrowser)</expression>
 	<expression name="NextOsdButtons">Window.IsActive(videoosd) + ![$EXP[NextOsdCovered]]</expression>
-	<!-- Details opens a library film or episode; VideoPlayer.DBTYPE stays empty
-	     on Kodi 22, so the content says which. -->
-	<expression name="NextPlayerHasDetails">!String.IsEmpty(VideoPlayer.DBID) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]</expression>
+	<!-- Details opens a library film or episode, or the programme on a PVR
+	     channel with a guide; VideoPlayer.DBTYPE stays empty on Kodi 22, so the
+	     content says which. -->
+	<expression name="NextPlayerHasDetails">[!String.IsEmpty(VideoPlayer.DBID) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]] | [VideoPlayer.Content(LiveTV) + VideoPlayer.HasEpg]</expression>
+	<!-- A channel's logo stands in for the clearlogo. A channel without one
+	     still has an icon, image://pvrchannel_tv@ and its name, which draws
+	     nothing: a real one carries a URL or a path, an encoded slash. -->
+	<expression name="NextPlayerHasLogo">!String.IsEmpty(Player.Art(clearlogo)) | !String.IsEmpty(Player.Art(tvshow.clearlogo)) | [VideoPlayer.Content(LiveTV) + [String.Contains(Player.Icon,%2f) | String.Contains(Player.Icon,%5c)]]</expression>
 	<expression name="NextPlayerEpisode">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)</expression>
 	<expression name="NextPlayerHasMeta">!String.IsEmpty(VideoPlayer.Year) | String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720) | !String.IsEmpty(VideoPlayer.HdrType) | Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)</expression>
 
-	<!-- The item: an episode stands for its show. -->
+	<!-- The item: an episode stands for its show, a programme for its channel. -->
 	<variable name="NextPlayerLogo">
+		<value condition="VideoPlayer.Content(LiveTV)">$INFO[Player.Icon]</value>
 		<value condition="!String.IsEmpty(Player.Art(clearlogo))">$INFO[Player.Art(clearlogo)]</value>
 		<value>$INFO[Player.Art(tvshow.clearlogo)]</value>
 	</variable>
 	<variable name="NextPlayerTitle">
+		<value condition="VideoPlayer.Content(LiveTV)">$INFO[VideoPlayer.ChannelName]</value>
 		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
+	</variable>
+	<!-- Live TV's times at the bar's ends. Kodi formats PVR times in the
+	     region's 12 or 24 hours whatever the format asked, so only the
+	     12-hour clock setting can be honoured here, by asking for the
+	     meridiem; a 24-hour clock in a 12-hour region keeps the region's. -->
+	<variable name="NextPlayerLiveStart">
+		<value condition="Skin.HasSetting(Next.Clock12)">$INFO[PVR.TimeshiftProgressStartTime(hh:mm xx)]</value>
+		<value>$INFO[PVR.TimeshiftProgressStartTime]</value>
+	</variable>
+	<variable name="NextPlayerLiveEnd">
+		<value condition="Skin.HasSetting(Next.Clock12)">$INFO[PVR.TimeshiftProgressEndTime(hh:mm xx)]</value>
+		<value>$INFO[PVR.TimeshiftProgressEndTime]</value>
 	</variable>
 	<!-- A film's stream tokens, worded as Home's hero meta. -->
 	<variable name="NextPlayerResolution">
@@ -163,11 +187,14 @@
 	     slider's top at its texture height times height over the bar
 	     texture's, so the slider, its bar and its nib share one disc size and
 	     top is 900 less half of it: a taller nib would sit low. Up goes to
-	     onup while onupif holds, else to the buttons. -->
+	     onup while onupif holds, else to the buttons. Live TV reads and seeks
+	     the timeshift window: info PVR.TimeshiftProgressPlayPos, action pvr.seek. -->
 	<include name="NextPlayerSlider">
 		<param name="size">20</param>
 		<param name="top">890</param>
 		<param name="nibcolor">$VAR[NextScreenDark]</param>
+		<param name="info">Player.Progress</param>
+		<param name="action">seek</param>
 		<param name="onup">200</param>
 		<param name="onupif">true</param>
 		<definition>
@@ -179,11 +206,136 @@
 				<texturesliderbar colordiffuse="00FFFFFF">next/disc$PARAM[size].png</texturesliderbar>
 				<textureslidernib colordiffuse="$PARAM[nibcolor]">next/disc$PARAM[size].png</textureslidernib>
 				<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">next/disc$PARAM[size].png</textureslidernibfocus>
-				<info>Player.Progress</info>
-				<action>seek</action>
+				<info>$PARAM[info]</info>
+				<action>$PARAM[action]</action>
 				<onup condition="$PARAM[onupif]">$PARAM[onup]</onup>
 				<onup condition="![$PARAM[onupif]]">200</onup>
 				<ondown>200</ondown>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The seek bar's track on DialogSeekBar: the line, the buffered span a
+	     shade lighter (from bufferstart when the buffer doesn't start at the
+	     beginning), the accent fill to the position, the chapter starts cut
+	     into it, and the nub. A pending step seek adds the span to the
+	     target, the target's dot and the offset label over it. -->
+	<include name="NextPlayerTrack">
+		<param name="bufferstart"></param>
+		<param name="action">seek</param>
+		<definition>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info2>$PARAM[bufferstart]</info2>
+				<info>$PARAM[buffer]</info>
+				<texturebg border="3" colordiffuse="$VAR[NextLineDark]">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="26FFFFFF">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+			</control>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info>$PARAM[target]</info>
+				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="$VAR[NextPlayerPendingColour]">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+				<visible>$EXP[NextPlayerPending] + ![$EXP[NextPlayerPendingBack]]</visible>
+			</control>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info>$PARAM[position]</info>
+				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="$VAR[NextPlayerFill]">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+			</control>
+			<control type="progress">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<info>$PARAM[target]</info>
+				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+				<midtexture border="3" colordiffuse="$VAR[NextAccentDark]">next/disc6.png</midtexture>
+				<reveal>true</reveal>
+				<visible>$EXP[NextPlayerPendingBack]</visible>
+			</control>
+			<control type="ranges">
+				<left>120</left>
+				<top>897</top>
+				<width>1680</width>
+				<height>6</height>
+				<texturebg colordiffuse="00FFFFFF">colors/white.png</texturebg>
+				<righttexture colordiffuse="FF000000">colors/white.png</righttexture>
+				<info>Player.Chapters</info>
+			</control>
+			<!-- The target dot, its centre on the nub's line: a bar the nib's
+			     size shows the nib at its own. -->
+			<control type="slider">
+				<left>122</left>
+				<top>892</top>
+				<width>1676</width>
+				<height>16</height>
+				<texturesliderbar colordiffuse="00FFFFFF">next/disc16.png</texturesliderbar>
+				<textureslidernib colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernibfocus>
+				<info>$PARAM[target]</info>
+				<visible>$EXP[NextPlayerPending]</visible>
+			</control>
+			<control type="label">
+				<left>NextSeekOffsetLeft</left>
+				<top>846</top>
+				<width>NextSeekOffsetWidth</width>
+				<height>32</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$INFO[Player.SeekStepSize]</label>
+				<visible>$EXP[NextPlayerPending]</visible>
+				<include content="NextSeekOffsetSlide">
+					<param name="target" value="$PARAM[target]" />
+				</include>
+			</control>
+			<include content="NextPlayerSlider">
+				<param name="info" value="$PARAM[position]" />
+				<param name="action" value="$PARAM[action]" />
+				<param name="visible" value="Player.SeekEnabled" />
+			</include>
+		</definition>
+	</include>
+	<!-- The times over the bar's ends, the end one dim. -->
+	<include name="NextPlayerTimes">
+		<definition>
+			<control type="label">
+				<left>120</left>
+				<top>842</top>
+				<width>600</width>
+				<height>32</height>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<label>$PARAM[start]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="label">
+				<right>120</right>
+				<top>842</top>
+				<width>600</width>
+				<height>32</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$PARAM[end]</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
@@ -195,7 +347,8 @@
 	     is 88 px with a 40 px glyph; the rest are 72 px, centred on its row.
 	     The button sits in a group, which a grouplist can't navigate into,
 	     so each names its neighbours; Kodi passes over a hidden one along
-	     its own left or right. -->
+	     its own left or right. A button runs altclick instead of onclick
+	     while altif holds. -->
 	<variable name="NextOsdPlayGlyph">
 		<value condition="Player.Paused">&#xE3D0;</value>
 		<value>&#xE39E;</value>
@@ -206,6 +359,8 @@
 		<param name="glyphsize">32</param>
 		<param name="top">8</param>
 		<param name="visible">true</param>
+		<param name="altif">false</param>
+		<param name="altclick">noop</param>
 		<definition>
 			<control type="group" id="$PARAM[groupid]">
 				<top>$PARAM[top]</top>
@@ -226,7 +381,8 @@
 					<onright>$PARAM[right]</onright>
 					<onup>87</onup>
 					<ondown>noop</ondown>
-					<onclick>$PARAM[onclick]</onclick>
+					<onclick condition="![$PARAM[altif]]">$PARAM[onclick]</onclick>
+					<onclick condition="$PARAM[altif]">$PARAM[altclick]</onclick>
 				</control>
 				<control type="label">
 					<width>$PARAM[size]</width>
