@@ -35,14 +35,16 @@
 		</control>
 		<include>ColourBackdrop</include>
 		<!-- The hero's slides: never seen, its selected item is the slide on
-		     screen. The stamp refreshes it after library changes. -->
+		     screen. The stamp refreshes it after library changes. The slides
+		     hold under a dialog, the busy one too while the player opens: a
+		     false condition also restarts the 9 s wait. -->
 		<control type="list" id="3001">
 			<width>1</width>
 			<height>1</height>
 			<orientation>horizontal</orientation>
 			<itemlayout width="1" height="1" />
 			<focusedlayout width="1" height="1" />
-			<autoscroll time="9000">!ControlGroup(2000).HasFocus + Integer.IsGreater(Container(3001).NumItems,1)</autoscroll>
+			<autoscroll time="9000">!ControlGroup(2000).HasFocus + !System.HasActiveModalDialog + Integer.IsGreater(Container(3001).NumItems,1)</autoscroll>
 			<content>plugin://script.next.helper/?info=hero&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]</content>
 		</control>
 		<control type="group">

@@ -6,7 +6,9 @@
 		<control type="group">
 			<visible>String.IsEmpty(Window(Home).Property(script.cinemavision.running))</visible>
 			<animation effect="fade" time="400">VisibleChange</animation>
-			<visible>!Window.IsActive(startup) + !Player.Caching</visible>
+			<!-- Caching gives way to the buffering ring, which only the fullscreen
+			     video draws: over Home, while the player opens, the dim holds. -->
+			<visible>!Window.IsActive(startup) + ![Player.Caching + Window.IsVisible(fullscreenvideo)]</visible>
 			<control type="image">
 				<texture>colors/black.png</texture>
 				<include>FullScreenDimensions</include>

@@ -11,6 +11,18 @@ All notable changes to this project are documented here. The format follows
   window's header, that shows what plays while the player is hidden and
   reopens it, with Add-ons moving into the More chip to make room.
 
+## [0.20.1] - 2026-12-01
+
+### Fixed
+
+- Home holds still behind the busy dialog while the player opens. The busy
+  dim gave way whenever Kodi reported caching, which it does for a moment
+  as playback starts, so Home brightened behind it for a few frames
+  (measured at about half to nine tenths of full brightness, from a tenth
+  under the dim); it now gives way only over the fullscreen video, where
+  the buffering ring takes over. The hero's slides no longer advance under
+  a dialog: the busy one, the resume menu or an item's information.
+
 ## [0.20.0] - 2026-12-01
 
 ### Changed
