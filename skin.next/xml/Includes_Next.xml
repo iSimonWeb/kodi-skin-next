@@ -737,18 +737,22 @@
 		</definition>
 	</include>
 	<!-- A hero button: a 72 px pill on seat, the accent with room text when
-	     focused. -->
+	     focused. The player passes its dark tokens. -->
 	<include name="NextHeroPill">
+		<param name="textcolor">$VAR[NextScreen]</param>
+		<param name="focusedcolor">$VAR[NextRoom]</param>
+		<param name="focuscolor">$VAR[NextAccent]</param>
+		<param name="nofocuscolor">$VAR[NextSeat]</param>
 		<definition>
 			<width>auto</width>
 			<height>72</height>
 			<textoffsetx>40</textoffsetx>
 			<aligny>center</aligny>
 			<font>next_body_medium26</font>
-			<textcolor>$VAR[NextScreen]</textcolor>
-			<focusedcolor>$VAR[NextRoom]</focusedcolor>
-			<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
-			<texturenofocus border="36" colordiffuse="$VAR[NextSeat]">next/disc72.png</texturenofocus>
+			<textcolor>$PARAM[textcolor]</textcolor>
+			<focusedcolor>$PARAM[focusedcolor]</focusedcolor>
+			<texturefocus border="36" colordiffuse="$PARAM[focuscolor]">next/disc72.png</texturefocus>
+			<texturenofocus border="36" colordiffuse="$PARAM[nofocuscolor]">next/disc72.png</texturenofocus>
 			<label>$PARAM[label]</label>
 		</definition>
 	</include>
@@ -818,13 +822,16 @@
 	<variable name="NextLineDark">
 		<value>FF2C2F3A</value>
 	</variable>
+	<variable name="NextSeatDark">
+		<value>FF1E2029</value>
+	</variable>
 	<variable name="NextRoom">
 		<value condition="Skin.HasSetting(Next.Light)">FFEDEFF3</value>
 		<value>$VAR[NextRoomDark]</value>
 	</variable>
 	<variable name="NextSeat">
 		<value condition="Skin.HasSetting(Next.Light)">FFFFFFFF</value>
-		<value>FF1E2029</value>
+		<value>$VAR[NextSeatDark]</value>
 	</variable>
 	<variable name="NextScreen">
 		<value condition="Skin.HasSetting(Next.Light)">FF15161C</value>

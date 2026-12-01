@@ -12,6 +12,13 @@
 	     through the seek delay, and the step size is set only while it lasts. -->
 	<expression name="NextPlayerPending">Player.Seeking + !String.IsEmpty(Player.SeekStepSize)</expression>
 	<expression name="NextPlayerPendingBack">Player.Seeking + String.StartsWith(Player.SeekStepSize,-)</expression>
+	<!-- VideoOSD's buttons and Details show while it is up, and give way to
+	     the dialogs Estuary hid them under, and to the info Details opens. -->
+	<expression name="NextOsdCovered">Window.IsVisible(SliderDialog) | Window.IsVisible(1110) | Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(VideoBookmarks) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(osdcmssettings) | Window.IsVisible(PVROSDChannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(movieinformation)</expression>
+	<expression name="NextOsdButtons">Window.IsActive(videoosd) + ![$EXP[NextOsdCovered]]</expression>
+	<!-- Details opens a library film or episode; VideoPlayer.DBTYPE stays empty
+	     on Kodi 22, so the content says which. -->
+	<expression name="NextPlayerHasDetails">!String.IsEmpty(VideoPlayer.DBID) + [VideoPlayer.Content(movies) | VideoPlayer.Content(episodes)]</expression>
 	<expression name="NextPlayerEpisode">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)</expression>
 	<expression name="NextPlayerHasMeta">!String.IsEmpty(VideoPlayer.Year) | String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720) | !String.IsEmpty(VideoPlayer.HdrType) | Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)</expression>
 
@@ -114,31 +121,52 @@
 		</animation>
 	</include>
 
-	<!-- A pending seek makes room for its offset label: what sits above the
-	     bar rises 40 px, 220 ms, cubic out. Reduce motion cuts to each place
-	     and fades in there, and Lite only cuts. -->
+	<!-- What sits above the bar rises while a condition holds, 220 ms, cubic
+	     out. Reduce motion cuts to each place and fades in there, and Lite
+	     only cuts. -->
+	<include name="NextPlayerRise">
+		<definition>
+			<animation type="Conditional" condition="[$PARAM[condition]] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,0" end="0,-$PARAM[height]" time="220" tween="cubic" easing="out" />
+			</animation>
+			<animation type="Conditional" condition="[$PARAM[condition]] + Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,0" end="0,-$PARAM[height]" time="0" />
+			</animation>
+			<animation type="Conditional" reversible="false" condition="[$PARAM[condition]] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="slide" start="0,0" end="0,-$PARAM[height]" time="0" />
+				<effect type="fade" start="0" end="100" time="220" />
+			</animation>
+			<animation type="Conditional" reversible="false" condition="![$PARAM[condition]] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+				<effect type="fade" start="0" end="100" time="220" />
+			</animation>
+		</definition>
+	</include>
+	<!-- A pending seek makes room for its offset label: 40 px. -->
 	<include name="NextPlayerLift">
-		<animation type="Conditional" condition="$EXP[NextPlayerPending] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
-			<effect type="slide" start="0,0" end="0,-40" time="220" tween="cubic" easing="out" />
-		</animation>
-		<animation type="Conditional" condition="$EXP[NextPlayerPending] + Skin.HasSetting(Next.Lite)">
-			<effect type="slide" start="0,0" end="0,-40" time="0" />
-		</animation>
-		<animation type="Conditional" reversible="false" condition="$EXP[NextPlayerPending] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
-			<effect type="slide" start="0,0" end="0,-40" time="0" />
-			<effect type="fade" start="0" end="100" time="220" />
-		</animation>
-		<animation type="Conditional" reversible="false" condition="![$EXP[NextPlayerPending]] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
-			<effect type="fade" start="0" end="100" time="220" />
-		</animation>
+		<include content="NextPlayerRise">
+			<param name="condition" value="$EXP[NextPlayerPending]" />
+			<param name="height" value="40" />
+		</include>
+	</include>
+	<!-- VideoOSD's Details pill sits under the item, so the item makes room
+	     for it while the pill shows: the pill's 72 px and the item's own
+	     20 px gap. -->
+	<include name="NextPlayerDetailsRoom">
+		<include content="NextPlayerRise">
+			<param name="condition" value="$EXP[NextOsdButtons] + $EXP[NextPlayerVideo] + [$EXP[NextPlayerHasDetails]]" />
+			<param name="height" value="92" />
+		</include>
 	</include>
 
 	<!-- The seek bar's slider, 1680 wide on the safe margins with its centre
 	     line at 900, as DialogSeekBar's track. The bar texture is a 20 px disc,
-	     so a disc nib shows at its own size. -->
+	     so a disc nib shows at its own size. Up goes to onup while onupif
+	     holds, else to the buttons. -->
 	<include name="NextPlayerSlider">
 		<param name="nib">next/disc20.png</param>
 		<param name="nibcolor">$VAR[NextScreenDark]</param>
+		<param name="onup">200</param>
+		<param name="onupif">true</param>
 		<definition>
 			<control type="slider">
 				<left>120</left>
@@ -150,9 +178,131 @@
 				<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">next/disc32.png</textureslidernibfocus>
 				<info>Player.Progress</info>
 				<action>seek</action>
-				<onup>200</onup>
+				<onup condition="$PARAM[onupif]">$PARAM[onup]</onup>
+				<onup condition="![$PARAM[onupif]]">200</onup>
 				<ondown>200</ondown>
 				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The OSD's round buttons: a disc of white glass, the accent when
+	     focused, and the glyph in Phosphor Bold, or Fill in room on the accent.
+	     Focus zooms the button to 108%, except under reduce motion. Play/pause
+	     is 88 px with a 40 px glyph; the rest are 72 px, centred on its row.
+	     The button sits in a group, which a grouplist can't navigate into,
+	     so each names its neighbours; Kodi passes over a hidden one along
+	     its own left or right. -->
+	<variable name="NextOsdPlayGlyph">
+		<value condition="Player.Paused">&#xE3D0;</value>
+		<value>&#xE39E;</value>
+	</variable>
+	<include name="NextOsdButton">
+		<param name="groupid">0</param>
+		<param name="size">72</param>
+		<param name="glyphsize">32</param>
+		<param name="top">8</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="group" id="$PARAM[groupid]">
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<visible>$PARAM[visible]</visible>
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !Skin.HasSetting(Next.ReduceMotion)">
+					<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
+				</animation>
+				<control type="button" id="$PARAM[id]">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<label></label>
+					<font></font>
+					<texturefocus colordiffuse="$VAR[NextAccentDark]">next/disc$PARAM[size].png</texturefocus>
+					<texturenofocus colordiffuse="24FFFFFF">next/disc$PARAM[size].png</texturenofocus>
+					<onleft>$PARAM[left]</onleft>
+					<onright>$PARAM[right]</onright>
+					<onup>87</onup>
+					<ondown>noop</ondown>
+					<onclick>$PARAM[onclick]</onclick>
+				</control>
+				<control type="label">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon$PARAM[glyphsize]</font>
+					<textcolor>$VAR[NextScreenDark]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon_fill$PARAM[glyphsize]</font>
+					<textcolor>$VAR[NextRoomDark]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The player's menus (the three-dot menu, and the audio and subtitles
+	     menu after it): rows of 80 on a seat panel, in the More list's style
+	     with the dark tokens. A row is a group holding a seat strip, its
+	     button, then its accent bar and value over the button's highlight,
+	     so a bottom-aligned grouplist of rows grows the panel upward. -->
+	<variable name="NextPlayerMenuRecord">
+		<value condition="PVR.IsRecordingPlayingChannel">$LOCALIZE[19059]</value>
+		<value>$LOCALIZE[264]</value>
+	</variable>
+	<include name="NextPlayerMenuRowBack">
+		<definition>
+			<control type="image">
+				<width>$PARAM[width]</width>
+				<height>80</height>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+		</definition>
+	</include>
+	<include name="NextPlayerMenuButton">
+		<definition>
+			<left>16</left>
+			<width>$PARAM[width]</width>
+			<height>80</height>
+			<textoffsetx>40</textoffsetx>
+			<aligny>center</aligny>
+			<font>next_body32</font>
+			<textcolor>$VAR[NextScreenDark]</textcolor>
+			<focusedcolor>$VAR[NextScreenDark]</focusedcolor>
+			<texturefocus border="12" colordiffuse="$VAR[NextLineDark]">next/disc24.png</texturefocus>
+			<texturenofocus />
+		</definition>
+	</include>
+	<include name="NextPlayerMenuRowFront">
+		<param name="value"></param>
+		<definition>
+			<control type="image">
+				<left>16</left>
+				<top>16</top>
+				<width>6</width>
+				<height>48</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<right>48</right>
+				<width>240</width>
+				<height>80</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$PARAM[value]</label>
 			</control>
 		</definition>
 	</include>

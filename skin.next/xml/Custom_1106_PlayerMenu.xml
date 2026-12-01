@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The OSD's three-dot menu: one column over its button, right-aligned with
+     it, holding what applies to the playing item. Live TV's and the disc's
+     entries come first, then picture and playback, and Advanced at the
+     bottom, next to the button, where focus starts. Down from there closes
+     it. The rows hide when they don't apply, and the panel grows upward.
+     Each row's button sits in a group, so it names its neighbours, and Kodi
+     passes over a hidden one along its own up or down. -->
+<window type="dialog" id="1106">
+	<defaultcontrol always="true">11071</defaultcontrol>
+	<depth>DepthOSD+</depth>
+	<controls>
+		<control type="group">
+			<include>NextOsdSlide</include>
+			<!-- The panel's rounded foot; its top is the grouplist's first row. -->
+			<control type="image">
+				<left>1240</left>
+				<top>864</top>
+				<width>560</width>
+				<height>56</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+			<!-- Bottom-aligned, so hidden rows drop out at the top. -->
+			<control type="grouplist" id="11060">
+				<left>1240</left>
+				<top>8</top>
+				<width>560</width>
+				<height>896</height>
+				<orientation>vertical</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<control type="group">
+					<width>560</width>
+					<height>16</height>
+					<control type="image">
+						<width>560</width>
+						<height>56</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+					</control>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>VideoPlayer.Content(livetv) + PVR.CanRecordPlayingChannel</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11061">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>noop</onup>
+						<ondown>11062</ondown>
+						<label>$VAR[NextPlayerMenuRecord]</label>
+						<onclick>PVR.ToggleRecordPlayingChannel</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11061" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>VideoPlayer.Content(livetv)</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11062">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11061</onup>
+						<ondown>11063</ondown>
+						<label>$LOCALIZE[19019]</label>
+						<onclick>Dialog.Close(VideoOSD)</onclick>
+						<onclick>ActivateWindow(PVROSDChannels)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11062" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>VideoPlayer.Content(livetv) + VideoPlayer.HasEPG</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11063">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11062</onup>
+						<ondown>11064</ondown>
+						<label>$LOCALIZE[19069]</label>
+						<onclick>Dialog.Close(VideoOSD)</onclick>
+						<onclick>ActivateWindow(pvrchannelguide)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11063" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>VideoPlayer.HasTeletext</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11064">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11063</onup>
+						<ondown>11065</ondown>
+						<label>$LOCALIZE[10550]</label>
+						<onclick>Dialog.Close(VideoOSD)</onclick>
+						<onclick>ActivateWindow(Teletext)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11064" /></include>
+				</control>
+				<!-- The disc menu takes the arrows, so the OSD closes for it. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>VideoPlayer.HasMenu</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11065">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11064</onup>
+						<ondown>11066</ondown>
+						<label>$LOCALIZE[31858]</label>
+						<onclick>Dialog.Close(VideoOSD)</onclick>
+						<onclick>PlayerControl(ShowVideoMenu)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11065" /></include>
+				</control>
+				<!-- View mode steps through Kodi's quick-cycle modes in place, zoom among
+				     them. Fullscreen video takes the action, as the menu above it would
+				     swallow it: the first press names the current mode, the next ones
+				     change it, as the remote's key does. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11066">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11065</onup>
+						<ondown>11067</ondown>
+						<label>$LOCALIZE[629]</label>
+						<onclick>Action(AspectRatio,fullscreenvideo)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11066" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Player.TempoEnabled</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11067">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11066</onup>
+						<ondown>11068</ondown>
+						<label>$LOCALIZE[31142]</label>
+						<onclick>Dialog.Close(1106)</onclick>
+						<onclick>ActivateWindow(1110)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11067" /><param name="value" value="$INFO[Player.PlaySpeed,,×]" /></include>
+				</control>
+				<!-- Kodi 21 has no VideoStreamCount, so the row shows on Kodi 22 only; the stream is picked in the video settings on both. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Integer.IsGreater(VideoPlayer.VideoStreamCount,1)</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11068">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11067</onup>
+						<ondown>11069</ondown>
+						<label>$LOCALIZE[38031]</label>
+						<onclick>Dialog.Close(1106)</onclick>
+						<onclick>ActivateWindow(osdvideosettings)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11068" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>VideoPlayer.IsStereoscopic</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11069">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11068</onup>
+						<ondown>11070</ondown>
+						<label>$LOCALIZE[36501]</label>
+						<onclick>Dialog.Close(1106)</onclick>
+						<onclick>SetProperty(settingslist_content,3d,home)</onclick>
+						<onclick>SetProperty(settingslist_header,$LOCALIZE[36501],home)</onclick>
+						<onclick>ActivateWindow(1101)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11069" /></include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Integer.IsGreater(Playlist.Length(video),1)</visible>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11070">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11069</onup>
+						<ondown>11071</ondown>
+						<label>$LOCALIZE[559]</label>
+						<onclick>Dialog.Close(all,true)</onclick>
+						<onclick>ActivateWindow(videoplaylist)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11070" /></include>
+				</control>
+				<!-- Advanced: Kodi's full audio, subtitle and video settings, which keep what our menus leave out. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+					<control type="button" id="11071">
+						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+						<onup>11070</onup>
+						<ondown>Dialog.Close(1106)</ondown>
+						<label>$LOCALIZE[10038]</label>
+						<onclick>Dialog.Close(1106)</onclick>
+						<onclick>SetProperty(settingslist_content,osd,home)</onclick>
+						<onclick>SetProperty(settingslist_header,$LOCALIZE[10038],home)</onclick>
+						<onclick>ActivateWindow(1101)</onclick>
+					</control>
+					<include content="NextPlayerMenuRowFront"><param name="id" value="11071" /></include>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

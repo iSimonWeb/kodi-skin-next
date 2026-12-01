@@ -1123,3 +1123,7 @@ msgstr ""
 msgctxt "#31857"
 msgid "PVR only"
 msgstr ""
+
+msgctxt "#31858"
+msgid "Disc menu"
+msgstr ""

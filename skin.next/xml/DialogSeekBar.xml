@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<visible>Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)</visible>
-	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo) | Window.IsActive(1110)]</visible>
+	<visible>![Window.IsActive(sliderdialog) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | Window.IsActive(pvrguideinfo) | Window.IsActive(1110) | Window.IsActive(movieinformation)]</visible>
 	<visible>Player.Seeking | Player.HasPerformedSeek(3) | [Player.Paused + !Player.Caching] | Player.Forwarding | Player.Rewinding | Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | !String.IsEmpty(Player.SeekNumeric) | !String.IsEmpty(PVR.ChannelNumberInput)</visible>
 	<depth>DepthOSD</depth>
 	<zorder>0</zorder>
@@ -59,13 +59,15 @@
 			     episode's number and title or the film's year and stream tokens,
 			     and the plot under them when paused. A vertical grouplist's right
 			     alignment is its bottom, so what sits above a missing line or plot
-			     drops to its place, and the plot pushes the rest up. -->
+			     drops to its place, and the plot pushes the rest up. While the OSD's
+			     buttons show, it rises over VideoOSD's Details pill. -->
 			<control type="group">
 				<left>120</left>
 				<top>448</top>
 				<visible>$EXP[NextPlayerInfo]</visible>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
+				<include>NextPlayerDetailsRoom</include>
 				<control type="grouplist">
 					<width>1000</width>
 					<height>358</height>

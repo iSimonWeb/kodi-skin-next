@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.15.0" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.16.0" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.15.0: Pausing a video dims it, shows the plot under the title, and keeps the OSD up. While playing, the OSD now closes by itself after five seconds without input, but not while a dialog opened from it is up.
+		<news>0.16.0: The video OSD has new round buttons, Details under the title to open the film or episode's information, and a three-dot menu with view mode, play speed, the playlist, Kodi's full settings and, when they apply, live TV's and the disc's entries.
+0.15.0: Pausing a video dims it, shows the plot under the title, and keeps the OSD up. While playing, the OSD now closes by itself after five seconds without input, but not while a dialog opened from it is up.
 0.14.0: A step seek on the video bar shows where it will land before it runs: a fainter accent span to the target, a small dot on it and the offset above, while the times and the title rise to make room.
 0.13.0: The video player's seek bar is new: a thin rounded track with the accent fill and chapter marks, the times above its ends, the clearlogo or title with the episode or film line, and the clock, all fading and sliding in together. Estuary's top bar over a paused or seeking video is gone.
 0.12.4: In light mode the player's focus and progress keep the accent's dark-mode shade, as the player stays dark.

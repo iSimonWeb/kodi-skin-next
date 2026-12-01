@@ -10,15 +10,46 @@ All notable changes to this project are documented here. The format follows
   OSD, the same on Kodi 21 and 22, with the actions above the track lists
   so a long list never hides them. The gear turns into picture and
   playback, with Kodi's full settings dialogs under Advanced.
-- The OSD's right side comes down to audio and subtitles, bookmarks and a
-  three-dot menu that takes over the gear's picture and playback entries
-  and Kodi's full settings. Details, as on Home's hero, moves up under the
-  title and plot, one step up from the bar.
 - We dropped a preview frame over the seek target. Kodi's own frame
   extraction takes no time, only a chapter or a point a third of the way
   in, and keeps every frame in its texture cache until a slow sweep;
   frames at any point would need ffmpeg or a media server, which Android
   and most boxes lack.
+
+## [0.16.0] - 2026-12-01
+
+### Added
+
+- The video OSD has its own buttons: play/pause, stop, previous and next on
+  the left, and on the right audio and subtitles, bookmarks and a three-dot
+  menu, round glass discs with Phosphor glyphs that fill and zoom on the
+  accent when focused. Rewind and forward are gone, as the arrows step
+  along the bar. Each side slides 24 px up and fades in on its own, and
+  only fades under reduce motion; the window no longer animates as a
+  whole. Audio and subtitles opens Kodi's subtitle settings until its own
+  menu arrives. The icon fonts gain Phosphor's vertical three dots. We found a
+  grouplist gives no navigation to a button inside a group, which each
+  disc needs for its glyphs, so each button names its neighbours and Kodi
+  passes over a hidden one, as in the menu below.
+- Details, the hero's pill on Home, sits under the title of a library film
+  or episode, one step up from the bar. The title rises to make room for it
+  while the OSD is up, and both rise with the times on a pending seek. We
+  found Estuary's Info button only toggles the player's info overlay, and
+  Kodi opens its info dialog only for a list's item, so Details goes
+  through our helper, as Home's does; the bar and buttons step aside while
+  the dialog is up. VideoPlayer.DBTYPE stays empty on Kodi 22, so the
+  playing content tells a film from an episode.
+- The three-dot menu opens over its button, one column on the dark seat in
+  the style of Home's More list, and shows only what applies: record,
+  channels, guide and teletext during live TV, the disc menu on DVD and
+  Blu-ray, then view mode, play speed, the video stream when there is a
+  choice, 3D mode on 3D files, the playlist, and Advanced with Kodi's full
+  audio, subtitle and video settings. Kodi 21 has no count of video
+  streams, so that row shows on Kodi 22 only. Focus starts at the bottom,
+  next to the button, and Down from there closes it. The OSD stays up
+  under it, as the menu is a modal dialog. View mode cycles in place: a
+  modal menu swallows the action, so we send it to fullscreen video, where
+  the first press names the mode and the next ones change it.
 
 ## [0.15.0] - 2026-12-01
 
