@@ -34,3 +34,10 @@ circle-notch eb44
 video e740
 music-note e33c
 radio e77e
+sort-ascending e444
+arrow-up e08e
+arrow-down e03e
+funnel-simple e268
+squares-four e464
+dots-three e1fe
+dots-nine e1fc

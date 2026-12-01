@@ -127,7 +127,7 @@ msgctxt "#31019"
 msgid "Forecast"
 msgstr ""
 
-#: /xml/MyMusicNav.xml /xml/MyPics.xml /xml/MyVideoNav.xml
+#: /xml/Includes_NextLibrary.xml /xml/MyPics.xml
 msgctxt "#31020"
 msgid "Actions"
 msgstr ""
@@ -1066,7 +1066,8 @@ msgid "None"
 msgstr ""
 
 #: /xml/Home.xml
-#. Home: the top bar's pill that opens the sections it has no room for
+#: /xml/Includes_NextLibrary.xml
+#. Home and the library rail: the pill or row that opens the sections the bar has no room for
 msgctxt "#31850"
 msgid "More"
 msgstr ""
@@ -1121,14 +1122,16 @@ msgstr ""
 
 #: /xml/Home.xml
 #: /xml/Includes_Next.xml
-#. Home: the top bar's short name for TV shows, which makes room for the miniplayer
+#: /xml/Includes_NextLibrary.xml
+#. Home: the top bar's short name for TV shows, which makes room for the miniplayer; the library rail uses it too
 msgctxt "#31861"
 msgid "Series"
 msgstr ""
 
 #: /xml/Home.xml
 #: /xml/Includes_Next.xml
-#. Home: the top bar's short name for Live TV, which makes room for the miniplayer
+#: /xml/Includes_NextLibrary.xml
+#. Home: the top bar's short name for Live TV, which makes room for the miniplayer; the library rail uses it too
 msgctxt "#31862"
 msgid "TV"
 msgstr ""
@@ -1138,4 +1141,20 @@ msgstr ""
 #. Player: the pill that seeks live TV or radio playing behind live back to live
 msgctxt "#31863"
 msgid "Back to live"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Library: the header's item count, after the number, for one item
+msgctxt "#31864"
+msgid "item"
+msgstr ""
+
+#. Library: the header's item count, after the number, for any other number
+msgctxt "#31865"
+msgid "items"
+msgstr ""
+
+#. Library: the rail's row that switches between list and grid
+msgctxt "#31866"
+msgid "View"
 msgstr ""

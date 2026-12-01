@@ -570,10 +570,11 @@
 	     window, a seat pill with a play or pause glyph, the cover and the title
 	     over the artist, show or channel. Select reopens the player: Kodi's
 	     FullScreen action picks the fullscreen video or the visualisation. It
-	     leads Home's right-hand group and sits in every window's header (TopBar),
-	     and stays in Home's compact bar. top shifts the content where the
-	     caller's grouplist can't place it; visible adds the caller's own
-	     condition. -->
+	     leads Home's right-hand group, stays in Home's compact bar, and sits in
+	     the header (TopBar) of the windows still on Estuary's frame; the
+	     library rail has its own (Includes_NextLibrary.xml). top shifts the
+	     content where the caller's grouplist can't place it; visible adds the
+	     caller's own condition. -->
 	<expression name="NextMiniPlayerShown">Player.HasMedia + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(fullscreengame) + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
 	<include name="NextMiniPlayer">
 		<param name="top">0</param>
@@ -771,6 +772,89 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
+	<!-- The More list's rows and entries (Home's More pill, the library rail's
+	     More row): the sections Home's bar has no room for. Each entry first
+	     runs back, which moves focus off the list, so returning finds it
+	     closed. -->
+	<include name="NextMoreList">
+		<definition>
+			<itemlayout width="368" height="80">
+				<control type="label">
+					<left>40</left>
+					<width>296</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="368" height="80">
+				<!-- On a seat panel the highlight takes line, with the accent bar. -->
+				<control type="image">
+					<width>368</width>
+					<height>80</height>
+					<texture border="12">next/disc24.png</texture>
+					<colordiffuse>$VAR[NextLine]</colordiffuse>
+				</control>
+				<control type="image">
+					<top>16</top>
+					<width>6</width>
+					<height>48</height>
+					<texture border="3">next/disc6.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+				</control>
+				<control type="label">
+					<left>40</left>
+					<width>296</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</focusedlayout>
+			<content>
+				<item>
+					<label>$LOCALIZE[20389]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ActivateWindow(Videos,musicvideos,return)</onclick>
+				</item>
+				<item>
+					<label>$LOCALIZE[19021]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ActivateWindow(RadioChannels)</onclick>
+				</item>
+				<item>
+					<label>$LOCALIZE[15016]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ActivateWindow(Games)</onclick>
+					<visible>System.GetBool(gamesgeneral.enable)</visible>
+				</item>
+				<item>
+					<label>$LOCALIZE[1]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ActivateWindow(Pictures)</onclick>
+				</item>
+				<item>
+					<label>$LOCALIZE[3]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ActivateWindow(Videos,root)</onclick>
+				</item>
+				<item>
+					<label>$LOCALIZE[10134]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ActivateWindow(favouritesbrowser)</onclick>
+				</item>
+				<item>
+					<label>$LOCALIZE[8]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick condition="!String.IsEmpty(Weather.Plugin)">ActivateWindow(Weather)</onclick>
+					<onclick condition="String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
+				</item>
+			</content>
+		</definition>
+	</include>
 	<!-- A Home row's loader: one item of the row's content in a 1x1 list
 	     outside the grouplist, always processed, so it reloads on the stamp
 	     while its row is hidden and tells the row when to show. -->

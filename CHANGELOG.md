@@ -6,6 +6,44 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-02
+
+### Added
+
+- The library frame: Videos and Music trade Estuary's side menu and top bar
+  for a slim rail on the left. Collapsed it is a column of glyphs: the Kodi
+  mark (Home), Home's sections under the bar's names (Series, TV) with the
+  current one in Phosphor's fill weight, and More, which opens the same list
+  as Home's More pill; then search, sort, order, filter, the list/grid toggle
+  and a three-dot Actions menu, and the miniplayer at its foot while
+  something plays. With
+  focus it widens into a seat panel with labels and each action's value (the
+  sort method, the order, the view), the logotype unfurls beside the mark,
+  and the view dims behind it. Left from the first item or column of any
+  view, and Kodi's Menu key, open it; Right and Back return to the view, and
+  Back in the view still goes up a folder. Estuary's Poster and Shift views
+  used to wrap round on Left; they now go to the rail, or to Estuary's side
+  menu in the windows that keep it. Reduce motion keeps the fades, and
+  Lite swaps at once.
+- The three-dot Actions menu rises beside the rail with the rare actions in the
+  player menu's style: the watched filter, party mode, unlock, update
+  library, the playlist, get more, the node editor, studio icons and add-on
+  settings, each where Estuary showed it.
+- Over the content, a header in Bricolage: the section, the folder in the
+  dim, the item count, the watched filter's state and a filtered mark in the
+  accent, and the clock at the right margin.
+
+### Changed
+
+- Estuary's views stay until steps 3 to 5 rebuild them, drawn at the width
+  right of the collapsed rail and scaled about the bottom-right corner so
+  they keep their layout under the header. The toggle runs Kodi's next view
+  for now. MyPics, MyPrograms and the other windows keep Estuary's side menu.
+- Home's More list (its rows and entries) is one include, shared by Home's
+  bar and the rail.
+- The icon fonts gain the sort, order, filter, grid, three-dot and nine-dot
+  glyphs.
+
 ## [0.24.0] - 2026-12-02
 
 ### Added
