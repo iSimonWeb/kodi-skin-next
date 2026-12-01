@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Phase 3 gains step 10b: Home's own pill leaves the top bar and Add-ons
+  comes back out of More. Phase 4 opens with a default glow backdrop shared
+  by the library views and Home, and its library lists gain a grid of
+  Home's cards with a list/grid toggle by the filter and sort toolbar.
+
 ## [0.21.4] - 2026-12-01
 
 ### Fixed

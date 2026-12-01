@@ -570,6 +570,10 @@ the buttons and the focusable slider. The player stays dark in light mode.
     settings and the clock keep their seats. To make room, Add-ons moves
     into the More list, and two pills take shorter names: TV shows becomes
     "Series" and Live TV becomes "TV" (confirmed 2026-12-01).
+10b. Home's own pill goes: every other pill opens a library window, and
+    Home is where the bar already lives, so the logo leads straight to
+    Movies and Back returns to the top. Add-ons comes back out of More
+    into the freed seat. Up from the hero lands on Movies the first time.
 11. A pass on Kodi 22 and 21 against the prototype.
 
 The flashes on play, resume and stop are not ours: stock Estuary shows them
@@ -590,8 +594,16 @@ way to get frames.
 
 MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
 (content-tinted, cast row, seasons), music library views and album info.
-Each rebuilt window's header reaches the miniplayer (button 9190) with Up:
-Estuary's windows show the pill in their header but never navigate to it.
+
+- First, a default backdrop: a glow for any item without fanart or
+  colours, shared by the library views and Home, where the hero and rows
+  fall back to it in place of the plain room colour.
+- The library lists also show as a grid of Home's cards (same shapes,
+  focus and labels), with a list/grid toggle beside the filter and sort
+  toolbar, remembered per window.
+- Each rebuilt window's header reaches the miniplayer (button 9190) with
+  Up: Estuary's windows show the pill in their header but never navigate
+  to it.
 
 ### Phase 5: everything else
 
