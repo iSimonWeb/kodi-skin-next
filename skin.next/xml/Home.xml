@@ -47,6 +47,43 @@
 			<autoscroll time="9000">!ControlGroup(2000).HasFocus + !System.HasActiveModalDialog + Integer.IsGreater(Container(3001).NumItems,1)</autoscroll>
 			<content>plugin://script.next.helper/?info=hero&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]</content>
 		</control>
+		<!-- The rows' loaders (NextHomeRowLoader), which decide when a row shows.
+		     Each one's path must match its row's, or it decides on other items. -->
+		<include content="NextHomeRowLoader">
+			<param name="id" value="2101" />
+			<param name="content" value="plugin://script.next.helper/?info=inprogress&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextHomeRowLoader">
+			<param name="id" value="2201" />
+			<param name="content" value="videodb://movies/titles/?xsp=%7B%22type%22%3A%22movies%22%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%5B%221%22%5D%7D%5D%7D%7D&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextHomeRowLoader">
+			<param name="id" value="2301" />
+			<param name="content" value="videodb://tvshows/titles/-1/-1/-1/?xsp=%7B%22type%22%3A%22episodes%22%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%5B%221%22%5D%7D%5D%7D%7D&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextHomeRowLoader">
+			<param name="id" value="2401" />
+			<param name="content" value="videodb://tvshows/titles/?stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextHomeRowLoader">
+			<param name="id" value="2501" />
+			<param name="content" value="musicdb://recentlyaddedalbums/?stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
+			<param name="target" value="music" />
+		</include>
+		<include content="NextHomeRowLoader">
+			<param name="id" value="2601" />
+			<param name="content" value="plugin://script.next.helper/?info=channels&amp;kind=tv&amp;stamp=$INFO[Window(Home).Property(Next.Channels.Stamp)]" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextHomeRowLoader">
+			<param name="id" value="2701" />
+			<param name="content" value="plugin://script.next.helper/?info=channels&amp;kind=radio&amp;stamp=$INFO[Window(Home).Property(Next.Channels.Stamp)]" />
+			<param name="target" value="music" />
+		</include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
@@ -106,6 +143,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2110" />
 						<param name="list_id" value="2100" />
+						<param name="loader_id" value="2101" />
 						<param name="title" value="$LOCALIZE[31822]" />
 						<param name="section" value="home" />
 						<param name="card" value="NextLandscapeCard" />
@@ -124,13 +162,15 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2210" />
 						<param name="list_id" value="2200" />
+						<param name="loader_id" value="2201" />
 						<param name="title" value="$LOCALIZE[20386]" />
 						<param name="section" value="movies" />
 						<param name="card" value="NextPosterCard" />
 						<param name="item_width" value="264" />
 						<param name="list_height" value="444" />
 						<param name="height" value="492" />
-						<param name="content" value="special://skin/playlists/recent_unwatched_movies.xsp" />
+						<param name="content" value="videodb://movies/titles/?xsp=%7B%22type%22%3A%22movies%22%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%5B%221%22%5D%7D%5D%7D%7D&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
+						<param name="sortby" value="dateadded" />
 						<param name="target" value="videos" />
 						<param name="onup" value="2100" />
 						<param name="ondown" value="2300" />
@@ -139,13 +179,15 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2310" />
 						<param name="list_id" value="2300" />
+						<param name="loader_id" value="2301" />
 						<param name="title" value="$LOCALIZE[20387]" />
 						<param name="section" value="tvshows" />
 						<param name="card" value="NextLandscapeCard" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
-						<param name="content" value="special://skin/playlists/recent_unwatched_episodes.xsp" />
+						<param name="content" value="videodb://tvshows/titles/-1/-1/-1/?xsp=%7B%22type%22%3A%22episodes%22%2C%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22playcount%22%2C%22operator%22%3A%22lessthan%22%2C%22value%22%3A%5B%221%22%5D%7D%5D%7D%7D&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
+						<param name="sortby" value="dateadded" />
 						<param name="target" value="videos" />
 						<param name="onup" value="2200" />
 						<param name="ondown" value="2400" />
@@ -154,13 +196,14 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2410" />
 						<param name="list_id" value="2400" />
+						<param name="loader_id" value="2401" />
 						<param name="title" value="$LOCALIZE[20343]" />
 						<param name="section" value="tvshows" />
 						<param name="card" value="NextLandscapeCard" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
-						<param name="content" value="videodb://tvshows/titles/" />
+						<param name="content" value="videodb://tvshows/titles/?stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
 						<param name="sortby" value="dateadded" />
 						<param name="target" value="videos" />
 						<param name="has_onclick" value="true" />
@@ -172,13 +215,14 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2510" />
 						<param name="list_id" value="2500" />
+						<param name="loader_id" value="2501" />
 						<param name="title" value="$LOCALIZE[359]" />
 						<param name="section" value="music" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
 						<param name="list_height" value="370" />
 						<param name="height" value="418" />
-						<param name="content" value="musicdb://recentlyaddedalbums/" />
+						<param name="content" value="musicdb://recentlyaddedalbums/?stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]" />
 						<param name="target" value="music" />
 						<param name="fallback" value="DefaultMusicAlbums.png" />
 						<param name="has_onclick" value="true" />
@@ -194,6 +238,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2610" />
 						<param name="list_id" value="2600" />
+						<param name="loader_id" value="2601" />
 						<param name="title" value="$LOCALIZE[31851]" />
 						<param name="section" value="livetv" />
 						<param name="card" value="NextLandscapeCard" />
@@ -210,6 +255,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2710" />
 						<param name="list_id" value="2700" />
+						<param name="loader_id" value="2701" />
 						<param name="title" value="$LOCALIZE[19021]" />
 						<param name="section" value="radio" />
 						<param name="card" value="NextSquareCard" />

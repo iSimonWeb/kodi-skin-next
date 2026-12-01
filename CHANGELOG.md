@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.15] - 2026-12-01
+
+### Fixed
+
+- A Home row that was empty, such as recently added albums before any music,
+  now shows up as soon as a library update fills it, where it waited for Kodi
+  to restart. A row hides while empty, and Kodi never reloads a hidden list,
+  so the row could never learn it had items. Each row now has an unseen
+  one-item loader list outside the rows, always processed, that decides when
+  the row shows, and our helper (0.11.8) waits for the loaders too before it
+  moves focus off an empty Home. The library rows also carry
+  the helper's library stamp in their paths, as the hero and Continue
+  watching already did, because Kodi's own reload on a library update proved
+  unreliable on Kodi 21: a row we kept visible emptied on one update and did
+  not refill on the next. Recently added movies and episodes now use
+  `videodb://` paths with the smart playlist inline, since a stamp can't be
+  added to an `.xsp` file's path, and their two playlist files are gone; they
+  drop the playlists' rule hiding items added before 2012, which only served
+  libraries with bad dates. We
+  tested this on Kodi 21 by switching the music row to songs rated 7 and
+  rating a song in and out of it twice: the row appeared and went each time.
+
 ## [0.21.14] - 2026-12-01
 
 ### Fixed

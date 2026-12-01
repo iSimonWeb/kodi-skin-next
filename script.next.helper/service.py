@@ -48,8 +48,9 @@ ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
 BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then the miniplayer, search and settings
 HERO_GROUP = 3100           # Home's hero buttons
-# Home's rows' lists: keep in step with the list_id params of Home.xml's rows.
-ROW_LISTS = range(2100, 2800, 100)
+# Home's rows' lists and their loaders, which decide when a row shows: keep in
+# step with the list_id and loader_id params of Home.xml's rows.
+ROW_LISTS = (*range(2100, 2800, 100), *range(2101, 2801, 100))
 # Home opens on the hero's buttons before its feed loads. Kodi leaves focus on
 # them once the feed proves empty and the hero stays hidden, so after this long
 # with no slides and nothing on Home still loading we move it on: to the button

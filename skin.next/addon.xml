@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.21.14" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.21.15" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>
@@ -22,7 +22,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.21.14: Mute shows the volume bar for a second, where it opened already faded.
+		<news>0.21.15: A Home row that was empty shows up once the library fills it, without restarting Kodi.
+0.21.14: Mute shows the volume bar for a second, where it opened already faded.
 0.21.13: A stray "(Hash)" no longer drifts over the subtitle search's results.
 0.21.12: The subtitle search keeps manual search and its status under the services, so the results take the dialog's width.
 0.21.11: A subtitle search result too long for its two lines scrolls on one line when focused.

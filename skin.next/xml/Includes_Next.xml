@@ -736,12 +736,27 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
+	<!-- A Home row's loader: one item of the row's content in a 1x1 list
+	     outside the grouplist, always processed, so it reloads on the stamp
+	     while its row is hidden and tells the row when to show. -->
+	<include name="NextHomeRowLoader">
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<width>1</width>
+				<height>1</height>
+				<itemlayout width="1" height="1" />
+				<focusedlayout width="1" height="1" />
+				<content target="$PARAM[target]" limit="1">$PARAM[content]</content>
+			</control>
+		</definition>
+	</include>
 	<!-- One of Home's rows (prototype rows, PLAN §4.3): its title, and a list
 	     of one card shape clipped 24 px left of the safe margin, room for the
 	     zoom and ring, with the focused card's label below. The caller passes
 	     the shape's sizes: item_width is the card's width plus the 48 px gap,
 	     list_height its height plus 120, height its height plus 168. A row
-	     without items hides, and navigation passes over it. -->
+	     whose loader (NextHomeRowLoader) has no items hides, and navigation
+	     passes over it: a hidden list never reloads, so it can't decide. -->
 	<include name="NextHomeRow">
 		<param name="visible">true</param>
 		<param name="sortby"></param>
@@ -755,7 +770,7 @@
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
-				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating]</visible>
+				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | Container($PARAM[loader_id]).IsUpdating]</visible>
 				<!-- Rows above the focused one fade, so they don't run under the bar. -->
 				<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[above]">Conditional</animation>
 				<control type="label">
@@ -772,7 +787,7 @@
 					<top>48</top>
 					<width>1824</width>
 					<height>$PARAM[list_height]</height>
-					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) | Container($PARAM[list_id]).IsUpdating]</visible>
+					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | Container($PARAM[loader_id]).IsUpdating]</visible>
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>
