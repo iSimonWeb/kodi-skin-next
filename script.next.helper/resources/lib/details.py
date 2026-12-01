@@ -26,6 +26,8 @@ VIDEO_PROPS = {
                "cast", "art", "file", "premiered", "episode", "watchedepisodes"],
 }
 ALBUM_PROPS = ["title", "artist", "year", "genre", "description", "art", "rating"]
+SONG_PROPS = ["albumid", "title", "artist", "album", "year", "genre", "comment",
+              "art", "file", "duration"]
 
 
 def _video(kind, dbid):
@@ -100,11 +102,34 @@ def _album(dbid):
     return li
 
 
+def _song(dbid, d):
+    li = xbmcgui.ListItem(d.get("title", ""), path=d.get("file", ""), offscreen=True)
+    li.setArt(d.get("art", {}))
+    tag = li.getMusicInfoTag()
+    tag.setMediaType("song")
+    tag.setDbId(dbid, "song")
+    tag.setTitle(d.get("title", ""))
+    tag.setAlbum(d.get("album", ""))
+    tag.setArtist(" / ".join(d.get("artist", [])))
+    tag.setComment(d.get("comment", ""))
+    if d.get("year"):
+        tag.setYear(d["year"])
+    if d.get("genre"):
+        tag.setGenres(d["genre"])
+    if d.get("duration"):
+        tag.setDuration(d["duration"])
+    return li
+
+
 def _song_album(dbid):
-    """The album of a library song: the music OSD knows only the song's id."""
+    """The album of a library song: the music OSD knows only the song's id.
+    A song without an album of its own (a single: albumid 0 or -1) shows
+    its own information instead."""
     d = recent.rpc("AudioLibrary.GetSongDetails",
-                   {"songid": dbid, "properties": ["albumid"]})["songdetails"]
-    return _album(d["albumid"])
+                   {"songid": dbid, "properties": SONG_PROPS})["songdetails"]
+    if d.get("albumid", 0) > 0:
+        return _album(d["albumid"])
+    return _song(dbid, d)
 
 
 def show(value):

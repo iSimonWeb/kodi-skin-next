@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.2] - 2026-12-01
+
+### Fixed
+
+- Details on the music player opens the song's own information when the
+  song belongs to no album, such as a single, where it did nothing.
+
 ## [0.21.1] - 2026-12-01
 
 ### Fixed
