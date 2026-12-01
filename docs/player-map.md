@@ -98,7 +98,8 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
   Phase 5, but busy over video (`!Player.Caching`) is visible during playback.
 - Shared: OSDButton (Includes_Buttons.xml:3), Animation_BottomSlide (Includes_Animations.xml:50),
   HiddenObject (Includes.xml:99), Variables.xml:304-318 SeekLabel/SeekTimeLabelVar, :333
-  OSDHelpTextVar (removed in step 8, only Estuary's MusicOSD read it), :557 PlayerControlsPlayImageVar, :413 OSDNextLabelVar.
+  OSDHelpTextVar (removed in step 8, only Estuary's MusicOSD read it), :557
+  PlayerControlsPlayImageVar, :413 OSDNextLabelVar.
 
 ## 3. Phase 3 items the prototype doesn't cover
 
@@ -136,7 +137,8 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
   or version-split (22 builtins)? `$MAP` and the 22 actions are off-limits for a 21+22 skin.
 - Tabular digits: Atkinson Next times/offset may shift width each second.
 - LiveTV/PVR timeshift branch of DialogSeekBar: done in step 7 (§1 rows). Since step 8 radio
-  takes the same bar over the visualisation, and Estuary's bar shows only for games. Seeking (step and slider) unverified: the
-  test channels are add-on-resolved streams with IPTV Simple's timeshift off, where Kodi
-  reports seek enabled but every seek is a no-op and the buffer infos are out of range.
+  takes the same bar over the visualisation, and Estuary's bar shows only for games. Seeking
+  (step and slider) unverified: the test channels are add-on-resolved streams with IPTV
+  Simple's timeshift off, where Kodi reports seek enabled but every seek is a no-op and the
+  buffer infos are out of range.
 - OSD auto-close: settled in step 4, on at 5 s with no setting.
