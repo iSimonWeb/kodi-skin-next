@@ -159,23 +159,26 @@
 	</include>
 
 	<!-- The seek bar's slider, 1680 wide on the safe margins with its centre
-	     line at 900, as DialogSeekBar's track. The bar texture is a 20 px disc,
-	     so a disc nib shows at its own size. Up goes to onup while onupif
-	     holds, else to the buttons. -->
+	     line at 900, as DialogSeekBar's track. Kodi draws the nib from the
+	     slider's top at its texture height times height over the bar
+	     texture's, so the slider, its bar and its nib share one disc size and
+	     top is 900 less half of it: a taller nib would sit low. Up goes to
+	     onup while onupif holds, else to the buttons. -->
 	<include name="NextPlayerSlider">
-		<param name="nib">next/disc20.png</param>
+		<param name="size">20</param>
+		<param name="top">890</param>
 		<param name="nibcolor">$VAR[NextScreenDark]</param>
 		<param name="onup">200</param>
 		<param name="onupif">true</param>
 		<definition>
 			<control type="slider">
 				<left>120</left>
-				<top>890</top>
+				<top>$PARAM[top]</top>
 				<width>1680</width>
-				<height>20</height>
-				<texturesliderbar colordiffuse="00FFFFFF">next/disc20.png</texturesliderbar>
-				<textureslidernib colordiffuse="$PARAM[nibcolor]">$PARAM[nib]</textureslidernib>
-				<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">next/disc32.png</textureslidernibfocus>
+				<height>$PARAM[size]</height>
+				<texturesliderbar colordiffuse="00FFFFFF">next/disc$PARAM[size].png</texturesliderbar>
+				<textureslidernib colordiffuse="$PARAM[nibcolor]">next/disc$PARAM[size].png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[NextAccentDark]">next/disc$PARAM[size].png</textureslidernibfocus>
 				<info>Player.Progress</info>
 				<action>seek</action>
 				<onup condition="$PARAM[onupif]">$PARAM[onup]</onup>

@@ -206,14 +206,14 @@
 			<visible>![$EXP[NextOsdCovered]]</visible>
 			<visible>Player.SeekEnabled + !VideoPlayer.Content(LiveTV)</visible>
 			<include content="NextPlayerSlider">
-				<param name="nib" value="next/disc20.png" />
 				<param name="nibcolor" value="00FFFFFF" />
 				<param name="visible" value="!Control.HasFocus(87)" />
 				<param name="onup" value="709" />
 				<param name="onupif" value="Control.IsVisible(709)" />
 			</include>
 			<include content="NextPlayerSlider">
-				<param name="nib" value="next/disc32.png" />
+				<param name="size" value="32" />
+				<param name="top" value="884" />
 				<param name="nibcolor" value="$VAR[NextAccentDark]" />
 				<param name="visible" value="Control.HasFocus(87)" />
 				<param name="onup" value="709" />

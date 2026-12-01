@@ -16,6 +16,17 @@ All notable changes to this project are documented here. The format follows
   frames at any point would need ffmpeg or a media server, which Android
   and most boxes lack.
 
+## [0.16.1] - 2026-12-01
+
+### Fixed
+
+- The focused cursor on the video seek bar sits on the track's centre line,
+  where it sat 6 px low. Kodi draws a slider's nib from the slider's top at
+  the nib texture's height, so the 32 px focused disc on a 20 px slider hung
+  below it; the slider, its bar and its nib now share one disc size, with the
+  top set from it. Measured on Kodi 22, the nib's centre and the track's
+  agree to the pixel.
+
 ## [0.16.0] - 2026-12-01
 
 ### Added
