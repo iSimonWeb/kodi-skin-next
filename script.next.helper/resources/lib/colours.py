@@ -6,6 +6,8 @@ import math
 
 from PIL import Image
 
+from resources.lib.accent import contrast
+
 # Image.open imports Pillow's format plugins on its first call, which took
 # longer than the extraction itself. Pay that when the service starts instead.
 Image.preinit()
@@ -28,6 +30,20 @@ SECONDARY_SATURATION = 0.55
 NEUTRAL_HUE = 215
 NEUTRAL_PRIMARY = (NEUTRAL_HUE, 0.34, 0.12)      # hue, lightness, saturation
 NEUTRAL_SECONDARY = (NEUTRAL_HUE + 20, 0.22, 0.10)
+
+# Light mode seats logos on white. A logo pixel closer to white than this
+# contrast ratio (accent.contrast, the rule the accent holds at 4.5 for text)
+# blurs into the seat; 4.5 would also take brand colours whose shape still
+# reads, such as mid blues and teals, so marks get a looser bar.
+LOGO_SEAT = "FFFFFF"
+LOGO_MIN_CONTRAST = 2.0
+LOGO_LIGHT_SHARE = 0.5    # of the visible pixels, by alpha, past which the logo is light
+# Only a colourless logo is inked, as tinting flattens a coloured one: a logo
+# with more than this share of pixels over MIN_SATURATION keeps its colours.
+LOGO_COLOUR_SHARE = 0.05
+# A logo drawn on its own opaque tile, such as a .jpg icon, is inked as a whole
+# tile; one with less than this share of transparency (by alpha) is left alone.
+LOGO_MIN_CLEAR = 0.1
 
 
 def _argb(hue_degrees, lightness, saturation):
@@ -88,3 +104,24 @@ def pair_from_bytes(data):
 
     return (_argb(primary, PRIMARY_LIGHTNESS, PRIMARY_SATURATION),
             _argb(secondary, SECONDARY_LIGHTNESS, SECONDARY_SATURATION))
+
+
+def light_logo(data):
+    """True when the logo has transparency around it, no colour, and most of
+    its visible pixels lost on a white seat."""
+    img = Image.open(io.BytesIO(data)).convert("RGBA")
+    img.thumbnail((SAMPLE_SIZE, SAMPLE_SIZE))
+    lost = coloured = total = clear = 0
+    for count, (r, g, b, a) in img.getcolors(SAMPLE_SIZE * SAMPLE_SIZE):
+        clear += count * (255 - a)
+        if not a:
+            continue
+        weight = count * a
+        total += weight
+        if contrast(f"{r:02X}{g:02X}{b:02X}", LOGO_SEAT) < LOGO_MIN_CONTRAST:
+            lost += weight
+        if colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)[1] > MIN_SATURATION:
+            coloured += weight
+    if not total or clear / (clear + total) < LOGO_MIN_CLEAR:
+        return False
+    return lost / total > LOGO_LIGHT_SHARE and coloured / total <= LOGO_COLOUR_SHARE

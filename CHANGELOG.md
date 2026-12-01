@@ -11,6 +11,21 @@ All notable changes to this project are documented here. The format follows
   by the library views and Home, and its library lists gain a grid of
   Home's cards with a list/grid toggle by the filter and sort toolbar.
 
+## [0.21.5] - 2026-12-01
+
+### Fixed
+
+- In light mode, a channel logo that is white or grey with no colour of its
+  own is drawn in the text colour, so it reads on the white card seat where
+  it vanished (Iris, Tv8 and 20 Mediaset on our install). Our helper
+  measures each logo once from Kodi's texture cache and remembers the
+  verdict. A logo counts as light when more than half of its visible pixels
+  fall under 2:1 contrast against white, and as colourless when no more
+  than 5% are saturated; La7's yellow stroke measured 53% and keeps its
+  colours, as does any logo without a transparent background. We tried a
+  dark seat for those cards first, and dropped it as a dark tile breaks the
+  row. `tools/dev/check_logos.py` pins the rule on synthetic logos.
+
 ## [0.21.4] - 2026-12-01
 
 ### Fixed

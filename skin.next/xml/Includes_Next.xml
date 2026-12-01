@@ -254,7 +254,8 @@
 						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
 						<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
 					</control>
-					<!-- A logo keeps its shape in its own box, clear of the corners. -->
+					<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
+					     white one, which the helper marks, is inked in the text colour in light mode. -->
 					<control type="image">
 						<left>$PARAM[logo_left]</left>
 						<top>$PARAM[logo_top]</top>
@@ -262,6 +263,7 @@
 						<height>$PARAM[logo_height]</height>
 						<aspectratio>keep</aspectratio>
 						<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+						<colordiffuse>$VAR[NextCardLogoTint]</colordiffuse>
 						<visible>[$PARAM[has_art]] + [$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
 					</control>
 					<!-- No art: the title on the seat. -->
@@ -1039,6 +1041,10 @@
 	<variable name="NextSeat">
 		<value condition="Skin.HasSetting(Next.Light)">FFFFFFFF</value>
 		<value>$VAR[NextSeatDark]</value>
+	</variable>
+	<variable name="NextCardLogoTint">
+		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(ListItem.Property(Next.LogoLight))">$VAR[NextScreen]</value>
+		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="NextScreen">
 		<value condition="Skin.HasSetting(Next.Light)">FF15161C</value>

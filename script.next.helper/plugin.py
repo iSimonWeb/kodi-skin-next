@@ -33,7 +33,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import channels, hero, inprogress, recent, streams
+from resources.lib import channels, hero, inprogress, logos, recent, streams
 
 BASE = "plugin://script.next.helper/"
 
@@ -181,6 +181,21 @@ WINDOW_CARD = {"tv": (32034, "\ue0f2", "TVChannels"),         # broadcast
                "radio": (32035, "\ue77e", "RadioChannels")}   # radio
 
 
+def _mark_light_logos(items):
+    """Next.LogoLight on the logo cards whose logo is white or grey, for the
+    skin to ink in the text colour in light mode."""
+    cards = [(li, li.getArt("thumb")) for _, li, _ in items
+             if li.getProperty("Next.Logo")]
+    try:
+        light = logos.light(url for _, url in cards)
+    except Exception as e:
+        log(f"logo check failed: {e}", xbmc.LOGWARNING)
+        return
+    for li, url in cards:
+        if url in light:
+            li.setProperty("Next.LogoLight", "1")
+
+
 def list_channels(handle, kind):
     started = time.monotonic()
     items = []
@@ -206,6 +221,7 @@ def list_channels(handle, kind):
             li.setProperty("IsPlayable", "true")
             li.setProperty("Next.Sub", name)
             items.append((item["file"], li, False))
+    _mark_light_logos(items)
     if with_card:
         label = xbmcaddon.Addon().getLocalizedString(WINDOW_CARD[kind][0])
         li = xbmcgui.ListItem(label, offscreen=True)

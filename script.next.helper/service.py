@@ -30,7 +30,6 @@ import json  # noqa: E402
 import os  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
-import urllib.parse  # noqa: E402
 from collections import OrderedDict  # noqa: E402
 
 import xbmcgui  # noqa: E402
@@ -42,6 +41,7 @@ from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.colours import pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
+from resources.lib.textures import cached_path, cached_texture  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
@@ -81,7 +81,6 @@ CACHE_MAX = 4000
 CACHE_DIR = "special://profile/addon_data/script.next.helper/"
 CACHE_FILE = CACHE_DIR + "colours.json"
 CACHE_VERSION = 1
-THUMBS = "special://thumbnails/"
 
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
@@ -100,31 +99,6 @@ LIBRARY_EVENTS = {
 
 def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log(f"script.next.helper: {msg}", level)
-
-
-def cached_path(url):
-    """Path of Kodi's cached copy of url, or None when it isn't cached."""
-    raw = url.replace("image://", "")
-    unquoted = urllib.parse.unquote(raw).rstrip("/")
-    for source in (unquoted, url):
-        name = xbmc.getCacheThumbName(source)
-        stem = name.rsplit(".", 1)[0]
-        for path in (f"{THUMBS}{name[0]}/{stem}.jpg", f"{THUMBS}{name[0]}/{stem}.png"):
-            if xbmcvfs.exists(path):
-                return path
-    return None
-
-
-def cached_texture(url):
-    """Bytes of Kodi's cached copy of url, or None when it isn't cached."""
-    path = cached_path(url)
-    if path is None:
-        return None
-    f = xbmcvfs.File(path)
-    try:
-        return bytes(f.readBytes())
-    finally:
-        f.close()
 
 
 class Store:
