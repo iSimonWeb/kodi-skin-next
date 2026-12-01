@@ -175,9 +175,10 @@ def list_inprogress(handle):
 BUSY_WAIT_STEP = 0.1
 BUSY_WAIT_STEPS = 30
 BUSY_DIALOG = "Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)"
-# kind: the card's label string, its skin icon and the window it opens.
-WINDOW_CARD = {"tv": (32034, "icons/sidemenu/livetv.png", "TVChannels"),
-               "radio": (32035, "icons/sidemenu/radio.png", "RadioChannels")}
+# kind: the card's label string, its Phosphor glyph (the skin draws it on the
+# card's seat) and the window it opens.
+WINDOW_CARD = {"tv": (32034, "\ue0f2", "TVChannels"),         # broadcast
+               "radio": (32035, "\ue77e", "RadioChannels")}   # radio
 
 
 def list_channels(handle, kind):
@@ -208,9 +209,7 @@ def list_channels(handle, kind):
     if with_card:
         label = xbmcaddon.Addon().getLocalizedString(WINDOW_CARD[kind][0])
         li = xbmcgui.ListItem(label, offscreen=True)
-        icon = WINDOW_CARD[kind][1]
-        li.setArt({"thumb": icon, "icon": icon})
-        li.setProperty("Next.Logo", "1")
+        li.setProperty("Next.Glyph", WINDOW_CARD[kind][1])
         query = urllib.parse.urlencode({"info": "open_window", "kind": kind})
         items.append((f"{BASE}?{query}", li, False))
     xbmcplugin.addDirectoryItems(handle, items, len(items))

@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-01
+
+### Fixed
+
+- The All channels card at the end of Home's Live TV and Radio rows shows a
+  glyph on its seat, broadcast or radio, as the More card shows its
+  chevron. It drew a white icon that vanished on light mode's white seat.
+
 ## [0.21.0] - 2026-12-01
 
 ### Added
