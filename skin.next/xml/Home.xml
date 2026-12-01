@@ -322,23 +322,16 @@
 
 			<!-- The top bar, 96 px high at y=48, from the left to the right safe
 			     margin. The logo's button reaches 24 px left of the margin, so the
-			     mark itself sits on it, and its focus fill pads it like a pill. -->
-			<control type="grouplist" id="9100">
+			     mark itself sits on it, and its focus fill pads it like a pill.
+			     The logo sits beside the sections' grouplist, not in it: a grouplist
+			     never focused before ignores its defaultcontrol and takes its first
+			     control on screen, so Up from the hero would land on the logo. This
+			     group takes the sections the first time, Movies first, and after
+			     that the control last focused. -->
+			<control type="group" id="9100">
 				<left>96</left>
 				<top>66</top>
-				<width>1400</width>
-				<!-- Tall enough to hold the More list, which it would clip. -->
-				<height>720</height>
-				<orientation>horizontal</orientation>
-				<itemgap>8</itemgap>
-				<!-- Up from the hero lands on Movies the first time, not the logo. -->
-				<defaultcontrol always="false">9103</defaultcontrol>
-				<onleft>9101</onleft>
-				<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
-				<onright condition="!$EXP[NextMiniPlayerShown]">9151</onright>
-				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
-				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+				<defaultcontrol always="false">9102</defaultcontrol>
 				<!-- The logo is the power menu. -->
 				<control type="button" id="9101">
 					<width>238</width>
@@ -347,174 +340,186 @@
 					<texturenofocus />
 					<label />
 					<onclick>ActivateWindow(shutdownmenu)</onclick>
+					<onright>9103</onright>
+					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				</control>
-				<!-- The prototype's 56 px from the logo to the first pill. Without
-				     an id, Left from Movies stops here instead of reaching the logo. -->
-				<control type="image" id="9111">
-					<width>16</width>
-					<height>60</height>
-					<texture />
-				</control>
-				<control type="button" id="9103">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[342]" />
-					</include>
-					<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
-					<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
-				</control>
-				<control type="button" id="9104">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[31861]" />
-					</include>
-					<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-					<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
-				</control>
-				<control type="button" id="9105">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[2]" />
-					</include>
-					<onclick>ActivateWindow(Music,root,return)</onclick>
-				</control>
-				<control type="button" id="9106">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[31862]" />
-					</include>
-					<onclick>ActivateWindow(TVChannels)</onclick>
-				</control>
-				<control type="button" id="9107">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[24001]" />
-					</include>
-					<onclick>ActivateWindow(1100)</onclick>
-				</control>
-				<!-- Select opens the More list: Next.More marks it as asked for. -->
-				<control type="button" id="9108">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[31850]" />
-					</include>
-					<onclick>SetProperty(Next.More,1,home)</onclick>
-					<onclick>SetFocus(9110)</onclick>
-				</control>
-				<!-- The More list hangs from More's right edge: this 1 px anchor
-				     follows More in the grouplist, so the list stays under it
-				     whatever the labels' widths. The grouplist sends Right from
-				     More here too, so a list reached without Next.More passes focus
-				     on to the miniplayer, or search when nothing plays. -->
-				<control type="group" id="9109">
-					<width>1</width>
-					<height>60</height>
-					<control type="image">
-						<left>-408</left>
-						<top>84</top>
-						<width>400</width>
-						<height>592</height>
-						<texture border="28">next/disc56.png</texture>
-						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable)</visible>
-						<animation effect="fade" time="200">VisibleChange</animation>
+				<!-- The sections, the prototype's 56 px from the logo mark. -->
+				<control type="grouplist" id="9102">
+					<left>270</left>
+					<width>1130</width>
+					<!-- Tall enough to hold the More list, which it would clip. -->
+					<height>720</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<onleft>9101</onleft>
+					<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
+					<onright condition="!$EXP[NextMiniPlayerShown]">9151</onright>
+					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+					<control type="button" id="9103">
+						<include content="NextBarPill">
+							<param name="label" value="$LOCALIZE[342]" />
+						</include>
+						<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+						<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
 					</control>
-					<control type="image">
-						<left>-408</left>
-						<top>84</top>
-						<width>400</width>
-						<height>512</height>
-						<texture border="28">next/disc56.png</texture>
-						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable)</visible>
-						<animation effect="fade" time="200">VisibleChange</animation>
+					<control type="button" id="9104">
+						<include content="NextBarPill">
+							<param name="label" value="$LOCALIZE[31861]" />
+						</include>
+						<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+						<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
 					</control>
-					<!-- Each entry moves focus back to More before it opens its window,
-					     so returning to Home finds the list closed. -->
-					<control type="list" id="9110">
-						<left>-392</left>
-						<top>100</top>
-						<width>368</width>
-						<height>560</height>
-						<visible allowhiddenfocus="true">Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More))</visible>
-						<animation effect="fade" time="200">VisibleChange</animation>
-						<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextMiniPlayerShown]">SetFocus(9190)</onfocus>
-						<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + !$EXP[NextMiniPlayerShown]">SetFocus(9151)</onfocus>
-						<onunfocus>ClearProperty(Next.More,home)</onunfocus>
-						<onup>9108</onup>
-						<ondown>9110</ondown>
-						<onleft>9110</onleft>
-						<onright>9110</onright>
-						<onback>SetFocus(9108)</onback>
-						<itemlayout width="368" height="80">
-							<control type="label">
-								<left>40</left>
-								<width>296</width>
-								<height>80</height>
-								<aligny>center</aligny>
-								<font>next_body32</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$INFO[ListItem.Label]</label>
-							</control>
-						</itemlayout>
-						<focusedlayout width="368" height="80">
-							<!-- On a seat panel the highlight takes line, with the accent bar. -->
-							<control type="image">
-								<width>368</width>
-								<height>80</height>
-								<texture border="12">next/disc24.png</texture>
-								<colordiffuse>$VAR[NextLine]</colordiffuse>
-							</control>
-							<control type="image">
-								<top>16</top>
-								<width>6</width>
-								<height>48</height>
-								<texture border="3">next/disc6.png</texture>
-								<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							</control>
-							<control type="label">
-								<left>40</left>
-								<width>296</width>
-								<height>80</height>
-								<aligny>center</aligny>
-								<font>next_body32</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$INFO[ListItem.Label]</label>
-							</control>
-						</focusedlayout>
-						<content>
-							<item>
-								<label>$LOCALIZE[20389]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick>ActivateWindow(Videos,musicvideos,return)</onclick>
-							</item>
-							<item>
-								<label>$LOCALIZE[19021]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick>ActivateWindow(RadioChannels)</onclick>
-							</item>
-							<item>
-								<label>$LOCALIZE[15016]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick>ActivateWindow(Games)</onclick>
-								<visible>System.GetBool(gamesgeneral.enable)</visible>
-							</item>
-							<item>
-								<label>$LOCALIZE[1]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick>ActivateWindow(Pictures)</onclick>
-							</item>
-							<item>
-								<label>$LOCALIZE[3]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick>ActivateWindow(Videos,root)</onclick>
-							</item>
-							<item>
-								<label>$LOCALIZE[10134]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick>ActivateWindow(favouritesbrowser)</onclick>
-							</item>
-							<item>
-								<label>$LOCALIZE[8]</label>
-								<onclick>SetFocus(9108)</onclick>
-								<onclick condition="!String.IsEmpty(Weather.Plugin)">ActivateWindow(Weather)</onclick>
-								<onclick condition="String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
-							</item>
-						</content>
+					<control type="button" id="9105">
+						<include content="NextBarPill">
+							<param name="label" value="$LOCALIZE[2]" />
+						</include>
+						<onclick>ActivateWindow(Music,root,return)</onclick>
+					</control>
+					<control type="button" id="9106">
+						<include content="NextBarPill">
+							<param name="label" value="$LOCALIZE[31862]" />
+						</include>
+						<onclick>ActivateWindow(TVChannels)</onclick>
+					</control>
+					<control type="button" id="9107">
+						<include content="NextBarPill">
+							<param name="label" value="$LOCALIZE[24001]" />
+						</include>
+						<onclick>ActivateWindow(1100)</onclick>
+					</control>
+					<!-- Select opens the More list: Next.More marks it as asked for. -->
+					<control type="button" id="9108">
+						<include content="NextBarPill">
+							<param name="label" value="$LOCALIZE[31850]" />
+						</include>
+						<onclick>SetProperty(Next.More,1,home)</onclick>
+						<onclick>SetFocus(9110)</onclick>
+					</control>
+					<!-- The More list hangs from More's right edge: this 1 px anchor
+					     follows More in the grouplist, so the list stays under it
+					     whatever the labels' widths. The grouplist sends Right from
+					     More here too, so a list reached without Next.More passes focus
+					     on to the miniplayer, or search when nothing plays. -->
+					<control type="group" id="9109">
+						<width>1</width>
+						<height>60</height>
+						<control type="image">
+							<left>-408</left>
+							<top>84</top>
+							<width>400</width>
+							<height>592</height>
+							<texture border="28">next/disc56.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable)</visible>
+							<animation effect="fade" time="200">VisibleChange</animation>
+						</control>
+						<control type="image">
+							<left>-408</left>
+							<top>84</top>
+							<width>400</width>
+							<height>512</height>
+							<texture border="28">next/disc56.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable)</visible>
+							<animation effect="fade" time="200">VisibleChange</animation>
+						</control>
+						<!-- Each entry moves focus back to More before it opens its window,
+						     so returning to Home finds the list closed. -->
+						<control type="list" id="9110">
+							<left>-392</left>
+							<top>100</top>
+							<width>368</width>
+							<height>560</height>
+							<visible allowhiddenfocus="true">Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More))</visible>
+							<animation effect="fade" time="200">VisibleChange</animation>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextMiniPlayerShown]">SetFocus(9190)</onfocus>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + !$EXP[NextMiniPlayerShown]">SetFocus(9151)</onfocus>
+							<onunfocus>ClearProperty(Next.More,home)</onunfocus>
+							<onup>9108</onup>
+							<ondown>9110</ondown>
+							<onleft>9110</onleft>
+							<onright>9110</onright>
+							<onback>SetFocus(9108)</onback>
+							<itemlayout width="368" height="80">
+								<control type="label">
+									<left>40</left>
+									<width>296</width>
+									<height>80</height>
+									<aligny>center</aligny>
+									<font>next_body32</font>
+									<textcolor>$VAR[NextScreen]</textcolor>
+									<label>$INFO[ListItem.Label]</label>
+								</control>
+							</itemlayout>
+							<focusedlayout width="368" height="80">
+								<!-- On a seat panel the highlight takes line, with the accent bar. -->
+								<control type="image">
+									<width>368</width>
+									<height>80</height>
+									<texture border="12">next/disc24.png</texture>
+									<colordiffuse>$VAR[NextLine]</colordiffuse>
+								</control>
+								<control type="image">
+									<top>16</top>
+									<width>6</width>
+									<height>48</height>
+									<texture border="3">next/disc6.png</texture>
+									<colordiffuse>$VAR[NextAccent]</colordiffuse>
+								</control>
+								<control type="label">
+									<left>40</left>
+									<width>296</width>
+									<height>80</height>
+									<aligny>center</aligny>
+									<font>next_body32</font>
+									<textcolor>$VAR[NextScreen]</textcolor>
+									<label>$INFO[ListItem.Label]</label>
+								</control>
+							</focusedlayout>
+							<content>
+								<item>
+									<label>$LOCALIZE[20389]</label>
+									<onclick>SetFocus(9108)</onclick>
+									<onclick>ActivateWindow(Videos,musicvideos,return)</onclick>
+								</item>
+								<item>
+									<label>$LOCALIZE[19021]</label>
+									<onclick>SetFocus(9108)</onclick>
+									<onclick>ActivateWindow(RadioChannels)</onclick>
+								</item>
+								<item>
+									<label>$LOCALIZE[15016]</label>
+									<onclick>SetFocus(9108)</onclick>
+									<onclick>ActivateWindow(Games)</onclick>
+									<visible>System.GetBool(gamesgeneral.enable)</visible>
+								</item>
+								<item>
+									<label>$LOCALIZE[1]</label>
+									<onclick>SetFocus(9108)</onclick>
+									<onclick>ActivateWindow(Pictures)</onclick>
+								</item>
+								<item>
+									<label>$LOCALIZE[3]</label>
+									<onclick>SetFocus(9108)</onclick>
+									<onclick>ActivateWindow(Videos,root)</onclick>
+								</item>
+								<item>
+									<label>$LOCALIZE[10134]</label>
+									<onclick>SetFocus(9108)</onclick>
+									<onclick>ActivateWindow(favouritesbrowser)</onclick>
+								</item>
+								<item>
+									<label>$LOCALIZE[8]</label>
+									<onclick>SetFocus(9108)</onclick>
+									<onclick condition="!String.IsEmpty(Weather.Plugin)">ActivateWindow(Weather)</onclick>
+									<onclick condition="String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
+								</item>
+							</content>
+						</control>
 					</control>
 				</control>
 			</control>

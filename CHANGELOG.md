@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.7] - 2026-12-01
+
+### Fixed
+
+- After Kodi starts, the first Up from Home's hero lands on Movies, where
+  it landed on the logo. Kodi's grouplist ignores its default control and
+  focuses its first child the first time, so the logo now sits beside the
+  sections' grouplist inside a plain group, which honours it. Later Ups
+  return to the control last used, as before.
+
 ## [0.21.6] - 2026-12-01
 
 ### Changed
