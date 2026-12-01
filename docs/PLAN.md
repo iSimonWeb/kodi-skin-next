@@ -594,16 +594,33 @@ way to get frames.
 
 MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
 (content-tinted, cast row, seasons), music library views and album info.
+There is no prototype page for this phase: we design straight in Kodi, on
+Home's tokens, cards and focus (decided 2026-12-01). `docs/library-map.md`
+maps each window to the Kodi controls and info labels it needs, and surveys
+Estuary's library windows.
 
-- First, a default backdrop: a glow for any item without fanart or
-  colours, shared by the library views and Home, where the hero and rows
-  fall back to it in place of the plain room colour.
-- The library lists also show as a grid of Home's cards (same shapes,
-  focus and labels), with a list/grid toggle beside the filter and sort
-  toolbar, remembered per window.
-- Each rebuilt window's header reaches the miniplayer (button 9190) with
-  Up: Estuary's windows show the pill in their header but never navigate
-  to it.
+0. Map: what MyVideoNav and MyMusicNav show per content type, Estuary's
+   views and which we keep, the side media menu, the two info dialogs, the
+   info labels each needs, and where Kodi 21 and 22 differ.
+1. Default backdrop: a glow for any item without fanart or colours, shared
+   by the library views and Home, where the hero and rows fall back to it
+   in place of the plain room colour.
+2. Library frame: the header, which reaches the miniplayer (button 9190)
+   with Up (Estuary's windows show the pill but never navigate to it), the
+   filter and sort toolbar, the list/grid toggle remembered per window,
+   and the fate of Estuary's side media menu.
+3. Card grid: the library lists also show as a grid of Home's cards (same
+   shapes, focus and labels), for every content type.
+4. Poster wall: the dense view, tinted by the focused item's colours.
+5. Landscape list and compact list: the landscape list for browsing with
+   plot and meta, the compact list for files, songs and sources.
+6. Views per content: the view ids each window offers. MyPics, MyPrograms
+   and the other windows on Estuary's shared views keep them until Phase 5.
+7. DialogVideoInfo: content-tinted backdrop, clearlogo, meta, play/resume,
+   trailer and more, the cast row, and seasons for a show.
+8. Music: MyMusicNav views (artists, albums as square cards, songs as a
+   list) and DialogMusicInfo (album info with its tracks).
+9. A pass on Kodi 22 and 21.
 
 ### Phase 5: everything else
 
