@@ -277,8 +277,9 @@
 
 			<!-- Nothing to show: a hint to add a source, centred under the bar. It
 			     waits a moment before fading in, so it doesn't flash before the
-			     feeds start loading. -->
-			<control type="group">
+			     feeds start loading. The helper reads its id to move focus to its
+			     button. -->
+			<control type="group" id="3210">
 				<visible>$EXP[NextHomeEmpty]</visible>
 				<animation effect="fade" start="0" end="100" time="300" delay="500">Visible</animation>
 				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>

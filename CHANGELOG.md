@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.9] - 2026-12-01
+
+### Fixed
+
+- An empty Home hands focus to the hint's button to add a source, where our
+  helper moved it to Movies before the hint even showed: the hero's feed
+  proves empty before the rows', so the helper now waits for every row.
+  With slides or rows present it still lands on Movies, and should content
+  arrive while the hint's button holds focus, focus moves on to Movies.
+
 ## [0.21.8] - 2026-12-01
 
 ### Fixed

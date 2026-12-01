@@ -48,15 +48,25 @@ ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
 BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then the miniplayer, search and settings
 HERO_GROUP = 3100           # Home's hero buttons
+# Home's rows' lists: keep in step with the list_id params of Home.xml's rows.
+ROW_LISTS = range(2100, 2800, 100)
 # Home opens on the hero's buttons before its feed loads. Kodi leaves focus on
 # them once the feed proves empty and the hero stays hidden, so after this long
-# with no slides and no load under way we move it to the bar's first section,
-# Movies.
+# with no slides and nothing on Home still loading we move it on: to the button
+# of the hint Home shows when it has nothing at all, or else to the bar's first
+# section, Movies, above the rows. The rows count too, as the hero's feed can
+# prove empty before theirs and the hint shows only once every row has.
 HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
               " + !Integer.IsGreater(Container(3001).NumItems,0)"
-              " + !Container(3001).IsUpdating")
+              " + !Container(3001).IsUpdating"
+              + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS))
 HERO_EMPTY_S = 1.0
+HOME_HINT = 3210            # the hint's group, visible only when Home is empty
+HINT_BUTTON = 3201          # its call to action, to add a video source
 MOVIES_PILL = 9103
+# Content can arrive with focus on the hint's button, which then hides with
+# Kodi's focus left on it unseen; we hand focus to Movies.
+HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
 # we hand focus to search, its neighbour in the bar.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
@@ -320,12 +330,15 @@ def main():
                 if hero_empty_at is None:
                     hero_empty_at = now
                 elif now - hero_empty_at >= HERO_EMPTY_S:
-                    xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
+                    hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
                     hero_empty_at = None
             else:
                 hero_empty_at = None
             if xbmc.getCondVisibility(MINI_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({SEARCH})")
+            if xbmc.getCondVisibility(HINT_STRANDED):
+                xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
             url = xbmc.getInfoLabel(fanart_label())
             fallback = win.getProperty(PROP_FALLBACK)
             if url != seen:
