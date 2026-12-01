@@ -11,6 +11,22 @@ All notable changes to this project are documented here. The format follows
   window's header, that shows what plays while the player is hidden and
   reopens it, with Add-ons moving into the More chip to make room.
 
+## [0.20.0] - 2026-12-01
+
+### Changed
+
+- The overlays around the player share its dark style. The volume bar is a
+  band along the top like the offset slider's: a speaker glyph that shows
+  mute and the level, the level's track in the accent, and the percentage.
+  It takes the player's dark tokens over video and the visualisation, and
+  the mode's own everywhere else. The buffering ring is the accent's arc on
+  a dark disc with the cached percentage. The process info overlay (the "o"
+  key) is a dark panel along the bottom with its pages as pills. Play speed
+  is a band along the top with its value between two arrows, and the
+  subtitle search is a dark panel: services on the left, results in the
+  middle, the manual search and status on the right.
+- The icon font gains Phosphor's low, silent and muted speakers.
+
 ## [0.19.0] - 2026-12-01
 
 ### Added

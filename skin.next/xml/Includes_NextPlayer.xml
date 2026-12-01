@@ -40,6 +40,36 @@
 	<expression name="NextPlayerEpisode">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)</expression>
 	<expression name="NextPlayerHasMeta">!String.IsEmpty(VideoPlayer.Year) | String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720) | !String.IsEmpty(VideoPlayer.HdrType) | Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)</expression>
 
+	<!-- The volume bar takes the player's dark tokens over fullscreen video and
+	     the visualisation, and the mode's own everywhere else. -->
+	<expression name="NextVolumeDark">Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)</expression>
+	<variable name="NextVolumeSeat">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextSeatDark]</value>
+		<value>$VAR[NextSeat]</value>
+	</variable>
+	<variable name="NextVolumeScreen">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextScreenDark]</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
+	<variable name="NextVolumeDim">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextDimDark]</value>
+		<value>$VAR[NextDim]</value>
+	</variable>
+	<variable name="NextVolumeLine">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextLineDark]</value>
+		<value>$VAR[NextLine]</value>
+	</variable>
+	<variable name="NextVolumeAccent">
+		<value condition="$EXP[NextVolumeDark]">$VAR[NextAccentDark]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<!-- Phosphor's speaker: crossed out when muted, its waves by the level. -->
+	<variable name="NextVolumeGlyph">
+		<value condition="Player.Muted">&#xE45C;</value>
+		<value condition="Integer.IsGreater(Player.Volume,50) | Player.Passthrough">&#xE44A;</value>
+		<value condition="Integer.IsGreater(Player.Volume,0)">&#xE44C;</value>
+		<value>&#xE44E;</value>
+	</variable>
 	<!-- The item: an episode stands for its show, a programme for its channel. -->
 	<variable name="NextPlayerLogo">
 		<value condition="VideoPlayer.Content(LiveTV)">$INFO[Player.Icon]</value>

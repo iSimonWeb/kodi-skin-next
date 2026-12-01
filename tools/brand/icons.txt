@@ -8,6 +8,9 @@ skip-back e5a4
 skip-forward e5a6
 closed-captioning e1a4
 speaker-high e44a
+speaker-low e44c
+speaker-none e44e
+speaker-x e45c
 bookmark-simple e0ea
 gear e270
 dots-three-outline-vertical e206
