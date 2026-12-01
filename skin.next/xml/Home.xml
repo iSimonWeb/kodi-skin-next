@@ -66,14 +66,13 @@
 				<animation effect="zoom" start="100" end="106" time="14000" tween="sine" easing="inout" center="960,540" pulse="true" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 			</control>
 
-			<!-- Light mode's wash behind the bar: osd_fade.png upside down, solid
-			     to y=144 and gone by y=480. -->
+			<!-- The wash behind the bar: osd_fade.png upside down, solid to y=144
+			     and gone by y=480. -->
 			<control type="image">
 				<width>1920</width>
 				<height>480</height>
 				<texture flipy="true">next/osd_fade.png</texture>
 				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
-				<visible>Skin.HasSetting(Next.Light)</visible>
 			</control>
 
 			<!-- The rows: a grouplist tall enough never to scroll, so hidden rows

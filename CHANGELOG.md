@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.3] - 2026-12-01
+
+### Fixed
+
+- Dark mode gets light mode's wash behind Home's top bar, in the room
+  colour at 70%, so the idle pills, search and settings stay legible over
+  bright fanart, where they faded into it.
+
 ## [0.21.2] - 2026-12-01
 
 ### Fixed
