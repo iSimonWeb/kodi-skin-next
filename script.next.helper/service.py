@@ -40,6 +40,7 @@ import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.colours import pair_from_bytes  # noqa: E402
+from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 
 SKIN = "skin.next"
@@ -294,6 +295,7 @@ def main():
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
     sun = SunPanel()
+    live = LiveTimes()
     channels = Refresher()
     monitor = Monitor(auto, sun)
     store = Store()
@@ -318,6 +320,11 @@ def main():
                 sun.tick(auto.mode)
         except Exception as e:
             log(f"sun panel failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                live.tick()
+        except Exception as e:
+            log(f"live times failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:   # the picks are our skin's strings
                 channels.tick()

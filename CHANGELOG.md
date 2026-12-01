@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-01
+
+### Fixed
+
+- Live TV's times over the seek bar's ends follow the skin's clock setting,
+  as the clock does. Kodi formats PVR times only in the region's 12 or 24
+  hours, whatever format a skin asks for, so in a 12-hour region a 24-hour
+  clock sat over "11:55 AM" and "1:30 PM". Our helper now reads Kodi's two
+  labels while live TV plays and writes them again in the clock's format,
+  which keeps them on the track's own ends; without the helper the skin
+  falls back to Kodi's labels.
+
 ## [0.18.0] - 2026-12-01
 
 ### Added

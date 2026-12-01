@@ -43,15 +43,17 @@
 		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
 		<value>$INFO[VideoPlayer.Title]</value>
 	</variable>
-	<!-- Live TV's times at the bar's ends. Kodi formats PVR times in the
-	     region's 12 or 24 hours whatever the format asked, so only the
-	     12-hour clock setting can be honoured here, by asking for the
-	     meridiem; a 24-hour clock in a 12-hour region keeps the region's. -->
+	<!-- Live TV's times at the bar's ends, in the clock's format as the
+	     helper rewrites them (resources/lib/live_times.py): Kodi formats PVR
+	     times only in the region's 12 or 24 hours. Without the helper, a
+	     12-hour clock is honoured by asking for the meridiem. -->
 	<variable name="NextPlayerLiveStart">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.LiveStart))">$INFO[Window(Home).Property(Next.LiveStart)]</value>
 		<value condition="Skin.HasSetting(Next.Clock12)">$INFO[PVR.TimeshiftProgressStartTime(hh:mm xx)]</value>
 		<value>$INFO[PVR.TimeshiftProgressStartTime]</value>
 	</variable>
 	<variable name="NextPlayerLiveEnd">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.LiveEnd))">$INFO[Window(Home).Property(Next.LiveEnd)]</value>
 		<value condition="Skin.HasSetting(Next.Clock12)">$INFO[PVR.TimeshiftProgressEndTime(hh:mm xx)]</value>
 		<value>$INFO[PVR.TimeshiftProgressEndTime]</value>
 	</variable>

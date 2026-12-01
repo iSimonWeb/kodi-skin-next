@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.10.0" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.10.1" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.10.0: audio and subtitle feeds of the playing video's tracks, with language, codec, channels and forced or SDH flags, an action that switches to the one picked, and a browser for a subtitle file in the video's folder.
+		<news>0.10.1: live TV's programme or buffer times, published in the skin's clock format while live TV plays.
+0.10.0: audio and subtitle feeds of the playing video's tracks, with language, codec, channels and forced or SDH flags, an action that switches to the one picked, and a browser for a subtitle file in the video's folder.
 0.9.0: the channel feed ends with a card that opens Kodi's TV or radio channels window when PVR has channels of that kind, and an album from the feeds opens reliably.
 0.8.1: a live TV add-on item with only a thumb is marked as a logo, so the skin shows it whole on a landscape card.
 0.8.0: a channel feed for Home's Live TV and Radio rows, PVR's channels plus the playable items of the add-ons picked in the skin settings, which the service lists in the background and caches for an hour.

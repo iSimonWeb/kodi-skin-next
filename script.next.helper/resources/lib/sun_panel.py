@@ -41,13 +41,18 @@ def _text(string_id, value=None):
     return text.replace("%s", value) if value is not None else text
 
 
+def hhmm(hour, minute, twelve):
+    """An hour and minute as the skin's clock shows them."""
+    if not twelve:
+        return f"{hour:02d}:{minute:02d}"
+    am, _, pm = xbmc.getRegion("meridiem").partition("/")
+    return f"{hour % 12 or 12:02d}:{minute:02d} {pm if hour >= 12 else am}"
+
+
 def clock(epoch, twelve):
     """Local wall time as the skin's clock shows it."""
     t = time.localtime(epoch)
-    if not twelve:
-        return f"{t.tm_hour:02d}:{t.tm_min:02d}"
-    am, _, pm = xbmc.getRegion("meridiem").partition("/")
-    return f"{t.tm_hour % 12 or 12:02d}:{t.tm_min:02d} {pm if t.tm_hour >= 12 else am}"
+    return hhmm(t.tm_hour, t.tm_min, twelve)
 
 
 def span(lat, lon, now):
