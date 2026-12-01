@@ -329,13 +329,14 @@
 				<top>66</top>
 				<width>1400</width>
 				<!-- Tall enough to hold the More list, which it would clip. -->
-				<height>720</height>
+				<height>800</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
 				<!-- Up from the hero lands on Home the first time, not the logo. -->
 				<defaultcontrol always="false">9102</defaultcontrol>
 				<onleft>9101</onleft>
-				<onright>9151</onright>
+				<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
+				<onright condition="!$EXP[NextMiniPlayerShown]">9151</onright>
 				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
 				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
@@ -371,7 +372,7 @@
 				</control>
 				<control type="button" id="9104">
 					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[20343]" />
+						<param name="label" value="$LOCALIZE[31861]" />
 					</include>
 					<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
 					<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
@@ -384,15 +385,9 @@
 				</control>
 				<control type="button" id="9106">
 					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[31851]" />
+						<param name="label" value="$LOCALIZE[31862]" />
 					</include>
 					<onclick>ActivateWindow(TVChannels)</onclick>
-				</control>
-				<control type="button" id="9107">
-					<include content="NextBarPill">
-						<param name="label" value="$LOCALIZE[24001]" />
-					</include>
-					<onclick>ActivateWindow(1100)</onclick>
 				</control>
 				<!-- Select opens the More list: Next.More marks it as asked for. -->
 				<control type="button" id="9108">
@@ -406,7 +401,7 @@
 				     follows More in the grouplist, so the list stays under it
 				     whatever the labels' widths. The grouplist sends Right from
 				     More here too, so a list reached without Next.More passes focus
-				     on to search. -->
+				     on to the miniplayer, or search when nothing plays. -->
 				<control type="group" id="9109">
 					<width>1</width>
 					<height>60</height>
@@ -414,7 +409,7 @@
 						<left>-408</left>
 						<top>84</top>
 						<width>400</width>
-						<height>592</height>
+						<height>672</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
 						<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable)</visible>
@@ -424,7 +419,7 @@
 						<left>-408</left>
 						<top>84</top>
 						<width>400</width>
-						<height>512</height>
+						<height>592</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
 						<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable)</visible>
@@ -436,10 +431,11 @@
 						<left>-392</left>
 						<top>100</top>
 						<width>368</width>
-						<height>560</height>
+						<height>640</height>
 						<visible allowhiddenfocus="true">Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More))</visible>
 						<animation effect="fade" time="200">VisibleChange</animation>
-						<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More))">SetFocus(9151)</onfocus>
+						<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextMiniPlayerShown]">SetFocus(9190)</onfocus>
+						<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + !$EXP[NextMiniPlayerShown]">SetFocus(9151)</onfocus>
 						<onunfocus>ClearProperty(Next.More,home)</onunfocus>
 						<onup>9108</onup>
 						<ondown>9110</ondown>
@@ -483,6 +479,11 @@
 							</control>
 						</focusedlayout>
 						<content>
+							<item>
+								<label>$LOCALIZE[24001]</label>
+								<onclick>SetFocus(9108)</onclick>
+								<onclick>ActivateWindow(1100)</onclick>
+							</item>
 							<item>
 								<label>$LOCALIZE[20389]</label>
 								<onclick>SetFocus(9108)</onclick>
@@ -554,12 +555,12 @@
 				<label>$VAR[NextBarSection]</label>
 				<include>NextBarCompactIn</include>
 			</control>
-			<!-- Pushed right: search, settings and the clock, which stays in the
-			     compact bar. -->
+			<!-- Pushed right: the miniplayer, search, settings and the clock; the
+			     miniplayer and the clock stay in the compact bar. -->
 			<control type="grouplist" id="9150">
-				<left>1300</left>
+				<left>1000</left>
 				<top>66</top>
-				<width>500</width>
+				<width>800</width>
 				<height>60</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
@@ -569,6 +570,7 @@
 				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
 				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+				<include>NextMiniPlayer</include>
 				<control type="button" id="9151">
 					<include content="NextBarIcon">
 						<param name="glyph" value="&#xE30C;" />

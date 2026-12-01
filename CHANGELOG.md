@@ -6,10 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-- Phase 3 gains a miniplayer as step 10, before the pass on both Kodi
-  versions: a focusable pill by the clock, in the top bar and every
-  window's header, that shows what plays while the player is hidden and
-  reopens it, with Add-ons moving into the More chip to make room.
+## [0.21.0] - 2026-12-01
+
+### Added
+
+- A miniplayer in the top bar. While something plays and the player is
+  hidden, a pill leads the bar's right-hand group, before search: a
+  play/pause glyph that follows the player, the cover or channel icon, and
+  the title over the artist, show or channel, each line scrolling when too
+  long. With no artwork the cover's seat shows a glyph for the kind of
+  media: a film, an episode, a song, live TV, radio, or any other video.
+  Selecting the pill reopens the player, the fullscreen video or the
+  visualisation. In the compact bar it slides into the seat search and
+  settings leave. The other windows' headers show the same pill in place
+  of Estuary's now-playing line, except music's Now Playing view; they
+  reach it by keys once Phase 4 rebuilds them.
+- Phase 3 gained the miniplayer as its step 10 in the plan, before the pass
+  on both Kodi versions.
+
+### Changed
+
+- Add-ons moved from the top bar into the More list, as its first entry,
+  and two pills took shorter names: TV shows is now Series and Live TV is
+  TV.
+
+### Fixed
+
+- Our helper moves focus to search when playback stops while the
+  miniplayer holds it, where Kodi left focus on the hidden pill.
 
 ## [0.20.3] - 2026-12-01
 

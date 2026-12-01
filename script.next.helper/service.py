@@ -46,7 +46,7 @@ from resources.lib.sun_panel import SunPanel  # noqa: E402
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
-BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then search and settings
+BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then the miniplayer, search and settings
 HERO_GROUP = 3100           # Home's hero buttons
 # Home opens on the hero's buttons before its feed loads. Kodi leaves focus on
 # them once the feed proves empty and the hero stays hidden, so after this long
@@ -56,6 +56,10 @@ HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
               " + !Container(3001).IsUpdating")
 HERO_EMPTY_S = 1.0
 HOME_PILL = 9102
+# The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
+# we hand focus to search, its neighbour in the bar.
+MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
+SEARCH = 9151
 FANART = "Container.ListItem.Art(fanart)"
 # While the hero holds the screen the backdrop takes its slide's colours, so
 # the glows show through hero_fade.png under the hero's own fanart.
@@ -345,6 +349,8 @@ def main():
                     hero_empty_at = None
             else:
                 hero_empty_at = None
+            if xbmc.getCondVisibility(MINI_STRANDED):
+                xbmc.executebuiltin(f"SetFocus({SEARCH})")
             url = xbmc.getInfoLabel(fanart_label())
             fallback = win.getProperty(PROP_FALLBACK)
             if url != seen:

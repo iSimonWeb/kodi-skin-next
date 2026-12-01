@@ -559,13 +559,17 @@ the buttons and the focusable slider. The player stays dark in light mode.
     focus, so the way back is hard to find. A focusable pill by the clock,
     in the top bar full and compact and in every window's header (one
     include, so Phase 4's windows take it too), shows whenever something
-    plays and the player isn't up: the cover, logo or channel icon, a
-    play/pause glyph, and one line of title and artist or show that
-    scrolls when it overflows. Selecting it reopens the player: the
+    plays and the player isn't up: a play/pause glyph first, then the
+    cover or channel icon (with none, a tile with a glyph for the kind of
+    media: film, episode, song, live TV, radio), and two lines:
+    the title over the artist, show or channel, each scrolling when it
+    overflows. Selecting it reopens the player: the
     fullscreen video, or the visualisation for music. Space already pauses
     and plays from any window (Kodi's keymap), and the glyph follows it.
-    To make room, Add-ons moves into the More chip; confirm the layout
-    when the step starts.
+    The pill leads the bar's right-hand group, before search, so search,
+    settings and the clock keep their seats. To make room, Add-ons moves
+    into the More list, and two pills take shorter names: TV shows becomes
+    "Series" and Live TV becomes "TV" (confirmed 2026-12-01).
 11. A pass on Kodi 22 and 21 against the prototype.
 
 The flashes on play, resume and stop are not ours: stock Estuary shows them
@@ -586,6 +590,8 @@ way to get frames.
 
 MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
 (content-tinted, cast row, seasons), music library views and album info.
+Each rebuilt window's header reaches the miniplayer (button 9190) with Up:
+Estuary's windows show the pill in their header but never navigate to it.
 
 ### Phase 5: everything else
 

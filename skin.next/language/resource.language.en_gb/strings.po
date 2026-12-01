@@ -1139,3 +1139,17 @@ msgstr ""
 msgctxt "#31860"
 msgid "behind live"
 msgstr ""
+
+#: /xml/Home.xml
+#: /xml/Includes_Next.xml
+#. Home: the top bar's short name for TV shows, which makes room for the miniplayer
+msgctxt "#31861"
+msgid "Series"
+msgstr ""
+
+#: /xml/Home.xml
+#: /xml/Includes_Next.xml
+#. Home: the top bar's short name for Live TV, which makes room for the miniplayer
+msgctxt "#31862"
+msgid "TV"
+msgstr ""

@@ -523,6 +523,192 @@
 			<include>NextBarCompactOut</include>
 		</definition>
 	</include>
+	<!-- The miniplayer (PLAN Phase 3 step 10): while something plays behind a
+	     window, a seat pill with a play or pause glyph, the cover and the title
+	     over the artist, show or channel. Select reopens the player: Kodi's
+	     FullScreen action picks the fullscreen video or the visualisation. It
+	     leads Home's right-hand group and sits in every window's header (TopBar),
+	     and stays in Home's compact bar. top shifts the content where the
+	     caller's grouplist can't place it; visible adds the caller's own
+	     condition. -->
+	<expression name="NextMiniPlayerShown">Player.HasMedia + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(fullscreengame) + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
+	<include name="NextMiniPlayer">
+		<param name="top">0</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="group" id="9189">
+				<width>360</width>
+				<height>60</height>
+				<visible>$EXP[NextMiniPlayerShown]</visible>
+				<visible>$PARAM[visible]</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<!-- Home's compact bar hides search and settings: the pill takes
+				     their seat, 32 px before the clock as in the full bar, on the
+				     bar's own timing. -->
+				<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="Window.IsActive(home) + ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" end="136,0" time="200" condition="Window.IsActive(home) + ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" end="136,0" time="0" condition="Window.IsActive(home) + ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<control type="button" id="9190">
+					<top>$PARAM[top]</top>
+					<width>360</width>
+					<height>60</height>
+					<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+					<texturenofocus border="30" colordiffuse="$VAR[NextSeat]">next/disc60.png</texturenofocus>
+					<label />
+					<onclick>Action(FullScreen)</onclick>
+					<!-- A group in a grouplist leaves its button no navigation, so
+					     Home's bar is spelled out here. -->
+					<onleft condition="Window.IsActive(home)">9108</onleft>
+					<onright condition="Window.IsActive(home)">9151</onright>
+					<ondown condition="Window.IsActive(home) + $EXP[NextHeroHasSlides]">3100</ondown>
+					<ondown condition="Window.IsActive(home) + !$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="Window.IsActive(home) + $EXP[NextHomeEmpty]">3200</ondown>
+				</control>
+				<control type="group">
+					<top>$PARAM[top]</top>
+					<control type="label">
+						<left>10</left>
+						<width>40</width>
+						<height>60</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon_fill26</font>
+						<textcolor>$VAR[NextMiniPlayerGlyph]</textcolor>
+						<label>$VAR[NextMiniPlayerState]</label>
+					</control>
+					<control type="image">
+						<left>56</left>
+						<top>8</top>
+						<width>44</width>
+						<height>44</height>
+						<aspectratio>scale</aspectratio>
+						<texture background="true" diffuse="next/square_mask.png">$VAR[NextMiniPlayerArt]</texture>
+						<visible>$EXP[NextMiniPlayerHasCover]</visible>
+					</control>
+					<!-- A channel's icon is a logo: kept whole. -->
+					<control type="image">
+						<left>56</left>
+						<top>8</top>
+						<width>44</width>
+						<height>44</height>
+						<aspectratio>keep</aspectratio>
+						<texture background="true">$INFO[Player.Icon]</texture>
+						<visible>$EXP[NextMiniPlayerHasIcon]</visible>
+					</control>
+					<!-- Without an image the slot holds a line tile with a glyph for
+					     the kind of media. -->
+					<control type="group">
+						<left>56</left>
+						<top>8</top>
+						<visible>!$EXP[NextMiniPlayerHasCover] + !$EXP[NextMiniPlayerHasIcon]</visible>
+						<control type="image">
+							<width>44</width>
+							<height>44</height>
+							<texture colordiffuse="$VAR[NextLine]">next/square_mask.png</texture>
+						</control>
+						<control type="label">
+							<width>44</width>
+							<height>44</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>next_icon26</font>
+							<textcolor>$VAR[NextDim]</textcolor>
+							<label>$VAR[NextMiniPlayerKind]</label>
+						</control>
+					</control>
+					<control type="group">
+						<left>108</left>
+						<include>NextMiniPlayerLines</include>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- The title over the artist, show or channel; with reduce motion they
+	     truncate instead of scrolling. -->
+	<include name="NextMiniPlayerLines">
+		<control type="group">
+			<visible>!Skin.HasSetting(Next.ReduceMotion)</visible>
+			<include content="NextMiniPlayerLine">
+				<param name="scroll" value="true" />
+			</include>
+		</control>
+		<control type="group">
+			<visible>Skin.HasSetting(Next.ReduceMotion)</visible>
+			<include content="NextMiniPlayerLine">
+				<param name="scroll" value="false" />
+			</include>
+		</control>
+	</include>
+	<include name="NextMiniPlayerLine">
+		<control type="label">
+			<top>6</top>
+			<width>228</width>
+			<height>26</height>
+			<aligny>center</aligny>
+			<font>next_body_medium22</font>
+			<textcolor>$VAR[NextMiniPlayerTitleColor]</textcolor>
+			<scroll>$PARAM[scroll]</scroll>
+			<label>$INFO[Player.Title]</label>
+		</control>
+		<control type="label">
+			<top>30</top>
+			<width>228</width>
+			<height>24</height>
+			<aligny>center</aligny>
+			<font>next_body22</font>
+			<textcolor>$VAR[NextMiniPlayerSubColor]</textcolor>
+			<scroll>$PARAM[scroll]</scroll>
+			<label>$VAR[NextMiniPlayerSub]</label>
+		</control>
+	</include>
+	<!-- A cover is art the item carries; Kodi's Default* fallbacks don't count.
+	     Live TV and radio show the channel's icon instead. -->
+	<expression name="NextMiniPlayerChannel">[VideoPlayer.Content(livetv) | PVR.IsPlayingRadio]</expression>
+	<expression name="NextMiniPlayerHasCover">!$EXP[NextMiniPlayerChannel] + [[Player.HasAudio + !String.IsEmpty(Player.Art(thumb))] | [Player.HasVideo + [!String.IsEmpty(Player.Art(poster)) | !String.IsEmpty(Player.Art(tvshow.poster)) | !String.IsEmpty(Player.Art(thumb))]]]</expression>
+	<expression name="NextMiniPlayerHasIcon">$EXP[NextMiniPlayerChannel] + !String.IsEmpty(Player.Icon) + !String.StartsWith(Player.Icon,Default)</expression>
+	<variable name="NextMiniPlayerArt">
+		<value condition="Player.HasAudio">$INFO[Player.Art(thumb)]</value>
+		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
+		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
+		<value>$INFO[Player.Art(thumb)]</value>
+	</variable>
+	<!-- The placeholder's glyph: radio, broadcast for live TV, film-strip for
+	     films, television for episodes, video for any other video, and
+	     music-note for the rest. -->
+	<variable name="NextMiniPlayerKind">
+		<value condition="PVR.IsPlayingRadio">&#xE77E;</value>
+		<value condition="VideoPlayer.Content(livetv)">&#xE0F2;</value>
+		<value condition="VideoPlayer.Content(movies)">&#xE792;</value>
+		<value condition="VideoPlayer.Content(episodes)">&#xE754;</value>
+		<value condition="Player.HasVideo">&#xE740;</value>
+		<value>&#xE33C;</value>
+	</variable>
+	<variable name="NextMiniPlayerSub">
+		<value condition="PVR.IsPlayingRadio">$INFO[MusicPlayer.ChannelName]</value>
+		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.ChannelName]</value>
+		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TvShowTitle]</value>
+		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]</value>
+		<value condition="Player.HasAudio">$INFO[MusicPlayer.Artist]</value>
+		<value>$INFO[VideoPlayer.Year]</value>
+	</variable>
+	<!-- The glyph shows the state, as Space toggles it from any window. -->
+	<variable name="NextMiniPlayerState">
+		<value condition="Player.Paused">&#xE39E;</value>
+		<value>&#xE3D0;</value>
+	</variable>
+	<variable name="NextMiniPlayerGlyph">
+		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<variable name="NextMiniPlayerTitleColor">
+		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
+	<variable name="NextMiniPlayerSubColor">
+		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value>$VAR[NextDim]</value>
+	</variable>
 	<!-- The logo pair: icon in the accent and type in screen, both room on the
 	     focused logo's accent fill. -->
 	<variable name="NextBarLogoIcon">
@@ -536,9 +722,9 @@
 	<!-- The compact bar's section: the last row to take focus stores its key. -->
 	<variable name="NextBarSection">
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),movies)">$LOCALIZE[342]</value>
-		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),tvshows)">$LOCALIZE[20343]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),tvshows)">$LOCALIZE[31861]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),music)">$LOCALIZE[2]</value>
-		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),livetv)">$LOCALIZE[31851]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),livetv)">$LOCALIZE[31862]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
