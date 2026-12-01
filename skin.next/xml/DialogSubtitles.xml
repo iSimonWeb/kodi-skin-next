@@ -281,6 +281,7 @@
 							<aligny>center</aligny>
 							<font>next_body26</font>
 							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<selectedcolor>$VAR[NextAccentDark]</selectedcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 						<control type="label">
@@ -320,6 +321,7 @@
 							<aligny>center</aligny>
 							<font>next_body26</font>
 							<textcolor>$VAR[NextScreenDark]</textcolor>
+							<selectedcolor>$VAR[NextAccentDark]</selectedcolor>
 							<label>$INFO[ListItem.Label]</label>
 						</control>
 						<control type="label">

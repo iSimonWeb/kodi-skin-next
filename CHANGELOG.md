@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.8] - 2026-12-01
+
+### Fixed
+
+- The subtitle search's active service is named in the player's dark
+  accent, where light mode drew it in the light theme's accent on the dark
+  panel.
+
 ## [0.21.7] - 2026-12-01
 
 ### Fixed
