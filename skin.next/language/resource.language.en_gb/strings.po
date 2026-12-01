@@ -279,15 +279,7 @@ msgctxt "#31053"
 msgid "Arial based"
 msgstr ""
 
-#: /xml/Variables.xml
-msgctxt "#31054"
-msgid "Press [B]Left[/B] to step back, or [B]Right[/B] to step forward"
-msgstr ""
-
-#: /xml/Variables.xml
-msgctxt "#31055"
-msgid "Press [B]Right[/B] to frame advance"
-msgstr ""
+#empty strings from id 31054 to 31055
 
 #: /xml/MyMusicNav.xml /xml/MyVideoNav.xml
 msgctxt "#31056"
@@ -387,17 +379,7 @@ msgctxt "#31080"
 msgid "Ends at"
 msgstr ""
 
-#empty string with id 31081
-
-#: /xml/Custom_1105_MusicOSDSettings.xml
-msgctxt "#31082"
-msgid "Lyrics add-on"
-msgstr ""
-
-#: /xml/Custom_1105_MusicOSDSettings.xml
-msgctxt "#31083"
-msgid "Lyrics add-on settings"
-msgstr ""
+#empty strings from id 31081 to 31083
 
 #: /xml/Custom_1105_MusicOSDSettings.xml
 msgctxt "#31084"
@@ -761,10 +743,7 @@ msgctxt "#31162"
 msgid "Play your personal games or download one of the many game add-ons from the official repository."
 msgstr ""
 
-#: /xml/Custom_1105_MusicOSDSettings.xml
-msgctxt "#31163"
-msgid "Show Fanart background"
-msgstr ""
+#empty string with id 31163
 
 #. Choose profile identifier
 #: /xml/SkinSettings.xml
