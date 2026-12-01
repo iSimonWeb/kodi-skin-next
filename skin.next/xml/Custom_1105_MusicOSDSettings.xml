@@ -144,11 +144,11 @@
 					</control>
 					<include content="NextPlayerMenuRowFront"><param name="id" value="11057" /></include>
 				</control>
-				<!-- Lyrics: the add-on picked in Estuary's old setting, else CU LRC Lyrics when installed. Its window takes the screen, so the OSD closes for it. -->
+				<!-- Lyrics: CU LRC Lyrics, when installed. Its window takes the screen, so the OSD closes for it. -->
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>!String.IsEmpty(Skin.String(LyricScript_Path)) | System.HasAddon(script.cu.lrclyrics)</visible>
+					<visible>System.HasAddon(script.cu.lrclyrics)</visible>
 					<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
 					<control type="button" id="11058">
 						<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
@@ -156,8 +156,7 @@
 						<ondown>11059</ondown>
 						<label>$LOCALIZE[24013]</label>
 						<onclick>Dialog.Close(MusicOSD)</onclick>
-						<onclick condition="!String.IsEmpty(Skin.String(LyricScript_Path))">RunScript($INFO[Skin.String(LyricScript_Path)])</onclick>
-						<onclick condition="String.IsEmpty(Skin.String(LyricScript_Path))">RunScript(script.cu.lrclyrics)</onclick>
+						<onclick>RunScript(script.cu.lrclyrics)</onclick>
 					</control>
 					<include content="NextPlayerMenuRowFront"><param name="id" value="11058" /></include>
 				</control>
