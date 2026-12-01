@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-01
+
+### Fixed
+
+- Right on the video OSD's seek bar steps forward while paused, as left
+  steps back. It advanced a single frame, a rule we had kept from Estuary.
+
 ## [0.17.0] - 2026-12-01
 
 ### Added
