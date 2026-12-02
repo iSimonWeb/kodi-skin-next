@@ -28,14 +28,6 @@
 	<include name="NextLibraryHeader">
 		<control type="group">
 			<depth>DepthBars</depth>
-			<!-- A room fade under the header, so views that scroll beneath it
-			     don't run into the title. -->
-			<control type="image">
-				<width>1920</width>
-				<height>200</height>
-				<texture flipy="true">next/osd_fade.png</texture>
-				<colordiffuse>$VAR[NextRoom]</colordiffuse>
-			</control>
 			<control type="grouplist">
 				<left>148</left>
 				<top>48</top>

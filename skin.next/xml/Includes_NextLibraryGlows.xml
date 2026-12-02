@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The library's room glows (tools/brand/build_glows.sh): pools of room over
+     the bias backdrop, a large one top left under the title and the rail, a
+     fainter one top right under the clock, and a large one bottom right under
+     the info panel that runs up into the clock's. Text holds over bright
+     fanart on them without a gradient's straight edge boxing the screen in.
+     Each texture is its glow's crop of the 16:10 canvas, so each image takes
+     its crop's rect; the crops run past the canvas so that on wider and taller
+     ones the glows fade out rather than end. Like the views, they hang from the
+     left; the top-left and top-right glows from the top, the bottom-right one
+     from the bottom. The video, album and song info dialogs draw their own
+     backdrop over this, and Lite mode drops the glows as it does the bias
+     backdrop's. -->
+<includes>
+	<include name="NextLibraryGlows">
+		<control type="group">
+			<depth>DepthBackground</depth>
+			<visible>!Skin.HasSetting(Next.Lite)</visible>
+			<visible>!Window.IsVisible(movieinformation) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation)</visible>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.ReduceMotion)">VisibleChange</animation>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1240</width>
+				<height>1440</height>
+				<texture>next/glow_tl.png</texture>
+				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>1100</left>
+				<top>0</top>
+				<width>1380</width>
+				<height>780</height>
+				<texture>next/glow_tr.png</texture>
+				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>520</left>
+				<bottom>0</bottom>
+				<width>2040</width>
+				<height>1460</height>
+				<texture>next/glow_br.png</texture>
+				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+			</control>
+		</control>
+	</include>
+</includes>

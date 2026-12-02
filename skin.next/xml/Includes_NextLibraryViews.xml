@@ -171,15 +171,6 @@
 	<include name="NextListView">
 		<control type="group">
 			<visible>Control.IsVisible(5200)</visible>
-			<!-- Rows are text on the backdrop, so the room thickens behind
-			     them and clears again before the panel. -->
-			<control type="image">
-				<width>1246</width>
-				<top>0</top>
-				<bottom>0</bottom>
-				<texture>next/list_fade.png</texture>
-				<colordiffuse>$VAR[NextRoom]</colordiffuse>
-			</control>
 			<control type="list" id="5200">
 				<left>148</left>
 				<top>176</top>
@@ -555,17 +546,6 @@
 				<height>$PARAM[height]</height>
 				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder + !$EXP[NextInfoBare]</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
-				<!-- The room thickens toward the right edge behind the text, as
-				     video info's does on the left, so it holds over bright fanart;
-				     its fade-in ends clear of the posters. -->
-				<control type="image">
-					<left>-66</left>
-					<top>-$PARAM[top]</top>
-					<width>740</width>
-					<height>1200</height>
-					<texture flipx="true">next/list_fade.png</texture>
-					<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
-				</control>
 				<!-- A mixed logo's shadow, outside the grouplist, which would clip
 				     it: the logo is always its first item, its box 104 high. -->
 				<include content="NextInfoLogoShadow">
@@ -753,7 +733,7 @@
 	     box is the logo's grown by an eighth of the logo box's height each
 	     way: exact for a logo its box's height bounds, near enough for a
 	     wider one. The caller gives that grown box. Light mode's NextScreen at
-	     55%. -->
+	     23%. -->
 	<include name="NextInfoLogoShadow">
 		<definition>
 			<control type="image">
@@ -764,7 +744,7 @@
 				<aspectratio align="left" aligny="bottom">keep</aspectratio>
 				<fadetime>160</fadetime>
 				<texture>$VAR[NextInfoLogoShadow]</texture>
-				<colordiffuse>8C15161C</colordiffuse>
+				<colordiffuse>3B15161C</colordiffuse>
 				<visible>$EXP[NextInfoHasLogo] + $EXP[NextInfoLogoShadowShown]</visible>
 			</control>
 		</definition>

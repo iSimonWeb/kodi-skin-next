@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-02
+
+### Changed
+
+- The library's straight washes, which boxed the screen, give way to three
+  soft round glows of the room over the backdrop: a large one behind the
+  title and rail, a fainter one behind the clock, and a large one behind the
+  info panel that runs into it. They are kept light enough for the fanart to
+  breathe, hide in the info dialogs and in Lite mode, and fade out before
+  any edge on every screen ratio we offer, so one set serves them all.
+  `tools/brand/build_glows.sh` builds them, dithered against banding and
+  seeded so a rebuild is byte-identical.
+- The soft shadow behind a mixed white-and-colour logo is lighter, at 23%.
+
 ## [0.30.0] - 2026-12-02
 
 ### Changed

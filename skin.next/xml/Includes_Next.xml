@@ -61,6 +61,7 @@
 			<param name="shown" value="![Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] | !String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))" />
 			<param name="fanart_shown" value="true" />
 		</include>
+		<include>NextLibraryGlows</include>
 	</include>
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
 	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
@@ -1307,7 +1308,8 @@
 		<value>4DFFFFFF</value>
 	</variable>
 	<!-- The wash over the top of Home: room, solid behind the bar and gone by
-	     the hero's text, so the bar's labels hold over bright fanart. -->
+	     the hero's text, so the bar's labels hold over bright fanart. It also
+	     tints the library's glows (NextLibraryGlows). -->
 	<variable name="NextRoomWash">
 		<value condition="Skin.HasSetting(Next.Light)">D9EDEFF3</value>
 		<value>B314151B</value>
