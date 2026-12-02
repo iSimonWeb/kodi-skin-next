@@ -592,12 +592,14 @@ way to get frames.
 
 ### Phase 4: library browsing and info
 
-MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
+MyVideoNav views (list and grid), DialogVideoInfo
 (content-tinted, cast row, seasons), music library views and album info.
 There is no prototype page for this phase: we design straight in Kodi, on
 Home's tokens, cards and focus (decided 2026-12-01). `docs/library-map.md`
 maps each window to the Kodi controls and info labels it needs, and surveys
 Estuary's library windows.
+The library keeps two views, List and Grid (decided 2026-12-02): Estuary's
+others aren't worth revamping, and leave Videos and Music in step 4.
 
 0. Map: what MyVideoNav and MyMusicNav show per content type, Estuary's
    views and which we keep, the side media menu, the two info dialogs, the
@@ -616,18 +618,21 @@ Estuary's library windows.
    title and item count (not focusable) and the clock. The toggle is
    remembered per window and content type. The info dialogs stay full
    screen, without the rail (decided 2026-12-02).
-3. Card grid: the library lists also show as a grid of Home's cards (same
-   shapes, focus and labels), for every content type.
-4. Poster wall: the dense view, tinted by the focused item's colours.
-5. Landscape list and compact list: the landscape list for browsing with
-   plot and meta, the compact list for files, songs and sources.
-6. Views per content: the view ids each window offers. MyPics, MyPrograms
-   and the other windows on Estuary's shared views keep them until Phase 5.
-7. DialogVideoInfo: content-tinted backdrop, clearlogo, meta, play/resume,
+3. Grid: Estuary's InfoWall rebuilt as a grid of Home's cards (same shapes,
+   focus and labels), at most four or five posters a row, beside a smaller
+   floating rounded panel on the right with the focused item's quick info.
+   The panel is shared with the List.
+4. List: Estuary's WideList rebuilt, a list on the left whose rows carry
+   meta, and the info panel on the right, the column ratio chosen so the
+   list is never too wide. Row variants for songs, files and sources. The
+   rail's toggle switches List and Grid, remembered per window and content
+   type, and Estuary's views leave Videos and Music; MyPics, MyPrograms and
+   the other windows keep them until Phase 5.
+5. DialogVideoInfo: content-tinted backdrop, clearlogo, meta, play/resume,
    trailer and more, the cast row, and seasons for a show.
-8. Music: MyMusicNav views (artists, albums as square cards, songs as a
-   list) and DialogMusicInfo (album info with its tracks).
-9. A pass on Kodi 22 and 21.
+6. Music: artists and albums as square cards, songs as the list, and
+   DialogMusicInfo (album info with its tracks).
+7. A pass on Kodi 22 and 21.
 
 ### Phase 5: everything else
 
