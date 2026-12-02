@@ -42,6 +42,7 @@ import xbmcvfs  # noqa: E402
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
+from resources.lib import logos  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
@@ -113,6 +114,12 @@ PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
 PROP_RECENT = "Next.Recent.Stamp"
+# The library info panel's clearlogo, and whether it is measured as coloured.
+PROP_INFO_LOGO = "Next.InfoLogo"
+PROP_INFO_LOGO_COLOUR = "Next.InfoLogo.Colour"
+LOGO_RETRY_S = 0.5    # between looks for a logo Kodi is still downloading
+LOGO_RETRIES = 20
+SHOW_ART = "String.IsEqual(Container.ListItem.DBType,episode) | String.IsEqual(Container.ListItem.DBType,season)"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
 LIBRARY_QUIET_S = 2.0
@@ -294,6 +301,37 @@ def run_actions(monitor):
             log(f"action {args!r} failed: {e}", xbmc.LOGWARNING)
 
 
+class InfoLogo:
+    """Measures the focused library item's clearlogo, as the hero's are, and
+    publishes its url with the verdict: light mode keeps a coloured logo's
+    colours in the info panel. The skin matches the url against the item's,
+    so a verdict never outlives its logo."""
+
+    def __init__(self):
+        self.url = None
+        self.tries = 0
+        self.next_try = 0.0
+
+    def tick(self, win, now):
+        if not xbmc.getCondVisibility(LIBRARIES):
+            return
+        kind = "tvshow.clearlogo" if xbmc.getCondVisibility(SHOW_ART) else "clearlogo"
+        url = xbmc.getInfoLabel(f"Container.ListItem.Art({kind})")
+        if url != self.url:
+            self.url, self.tries, self.next_try = url, 0, 0.0
+            win.clearProperty(PROP_INFO_LOGO_COLOUR)
+            win.setProperty(PROP_INFO_LOGO, url)
+        if not url or self.tries >= LOGO_RETRIES or now < self.next_try:
+            return
+        self.tries += 1
+        self.next_try = now + LOGO_RETRY_S
+        known = logos.verdicts([url])
+        if url in known:
+            self.tries = LOGO_RETRIES
+            if not known[url]:
+                win.setProperty(PROP_INFO_LOGO_COLOUR, "1")
+
+
 def bump_recent(monitor):
     with monitor.lock:
         changed = monitor.library_changed
@@ -325,6 +363,7 @@ def main():
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
+    info_logo = InfoLogo()
 
     while True:
         try:
@@ -367,6 +406,10 @@ def main():
                 xbmc.executebuiltin(f"SetFocus({SEARCH if home else LIBRARY_VIEW})")
             if home and xbmc.getCondVisibility(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
+            try:
+                info_logo.tick(win, now)
+            except Exception as e:
+                log(f"info logo failed: {e}", xbmc.LOGWARNING)
             art = item_art()
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False

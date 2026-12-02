@@ -386,9 +386,11 @@
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->
 	<expression name="NextCardMore">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>
-	<expression name="NextCardGlyph">$EXP[NextCardMore] | !String.IsEmpty(ListItem.Property(Next.Glyph))</expression>
+	<expression name="NextCardGlyph">$EXP[NextCardMore] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph))</expression>
+	<!-- A library's parent folder item takes an arrow up. -->
 	<variable name="NextCardGlyphText">
 		<value condition="$EXP[NextCardMore]">&#xE13A;</value>
+		<value condition="ListItem.IsParentFolder">&#xE08E;</value>
 		<value>$INFO[ListItem.Property(Next.Glyph)]</value>
 	</variable>
 	<!-- A card's title and subtitle (prototype's titleOf and subtitleOf): an

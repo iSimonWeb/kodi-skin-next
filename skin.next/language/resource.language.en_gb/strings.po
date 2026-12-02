@@ -1158,3 +1158,14 @@ msgstr ""
 msgctxt "#31866"
 msgid "View"
 msgstr ""
+
+#: /xml/Includes_NextLibraryViews.xml
+#. Library: the name of the view of cards, shown on the rail's view row
+msgctxt "#31867"
+msgid "Grid"
+msgstr ""
+
+#. Library: the info panel's count and progress, as in "3/10 watched" or "45% watched"
+msgctxt "#31869"
+msgid "watched"
+msgstr ""

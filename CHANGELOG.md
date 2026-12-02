@@ -6,6 +6,46 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-02
+
+### Added
+
+- The Grid, the first of the library's two views: Home's cards in a panel,
+  with Home's focus zoom, ring and resume bar, and only the focused card
+  labelled beneath it. Posters for films, sets, shows and seasons, four to a
+  row; landscape stills for episodes, plugin videos and music videos (unless
+  the music video posters setting is on), two to a row. Its cards start on
+  the header's axis, each row keeps the room the focused card's label needs
+  as Home's rows do, and the rows run to the screen's bottom edge at 16:9
+  and 16:10 alike. Kodi offers it for those kinds of content in Videos as
+  Grid; Estuary's views stay offered until the List lands. Left from the
+  first column opens the rail, and Right at a row's end stays put rather
+  than wrapping round. Under the Grid, Estuary's media flags at the foot of
+  the screen give way to the panel's tokens.
+- The info panel beside it, which the List will share: a floating seat with
+  the panels' corners, just translucent enough for the bias light to tint
+  it, level with the grid's first row. It shows the focused item's
+  clearlogo (a show's for its seasons and episodes) or its title in
+  Bricolage, an episode's number and title or a season's name, the hero's
+  meta tokens (year, runtime, rating, resolution, HDR, surround), a plot of
+  up to seven lines (a season without one tells its show's on Kodi 22), and
+  at its foot a resume bar, a show's or season's watched count (3/10
+  watched) over a bar, a set's count, or a check for something watched.
+- In light mode the panel's clearlogo keeps its colours when the helper has
+  measured it as coloured, as the hero's does; a white or unmeasured one
+  takes the text colour. The helper (0.12.1) measures the focused library
+  item's logo once Kodi has cached it.
+- The column ratio we chose: four posters a row (1008 px of cards, 1080 px
+  with the zoom's margin) beside a 596 px panel. Five posters, the other end
+  of the range, would match three landscape cards at Home's size but leave
+  the panel about 320 px, too narrow for a plot line; four leave it about
+  40 characters a line at body size, and the grid still shows two full rows
+  of posters. The panel sits centred in the free space between the focused
+  last poster's ring (x=1169) and the screen's edge, at x=1246 to 1842.
+  Landscape cards fit two to the grid's width, so an episode grid leaves a
+  wider gap before the panel.
+- A library's parent folder item draws an arrow up on its card's seat.
+
 ## [0.25.0] - 2026-12-02
 
 ### Added

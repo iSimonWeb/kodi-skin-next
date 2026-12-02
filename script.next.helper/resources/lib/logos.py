@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Which channel logos and hero clearlogos are white or grey, so light mode inks
-them in the text colour.
+"""Which channel logos and clearlogos (the hero's, the library info panel's)
+are white or grey, so light mode inks them in the text colour.
 
 The verdict per logo url is kept in CACHE_FILE, so a feed measures a logo once.
 A logo Kodi hasn't cached yet gets no verdict and is measured on a later load
