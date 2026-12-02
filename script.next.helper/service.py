@@ -118,11 +118,22 @@ PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
 PROP_RECENT = "Next.Recent.Stamp"
-# The library info panel's clearlogo, and whether it is measured as coloured.
+# The info panel's or info dialog's clearlogo once we have decided how to show
+# it, and whether light mode inks it. The skin holds the logo back until the
+# url matches its item's.
 PROP_INFO_LOGO = "Next.InfoLogo"
-PROP_INFO_LOGO_COLOUR = "Next.InfoLogo.Colour"
-LOGO_RETRY_S = 0.5    # between looks for a logo Kodi is still downloading
-LOGO_RETRIES = 20
+PROP_INFO_LOGO_INK = "Next.InfoLogo.Ink"
+# Set while the service runs: without it the skin shows logos as they are.
+PROP_RUNNING = "Next.Helper.Running"
+LOGO_HOLD_S = 0.6     # with no verdict by then, the logo shows as it is
+LOGO_RETRY_S = 0.2    # between looks for a logo Kodi is still downloading
+LOGO_RETRIES = 50
+# Whose item the logo is: an info dialog's while it is the topmost modal
+# dialog, else a library's focused item while no modal dialog covers it. Under
+# anything else, such as a context menu, we leave the logo as it stands.
+INFO_ON_TOP = " | ".join(f"Window.IsModalDialogTopmost({w})"
+                         for w in ("movieinformation", "musicinformation", "songinformation"))
+LIBRARY_ON_TOP = f"[{LIBRARIES}] + !System.HasActiveModalDialog"
 # The video info dialog's resume point, which no infolabel gives, with the
 # path it belongs to, so the skin shows it only for that item.
 PROP_INFO_RESUME = "Next.Info.Resume"
@@ -132,7 +143,6 @@ RESUME_DETAILS = {
     "episode": ("VideoLibrary.GetEpisodeDetails", "episodeid", "episodedetails"),
     "musicvideo": ("VideoLibrary.GetMusicVideoDetails", "musicvideoid", "musicvideodetails"),
 }
-SHOW_ART = "String.IsEqual(Container.ListItem.DBType,episode) | String.IsEqual(Container.ListItem.DBType,season)"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
 LIBRARY_QUIET_S = 2.0
@@ -315,34 +325,62 @@ def run_actions(monitor):
 
 
 class InfoLogo:
-    """Measures the focused library item's clearlogo, as the hero's are, and
-    publishes its url with the verdict: light mode keeps a coloured logo's
-    colours in the info panel. The skin matches the url against the item's,
-    so a verdict never outlives its logo."""
+    """Measures the clearlogo of the item the info panel or the info dialog
+    shows, as the hero's are, and publishes its url once decided, with the
+    verdict: light mode inks a light logo and keeps a coloured one's colours.
+    The skin shows the logo only while the url is its item's, so a verdict
+    never outlives its logo and a new logo never shows the old one's state.
+    Verdicts are cached, so a logo seen before shows at once."""
 
     def __init__(self):
         self.url = None
+        self.seen_at = 0.0
+        self.decided = False
+        self.ink = False
         self.tries = 0
         self.next_try = 0.0
 
     def tick(self, win, now):
-        if not xbmc.getCondVisibility(LIBRARIES):
+        if xbmc.getCondVisibility(INFO_ON_TOP):
+            item = "ListItem"
+        elif xbmc.getCondVisibility(LIBRARY_ON_TOP):
+            item = "Container.ListItem"
+        else:
             return
-        kind = "tvshow.clearlogo" if xbmc.getCondVisibility(SHOW_ART) else "clearlogo"
-        url = xbmc.getInfoLabel(f"Container.ListItem.Art({kind})")
+        show = f"String.IsEqual({item}.DBType,episode) | String.IsEqual({item}.DBType,season)"
+        kind = "tvshow.clearlogo" if xbmc.getCondVisibility(show) else "clearlogo"
+        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
         if url != self.url:
-            self.url, self.tries, self.next_try = url, 0, 0.0
-            win.clearProperty(PROP_INFO_LOGO_COLOUR)
-            win.setProperty(PROP_INFO_LOGO, url)
-        if not url or self.tries >= LOGO_RETRIES or now < self.next_try:
+            self.url, self.seen_at, self.decided = url, now, False
+            self.tries, self.next_try = 0, 0.0
+            win.clearProperty(PROP_INFO_LOGO)
+        if not url:
             return
-        self.tries += 1
-        self.next_try = now + LOGO_RETRY_S
-        known = logos.verdicts([url])
-        if url in known:
-            self.tries = LOGO_RETRIES
-            if not known[url]:
-                win.setProperty(PROP_INFO_LOGO_COLOUR, "1")
+        if self.decided and win.getProperty(PROP_INFO_LOGO) != url:
+            self.publish(win, self.ink)    # a skin reload wiped our properties
+        if not url.startswith(logos.MEASURED):
+            if not self.decided:           # never measured: nothing to wait for
+                self.publish(win, False)
+            return
+        if self.tries < LOGO_RETRIES and now >= self.next_try:
+            self.tries += 1
+            self.next_try = now + LOGO_RETRY_S
+            known = logos.verdicts([url])
+            if url in known:
+                self.tries = LOGO_RETRIES
+                self.publish(win, known[url])
+                return
+        if not self.decided and now - self.seen_at >= LOGO_HOLD_S:
+            self.publish(win, False)
+
+    def publish(self, win, ink):
+        """The ink before the url: the skin reads the pair once the url matches."""
+        if ink:
+            win.setProperty(PROP_INFO_LOGO_INK, "1")
+        else:
+            win.clearProperty(PROP_INFO_LOGO_INK)
+        win.setProperty(PROP_INFO_LOGO, self.url)
+        self.decided, self.ink = True, ink
 
 
 class InfoResume:
@@ -417,6 +455,8 @@ def main():
     info_resume = InfoResume()
 
     while True:
+        if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
+            win.setProperty(PROP_RUNNING, "1")
         try:
             auto.tick()
         except Exception as e:
@@ -518,5 +558,14 @@ def main():
     store.save()
 
 
+def run():
+    win = xbmcgui.Window(HOME_WINDOW_ID)
+    try:
+        main()
+    finally:
+        for prop in (PROP_RUNNING, PROP_INFO_LOGO, PROP_INFO_LOGO_INK):
+            win.clearProperty(prop)
+
+
 if __name__ == "__main__":
-    main()
+    run()

@@ -99,6 +99,7 @@
 								<fadetime>160</fadetime>
 								<texture>$VAR[NextInfoLogo]</texture>
 								<colordiffuse>$VAR[NextInfoLogoTint]</colordiffuse>
+								<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady]">Conditional</animation>
 								<visible>$EXP[NextInfoHasLogo]</visible>
 							</control>
 							<control type="textbox">

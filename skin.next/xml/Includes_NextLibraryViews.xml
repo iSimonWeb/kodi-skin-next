@@ -577,6 +577,7 @@
 						<fadetime>160</fadetime>
 						<texture>$VAR[NextInfoLogo]</texture>
 						<colordiffuse>$VAR[NextInfoLogoTint]</colordiffuse>
+						<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady]">Conditional</animation>
 						<visible>$EXP[NextInfoHasLogo]</visible>
 					</control>
 					<!-- No clearlogo: the title in Bricolage, two lines at most. -->
@@ -713,12 +714,16 @@
 		<value condition="$EXP[NextInfoShowArt]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 		<value>$INFO[ListItem.Art(clearlogo)]</value>
 	</variable>
-	<!-- Light mode inks a clearlogo unless the helper has measured it as
-	     coloured, as the hero does; its verdict counts only while its url is
-	     the focused item's logo. -->
-	<expression name="NextInfoLogoColoured">!String.IsEmpty(Window(Home).Property(Next.InfoLogo.Colour)) + [[$EXP[NextInfoShowArt] + String.IsEqual(Window(Home).Property(Next.InfoLogo),ListItem.Art(tvshow.clearlogo))] | [!$EXP[NextInfoShowArt] + String.IsEqual(Window(Home).Property(Next.InfoLogo),ListItem.Art(clearlogo))]]</expression>
+	<!-- The helper publishes a clearlogo's url once it has its verdict, or has
+	     waited long enough for one: light mode holds the logo back until the
+	     url is the item's, so a new logo never shows the last one's ink.
+	     Dark mode has nothing to decide, and without the helper nobody decides. -->
+	<expression name="NextInfoLogoReady">!Skin.HasSetting(Next.Light) | !System.AddonIsEnabled(script.next.helper) | String.IsEmpty(Window(Home).Property(Next.Helper.Running)) | [$EXP[NextInfoShowArt] + String.IsEqual(Window(Home).Property(Next.InfoLogo),ListItem.Art(tvshow.clearlogo))] | [!$EXP[NextInfoShowArt] + String.IsEqual(Window(Home).Property(Next.InfoLogo),ListItem.Art(clearlogo))]</expression>
+	<!-- Held back, the logo still loads, invisibly, so Kodi caches it for the
+	     helper to measure. -->
 	<variable name="NextInfoLogoTint">
-		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextInfoLogoColoured]">$VAR[NextScreen]</value>
+		<value condition="!$EXP[NextInfoLogoReady]">00FFFFFF</value>
+		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Window(Home).Property(Next.InfoLogo.Ink))">$VAR[NextScreen]</value>
 		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="NextInfoTitle">

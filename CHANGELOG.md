@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-02
+
+### Fixed
+
+- In light mode a clearlogo's ink is decided before the logo shows, from
+  verdicts the helper (0.13.1) caches, so a coloured logo no longer flashes
+  as a dark stain and moving through the grid no longer shows the last logo
+  over the new one. A logo we can't measure in time shows as it is.
+- The video info dialog's logo is measured too, whether the dialog opened
+  from a library or from Home, and a context menu over the library no longer
+  changes the panel's logo.
+- Without the helper running, light mode shows clearlogos as they are
+  instead of holding them back; after a skin reload the helper picks its
+  state back up.
+
 ## [0.28.0] - 2026-12-02
 
 ### Added
