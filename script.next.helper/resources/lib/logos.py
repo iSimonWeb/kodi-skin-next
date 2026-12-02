@@ -2,6 +2,8 @@
 """Which channel logos and clearlogos (the hero's, the library info panel's)
 are white or grey, so light mode inks them in the text colour, and which
 clearlogos mix white with colour, so light mode draws a soft shadow behind them.
+An info clearlogo's shape (width over height) is kept beside its verdict, so
+the info panel can size its box by it.
 
 The verdict per logo url is kept in CACHE_FILE, so a feed measures a logo once,
 and a mixed logo's shadow in SHADOW_DIR, rendered when the info panel or the
@@ -36,23 +38,25 @@ def log(msg, level=xbmc.LOGDEBUG):
 
 
 def _read():
+    """(verdicts, shapes), each keyed by url; a file without shapes has none."""
     try:
         if not xbmcvfs.exists(CACHE_FILE):
-            return {}
+            return {}, {}
         f = xbmcvfs.File(CACHE_FILE)
         try:
             data = json.loads(f.read() or "{}")
         finally:
             f.close()
         if data.get("version") != CACHE_VERSION or not isinstance(data.get("logos"), dict):
-            return {}
-        return data["logos"]
+            return {}, {}
+        shapes = data.get("shapes")
+        return data["logos"], shapes if isinstance(shapes, dict) else {}
     except Exception as e:
         log(f"logo cache read failed: {e}")
-        return {}
+        return {}, {}
 
 
-def _write(logos):
+def _write(logos, shapes):
     """Replaces the file in one step. The TV and radio rows can load at once in
     one Kodi process, so each write takes a tmp of its own."""
     tmp = None
@@ -61,7 +65,7 @@ def _write(logos):
         dst = xbmcvfs.translatePath(CACHE_FILE)
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dst), suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump({"version": CACHE_VERSION, "logos": logos}, f)
+            json.dump({"version": CACHE_VERSION, "logos": logos, "shapes": shapes}, f)
         os.replace(tmp, dst)
         _sweep_shadows(logos)
     except Exception as e:
@@ -125,51 +129,64 @@ def _sweep_shadows(logos):
             pass
 
 
-def _measured(urls):
-    """{url: verdict} for the urls among these with a verdict, measuring the
-    ones not yet known. Only Kodi-cached remote art is measured: a local icon
-    would cost the cache probes on every load of the feed."""
+def _measured(urls, shape=False):
+    """({url: verdict}, {url: shape}) for the urls among these with a verdict,
+    measuring the ones not yet known, and with shape their shapes too. Only
+    Kodi-cached remote art is measured: a local icon would cost the cache
+    probes on every load of the feed."""
     urls = {u for u in urls if u}
-    logos = _read()
-    fresh = {}
-    for url in urls - logos.keys():
+    logos, shapes = _read()
+    fresh, fresh_shapes = {}, {}
+    for url in urls:
         if not url.startswith(MEASURED):
+            continue
+        need_shape = shape and url not in shapes
+        if url in logos and not need_shape:
             continue
         data = cached_texture(url)
         if data is None:
             continue
-        from resources.lib.colours import logo_verdict   # PIL only when there's work
+        from resources.lib.colours import logo_aspect, logo_verdict   # PIL only when there's work
         try:
-            fresh[url] = logo_verdict(data)
+            if url not in logos:
+                fresh[url] = logo_verdict(data)
+            if need_shape:
+                fresh_shapes[url] = logo_aspect(data)
         except Exception as e:
             # Kodi may still be writing it: no verdict, so a later load tries again.
             log(f"logo measure failed for {url}: {e}")
-    if fresh:
+    if fresh or fresh_shapes:
         logos.update(fresh)
+        shapes.update(fresh_shapes)
         if len(logos) > CACHE_MAX:   # oldest first, as dicts keep insertion order
             logos = dict(list(logos.items())[-CACHE_MAX:])
-        _write(logos)
-    return {u: logos[u] for u in urls if u in logos}
+        shapes = {u: a for u, a in shapes.items() if u in logos}
+        _write(logos, shapes)
+    return ({u: logos[u] for u in urls if u in logos},
+            {u: shapes[u] for u in urls if u in shapes})
 
 
 def verdicts(urls):
     """{url: whether its logo is light} for the urls among these with a verdict."""
-    return {u: v == LIGHT for u, v in _measured(urls).items()}
+    return {u: v == LIGHT for u, v in _measured(urls)[0].items()}
 
 
 def info_verdict(url):
-    """(verdict, shadow path) for a clearlogo the info panel or dialog shows,
-    or None while it has no verdict. The path is set only for a mixed logo
-    whose shadow is on disk, rendering it the first time."""
-    verdict = _measured([url]).get(url)
+    """(verdict, shadow path, shape) for a clearlogo the info panel or dialog
+    shows, or None while it has no verdict. The path is set only for a mixed
+    logo whose shadow is on disk, rendering it the first time; the shape,
+    width over height, is None if it couldn't be measured."""
+    found, shapes = _measured([url], shape=True)
+    verdict = found.get(url)
     if verdict is None:
         return None
+    shape = shapes.get(url)
     if verdict != MIXED:
-        return verdict, ""
+        return verdict, "", shape
     path = shadow_path(url)
     if xbmcvfs.exists(path):
-        return verdict, path
+        return verdict, path, shape
     data = cached_texture(url)
     if data is not None and _write_shadow(url, data):
-        return verdict, path
-    return verdict, ""
+        return verdict, path, shape
+    return verdict, "", shape

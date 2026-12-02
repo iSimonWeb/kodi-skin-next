@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-02
+
+### Changed
+
+- Clearlogos in the library's info panel are sized by their shape, so a
+  squarer logo no longer looks small beside a wide one. The helper (0.16.0)
+  now measures each logo's proportions, in dark mode too, and the panel picks
+  one of four box heights: 104 for logos 3.15:1 or wider, 128 down to 2.3:1,
+  144 down to 1.85:1 and 160 for anything squarer, about where the heights
+  even out the logos' areas. While a new logo waits for its verdict the panel
+  keeps the last one's box, so the text below it moves at most once.
+- A logo changes with a clean cut when focus moves. The crossfade we had
+  kept the old logo on screen until the new one had loaded.
+- The panel now sits as far from the bottom of the screen as from the top,
+  where it kept the height of its old box, and its content starts level
+  with the first row of posters. The progress bar and watched count follow
+  the plot with a 48 px gap, twice the gap above the plot, rather than
+  standing at the panel's foot; an item without a plot keeps the same gap
+  under its meta. The plot shows up to ten lines, and a song up to three
+  under its cover, which is what fits a 160 logo and the foot on a 16:9
+  screen with 728 px to fill.
+- A plot that runs past its lines fades out over its last two, at 65% and
+  35%, instead of stopping mid-sentence. Kodi can't mask text, so each faded
+  line is a copy of the plot seen through a one-line window that clips it,
+  and every line is drawn exactly once: overlaid copies made the lines
+  beneath look heavier. The windows assume the default fontset's line,
+  which we measured at 33.8 px and which renders as 34 at 1080p, 1200p and
+  4K; under Arial, whose lines are shorter, the plot shows plain.
+
 ## [0.31.0] - 2026-12-02
 
 ### Added

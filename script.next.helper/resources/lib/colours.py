@@ -192,3 +192,9 @@ def logo_shadow(data):
     out = io.BytesIO()
     shadow.save(out, "PNG")
     return out.getvalue()
+
+
+def logo_aspect(data):
+    """The logo's width over its height, as Kodi lays its texture out."""
+    width, height = Image.open(io.BytesIO(data)).size
+    return round(width / height, 3)

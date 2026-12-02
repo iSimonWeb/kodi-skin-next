@@ -121,11 +121,18 @@ PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
 PROP_RECENT = "Next.Recent.Stamp"
 # The info panel's or info dialog's clearlogo once we have decided how to show
-# it, whether light mode inks it, and the shadow light mode draws behind a
-# mixed one. The skin holds the logo back until the url matches its item's.
+# it, whether light mode inks it, the shadow light mode draws behind a mixed
+# one, and the height of the info panel's box for its shape. The skin holds the
+# logo back until the url matches its item's.
 PROP_INFO_LOGO = "Next.InfoLogo"
 PROP_INFO_LOGO_INK = "Next.InfoLogo.Ink"
 PROP_INFO_LOGO_SHADOW = "Next.InfoLogo.Shadow"
+PROP_INFO_LOGO_SIZE = "Next.InfoLogo.Size"
+# The box heights the skin knows, by the least width over height that takes
+# each, widest first; a squarer logo takes LOGO_SIZE_SQUARE. The heights grow
+# about as 1/sqrt(shape), so logos of every shape cover a like area.
+LOGO_SIZES = ((3.15, "104"), (2.3, "128"), (1.85, "144"))
+LOGO_SIZE_SQUARE = "160"
 # Set while the service runs: without it the skin shows logos as they are.
 PROP_RUNNING = "Next.Helper.Running"
 LOGO_HOLD_S = 0.6     # with no verdict by then, the logo shows as it is
@@ -317,6 +324,16 @@ class Monitor(xbmc.Monitor):
                 self.actions.append(args)
 
 
+def logo_size(shape):
+    """The info panel's box height for a logo's shape, empty when unknown."""
+    if not shape:
+        return ""
+    for least, size in LOGO_SIZES:
+        if shape >= least:
+            return size
+    return LOGO_SIZE_SQUARE
+
+
 def run_actions(monitor):
     """Script actions sent as JSONRPC.NotifyAll {"sender": ADDON_ID,
     "message": "run", "data": [action, arg]}: Addons.ExecuteAddon now reaches
@@ -335,10 +352,12 @@ class InfoLogo:
     """Measures the clearlogo of the item the info panel or the info dialog
     shows, as the hero's are, and publishes its url once decided, with the
     verdict: light mode inks a light logo, draws a soft shadow behind a mixed
-    one and keeps a coloured one's colours. The skin shows the logo only while
-    the url is its item's, so a verdict never outlives its logo and a new logo
-    never shows the old one's state. Verdicts are cached, so a logo seen
-    before shows at once."""
+    one and keeps a coloured one's colours, and the info panel sizes its box
+    by the logo's shape. The skin shows the logo only while the url is its
+    item's, so a verdict never outlives its logo and a new logo never shows the
+    old one's state. The box size is left as it stands until the shape is
+    known, so the panel reflows at most once per logo. Verdicts are cached,
+    so a logo seen before shows at once."""
 
     def __init__(self):
         self.url = None
@@ -346,6 +365,7 @@ class InfoLogo:
         self.decided = False
         self.ink = False
         self.shadow = ""
+        self.size = ""
         self.tries = 0
         self.next_try = 0.0
 
@@ -366,26 +386,35 @@ class InfoLogo:
         if not url:
             return
         if self.decided and win.getProperty(PROP_INFO_LOGO) != url:
-            self.publish(win, self.ink, self.shadow)    # a skin reload wiped our properties
+            self.publish(win, self.ink, self.shadow, self.size)    # a skin reload wiped our properties
         if not url.startswith(logos.MEASURED):
             if not self.decided:           # never measured: nothing to wait for
-                self.publish(win, False, "")
+                self.publish(win, False, "", "")
             return
         if self.tries < LOGO_RETRIES and now >= self.next_try:
             self.tries += 1
             self.next_try = now + LOGO_RETRY_S
             known = logos.info_verdict(url)
             if known is not None:
-                self.tries = LOGO_RETRIES
-                verdict, shadow = known
-                self.publish(win, verdict == logo_verdict.LIGHT, shadow)
+                verdict, shadow, shape = known
+                size = logo_size(shape)
+                if size:
+                    self.tries = LOGO_RETRIES
+                elif self.tries < LOGO_RETRIES:
+                    size = None            # no shape yet: keep trying for it
+                ink = verdict == logo_verdict.LIGHT
+                if not self.decided or (ink, shadow) != (self.ink, self.shadow) or size is not None:
+                    self.publish(win, ink, shadow, size)
+                return
+            if self.tries == LOGO_RETRIES:     # no verdict to come: settle on the default box
+                self.publish(win, False, "", "")
                 return
         if not self.decided and now - self.seen_at >= LOGO_HOLD_S:
-            self.publish(win, False, "")
+            self.publish(win, False, "", None)
 
-    def publish(self, win, ink, shadow):
-        """The ink and shadow before the url: the skin reads them once the url
-        matches."""
+    def publish(self, win, ink, shadow, size):
+        """The ink, shadow and size before the url: the skin reads them once
+        the url matches. A size of None leaves the box as it stands."""
         if ink:
             win.setProperty(PROP_INFO_LOGO_INK, "1")
         else:
@@ -394,8 +423,14 @@ class InfoLogo:
             win.setProperty(PROP_INFO_LOGO_SHADOW, shadow)
         else:
             win.clearProperty(PROP_INFO_LOGO_SHADOW)
+        if size:
+            win.setProperty(PROP_INFO_LOGO_SIZE, size)
+        elif size is not None:
+            win.clearProperty(PROP_INFO_LOGO_SIZE)
+        else:
+            size = win.getProperty(PROP_INFO_LOGO_SIZE)
         win.setProperty(PROP_INFO_LOGO, self.url)
-        self.decided, self.ink, self.shadow = True, ink, shadow
+        self.decided, self.ink, self.shadow, self.size = True, ink, shadow, size
 
 
 class InfoResume:
@@ -622,7 +657,8 @@ def run():
     try:
         main()
     finally:
-        for prop in (PROP_RUNNING, PROP_INFO_LOGO, PROP_INFO_LOGO_INK):
+        for prop in (PROP_RUNNING, PROP_INFO_LOGO, PROP_INFO_LOGO_INK,
+                     PROP_INFO_LOGO_SHADOW, PROP_INFO_LOGO_SIZE):
             win.clearProperty(prop)
 
 
