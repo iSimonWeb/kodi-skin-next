@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-02
+
+### Changed
+
+- The library's info panel, in the List and the Grid, drops its box and sits
+  on the backdrop over a soft wash of the room that thickens toward the
+  screen's edge.
+
+### Added
+
+- Clearlogos get a third verdict from the helper (0.15.0). Light ones are
+  inked as before; mixed ones, white beside colour such as A Quiet Place
+  Part II, judged mostly by how pale their outline is, get a soft shadow in
+  light mode, in the panel and the video info dialog; coloured ones show as
+  they are. Home's channel logos keep their ink unchanged. We measured about
+  8 ms to judge a logo and about 11 ms to draw its shadow, each once and
+  cached; each cache write clears out the shadows it no longer names.
+
 ## [0.29.0] - 2026-12-02
 
 ### Added

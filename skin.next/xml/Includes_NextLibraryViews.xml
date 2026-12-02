@@ -534,16 +534,18 @@
 	<!-- The info panel: the focused item's clearlogo or title, its heading
 	     (an episode's number and title, a season, an artist for music), the
 	     meta tokens as the hero spaces them, a short plot or an add-on's
-	     description, and at the foot how much of it has been watched. A
-	     floating seat with the panels' 28 px corners, just translucent
-	     enough for the bias light to tint it. The caller sets left; the
-	     others suit the Grid. An item with only a name (a source, a genre, a
-	     folder) shows no panel at all. -->
+	     description, and at the foot how much of it has been watched. No
+	     seat: it paints straight on the backdrop, over a wash of the room.
+	     The caller sets left; the others suit the Grid. An item with only a
+	     name (a source, a genre, a folder) shows no panel at all.
+	     shadow_width is inner_width + 26, the logo shadow's box (see
+	     NextInfoLogoShadow); change the two together. -->
 	<include name="NextInfoPanel">
 		<param name="top">176</param>
 		<param name="width">596</param>
 		<param name="height">664</param>
 		<param name="inner_width">516</param>
+		<param name="shadow_width">542</param>
 		<param name="foot_top">580</param>
 		<definition>
 			<control type="group">
@@ -553,12 +555,25 @@
 				<height>$PARAM[height]</height>
 				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder + !$EXP[NextInfoBare]</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
+				<!-- The room thickens toward the right edge behind the text, as
+				     video info's does on the left, so it holds over bright fanart;
+				     its fade-in ends clear of the posters. -->
 				<control type="image">
-					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<texture border="28">next/disc56.png</texture>
-					<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+					<left>-66</left>
+					<top>-$PARAM[top]</top>
+					<width>740</width>
+					<height>1200</height>
+					<texture flipx="true">next/list_fade.png</texture>
+					<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
 				</control>
+				<!-- A mixed logo's shadow, outside the grouplist, which would clip
+				     it: the logo is always its first item, its box 104 high. -->
+				<include content="NextInfoLogoShadow">
+					<param name="left" value="27" />
+					<param name="top" value="27" />
+					<param name="width" value="$PARAM[shadow_width]" />
+					<param name="height" value="130" />
+				</include>
 				<control type="grouplist">
 					<left>40</left>
 					<top>40</top>
@@ -726,6 +741,34 @@
 		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Window(Home).Property(Next.InfoLogo.Ink))">$VAR[NextScreen]</value>
 		<value>FFFFFFFF</value>
 	</variable>
+	<expression name="NextInfoLogoShadowShown">Skin.HasSetting(Next.Light) + $EXP[NextInfoLogoReady] + !String.IsEmpty(Window(Home).Property(Next.InfoLogo.Shadow))</expression>
+	<!-- Empty while held back, so a new shadow never fades in over the last. -->
+	<variable name="NextInfoLogoShadow">
+		<value condition="$EXP[NextInfoLogoShadowShown]">$INFO[Window(Home).Property(Next.InfoLogo.Shadow)]</value>
+	</variable>
+
+	<!-- Light mode's soft shadow behind a mixed logo (white with colour), from
+	     the helper. Its png pads the logo's alpha by an eighth of the logo's
+	     height on every side (colours.SHADOW_PAD over SHADOW_HEIGHT), so its
+	     box is the logo's grown by an eighth of the logo box's height each
+	     way: exact for a logo its box's height bounds, near enough for a
+	     wider one. The caller gives that grown box. Light mode's NextScreen at
+	     55%. -->
+	<include name="NextInfoLogoShadow">
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio align="left" aligny="bottom">keep</aspectratio>
+				<fadetime>160</fadetime>
+				<texture>$VAR[NextInfoLogoShadow]</texture>
+				<colordiffuse>8C15161C</colordiffuse>
+				<visible>$EXP[NextInfoHasLogo] + $EXP[NextInfoLogoShadowShown]</visible>
+			</control>
+		</definition>
+	</include>
 	<variable name="NextInfoTitle">
 		<value condition="$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
 		<value condition="[String.IsEqual(ListItem.DBType,musicvideo) | String.IsEqual(ListItem.DBType,song)] + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>

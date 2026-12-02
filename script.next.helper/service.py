@@ -45,6 +45,7 @@ import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib import logos  # noqa: E402
+from resources.lib import logo_verdict  # noqa: E402
 from resources.lib import recent  # noqa: E402
 from resources.lib.hero import clock  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
@@ -120,10 +121,11 @@ PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
 PROP_RECENT = "Next.Recent.Stamp"
 # The info panel's or info dialog's clearlogo once we have decided how to show
-# it, and whether light mode inks it. The skin holds the logo back until the
-# url matches its item's.
+# it, whether light mode inks it, and the shadow light mode draws behind a
+# mixed one. The skin holds the logo back until the url matches its item's.
 PROP_INFO_LOGO = "Next.InfoLogo"
 PROP_INFO_LOGO_INK = "Next.InfoLogo.Ink"
+PROP_INFO_LOGO_SHADOW = "Next.InfoLogo.Shadow"
 # Set while the service runs: without it the skin shows logos as they are.
 PROP_RUNNING = "Next.Helper.Running"
 LOGO_HOLD_S = 0.6     # with no verdict by then, the logo shows as it is
@@ -332,16 +334,18 @@ def run_actions(monitor):
 class InfoLogo:
     """Measures the clearlogo of the item the info panel or the info dialog
     shows, as the hero's are, and publishes its url once decided, with the
-    verdict: light mode inks a light logo and keeps a coloured one's colours.
-    The skin shows the logo only while the url is its item's, so a verdict
-    never outlives its logo and a new logo never shows the old one's state.
-    Verdicts are cached, so a logo seen before shows at once."""
+    verdict: light mode inks a light logo, draws a soft shadow behind a mixed
+    one and keeps a coloured one's colours. The skin shows the logo only while
+    the url is its item's, so a verdict never outlives its logo and a new logo
+    never shows the old one's state. Verdicts are cached, so a logo seen
+    before shows at once."""
 
     def __init__(self):
         self.url = None
         self.seen_at = 0.0
         self.decided = False
         self.ink = False
+        self.shadow = ""
         self.tries = 0
         self.next_try = 0.0
 
@@ -362,30 +366,36 @@ class InfoLogo:
         if not url:
             return
         if self.decided and win.getProperty(PROP_INFO_LOGO) != url:
-            self.publish(win, self.ink)    # a skin reload wiped our properties
+            self.publish(win, self.ink, self.shadow)    # a skin reload wiped our properties
         if not url.startswith(logos.MEASURED):
             if not self.decided:           # never measured: nothing to wait for
-                self.publish(win, False)
+                self.publish(win, False, "")
             return
         if self.tries < LOGO_RETRIES and now >= self.next_try:
             self.tries += 1
             self.next_try = now + LOGO_RETRY_S
-            known = logos.verdicts([url])
-            if url in known:
+            known = logos.info_verdict(url)
+            if known is not None:
                 self.tries = LOGO_RETRIES
-                self.publish(win, known[url])
+                verdict, shadow = known
+                self.publish(win, verdict == logo_verdict.LIGHT, shadow)
                 return
         if not self.decided and now - self.seen_at >= LOGO_HOLD_S:
-            self.publish(win, False)
+            self.publish(win, False, "")
 
-    def publish(self, win, ink):
-        """The ink before the url: the skin reads the pair once the url matches."""
+    def publish(self, win, ink, shadow):
+        """The ink and shadow before the url: the skin reads them once the url
+        matches."""
         if ink:
             win.setProperty(PROP_INFO_LOGO_INK, "1")
         else:
             win.clearProperty(PROP_INFO_LOGO_INK)
+        if shadow:
+            win.setProperty(PROP_INFO_LOGO_SHADOW, shadow)
+        else:
+            win.clearProperty(PROP_INFO_LOGO_SHADOW)
         win.setProperty(PROP_INFO_LOGO, self.url)
-        self.decided, self.ink = True, ink
+        self.decided, self.ink, self.shadow = True, ink, shadow
 
 
 class InfoResume:

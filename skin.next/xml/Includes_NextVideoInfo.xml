@@ -64,6 +64,7 @@
 	<!-- Meta tokens: the library panel's, with the certificate and Atmos. -->
 	<include name="NextVideoInfoMeta">
 		<control type="grouplist">
+			<left>25</left>
 			<top>20</top>
 			<width>1000</width>
 			<height>29</height>

@@ -80,29 +80,43 @@
 					<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoPosterRow] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<!-- Logo, heading, meta, plot and genres, stacked up from the
 					     pills: a vertical grouplist's right alignment is its bottom.
-					     It is tall enough for all of them, as it clips. -->
+					     It is tall enough for all of them, as it clips, and starts 25
+					     px left of the text, its items 25 px in, so a mixed logo's
+					     shadow isn't cut at the logo's left. -->
 					<control type="group">
 						<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
 						<control type="grouplist">
-							<left>120</left>
+							<left>95</left>
 							<top>38</top>
-							<width>1000</width>
+							<width>1025</width>
 							<height>516</height>
 							<orientation>vertical</orientation>
 							<align>right</align>
 							<itemgap>0</itemgap>
 							<usecontrolcoords>true</usecontrolcoords>
-							<control type="image">
+							<control type="group">
+								<left>25</left>
 								<width>700</width>
 								<height>200</height>
-								<aspectratio align="left" aligny="bottom">keep</aspectratio>
-								<fadetime>160</fadetime>
-								<texture>$VAR[NextInfoLogo]</texture>
-								<colordiffuse>$VAR[NextInfoLogoTint]</colordiffuse>
-								<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady]">Conditional</animation>
 								<visible>$EXP[NextInfoHasLogo]</visible>
+								<include content="NextInfoLogoShadow">
+									<param name="left" value="-25" />
+									<param name="top" value="-25" />
+									<param name="width" value="750" />
+									<param name="height" value="250" />
+								</include>
+								<control type="image">
+									<width>700</width>
+									<height>200</height>
+									<aspectratio align="left" aligny="bottom">keep</aspectratio>
+									<fadetime>160</fadetime>
+									<texture>$VAR[NextInfoLogo]</texture>
+									<colordiffuse>$VAR[NextInfoLogoTint]</colordiffuse>
+									<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady]">Conditional</animation>
+								</control>
 							</control>
 							<control type="textbox">
+								<left>25</left>
 								<width>1000</width>
 								<height max="220">auto</height>
 								<font>next_display_xb88</font>
@@ -111,6 +125,7 @@
 								<visible>!$EXP[NextInfoHasLogo]</visible>
 							</control>
 							<control type="label">
+								<left>25</left>
 								<top>20</top>
 								<width>1000</width>
 								<height>40</height>
@@ -123,6 +138,7 @@
 							<!-- The plot, about 60 characters a line, four lines at most:
 							     Kodi cuts the box, not the lines, so it fits four. -->
 							<control type="textbox">
+								<left>25</left>
 								<top>24</top>
 								<width>780</width>
 								<height max="138">auto</height>
@@ -131,6 +147,7 @@
 								<label>$VAR[NextInfoPlot]</label>
 							</control>
 							<control type="label">
+								<left>25</left>
 								<top>16</top>
 								<width>780</width>
 								<height>29</height>
