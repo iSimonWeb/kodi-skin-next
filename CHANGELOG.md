@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.4] - 2026-12-02
+
+### Fixed
+
+- A movie source's folders open in the List, as files do. Kodi gives a
+  scraped source's folders its scraper's content type, so they took the
+  Grid of movies or shows and showed blank text cards; any folder outside
+  the library, smart playlists, add-ons and UPnP now counts as a file
+  listing, whatever its content type, and has no List and Grid toggle.
+
 ## [0.32.3] - 2026-12-02
 
 ### Changed
