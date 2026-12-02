@@ -9,9 +9,9 @@
 	     and the screen's edge. Landscape cards take the columns that fit the
 	     same width. Like Home's rows, the panel is clipped 24 px outside the
 	     cards for the zoom and ring. Every card is labelled, the focused one
-	     in full colour and the rest in dim, in the 120 px each row keeps
-	     under its cards. Rows run to the screen's bottom, whichever its
-	     height. -->
+	     in full colour and the rest in dim and closer to their cards, in the
+	     120 px each row keeps under its cards. Rows run to the screen's
+	     bottom, whichever its height. -->
 	<include name="NextGridView">
 		<control type="group">
 			<visible>Control.IsVisible(5100)</visible>
@@ -23,8 +23,6 @@
 				<onleft>9000</onleft>
 				<!-- Kodi wraps a row round on Right without an action of its own. -->
 				<onright>noop</onright>
-				<onup>noop</onup>
-				<ondown>noop</ondown>
 				<viewtype label="31867">icon</viewtype>
 				<preloaditems>2</preloaditems>
 				<include>NextRowScroll</include>
@@ -84,6 +82,7 @@
 			<include content="NextInfoPanel">
 				<param name="left" value="1246" />
 			</include>
+			<include>NextInfoBareTitle</include>
 		</control>
 	</include>
 	<!-- Home's square card at the posters' width, an add-on's icon filling
@@ -105,6 +104,8 @@
 				<param name="logo_height" value="120" />
 				<param name="bar_top" value="186" />
 				<param name="label_top" value="244" />
+				<param name="label_rest_top" value="230" />
+				<param name="label_drop" value="14" />
 				<param name="left" value="24" />
 				<param name="top" value="24" />
 				<param name="focused" value="$PARAM[focused]" />
@@ -237,6 +238,7 @@
 			<include content="NextInfoPanel">
 				<param name="left" value="1246" />
 			</include>
+			<include>NextInfoBareTitle</include>
 		</control>
 	</include>
 	<expression name="NextListVideo">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(videoversions) | Container.Content(videoextras) | Container.Content(videoassets)</expression>
@@ -534,9 +536,10 @@
 	<!-- The info panel: the focused item's clearlogo or title, its heading
 	     (an episode's number and title, a season, an artist for music), the
 	     meta tokens as the hero spaces them, a short plot or an add-on's
-	     description, and at the foot how much of it has been watched. A floating seat with the panels' 28 px corners,
-	     just translucent enough for the bias light to tint it. The caller
-	     sets left; the others suit the Grid. -->
+	     description, and at the foot how much of it has been watched. A
+	     floating seat with the panels' 28 px corners, just translucent
+	     enough for the bias light to tint it. The caller sets left; the
+	     others suit the Grid. A bare item takes NextInfoBareTitle instead. -->
 	<include name="NextInfoPanel">
 		<param name="top">176</param>
 		<param name="width">596</param>
@@ -549,7 +552,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder</visible>
+				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder + !$EXP[NextInfoBare]</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
 				<control type="image">
 					<width>$PARAM[width]</width>
@@ -605,7 +608,7 @@
 						<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoYear]" /><param name="visible" value="!String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Premiered)" /></include>
 						<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoRuntime]" /><param name="visible" value="Integer.IsGreater(ListItem.Duration(mins),0)" /></include>
 						<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Rating,,/10]" /><param name="visible" value="!String.IsEmpty(ListItem.Rating)" /></include>
-						<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoResolution]" /><param name="visible" value="String.IsEqual(ListItem.VideoResolution,8K) | String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,1080) | String.IsEqual(ListItem.VideoResolution,720)" /></include>
+						<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoResolution]" /><param name="visible" value="$EXP[NextInfoHasResolution]" /></include>
 						<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoHdr]" /><param name="visible" value="!String.IsEmpty(ListItem.HdrType)" /></include>
 						<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoChannels]" /><param name="visible" value="Integer.IsGreaterOrEqual(ListItem.AudioChannels,6)" /></include>
 					</control>
@@ -668,6 +671,27 @@
 			</control>
 		</definition>
 	</include>
+	<!-- An item with nothing to tell but its name (a source, a genre, a
+	     folder) takes no seat: its name alone, larger, where the panel's
+	     title would be. -->
+	<include name="NextInfoBareTitle">
+		<param name="left">1246</param>
+		<param name="top">216</param>
+		<param name="width">596</param>
+		<definition>
+			<control type="textbox">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height max="330">auto</height>
+				<font>next_display_xb88</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$VAR[NextInfoTitle]</label>
+				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder + $EXP[NextInfoBare]</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+			</control>
+		</definition>
+	</include>
 	<!-- The foot's fill, none at nought; Kodi sizes it from the background's
 	     texture, so the track is drawn under it as its own image. -->
 	<include name="NextInfoBar">
@@ -701,6 +725,9 @@
 		<value condition="Skin.HasSetting(Next.Light)">E6FFFFFF</value>
 		<value>E61E2029</value>
 	</variable>
+	<!-- Nothing the panel would show beyond the title: no logo, heading,
+	     meta, plot or foot. -->
+	<expression name="NextInfoBare">!$EXP[NextInfoHasLogo] + !$EXP[NextInfoHasHeading] + String.IsEmpty(ListItem.Year) + String.IsEmpty(ListItem.Premiered) + !Integer.IsGreater(ListItem.Duration(mins),0) + String.IsEmpty(ListItem.Rating) + !$EXP[NextInfoHasResolution] + String.IsEmpty(ListItem.HdrType) + !Integer.IsGreaterOrEqual(ListItem.AudioChannels,6) + String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.PlotOutline) + String.IsEmpty(ListItem.AddonDescription) + !$EXP[NextInfoShowCount] + !$EXP[NextInfoSetCount] + !$EXP[NextInfoHasBar] + !$EXP[NextInfoWatched]</expression>
 	<expression name="NextInfoShowArt">String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)</expression>
 	<expression name="NextInfoHasLogo">[$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))] | [!$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.Art(clearlogo))]</expression>
 	<expression name="NextInfoHasHeading">String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season) | [[String.IsEqual(ListItem.DBType,musicvideo) | String.IsEqual(ListItem.DBType,song) | String.IsEqual(ListItem.DBType,album)] + !String.IsEmpty(ListItem.Artist)]</expression>
@@ -735,6 +762,7 @@
 		<value condition="Integer.IsGreater(ListItem.Duration(mins),59)">$INFO[ListItem.Duration(h),, h]$INFO[ListItem.Duration(m), , m]</value>
 		<value>$INFO[ListItem.Duration(mins),, m]</value>
 	</variable>
+	<expression name="NextInfoHasResolution">String.IsEqual(ListItem.VideoResolution,8K) | String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,1080) | String.IsEqual(ListItem.VideoResolution,720)</expression>
 	<variable name="NextInfoResolution">
 		<value condition="String.IsEqual(ListItem.VideoResolution,8K) | String.IsEqual(ListItem.VideoResolution,4K)">$INFO[ListItem.VideoResolution]</value>
 		<value condition="String.IsEqual(ListItem.VideoResolution,1080) | String.IsEqual(ListItem.VideoResolution,720)">$INFO[ListItem.VideoResolution]p</value>

@@ -143,6 +143,8 @@
 				<param name="logo_height" value="276" />
 				<param name="bar_top" value="300" />
 				<param name="label_top" value="352" />
+				<param name="label_rest_top" value="338" />
+				<param name="label_drop" value="14" />
 				<param name="left" value="$PARAM[left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
@@ -195,6 +197,8 @@
 				<param name="logo_height" value="135" />
 				<param name="bar_top" value="201" />
 				<param name="label_top" value="253" />
+				<param name="label_rest_top" value="239" />
+				<param name="label_drop" value="14" />
 				<param name="left" value="$PARAM[left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
@@ -245,6 +249,8 @@
 				<param name="logo_height" value="202" />
 				<param name="bar_top" value="226" />
 				<param name="label_top" value="278" />
+				<param name="label_rest_top" value="278" />
+				<param name="label_drop" value="0" />
 				<param name="left" value="$PARAM[left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
@@ -364,10 +370,15 @@
 					</control>
 				</control>
 				<!-- A labelled card's lines in dim, unless it is the one in focus;
-				     a parent folder's arrow needs none, focused or not. -->
+				     a parent folder's arrow needs none, focused or not. They sit
+				     closer to the card than the focused one's, which drops with
+				     the zoom to keep clear of it. -->
 				<control type="group">
-					<top>$PARAM[label_top]</top>
+					<top>$PARAM[label_rest_top]</top>
 					<visible>$PARAM[labelled] + ![$PARAM[focused] + [$PARAM[has_focus]]] + !ListItem.IsParentFolder</visible>
+					<include content="NextCardLabelRise" condition="$PARAM[focused] + !$PARAM[preview] + $PARAM[labelled]">
+						<param name="drop" value="$PARAM[label_drop]" />
+					</include>
 					<control type="label">
 						<width>$PARAM[label_width]</width>
 						<height>34</height>
@@ -390,6 +401,9 @@
 					<top>$PARAM[label_top]</top>
 					<visible>$PARAM[focused] + [$PARAM[has_focus]] + ![$PARAM[labelled] + ListItem.IsParentFolder]</visible>
 					<include condition="!$PARAM[preview] + !$PARAM[labelled]">NextFocusFade</include>
+					<include content="NextCardLabelDrop" condition="!$PARAM[preview] + $PARAM[labelled]">
+						<param name="drop" value="$PARAM[label_drop]" />
+					</include>
 					<control type="label">
 						<width>$PARAM[label_width]</width>
 						<height>34</height>
@@ -460,6 +474,29 @@
 	<!-- Motion (PLAN §4.5). Reduce motion drops the zooms and slides and keeps
 	     the fades. Kodi runs only the first animation of a type whose condition
 	     holds, so a reduced variant follows the full one. -->
+	<!-- A labelled card's lines travel between their resting place and the
+	     focused one in step with the zoom, so they move rather than jump:
+	     the focused lines drop on focus and rise back as the card shrinks. -->
+	<include name="NextCardLabelDrop">
+		<definition>
+			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+				<effect type="slide" start="0,-$PARAM[drop]" end="0,0" time="240" tween="cubic" easing="out" />
+			</animation>
+			<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+				<effect type="slide" start="0,0" end="0,-$PARAM[drop]" time="240" tween="cubic" easing="out" />
+			</animation>
+		</definition>
+	</include>
+	<!-- The selected card's dim lines, shown when its list loses focus, rise
+	     from the focused place as the card shrinks. Not reversible: on the
+	     way back the focused lines take over at once. -->
+	<include name="NextCardLabelRise">
+		<definition>
+			<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+				<effect type="slide" start="0,$PARAM[drop]" end="0,0" time="240" tween="cubic" easing="out" />
+			</animation>
+		</definition>
+	</include>
 	<!-- Focus a card: zoom 100 to 108, 240 ms, cubic out, about its centre. -->
 	<include name="NextCardFocusZoom">
 		<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion)">

@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-02
+
+### Changed
+
+- An item with nothing to tell but its name (a source, a genre, a year, a
+  plain folder, a library node) no longer gets an info panel with a lone
+  title: its name stands alone where the panel would be, larger, in
+  Bricolage. Any logo, heading, meta, plot or watched state brings the
+  panel back. The List keeps its width.
+- In the Grid, unfocused cards' labels sit 14 px closer to their cards
+  (posters 338 px from the card's top instead of 352, stills 239 instead
+  of 253, add-on icons 230 instead of 244), while the focused card's label
+  keeps its old place, clear of the zoom. A zoomed card now sits further
+  from the row above's labels than from its own: on a poster row the
+  ring's gap to the labels above grows from about 12 px to 26 px, against
+  11 px to its own label. Rows keep their 444 px and 345 px pitch. The
+  label travels between the two places with the zoom, on focus and
+  unfocus alike, with the same 240 ms cubic tween, and doesn't move under
+  reduced motion.
+- Up and Down wrap at the ends of both views: Up on the Grid's first row
+  reaches the last and Down on the last row the first, as the List
+  already did.
+
 ## [0.27.0] - 2026-12-02
 
 ### Added
