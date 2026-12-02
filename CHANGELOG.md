@@ -6,6 +6,60 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-02
+
+### Added
+
+- The List, the library's second view: one-line rows on the left beside
+  the same info panel as the Grid, in the same place, so switching views
+  changes only the left side. Rows start on the header's axis and carry
+  their meta in right-aligned columns that line up down the list: year,
+  runtime, rating and a watched check, a resume point in the accent or a
+  show's watched count for films, shows, seasons and episodes; a season's
+  episodes lead with their number in Bricolage, and mixed episode lists
+  take a taller row with the show over the episode's number and title.
+  Songs show the track number, artist and length; albums a small cover,
+  artist and year; files, sources, genres and add-ons their icon and
+  Kodi's second label. The focused row takes the panel's seat, with the
+  accent bar while the list has focus, and the room thickens behind the
+  rows so they read over bright fanart. It covers every kind of content in
+  Videos and Music, Kodi 22's versions and extras lists included.
+- The column ratio we chose: a 1058 px list (x 148 to 1206), a 40 px gap,
+  and the 596 px panel at x 1246, as in the Grid. Rows are 72 px, 88 px for
+  mixed episodes, and the meta columns take the right 440 px, which leaves
+  a film's title 522 px: the list never runs wider than the Grid's four
+  posters.
+- The rail's View row switches between Grid and List and remembers the
+  choice per window and kind of content, in skin strings. Each view shows
+  only where it is the choice, so Kodi's own per-folder view memory can't
+  bring the other back. Until toggled, films, sets, shows, seasons, a
+  single season's episodes, music videos, plugin videos and add-ons open
+  in the Grid; mixed episode lists (all seasons, a flattened show,
+  recently added, custom nodes) and every other list open in the List. The
+  row is hidden where only the List applies, which is all of Music except its
+  add-ons until Music's grid lands.
+- The Grid shows add-ons as square icon cards on the posters' columns, in
+  Videos and Music.
+
+### Changed
+
+- Every card in the Grid is labelled, not only the focused one: the rest
+  show their two lines in dim, so the gaps between rows carry the titles.
+  Labelled cards swap colour on focus without fading, which had made the
+  last focused card's label flash. Home's rows are unchanged.
+- Estuary's views leave Videos and Music; MyPics, MyPrograms and the other
+  windows keep them until Phase 5. With them go Estuary's side panels,
+  scrollbars and media flags in both windows.
+- The header names the section as the rail does (Series rather than Kodi's
+  TV shows), and drops a crumb that only repeats Kodi's name for it.
+- The info panel names a song by its title over its artist, an album over
+  its artist, and shows an add-on's description.
+
+### Fixed
+
+- Focus sent to the view from the rail, the filters or the helper's rescue
+  of a hidden miniplayer lands on whichever view is active (helper 0.12.2).
+
 ## [0.26.0] - 2026-12-02
 
 ### Added

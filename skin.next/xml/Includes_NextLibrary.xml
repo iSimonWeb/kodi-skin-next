@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The library frame (PLAN Phase 4 step 2): MyVideoNav's and MyMusicNav's
-     rail, header and the room the views keep beside them. -->
+     rail and header. Focus sent to 5100 lands on whichever view is active:
+     Kodi hands focus on any id in a window's views to the current one. -->
 <includes>
-	<!-- Estuary's views, until steps 3-5 rebuild them: drawn at the width
-	     right of the collapsed rail, scaled about the bottom-right corner so
-	     they keep their layout and clear the header. -->
-	<include name="NextLibraryViewArea">
-		<animation effect="zoom" start="93.75" end="93.75" center="1920,1080" time="0" condition="true">Conditional</animation>
-	</include>
-
 	<!-- The frame over the views: header, the scrim while the rail is open,
 	     then the rail. library is video or music, for its actions. -->
 	<include name="NextLibraryFrame">
@@ -115,18 +109,22 @@
 			</control>
 		</control>
 	</include>
-	<!-- The section the folder belongs to, then where in it. -->
+	<!-- The section the folder belongs to, by the rail's names, then where in it. -->
 	<variable name="NextLibraryTitle">
 		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[Container.PluginName]</value>
 		<value condition="String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
 		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
+		<value condition="$EXP[NextRailMovies]">$LOCALIZE[342]</value>
+		<value condition="$EXP[NextRailTVShows]">$LOCALIZE[31861]</value>
 		<value>$VAR[BreadcrumbsVideoVar]</value>
 	</variable>
+	<!-- A crumb that only repeats Kodi's name for the section. -->
+	<expression name="NextLibraryCrumbSection">[Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
 	<!-- The crumb's values, as a condition, so an empty crumb leaves no gap. -->
-	<expression name="NextLibraryCrumbShown">[Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + ![Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]</expression>
+	<expression name="NextLibraryCrumbShown">[Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]</expression>
 	<variable name="NextLibraryCrumb">
 		<value condition="Window.IsActive(videos) + Container.Content()">$INFO[Container.PluginCategory]</value>
-		<value condition="Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])" />
+		<value condition="$EXP[NextLibraryCrumbSection]" />
 		<value condition="!String.IsEmpty(Container.ShowTitle) + !String.IsEqual(Container.ShowTitle,Container.FolderName)">$INFO[Container.ShowTitle]$INFO[Container.FolderName, / ]</value>
 		<value condition="!String.IsEmpty(Container.PluginCategory)">$INFO[Container.PluginCategory]</value>
 		<value>$INFO[Container.FolderName]</value>
@@ -379,7 +377,7 @@
 							<include>NextRailButton</include>
 							<onup>9013</onup>
 							<ondown>199</ondown>
-							<onclick>SetFocus(50)</onclick>
+							<onclick>SetFocus(5100)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="19" />
@@ -396,7 +394,7 @@
 							<include>NextRailButton</include>
 							<onup>19</onup>
 							<ondown>9015</ondown>
-							<onclick>SetFocus(50)</onclick>
+							<onclick>SetFocus(5100)</onclick>
 							<onclick>Filter</onclick>
 						</control>
 						<include content="NextRailRowFront">
@@ -406,17 +404,19 @@
 							<param name="value" value="$VAR[NextRailFilterValue]" />
 						</include>
 					</control>
-					<!-- List or grid: Kodi's next view for now; step 3 remembers it
-					     per window and content. -->
+					<!-- List or grid, where the content has both: stores the other
+					     one for this window and content, then has Kodi pick up the
+					     view that shows now (NextViewGrid). -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
-						<visible>Integer.IsGreater(Container.ViewCount,1)</visible>
+						<visible>$EXP[NextViewToggles]</visible>
 						<control type="button" id="9015">
 							<include>NextRailButton</include>
 							<onup>199</onup>
 							<ondown>9016</ondown>
-							<onclick>Container.NextViewMode</onclick>
+							<onclick>Skin.SetString($VAR[NextViewKey],$VAR[NextViewOther])</onclick>
+							<onclick>Container.SetViewMode(5200)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="9015" />
@@ -483,8 +483,8 @@
 		<texturenofocus />
 		<label />
 		<onleft>noop</onleft>
-		<onright>50</onright>
-		<onback>50</onback>
+		<onright>5100</onright>
+		<onback>5100</onback>
 	</include>
 	<include name="NextRailGap">
 		<definition>
@@ -671,7 +671,7 @@
 			<onup>noop</onup>
 			<ondown>noop</ondown>
 			<onleft>9008</onleft>
-			<onright>50</onright>
+			<onright>5100</onright>
 			<onback>9008</onback>
 			<include content="NextMoreList">
 				<param name="back" value="SetFocus(9008)" />
@@ -894,7 +894,7 @@
 		<texturefocus border="12" colordiffuse="$VAR[NextLine]">next/disc24.png</texturefocus>
 		<texturenofocus />
 		<onleft>9016</onleft>
-		<onright>50</onright>
+		<onright>5100</onright>
 		<onback>9016</onback>
 	</include>
 	<include name="NextRailMenuRowFront">
@@ -973,8 +973,8 @@
 				<onup>9016</onup>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
-				<onright>50</onright>
-				<onback>50</onback>
+				<onright>5100</onright>
+				<onback>5100</onback>
 			</control>
 			<control type="group">
 				<left>16</left>

@@ -126,8 +126,10 @@
 		<param name="accent">$VAR[NextAccent]</param>
 		<param name="label_width">640</param>
 		<param name="logo">false</param>
+		<param name="labelled">false</param>
 		<definition>
 			<include content="NextCard">
+				<param name="labelled" value="$PARAM[labelled]" />
 				<param name="mask" value="poster216" />
 				<param name="width" value="216" />
 				<param name="height" value="324" />
@@ -176,8 +178,10 @@
 		<param name="label_width">640</param>
 		<!-- A channel logo, which the helper marks: shown whole, centred on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
+		<param name="labelled">false</param>
 		<definition>
 			<include content="NextCard">
+				<param name="labelled" value="$PARAM[labelled]" />
 				<param name="mask" value="landscape" />
 				<param name="width" value="400" />
 				<param name="height" value="225" />
@@ -264,6 +268,7 @@
 	     and bottom, clear of the corners, as its own controls: a progress control
 	     can't take the mask. Lite mode drops the seat under loaded art. -->
 	<include name="NextCard">
+		<param name="labelled">false</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -358,11 +363,33 @@
 						<include condition="!$PARAM[preview]">NextFocusFade</include>
 					</control>
 				</control>
-				<!-- Only the focused card is labelled, clear of its zoom. -->
+				<!-- A labelled card's lines in dim, unless it is the one in focus;
+				     a parent folder's arrow needs none, focused or not. -->
 				<control type="group">
 					<top>$PARAM[label_top]</top>
-					<visible>$PARAM[focused] + [$PARAM[has_focus]]</visible>
-					<include condition="!$PARAM[preview]">NextFocusFade</include>
+					<visible>$PARAM[labelled] + ![$PARAM[focused] + [$PARAM[has_focus]]] + !ListItem.IsParentFolder</visible>
+					<control type="label">
+						<width>$PARAM[label_width]</width>
+						<height>34</height>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$PARAM[title]</label>
+					</control>
+					<control type="label">
+						<top>34</top>
+						<width>$PARAM[label_width]</width>
+						<height>29</height>
+						<font>next_body_medium22</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$PARAM[sub]</label>
+					</control>
+				</control>
+				<!-- Otherwise only the focused card is labelled, clear of its zoom.
+				     A labelled card's lines don't fade: they only change colour. -->
+				<control type="group">
+					<top>$PARAM[label_top]</top>
+					<visible>$PARAM[focused] + [$PARAM[has_focus]] + ![$PARAM[labelled] + ListItem.IsParentFolder]</visible>
+					<include condition="!$PARAM[preview] + !$PARAM[labelled]">NextFocusFade</include>
 					<control type="label">
 						<width>$PARAM[label_width]</width>
 						<height>34</height>

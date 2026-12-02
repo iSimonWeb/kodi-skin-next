@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The library's own views (PLAN Phase 4 steps 3-4): the Grid, and the info
-     panel it shares with the List. -->
+<!-- The library's own views (PLAN Phase 4 steps 3-4): the Grid, the List,
+     the info panel they share, and which of the two a folder opens in. -->
 <includes>
 	<!-- The Grid (5100): Home's cards in a panel, beside the info panel. The
 	     cards' column starts on the header's axis (x=148). The grid takes four
@@ -8,9 +8,10 @@
 	     the info panel sits centred between the focused last poster's ring
 	     and the screen's edge. Landscape cards take the columns that fit the
 	     same width. Like Home's rows, the panel is clipped 24 px outside the
-	     cards for the zoom and ring, and each row keeps the 120 px under its
-	     cards that the focused card's label needs. Rows run to the screen's
-	     bottom, whichever its height. -->
+	     cards for the zoom and ring. Every card is labelled, the focused one
+	     in full colour and the rest in dim, in the 120 px each row keeps
+	     under its cards. Rows run to the screen's bottom, whichever its
+	     height. -->
 	<include name="NextGridView">
 		<control type="group">
 			<visible>Control.IsVisible(5100)</visible>
@@ -27,12 +28,23 @@
 				<viewtype label="31867">icon</viewtype>
 				<preloaditems>2</preloaditems>
 				<include>NextRowScroll</include>
-				<visible>Window.IsActive(videos) + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos)]</visible>
+				<visible>$EXP[NextViewGrid]</visible>
+				<!-- Add-ons as square icon cards, on the posters' columns. -->
+				<itemlayout width="264" height="360" condition="Container.Content(addons)">
+					<include content="NextAddonCard" />
+				</itemlayout>
+				<focusedlayout width="264" height="360" condition="Container.Content(addons)">
+					<include content="NextAddonCard">
+						<param name="focused" value="true" />
+					</include>
+				</focusedlayout>
 				<itemlayout width="264" height="444" condition="!$EXP[NextGridLandscape]">
 					<include content="NextPosterCard">
 						<param name="left" value="24" />
 						<param name="top" value="24" />
 						<param name="art" value="$VAR[NextGridPosterArt]" />
+						<param name="labelled" value="true" />
+						<param name="label_width" value="240" />
 					</include>
 				</itemlayout>
 				<focusedlayout width="264" height="444" condition="!$EXP[NextGridLandscape]">
@@ -42,6 +54,7 @@
 						<param name="art" value="$VAR[NextGridPosterArt]" />
 						<param name="focused" value="true" />
 						<param name="has_focus" value="Control.HasFocus(5100)" />
+						<param name="labelled" value="true" />
 						<param name="label_width" value="240" />
 					</include>
 				</focusedlayout>
@@ -51,6 +64,8 @@
 						<param name="top" value="24" />
 						<param name="art" value="$VAR[NextGridLandscapeArt]" />
 						<param name="logo" value="false" />
+						<param name="labelled" value="true" />
+						<param name="label_width" value="424" />
 					</include>
 				</itemlayout>
 				<focusedlayout width="448" height="345" condition="$EXP[NextGridLandscape]">
@@ -61,6 +76,7 @@
 						<param name="logo" value="false" />
 						<param name="focused" value="true" />
 						<param name="has_focus" value="Control.HasFocus(5100)" />
+						<param name="labelled" value="true" />
 						<param name="label_width" value="424" />
 					</include>
 				</focusedlayout>
@@ -69,6 +85,44 @@
 				<param name="left" value="1246" />
 			</include>
 		</control>
+	</include>
+	<!-- Home's square card at the posters' width, an add-on's icon filling
+	     it; Kodi's own folder icons sit inset on the seat. -->
+	<include name="NextAddonCard">
+		<param name="focused">false</param>
+		<definition>
+			<include content="NextCard">
+				<param name="mask" value="square" />
+				<param name="width" value="216" />
+				<param name="height" value="216" />
+				<param name="ring_width" value="224" />
+				<param name="ring_height" value="224" />
+				<param name="inner_width" value="168" />
+				<param name="inner_height" value="168" />
+				<param name="logo_left" value="48" />
+				<param name="logo_top" value="48" />
+				<param name="logo_width" value="120" />
+				<param name="logo_height" value="120" />
+				<param name="bar_top" value="186" />
+				<param name="label_top" value="244" />
+				<param name="left" value="24" />
+				<param name="top" value="24" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="Control.HasFocus(5100)" />
+				<param name="preview" value="false" />
+				<param name="art" value="$INFO[ListItem.Icon]" />
+				<param name="has_art" value="!String.IsEmpty(ListItem.Icon)" />
+				<param name="fallback" value="DefaultAddon.png" />
+				<param name="title" value="$INFO[ListItem.Label]" />
+				<param name="sub" value="$INFO[ListItem.Label2]" />
+				<param name="progress" value="ListItem.PercentPlayed" />
+				<param name="has_progress" value="false" />
+				<param name="accent" value="$VAR[NextAccent]" />
+				<param name="label_width" value="240" />
+				<param name="logo" value="String.StartsWith(ListItem.Icon,Default)" />
+				<param name="labelled" value="true" />
+			</include>
+		</definition>
 	</include>
 	<!-- Content whose art is a still rather than a poster. -->
 	<expression name="NextGridLandscape">Container.Content(episodes) | Container.Content(videos) | [Container.Content(musicvideos) + !Skin.HasSetting(show_musicvideoposter)]</expression>
@@ -87,10 +141,400 @@
 		<value>$VAR[NextLandscapeArt]</value>
 	</variable>
 
+	<!-- Which view a folder opens in. Each view shows only where it is the
+	     choice, so Kodi, which offers only visible views, can't bring back the
+	     one it saved for the folder. Until toggled, library video content and
+	     add-ons open in the Grid, a single season's episodes included; mixed
+	     episode lists (all seasons, a flattened show, recently added, custom
+	     nodes) and everything else in the List. The rail's View row stores
+	     the other one under NextViewKey, per window and content type. -->
+	<expression name="NextEpisodesSeason">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://) + !String.IsEmpty(Container.ShowTitle) + !String.Contains(Container.FolderPath,/-1/) + !String.Contains(Container.FolderPath,/-2/)</expression>
+	<expression name="NextViewToggles">[Window.IsActive(videos) + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(addons)]] | [Window.IsActive(music) + Container.Content(addons)]</expression>
+	<expression name="NextViewGrid">[Window.IsActive(videos) + [[Container.Content(movies) + !String.IsEqual(Skin.String(Next.View.videos.movies),list)] | [Container.Content(sets) + !String.IsEqual(Skin.String(Next.View.videos.sets),list)] | [Container.Content(tvshows) + !String.IsEqual(Skin.String(Next.View.videos.tvshows),list)] | [Container.Content(seasons) + !String.IsEqual(Skin.String(Next.View.videos.seasons),list)] | [$EXP[NextEpisodesSeason] + !String.IsEqual(Skin.String(Next.View.videos.episodes),list)] | [Container.Content(episodes) + !$EXP[NextEpisodesSeason] + String.IsEqual(Skin.String(Next.View.videos.episodes.mixed),grid)] | [Container.Content(musicvideos) + !String.IsEqual(Skin.String(Next.View.videos.musicvideos),list)] | [Container.Content(videos) + !String.IsEqual(Skin.String(Next.View.videos.videos),list)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.videos.addons),list)]]] | [Window.IsActive(music) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.music.addons),list)]</expression>
+	<variable name="NextViewKey">
+		<value condition="Window.IsActive(music)">Next.View.music.$INFO[Container.Content]</value>
+		<value condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">Next.View.videos.episodes.mixed</value>
+		<value>Next.View.videos.$INFO[Container.Content]</value>
+	</variable>
+	<variable name="NextViewOther">
+		<value condition="Control.IsVisible(5100)">list</value>
+		<value>grid</value>
+	</variable>
+
+	<!-- The List (5200): rows on the left, the info panel where the Grid has
+	     it, so a toggle swaps only the left side. The rows start on the
+	     header's axis and stop a gap short of the panel, and run to the
+	     screen's bottom as the Grid's do; a row is one line,
+	     its meta in right-aligned columns that line up down the list. The
+	     focused row takes the panel's seat, with the accent bar while the
+	     list has focus. -->
+	<include name="NextListView">
+		<control type="group">
+			<visible>Control.IsVisible(5200)</visible>
+			<!-- Rows are text on the backdrop, so the room thickens behind
+			     them and clears again before the panel. -->
+			<control type="image">
+				<width>1246</width>
+				<top>0</top>
+				<bottom>0</bottom>
+				<texture>next/list_fade.png</texture>
+				<colordiffuse>$VAR[NextRoom]</colordiffuse>
+			</control>
+			<control type="list" id="5200">
+				<left>148</left>
+				<top>176</top>
+				<width>1058</width>
+				<bottom>0</bottom>
+				<onleft>9000</onleft>
+				<onright>noop</onright>
+				<viewtype label="535">list</viewtype>
+				<preloaditems>2</preloaditems>
+				<include>NextRowScroll</include>
+				<visible>!$EXP[NextViewGrid]</visible>
+				<itemlayout width="1058" height="88" condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">
+					<include content="NextListMixedEpisodeRow" />
+				</itemlayout>
+				<focusedlayout width="1058" height="88" condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">
+					<include content="NextListFocus"><param name="height" value="88" /><param name="bar_top" value="26" /></include>
+					<include content="NextListMixedEpisodeRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+				<itemlayout width="1058" height="72" condition="Container.Content(episodes)">
+					<include content="NextListVideoRow"><param name="lead" value="true" /></include>
+				</itemlayout>
+				<focusedlayout width="1058" height="72" condition="Container.Content(episodes)">
+					<include>NextListFocus</include>
+					<include content="NextListVideoRow"><param name="lead" value="true" /><param name="focused" value="true" /></include>
+				</focusedlayout>
+				<itemlayout width="1058" height="72" condition="$EXP[NextListVideo]">
+					<include content="NextListVideoRow" />
+				</itemlayout>
+				<focusedlayout width="1058" height="72" condition="$EXP[NextListVideo]">
+					<include>NextListFocus</include>
+					<include content="NextListVideoRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+				<itemlayout width="1058" height="72" condition="Container.Content(songs)">
+					<include content="NextListSongRow" />
+				</itemlayout>
+				<focusedlayout width="1058" height="72" condition="Container.Content(songs)">
+					<include>NextListFocus</include>
+					<include content="NextListSongRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+				<itemlayout width="1058" height="72" condition="Container.Content(albums) | Container.Content(artists)">
+					<include content="NextListAlbumRow" />
+				</itemlayout>
+				<focusedlayout width="1058" height="72" condition="Container.Content(albums) | Container.Content(artists)">
+					<include>NextListFocus</include>
+					<include content="NextListAlbumRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+				<itemlayout width="1058" height="72">
+					<include content="NextListIconRow" />
+				</itemlayout>
+				<focusedlayout width="1058" height="72">
+					<include>NextListFocus</include>
+					<include content="NextListIconRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+			</control>
+			<include content="NextInfoPanel">
+				<param name="left" value="1246" />
+			</include>
+		</control>
+	</include>
+	<expression name="NextListVideo">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(videoversions) | Container.Content(videoextras) | Container.Content(videoassets)</expression>
+	<include name="NextListFocus">
+		<param name="height">72</param>
+		<param name="bar_top">18</param>
+		<definition>
+		<control type="image">
+			<width>1058</width>
+			<height>$PARAM[height]</height>
+			<texture border="16">next/disc32.png</texture>
+			<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+		</control>
+		<control type="image">
+			<left>12</left>
+			<top>$PARAM[bar_top]</top>
+			<width>6</width>
+			<height>36</height>
+			<texture border="3">next/disc6.png</texture>
+			<colordiffuse>$VAR[NextAccent]</colordiffuse>
+			<visible>Control.HasFocus(5200)</visible>
+		</control>
+		</definition>
+	</include>
+	<!-- A row's title; long ones scroll on the focused row. -->
+	<include name="NextListTitle">
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<width>$PARAM[width]</width>
+				<height>72</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- A right-aligned meta column; right is its right edge in the row. -->
+	<include name="NextListColumn">
+		<param name="height">72</param>
+		<param name="color">$VAR[NextDim]</param>
+		<param name="font">next_body26</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- Films, sets, shows, seasons, episodes, music videos and plugin
+	     videos: the title, then year, runtime, rating and how much has been
+	     watched. lead puts a season's episode number before the title, in
+	     Bricolage. -->
+	<include name="NextListVideoRow">
+		<param name="focused">false</param>
+		<param name="lead">false</param>
+		<definition>
+			<control type="label">
+				<left>36</left>
+				<width>88</width>
+				<height>72</height>
+				<aligny>center</aligny>
+				<font>next_display32</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.Episode]</label>
+				<visible>$PARAM[lead]</visible>
+			</control>
+			<include content="NextListTitle" condition="$PARAM[lead]">
+				<param name="left" value="136" />
+				<param name="width" value="422" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="label" value="$INFO[ListItem.Title]" />
+			</include>
+			<include content="NextListTitle" condition="!$PARAM[lead]">
+				<param name="left" value="36" />
+				<param name="width" value="522" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+			</include>
+			<include content="NextListVideoColumns" />
+		</definition>
+	</include>
+	<!-- Year, runtime, rating and the watched state, in their columns. -->
+	<include name="NextListVideoColumns">
+		<param name="height">72</param>
+		<definition>
+			<include content="NextListColumn">
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="590" />
+				<param name="width" value="72" />
+				<param name="label" value="$VAR[NextInfoYear]" />
+			</include>
+			<include content="NextListColumn">
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="686" />
+				<param name="width" value="120" />
+				<param name="label" value="$VAR[NextInfoRuntime]" />
+				<param name="visible" value="Integer.IsGreater(ListItem.Duration(mins),0)" />
+			</include>
+			<include content="NextListColumn">
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="830" />
+				<param name="width" value="88" />
+				<param name="label" value="$INFO[ListItem.Rating,,/10]" />
+			</include>
+			<!-- Watched: a check, a resume point in the accent, or a count. -->
+			<include content="NextListColumn">
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="942" />
+				<param name="width" value="88" />
+				<param name="font" value="next_icon26" />
+				<param name="color" value="$VAR[NextAccent]" />
+				<param name="label" value="&#xE182;" />
+				<param name="visible" value="$EXP[NextInfoWatched]" />
+			</include>
+			<include content="NextListColumn">
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="942" />
+				<param name="width" value="88" />
+				<param name="font" value="next_body_medium26" />
+				<param name="color" value="$VAR[NextAccent]" />
+				<param name="label" value="$INFO[ListItem.PercentPlayed,,%]" />
+				<param name="visible" value="!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)" />
+			</include>
+			<include content="NextListColumn">
+				<param name="height" value="$PARAM[height]" />
+				<param name="left" value="942" />
+				<param name="width" value="88" />
+				<param name="label" value="$VAR[NextListCount]" />
+				<param name="visible" value="!$EXP[NextInfoWatched]" />
+			</include>
+		</definition>
+	</include>
+	<!-- An episode in a mixed list (all seasons, recently added): a taller
+	     row, its show over its number and title. -->
+	<include name="NextListMixedEpisodeRow">
+		<param name="focused">false</param>
+		<definition>
+			<control type="label">
+				<left>36</left>
+				<top>8</top>
+				<width>522</width>
+				<height>42</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$VAR[NextCardTitle]</label>
+			</control>
+			<control type="label">
+				<left>36</left>
+				<top>48</top>
+				<width>522</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$VAR[NextCardSub]</label>
+			</control>
+			<include content="NextListVideoColumns"><param name="height" value="88" /></include>
+		</definition>
+	</include>
+	<variable name="NextListCount">
+		<value condition="$EXP[NextInfoShowCount]">$INFO[ListItem.Property(WatchedEpisodes)]$INFO[ListItem.Property(TotalEpisodes),/]</value>
+		<value condition="$EXP[NextInfoSetCount]">$INFO[ListItem.Property(Watched)]$INFO[ListItem.Property(Total),/]</value>
+	</variable>
+	<!-- Songs: the track number in Bricolage, the title, artist and length. -->
+	<include name="NextListSongRow">
+		<param name="focused">false</param>
+		<definition>
+			<control type="label">
+				<left>36</left>
+				<width>56</width>
+				<height>72</height>
+				<aligny>center</aligny>
+				<font>next_display32</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.TrackNumber]</label>
+			</control>
+			<include content="NextListTitle">
+				<param name="left" value="100" />
+				<param name="width" value="478" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="label" value="$VAR[NextListSongTitle]" />
+			</include>
+			<include content="NextListColumn">
+				<param name="left" value="610" />
+				<param name="width" value="300" />
+				<param name="label" value="$INFO[ListItem.Artist]" />
+			</include>
+			<include content="NextListColumn">
+				<param name="left" value="934" />
+				<param name="width" value="96" />
+				<param name="label" value="$INFO[ListItem.Duration]" />
+			</include>
+		</definition>
+	</include>
+	<variable name="NextListSongTitle">
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<!-- Albums and artists: a small square cover, the name, an album's
+	     artist and year. -->
+	<include name="NextListAlbumRow">
+		<param name="focused">false</param>
+		<definition>
+			<control type="image">
+				<left>36</left>
+				<top>10</top>
+				<width>52</width>
+				<height>52</height>
+				<texture>next/square_mask.png</texture>
+				<colordiffuse>$VAR[NextLine]</colordiffuse>
+				<visible>!ListItem.IsParentFolder</visible>
+			</control>
+			<control type="image">
+				<left>36</left>
+				<top>10</top>
+				<width>52</width>
+				<height>52</height>
+				<aspectratio>stretch</aspectratio>
+				<texture background="true" diffuse="next/square_mask.png">$VAR[NextSquareArt]</texture>
+				<visible>!String.IsEmpty(ListItem.Art(thumb))</visible>
+			</control>
+			<include content="NextListTitle">
+				<param name="left" value="112" />
+				<param name="width" value="490" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+			</include>
+			<include content="NextListColumn">
+				<param name="left" value="634" />
+				<param name="width" value="300" />
+				<param name="label" value="$VAR[NextListAlbumArtist]" />
+			</include>
+			<include content="NextListColumn">
+				<param name="left" value="958" />
+				<param name="width" value="72" />
+				<param name="label" value="$INFO[ListItem.Year]" />
+			</include>
+		</definition>
+	</include>
+	<variable name="NextListAlbumArtist">
+		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Artist]</value>
+	</variable>
+	<!-- Everything else (files, sources, genres, add-ons, plugin folders):
+	     the icon, the label and Kodi's label2. Kodi's own icons take the dim
+	     ink; an add-on's keeps its colours inside a rounded square. -->
+	<include name="NextListIconRow">
+		<param name="focused">false</param>
+		<definition>
+			<control type="image">
+				<left>36</left>
+				<top>12</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[ListItem.Icon]</texture>
+				<colordiffuse>$VAR[NextDim]</colordiffuse>
+				<visible>String.StartsWith(ListItem.Icon,Default)</visible>
+			</control>
+			<control type="image">
+				<left>36</left>
+				<top>12</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>stretch</aspectratio>
+				<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Icon]</texture>
+				<visible>!String.StartsWith(ListItem.Icon,Default)</visible>
+			</control>
+			<include content="NextListTitle">
+				<param name="left" value="112" />
+				<param name="width" value="566" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="label" value="$INFO[ListItem.Label]" />
+			</include>
+			<include content="NextListColumn">
+				<param name="left" value="710" />
+				<param name="width" value="320" />
+				<param name="label" value="$INFO[ListItem.Label2]" />
+			</include>
+		</definition>
+	</include>
+
 	<!-- The info panel: the focused item's clearlogo or title, its heading
-	     (an episode's number and title, a season, an artist), the meta tokens
-	     as the hero spaces them, a short plot, and at the foot how much of it
-	     has been watched. A floating seat with the panels' 28 px corners,
+	     (an episode's number and title, a season, an artist for music), the
+	     meta tokens as the hero spaces them, a short plot or an add-on's
+	     description, and at the foot how much of it has been watched. A floating seat with the panels' 28 px corners,
 	     just translucent enough for the bias light to tint it. The caller
 	     sets left; the others suit the Grid. -->
 	<include name="NextInfoPanel">
@@ -259,7 +703,7 @@
 	</variable>
 	<expression name="NextInfoShowArt">String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)</expression>
 	<expression name="NextInfoHasLogo">[$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))] | [!$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.Art(clearlogo))]</expression>
-	<expression name="NextInfoHasHeading">String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season) | [String.IsEqual(ListItem.DBType,musicvideo) + !String.IsEmpty(ListItem.Artist)]</expression>
+	<expression name="NextInfoHasHeading">String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season) | [[String.IsEqual(ListItem.DBType,musicvideo) | String.IsEqual(ListItem.DBType,song) | String.IsEqual(ListItem.DBType,album)] + !String.IsEmpty(ListItem.Artist)]</expression>
 	<variable name="NextInfoLogo">
 		<value condition="$EXP[NextInfoShowArt]">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
 		<value>$INFO[ListItem.Art(clearlogo)]</value>
@@ -274,13 +718,13 @@
 	</variable>
 	<variable name="NextInfoTitle">
 		<value condition="$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
-		<value condition="String.IsEqual(ListItem.DBType,musicvideo) + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value condition="[String.IsEqual(ListItem.DBType,musicvideo) | String.IsEqual(ListItem.DBType,song)] + !String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="NextInfoHeading">
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode, E,  ]$INFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label]</value>
-		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">$INFO[ListItem.Artist]</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo) | String.IsEqual(ListItem.DBType,song) | String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Artist]</value>
 	</variable>
 	<variable name="NextInfoYear">
 		<value condition="!String.IsEmpty(ListItem.Year)">$INFO[ListItem.Year]</value>
@@ -307,6 +751,7 @@
 	<variable name="NextInfoPlot">
 		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(Container.ShowPlot)">$INFO[Container.ShowPlot]</value>
+		<value condition="Container.Content(addons) + String.IsEmpty(ListItem.PlotOutline)">$INFO[ListItem.AddonDescription]</value>
 		<value>$INFO[ListItem.PlotOutline]</value>
 	</variable>
 	<expression name="NextInfoShowCount">[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)] + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)</expression>

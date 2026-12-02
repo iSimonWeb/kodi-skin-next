@@ -74,10 +74,11 @@ MOVIES_PILL = 9103
 # Kodi's focus left on it unseen; we hand focus to Movies.
 HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
-# we hand focus to search, its neighbour in Home's bar, or to a library's view.
+# we hand focus to search, its neighbour in Home's bar, or to a library's view:
+# Kodi passes focus on any of the window's view ids to the active one.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
 SEARCH = 9151
-LIBRARY_VIEW = 50
+LIBRARY_VIEW = 5100
 LIBRARIES = "Window.IsActive(videos) | Window.IsActive(music)"
 # DialogMusicInfo serves both music windows. Their ListItem is the dialog's
 # item, whatever has focus inside.

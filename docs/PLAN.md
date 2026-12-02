@@ -628,11 +628,11 @@ others aren't worth revamping, and leave Videos and Music in step 4.
    rail's toggle switches List and Grid, remembered per window and content
    type, and Estuary's views leave Videos and Music; MyPics, MyPrograms and
    the other windows keep them until Phase 5. Until toggled, movies, sets,
-   shows, seasons, episodes, music videos and add-ons open in the Grid;
-   files, sources, genres and other folder lists in the List. Kodi lists
-   draw no group headers, so a mixed episode list groups by its sort (show,
-   season, episode) and the cards' show and episode lines (decided
-   2026-12-02).
+   shows, seasons, a single season's episodes, music videos and add-ons
+   open in the Grid; mixed episode lists (all seasons, a flattened show,
+   recently added, custom nodes), files, sources, genres and other folder
+   lists in the List, where a mixed list's rows name the show over the
+   episode's number and title (decided 2026-12-02).
 5. DialogVideoInfo: content-tinted backdrop, clearlogo, meta, play/resume,
    trailer and more, the cast row, and seasons for a show.
 6. Music: artists and albums as square cards, songs as the list, and
