@@ -485,13 +485,16 @@
 		<value condition="$EXP[NextCardMusicBare]">&#xE33C;</value>
 	</variable>
 	<!-- A card's title and subtitle (prototype's titleOf and subtitleOf): an
-	     episode is its show over its number and title, music its artist, else
-	     the year. -->
+	     episode is its show over its number and title, or in a season's own
+	     list its title over its number; music its artist, else the year. -->
+	<expression name="NextCardInSeason">String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Title) + Window.IsActive(videos) + $EXP[NextEpisodesSeason]</expression>
 	<variable name="NextCardTitle">
+		<value condition="$EXP[NextCardInSeason]">$INFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="NextCardSub">
+		<value condition="$EXP[NextCardInSeason]">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode, E,]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode, E,  ]$INFO[ListItem.Title]</value>
 		<value condition="!String.IsEmpty(ListItem.Artist)">$INFO[ListItem.Artist]</value>
 		<!-- An add-on's channel on Home: the add-on's name. -->

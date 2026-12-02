@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.6] - 2026-12-02
+
+### Fixed
+
+- A season's episode cards name the episode over its number ("S2 E5")
+  rather than repeating the show's name, which the season already gives.
+  Mixed episode lists, such as recently added, still name the show.
+
 ## [0.32.5] - 2026-12-02
 
 ### Fixed
