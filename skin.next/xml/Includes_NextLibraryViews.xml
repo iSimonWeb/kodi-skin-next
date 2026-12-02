@@ -82,7 +82,6 @@
 			<include content="NextInfoPanel">
 				<param name="left" value="1246" />
 			</include>
-			<include>NextInfoBareTitle</include>
 		</control>
 	</include>
 	<!-- Home's square card at the posters' width, an add-on's icon filling
@@ -238,7 +237,6 @@
 			<include content="NextInfoPanel">
 				<param name="left" value="1246" />
 			</include>
-			<include>NextInfoBareTitle</include>
 		</control>
 	</include>
 	<expression name="NextListVideo">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(videoversions) | Container.Content(videoextras) | Container.Content(videoassets)</expression>
@@ -539,7 +537,8 @@
 	     description, and at the foot how much of it has been watched. A
 	     floating seat with the panels' 28 px corners, just translucent
 	     enough for the bias light to tint it. The caller sets left; the
-	     others suit the Grid. A bare item takes NextInfoBareTitle instead. -->
+	     others suit the Grid. An item with only a name (a source, a genre, a
+	     folder) shows no panel at all. -->
 	<include name="NextInfoPanel">
 		<param name="top">176</param>
 		<param name="width">596</param>
@@ -668,27 +667,6 @@
 						</control>
 					</control>
 				</control>
-			</control>
-		</definition>
-	</include>
-	<!-- An item with nothing to tell but its name (a source, a genre, a
-	     folder) takes no seat: its name alone, larger, where the panel's
-	     title would be. -->
-	<include name="NextInfoBareTitle">
-		<param name="left">1246</param>
-		<param name="top">216</param>
-		<param name="width">596</param>
-		<definition>
-			<control type="textbox">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>$PARAM[width]</width>
-				<height max="330">auto</height>
-				<font>next_display_xb88</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label>$VAR[NextInfoTitle]</label>
-				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder + $EXP[NextInfoBare]</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
 			</control>
 		</definition>
 	</include>

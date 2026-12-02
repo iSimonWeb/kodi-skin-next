@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.27.2] - 2026-12-02
+
+### Changed
+
+- An item with nothing to tell but its name (a source, a genre, a folder)
+  now shows no panel at all, where 0.27.1 set its name large in the panel's
+  place: the list says it already. The List still keeps its width.
+
 ## [0.27.1] - 2026-12-02
 
 ### Changed
