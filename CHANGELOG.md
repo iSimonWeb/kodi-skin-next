@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-02
+
+### Added
+
+- A season's info shows its show's cast. The helper (0.14.0) looks the show
+  up by title and year and hands the skin a ready query, so titles with &,
+  + or % work too. It is the show's main cast, without roles.
+
+### Fixed
+
+- Video info keeps a show's seasons in view when focus moves down to the
+  cast: as on Home, the last row stops under the one before it, in place of
+  the handoff that slid the seasons away.
+- Cast photos are cropped to fill their disc instead of being squashed.
+- Down from the pills does nothing when there is no row below, instead of
+  reaching for a hidden one.
+
 ## [0.28.1] - 2026-12-02
 
 ### Fixed

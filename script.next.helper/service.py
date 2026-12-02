@@ -35,6 +35,7 @@ import json  # noqa: E402
 import os  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
+import urllib.parse  # noqa: E402
 from collections import OrderedDict  # noqa: E402
 
 import xbmcgui  # noqa: E402
@@ -143,6 +144,10 @@ RESUME_DETAILS = {
     "episode": ("VideoLibrary.GetEpisodeDetails", "episodeid", "episodedetails"),
     "musicvideo": ("VideoLibrary.GetMusicVideoDetails", "musicvideoid", "musicvideodetails"),
 }
+# A season's show cast: the encoded actors node for the show, with the season
+# it is for, as no node takes a show id and a skin can't encode a title.
+PROP_INFO_SHOW_CAST = "Next.Info.ShowCast"
+PROP_INFO_SHOW_CAST_FOR = "Next.Info.ShowCastFor"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
 LIBRARY_QUIET_S = 2.0
@@ -420,6 +425,45 @@ class InfoResume:
             win.clearProperty(PROP_INFO_RESUME_PATH)
 
 
+def show_cast_path(title, year):
+    """The actors node grouped from a query for the show by title, and by
+    year when known, so a remake of the same name stays apart."""
+    rules = [{"field": "title", "operator": "is", "value": [title]}]
+    if year:
+        rules.append({"field": "year", "operator": "is", "value": [str(year)]})
+    xsp = {"type": "tvshows", "group": {"type": "actors"}, "rules": {"and": rules}}
+    return "videodb://tvshows/actors/?xsp=" + urllib.parse.quote(json.dumps(xsp), safe="")
+
+
+class InfoShowCast:
+    """Publishes a season's show cast path while the video info dialog shows
+    a season, once per season; a failed lookup is retried."""
+
+    def __init__(self):
+        self.key = None
+        self.next_try = 0.0
+
+    def tick(self, win, now):
+        if not xbmc.getCondVisibility(
+                "Window.IsActive(movieinformation) + String.IsEqual(ListItem.DBType,season)"):
+            self.key = None
+            return
+        dbid = xbmc.getInfoLabel("ListItem.DBID")
+        if dbid == self.key or now < self.next_try or not dbid.isdigit():
+            return
+        win.clearProperty(PROP_INFO_SHOW_CAST)
+        win.clearProperty(PROP_INFO_SHOW_CAST_FOR)
+        self.next_try = now + RETRY_S    # until the lookup succeeds
+        season = recent.rpc("VideoLibrary.GetSeasonDetails",
+                            {"seasonid": int(dbid), "properties": ["tvshowid"]})["seasondetails"]
+        show = recent.rpc("VideoLibrary.GetTVShowDetails",
+                          {"tvshowid": season["tvshowid"], "properties": ["title", "year"]})["tvshowdetails"]
+        self.key = dbid
+        if show.get("title"):
+            win.setProperty(PROP_INFO_SHOW_CAST, show_cast_path(show["title"], show.get("year")))
+            win.setProperty(PROP_INFO_SHOW_CAST_FOR, dbid)
+
+
 def bump_recent(monitor):
     with monitor.lock:
         changed = monitor.library_changed
@@ -453,6 +497,7 @@ def main():
     hero_empty_at = None  # when focus was first seen on an empty hero
     info_logo = InfoLogo()
     info_resume = InfoResume()
+    info_show_cast = InfoShowCast()
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
@@ -505,6 +550,10 @@ def main():
                 info_resume.tick(win, now)
             except Exception as e:
                 log(f"info resume failed: {e}", xbmc.LOGWARNING)
+            try:
+                info_show_cast.tick(win, now)
+            except Exception as e:
+                log(f"info show cast failed: {e}", xbmc.LOGWARNING)
             art = item_art()
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False

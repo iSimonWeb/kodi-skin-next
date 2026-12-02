@@ -156,7 +156,9 @@
 						<defaultcontrol always="true">5001</defaultcontrol>
 						<onup>noop</onup>
 						<ondown condition="Control.IsVisible(5310)">5300</ondown>
-						<ondown condition="!Control.IsVisible(5310)">50</ondown>
+						<ondown condition="!Control.IsVisible(5310) + Control.IsVisible(5320)">50</ondown>
+						<ondown condition="!Control.IsVisible(5310) + !Control.IsVisible(5320) + Control.IsVisible(5330) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
+						<ondown condition="!Control.IsVisible(5310) + !Control.IsVisible(5320) + ![Control.IsVisible(5330) + Integer.IsGreater(Container(5400).NumItems,0)]">noop</ondown>
 						<include content="NextVideoInfoPill">
 							<param name="id" value="5001" />
 							<param name="label" value="$VAR[NextVideoInfoResume]" />
@@ -225,8 +227,8 @@
 
 				<!-- The rows. At rest the first one's title sits at y=712, so a cast
 				     row shows whole under the pills; a poster row lifts to y=176
-				     with focus. Down from the seasons to the cast slides the
-				     seasons away, back under the pills' header. -->
+				     with focus. The cast under the seasons is the last row, so as on
+				     Home it stops under its predecessor and the seasons stay up. -->
 				<control type="group">
 					<top>712</top>
 					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
@@ -237,15 +239,12 @@
 						<height>2000</height>
 						<orientation>vertical</orientation>
 						<itemgap>24</itemgap>
-						<animation effect="slide" end="0,-516" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(50) + Control.IsVisible(5310)">Conditional</animation>
-						<animation effect="slide" end="0,-516" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(50) + Control.IsVisible(5310)">Conditional</animation>
 						<!-- A show's seasons, from the library node Kodi would browse. -->
 						<control type="group" id="5310">
 							<height>492</height>
 							<!-- Only while the node gives seasons: with flattened shows it
 							     gives episodes. -->
 							<visible>String.IsEqual(ListItem.DBType,tvshow) + [Container(5300).IsUpdating | String.IsEqual(Container(5300).ListItem(0).DBType,season)]</visible>
-							<animation effect="fade" start="100" end="0" time="200" condition="Control.HasFocus(50)">Conditional</animation>
 							<control type="label">
 								<left>120</left>
 								<width>1680</width>
@@ -340,6 +339,51 @@
 										<param name="has_focus" value="Control.HasFocus(50)" />
 									</include>
 								</focusedlayout>
+							</control>
+						</control>
+						<!-- A season has no cast of its own: the show's, from the library. -->
+						<control type="group" id="5330">
+							<height>328</height>
+							<!-- Shown once the helper's path is this season's, before it
+							     loads, as a hidden list fetches nothing; the title waits. -->
+							<visible>String.IsEqual(ListItem.DBType,season) + String.IsEqual(Window(Home).Property(Next.Info.ShowCastFor),ListItem.DBID)</visible>
+							<control type="label">
+								<visible>Integer.IsGreater(Container(5400).NumItems,0)</visible>
+								<left>120</left>
+								<width>1680</width>
+								<height>48</height>
+								<aligny>center</aligny>
+								<font>next_display40</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$LOCALIZE[206]</label>
+							</control>
+							<control type="list" id="5400">
+								<left>96</left>
+								<top>48</top>
+								<width>1824</width>
+								<height>444</height>
+								<orientation>horizontal</orientation>
+								<include>NextRowScroll</include>
+								<preloaditems>2</preloaditems>
+								<onup>5000</onup>
+								<ondown>noop</ondown>
+								<onback>5000</onback>
+								<onclick>noop</onclick>
+								<itemlayout width="208" height="280">
+									<include content="NextCastCard">
+										<param name="left" value="24" />
+										<param name="top" value="24" />
+									</include>
+								</itemlayout>
+								<focusedlayout width="208" height="280">
+									<include content="NextCastCard">
+										<param name="left" value="24" />
+										<param name="top" value="24" />
+										<param name="focused" value="true" />
+										<param name="has_focus" value="Control.HasFocus(5400)" />
+									</include>
+								</focusedlayout>
+								<content target="videos">$VAR[NextVideoInfoShowCastPath]</content>
 							</control>
 						</control>
 					</control>

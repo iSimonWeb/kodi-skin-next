@@ -5,9 +5,9 @@
 	<expression name="NextVideoInfoFolder">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="NextVideoInfoSet">String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="NextVideoInfoResumable">ListItem.IsResumable + !$EXP[NextVideoInfoFolder]</expression>
-	<!-- A poster row (a show's seasons, a set's movies) has focus: the header
-	     makes way for it, as Home's hero does for its rows. -->
-	<expression name="NextVideoInfoPosterRow">Control.HasFocus(5300) | [Control.HasFocus(50) + $EXP[NextVideoInfoSet]]</expression>
+	<!-- A poster row (a show's seasons, a set's movies) or the cast under the
+	     seasons has focus: the header makes way, as Home's hero does for its rows. -->
+	<expression name="NextVideoInfoPosterRow">Control.HasFocus(5300) | [Control.HasFocus(50) + [$EXP[NextVideoInfoSet] | Control.IsVisible(5310)]]</expression>
 	<expression name="NextVideoInfoMenuOpen">ControlGroup(5100).HasFocus</expression>
 	<expression name="NextVideoInfoDetailsShown">!String.IsEmpty(Window(Home).Property(Next.InfoDetails)) + Control.IsVisible(5004) + !$EXP[NextVideoInfoMenuOpen]</expression>
 
@@ -25,6 +25,11 @@
 	     fetches nothing. -->
 	<variable name="NextVideoInfoSeasonsPath">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/</value>
+	</variable>
+	<!-- A season's show cast, from the helper while the path is this season's;
+	     nothing otherwise, so the hidden row fetches nothing. -->
+	<variable name="NextVideoInfoShowCastPath">
+		<value condition="String.IsEqual(ListItem.DBType,season) + String.IsEqual(Window(Home).Property(Next.Info.ShowCastFor),ListItem.DBID)">$INFO[Window(Home).Property(Next.Info.ShowCast)]</value>
 	</variable>
 	<variable name="NextVideoInfoDetailsSeat">
 		<value condition="!String.IsEmpty(Window(Home).Property(Next.InfoDetails))">$VAR[NextLine]</value>

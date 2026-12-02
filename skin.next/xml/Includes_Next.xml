@@ -308,6 +308,7 @@
 				<param name="accent" value="$VAR[NextAccent]" />
 				<param name="label_width" value="400" />
 				<param name="logo" value="false" />
+				<param name="aspect" value="scale" />
 			</include>
 		</definition>
 	</include>
@@ -317,6 +318,7 @@
 	     can't take the mask. Lite mode drops the seat under loaded art. -->
 	<include name="NextCard">
 		<param name="labelled">false</param>
+		<param name="aspect">stretch</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -333,12 +335,13 @@
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
 						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | $EXP[NextCardGlyph]</visible>
 					</control>
-					<!-- Stretch, not scale: with scale Kodi maps the diffuse mask wrongly
-					     and the corners shrink. -->
+					<!-- Stretched by default. The cast card scales, cropping a portrait
+					     to fill its disc: scalediffuse="false" fits the mask to the
+					     control, not to the cropped image, which shrank the shape. -->
 					<control type="image">
 						<width>$PARAM[width]</width>
 						<height>$PARAM[height]</height>
-						<aspectratio>stretch</aspectratio>
+						<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
 						<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
 					</control>
