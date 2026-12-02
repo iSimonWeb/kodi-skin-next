@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.30.1" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.31.0" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 	</requires>

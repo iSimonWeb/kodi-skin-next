@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-02
+
+### Added
+
+- Music joins our language. Artists and albums open as a grid of square
+  covers and songs as a list, each switchable from the rail; the info panel
+  shows a song's cover and an album's or artist's description. An artist,
+  album or song without art shows a music note, on Home too.
+- Music info opens full screen like video info, on Kodi 21 and 22: the cover
+  as a square card beside the title, artist, meta tokens and description
+  over a soft pool of the room, then Play, a jump between album and artist
+  information, and a More menu (rating, description or biography, a song's
+  comment, fanart, choosing art, refreshing). An album lists its tracks in a
+  column, a song its credits, and an artist their discography as square
+  cards that rise into a grid with focus. Play falls back to the album or
+  the song itself where Kodi hides its own button, as in an album opened
+  from artist info.
+- A song's comment shows only behind More, since tags often fill it with
+  encoder data rather than words.
+
+### Removed
+
+- Estuary's music info includes and the variables only they used.
+
 ## [0.30.1] - 2026-12-02
 
 ### Changed

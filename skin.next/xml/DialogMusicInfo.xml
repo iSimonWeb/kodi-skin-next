@@ -1,542 +1,395 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Music info, full screen (Phase 4 step 6), video info's layout: the
+     fanart over the backdrop's glows, the cover as a square card beside the
+     title, meta and description, a row of pills, then Kodi's list 50. An
+     album's tracks and a song's credits stand in a column on the right; an
+     artist's albums run in a row of square cards under the pills. The same
+     file serves songinformation. Kodi's own buttons are hidden and our pills
+     click them. The stage is a 1080 px band held to the bottom. -->
 <window>
-	<defaultcontrol always="true">9000</defaultcontrol>
-	<onload>SetProperty(infobackground,$ESCINFO[ListItem.Art(fanart)],home)</onload>
+	<defaultcontrol always="true">5000</defaultcontrol>
+	<onload>SetProperty(infobackground,$ESCVAR[NextMusicInfoFanart],home)</onload>
 	<onunload>ClearProperty(infobackground,home)</onunload>
 	<controls>
+		<control type="button" id="6">
+			<include>HiddenObject</include>
+		</control>
+		<control type="button" id="7">
+			<include>HiddenObject</include>
+		</control>
+		<control type="button" id="8">
+			<include>HiddenObject</include>
+		</control>
+		<control type="button" id="10">
+			<include>HiddenObject</include>
+		</control>
+		<control type="button" id="12">
+			<include>HiddenObject</include>
+		</control>
+		<include>NextLibraryBackground</include>
 		<control type="group">
-			<centertop>50%</centertop>
-			<height>1080</height>
-			<centerleft>50%</centerleft>
-			<width>1920</width>
-			<control type="group">
-				<include>OpenClose_Left</include>
-				<top>159</top>
-				<left>40</left>
-				<control type="image">
-					<width>620</width>
-					<height>620</height>
-					<aspectratio>scale</aspectratio>
-					<texture>dialogs/dialog-bg-nobo.png</texture>
-					<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-					<bordersize>20</bordersize>
-				</control>
-				<control type="image">
-					<depth>DepthContentPopout</depth>
-					<left>25</left>
-					<top>25</top>
-					<width>570</width>
-					<height>570</height>
-					<aspectratio aligny="top">scale</aspectratio>
-					<fadetime>300</fadetime>
-					<texture background="true">$VAR[MusicInfoThumbVar]</texture>
-				</control>
+			<include>NextWindowOpenClose</include>
+			<!-- The fanart, full-bleed through Home's hero fade. -->
+			<control type="image">
+				<include>FullScreenDimensions</include>
+				<aspectratio>scale</aspectratio>
+				<fadetime>300</fadetime>
+				<texture background="true" diffuse="next/hero_fade.png">$VAR[NextMusicInfoFanart]</texture>
+			</control>
+			<!-- The room thickens behind the text on the left, the rows below
+			     and the column on the right, so they hold over bright fanart. -->
+			<control type="image">
+				<width>1400</width>
+				<top>0</top>
+				<bottom>0</bottom>
+				<texture>next/list_fade.png</texture>
+				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+			</control>
+			<control type="image">
+				<right>0</right>
+				<width>900</width>
+				<top>0</top>
+				<bottom>0</bottom>
+				<texture flipx="true">next/list_fade.png</texture>
+				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				<visible>$EXP[NextMusicInfoColumn]</visible>
+			</control>
+			<control type="image">
+				<bottom>0</bottom>
+				<width>1920</width>
+				<height>440</height>
+				<texture>next/osd_fade.png</texture>
+				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				<visible>$EXP[NextMusicInfoArtist]</visible>
 			</control>
 			<control type="group">
-				<include>OpenClose_Left</include>
-				<include>Visible_Right</include>
-				<left>705</left>
-				<visible>![Window.Is(songinformation) + Window.IsActive(musicinformation)]</visible>
+				<left>0</left>
+				<bottom>0</bottom>
+				<width>1920</width>
+				<height>1080</height>
+				<!-- The header: it lifts and fades while the albums row has focus. -->
 				<control type="group">
-					<visible>Integer.IsEqual(Container(50).NumItems,0) + String.IsEmpty(Control.GetLabel(400))</visible>
-					<top>455</top>
-					<control type="button" id="130">
-						<left>-36</left>
-						<width>720</width>
-						<height>430</height>
-						<onup>50</onup>
-						<ondown>9000</ondown>
-						<onleft>41</onleft>
-						<onright>41</onright>
-						<label></label>
-					</control>
-					<control type="image">
-						<left>-4</left>
-						<top>30</top>
-						<width>660</width>
-						<height>370</height>
-						<aspectratio aligny="top">scale</aspectratio>
-						<texture fallback="special://skin/extras/home-images/music.jpg">$INFO[ListItem.Art(fanart)]</texture>
-						<visible>String.IsEmpty(Control.GetLabel(400))</visible>
-					</control>
+					<animation type="Conditional" condition="$EXP[NextMusicInfoRow] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+						<effect type="fade" start="100" end="0" time="450" tween="cubic" easing="inout" />
+						<effect type="slide" end="0,-420" time="450" tween="cubic" easing="inout" />
+					</animation>
+					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextMusicInfoRow] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextMusicInfoRow] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<control type="group">
-						<visible>String.IsEmpty(Control.GetLabel(400)) + String.IsEmpty(ListItem.Art(fanart))</visible>
-						<control type="image">
-							<left>-16</left>
-							<top>20</top>
-							<width>680</width>
-							<height>390</height>
-							<aspectratio>scale</aspectratio>
-							<texture colordiffuse="AAFFFFFF">colors/black.png</texture>
-						</control>
-						<control type="textbox">
-							<left>16</left>
-							<top>20</top>
-							<width>680</width>
-							<height>390</height>
-							<align>center</align>
-							<aligny>center</aligny>
-							<font>font45_title</font>
-							<label>$LOCALIZE[19055]</label>
-						</control>
-					</control>
-				</control>
-				<control type="group">
-					<visible>!Integer.IsEqual(Container(50).NumItems,0) | !String.IsEmpty(Control.GetLabel(400))</visible>
-					<top>454</top>
-					<control type="button" id="130">
-						<onleft>41</onleft>
-						<onright>41</onright>
-						<onup>50</onup>
-						<ondown>9000</ondown>
-						<left>-35</left>
-						<width>720</width>
-						<height>430</height>
-						<label></label>
-						<texturenofocus border="21">dialogs/dialog-bg.png</texturenofocus>
-						<onclick>SetProperty(TextViewer_Header,$LOCALIZE[21821],home)</onclick>
-						<onclick>SetProperty(TextViewer_Text,$ESCVAR[MusicInfoTextboxVar],home)</onclick>
-						<onclick condition="[String.IsEqual(ListItem.DbType,song) + !String.IsEmpty(ListItem.Comment)] | [String.IsEqual(ListItem.DbType,album) + !String.IsEmpty(ListItem.Property(Album_Description))] | [String.IsEqual(ListItem.DbType,artist) + !String.IsEmpty(ListItem.Property(Artist_Description))]">ActivateWindow(1102)</onclick>
-					</control>
-					<control type="group">
-						<animation effect="slide" start="0,0" end="0,-295" time="0" condition="Integer.IsEqual(Container(50).NumItems,0)">Conditional</animation>
-						<visible>[!Integer.IsEqual(Container(50).NumItems,0) + String.IsEmpty(Control.GetLabel(400))]</visible>
-						<control type="image">
-							<left>-4</left>
-							<top>30</top>
-							<width>660</width>
-							<height>370</height>
-							<aspectratio aligny="top">scale</aspectratio>
-							<texture fallback="special://skin/extras/home-images/music.jpg">$INFO[ListItem.Art(fanart)]</texture>
-						</control>
+						<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+						<include>NextMusicInfoPool</include>
+						<!-- The cover, the card's square at the header's height, its
+						     foot level with the text's. -->
 						<control type="group">
-							<visible>String.IsEmpty(ListItem.Art(fanart))</visible>
+							<left>120</left>
+							<top>154</top>
 							<control type="image">
-								<left>-15</left>
-								<top>20</top>
-								<width>670</width>
-								<height>380</height>
-								<aspectratio>scale</aspectratio>
-								<texture colordiffuse="AAFFFFFF">colors/black.png</texture>
+								<width>400</width>
+								<height>400</height>
+								<texture>next/square_mask.png</texture>
+								<colordiffuse>$VAR[NextSeat]</colordiffuse>
 							</control>
-							<control type="textbox">
-								<left>-14</left>
-								<top>20</top>
-								<width>670</width>
-								<height>380</height>
-								<align>center</align>
-								<aligny>center</aligny>
-								<font>font45_title</font>
-								<label>$LOCALIZE[19055]</label>
-							</control>
-						</control>
-					</control>
-					<control type="group">
-						<animation effect="slide" start="0,0" end="0,-295" time="0" condition="Integer.IsEqual(Container(50).NumItems,0)">Conditional</animation>
-						<visible>[Integer.IsEqual(Container(50).NumItems,0) + !String.IsEmpty(Control.GetLabel(400))]</visible>
-						<control type="image">
-							<left>-18</left>
-							<top>20</top>
-							<width>1154</width>
-							<height>277</height>
-							<aspectratio aligny="top">scale</aspectratio>
-							<texture fallback="special://skin/extras/home-images/music.jpg">$INFO[ListItem.Art(fanart)]</texture>
-						</control>
-						<control type="group">
-							<visible>String.IsEmpty(ListItem.Art(fanart))</visible>
 							<control type="image">
-								<left>-15</left>
-								<top>20</top>
-								<width>670</width>
-								<height>380</height>
-								<aspectratio>scale</aspectratio>
-								<texture colordiffuse="AAFFFFFF">colors/black.png</texture>
-							</control>
-							<control type="textbox">
-								<left>-14</left>
-								<top>20</top>
-								<width>670</width>
-								<height>380</height>
-								<align>center</align>
-								<aligny>center</aligny>
-								<font>font45_title</font>
-								<label>$LOCALIZE[19055]</label>
-							</control>
-						</control>
-					</control>
-				</control>
-				<control type="label" id="400">
-					<left>10</left>
-					<top>485</top>
-					<width>645</width>
-					<height>340</height>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$VAR[MusicInfoTextboxVar]</label>
-					<textcolor>$VAR[NextAccent]</textcolor>
-				</control>
-			</control>
-			<control type="group">
-				<include>OpenClose_Right</include>
-				<include>Visible_Right</include>
-				<left>80</left>
-				<visible>![Window.Is(songinformation) + Window.IsActive(musicinformation)]</visible>
-				<control type="panel" id="50">
-					<left>590</left>
-					<top>170</top>
-					<width>1180</width>
-					<height>360</height>
-					<ondown>130</ondown>
-					<onup>9000</onup>
-					<orientation>horizontal</orientation>
-					<itemlayout height="72.5" width="595" condition="Container.Content(songs)">
-						<control type="image">
-							<top>-10</top>
-							<width>595</width>
-							<height>100</height>
-							<texture border="21">buttons/button-nofo.png</texture>
-						</control>
-						<control type="label">
-							<left>40</left>
-							<top>10</top>
-							<width>546</width>
-							<height>60</height>
-							<font>font12</font>
-							<aligny>center</aligny>
-							<label>$INFO[ListItem.Label,[COLOR grey], - [/COLOR]]$INFO[ListItem.Label2]</label>
-						</control>
-					</itemlayout>
-					<focusedlayout height="72.5" width="595" condition="Container.Content(songs)">
-						<control type="image">
-							<top>-10</top>
-							<width>595</width>
-							<height>100</height>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture border="21">buttons/button-fo.png</texture>
-						</control>
-						<control type="label">
-							<left>40</left>
-							<top>10</top>
-							<width>546</width>
-							<height>60</height>
-							<font>font12</font>
-							<aligny>center</aligny>
-							<label>$INFO[ListItem.Label,, - ]$INFO[ListItem.Label2]</label>
-						</control>
-					</focusedlayout>
-					<itemlayout height="72.5" width="595" condition="Container.Content(albums)">
-						<control type="image">
-							<top>-10</top>
-							<width>595</width>
-							<height>100</height>
-							<texture border="21">buttons/button-nofo.png</texture>
-						</control>
-						<control type="label">
-							<left>40</left>
-							<top>10</top>
-							<width>546</width>
-							<height>60</height>
-							<font>font12</font>
-							<aligny>center</aligny>
-							<label>$INFO[ListItem.TrackNumber,[COLOR grey], - [/COLOR]]$INFO[ListItem.Label]</label>
-						</control>
-						<control type="group">
-							<left>230</left>
-							<top>28</top>
-							<include condition="Skin.HasSetting(circle_rating) | Skin.HasSetting(circle_userrating)">RatingCircle</include>
-						</control>
-					</itemlayout>
-					<focusedlayout height="72.5" width="595" condition="Container.Content(albums)">
-						<control type="group">
-							<control type="image">
-								<top>-10</top>
-								<width>595</width>
-								<height>100</height>
-								<colordiffuse>$VAR[NextAccent]</colordiffuse>
-								<texture border="21">buttons/button-fo.png</texture>
+								<width>400</width>
+								<height>400</height>
+								<aspectratio>stretch</aspectratio>
+								<fadetime>200</fadetime>
+								<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Art(thumb)]</texture>
+								<visible>!String.IsEmpty(ListItem.Art(thumb))</visible>
 							</control>
 							<control type="label">
-								<left>40</left>
-								<top>10</top>
-								<width>546</width>
-								<height>60</height>
-								<font>font12</font>
-								<aligny>center</aligny>
-								<label>$INFO[ListItem.TrackNumber,, - ]$INFO[ListItem.Label]</label>
-							</control>
-							<control type="group">
-								<left>230</left>
-								<top>28</top>
-								<include condition="Skin.HasSetting(circle_rating) | Skin.HasSetting(circle_userrating)">RatingCircle</include>
-							</control>
-						</control>
-					</focusedlayout>
-					<itemlayout height="360" width="236" condition="Container.Content(artists)">
-						<control type="image">
-							<top>-10</top>
-							<width>250</width>
-							<height>312</height>
-							<texture border="21">buttons/button-nofo.png</texture>
-						</control>
-						<control type="image">
-							<left>30</left>
-							<top>21</top>
-							<width>190</width>
-							<height>190</height>
-							<texture border="2" fallback="DefaultAudio.png" background="true">$INFO[ListItem.Thumb]</texture>
-							<aspectratio>keep</aspectratio>
-							<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-							<bordersize>4</bordersize>
-						</control>
-						<control type="textbox">
-							<left>28</left>
-							<top>212</top>
-							<width>196</width>
-							<height>62</height>
-							<font>font27_narrow</font>
-							<align>center</align>
-							<aligny>center</aligny>
-							<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Label2,, - ][/COLOR]$INFO[ListItem.Label]</label>
-						</control>
-						<control type="group">
-							<left>230</left>
-							<top>28</top>
-							<include condition="Skin.HasSetting(circle_rating) | Skin.HasSetting(circle_userrating)">RatingCircle</include>
-						</control>
-					</itemlayout>
-					<focusedlayout height="360" width="236" condition="Container.Content(artists)">
-						<control type="group">
-							<animation effect="zoom" start="100" end="105" time="200" tween="sine" easing="inout" center="160,180">Focus</animation>
-							<animation effect="zoom" start="105" end="100" time="200" tween="sine" easing="inout" center="160,180">UnFocus</animation>
-							<control type="image">
-								<top>-10</top>
-								<width>250</width>
-								<height>312</height>
-								<texture border="21">buttons/button-nofo.png</texture>
-							</control>
-							<control type="image">
-								<left>30</left>
-								<top>21</top>
-								<width>190</width>
-								<height>190</height>
-								<texture border="2" fallback="DefaultAudio.png" background="true">$INFO[ListItem.Thumb]</texture>
-								<aspectratio>keep</aspectratio>
-								<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-								<bordersize>4</bordersize>
-							</control>
-							<control type="textbox">
-								<left>28</left>
-								<top>212</top>
-								<width>196</width>
-								<height>62</height>
-								<font>font27_narrow</font>
+								<width>400</width>
+								<height>400</height>
 								<align>center</align>
 								<aligny>center</aligny>
-								<autoscroll delay="1000" time="1000" repeat="1000">true</autoscroll>
-								<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Label2,, - ][/COLOR]$INFO[ListItem.Label]</label>
+								<font>next_icon88</font>
+								<textcolor>$VAR[NextDim]</textcolor>
+								<label>&#xE33C;</label>
+								<visible>String.IsEmpty(ListItem.Art(thumb))</visible>
 							</control>
+						</control>
+						<!-- Logo or title, heading, meta, description and genres,
+						     stacked up from the cover's foot as video info's are; the
+						     grouplist starts 25 px left of the text for a logo's
+						     shadow. An album's or song's text stops short of the
+						     column. -->
+						<control type="grouplist">
+							<left>559</left>
+							<top>38</top>
+							<width>1241</width>
+							<height>516</height>
+							<orientation>vertical</orientation>
+							<align>right</align>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
 							<control type="group">
-								<left>230</left>
-								<top>28</top>
-								<include condition="Skin.HasSetting(circle_rating) | Skin.HasSetting(circle_userrating)">RatingCircle</include>
-							</control>
-							<control type="image">
-								<left>16</left>
-								<top>6</top>
-								<width>218</width>
-								<height>280</height>
-								<colordiffuse>$VAR[NextAccent]</colordiffuse>
-								<texture border="8">buttons/thumbnail_focused.png</texture>
-								<animation effect="fade" start="100" end="0" time="200">Unfocus</animation>
-							</control>
-						</control>
-					</focusedlayout>
-				</control>
-				<control type="grouplist" id="9000">
-					<left>-80</left>
-					<top>864</top>
-					<width>1920</width>
-					<height>300</height>
-					<onleft>9000</onleft>
-					<onright>9000</onright>
-					<onup>130</onup>
-					<ondown>50</ondown>
-					<align>center</align>
-					<itemgap>-15</itemgap>
-					<orientation>horizontal</orientation>
-					<control type="group" id="420">
-						<width>264</width>
-						<visible>String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)</visible>
-						<control type="button" id="7">
-							<include content="VideoInfoButtonsCommon">
-								<param name="icon" value="" />
-							</include>
-							<label>$LOCALIZE[31033]</label>
-							<onup>130</onup>
-							<onleft>155</onleft>
-							<onright>120</onright>
-							<onup condition="Integer.IsGreater(Container(5000).CurrentItem,3)">210</onup>
-							<onup condition="!Integer.IsGreater(Container(5000).CurrentItem,3)">138</onup>
-						</control>
-						<control type="label">
-							<label>$INFO[ListItem.UserRating]</label>
-							<font>font45_title</font>
-							<left>0</left>
-							<top>24</top>
-							<width>264</width>
-							<align>center</align>
-						</control>
-						<control type="image">
-							<texture>icons/infodialogs/rating.png</texture>
-							<left>108</left>
-							<top>30</top>
-							<width>48</width>
-							<height>48</height>
-							<align>center</align>
-							<visible>String.IsEmpty(ListItem.UserRating)</visible>
-						</control>
-					</control>
-					<control type="radiobutton" id="120">
-						<include content="VideoInfoButtonsCommon">
-							<param name="icon" value="icons/infodialogs/image.png" />
-						</include>
-						<label>$LOCALIZE[31028]</label>
-						<enable>!String.IsEmpty(ListItem.Art(fanart))</enable>
-						<onclick>SetProperty(fanart,$ESCINFO[ListItem.Art(fanart)],home)</onclick>
-						<onclick>ActivateWindow(1104)</onclick>
-						<visible>String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album)</visible>
-					</control>
-					<include content="InfoDialogButton">
-						<param name="id" value="8" />
-						<param name="icon" value="icons/infodialogs/play.png" />
-						<param name="label" value="$LOCALIZE[208]" />
-					</include>
-					<include content="InfoDialogButton">
-						<param name="id" value="6" />
-						<param name="icon" value="icons/infodialogs/update.png" />
-						<param name="label" value="$LOCALIZE[184]" />
-					</include>
-					<include content="InfoDialogButton">
-						<param name="id" value="10" />
-						<param name="icon" value="icons/infodialogs/choose_image.png" />
-						<param name="label" value="$LOCALIZE[13405]" />
-					</include>
-					<include content="InfoDialogButton">
-						<param name="id" value="12" />
-						<param name="icon" value="icons/infodialogs/info.png" />
-						<param name="label" value="" />
-					</include>
-				</control>
-				<include content="LeftRightArrows">
-					<param name="list_id" value="50" />
-					<param name="left_posx" value="565" />
-					<param name="right_posx" value="1790" />
-					<param name="posy" value="300" />
-					<param name="visible" value="true" />
-				</include>
-				<control type="group">
-					<control type="image">
-						<left>1315</left>
-						<top>474</top>
-						<width>450</width>
-						<height>390</height>
-						<aspectratio>scale</aspectratio>
-						<texture colordiffuse="AAFFFFFF">colors/black.png</texture>
-					</control>
-					<control type="group">
-						<left>1275</left>
-						<top>480</top>
-						<control type="list" id="41">
-							<left>42</left>
-							<top>0</top>
-							<width>446</width>
-							<height>385</height>
-							<onleft>130</onleft>
-							<onright>130</onright>
-							<onup>50</onup>
-							<ondown>9000</ondown>
-							<pagecontrol/>
-							<scrolltime>200</scrolltime>
-							<itemlayout height="35">
-								<control type="label">
-									<left>10</left>
-									<top>0</top>
-									<width>410</width>
-									<height>30</height>
-									<font>font27_narrow</font>
-									<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Label,,][/COLOR] $INFO[ListItem.Label2]</label>
-								</control>
-							</itemlayout>
-							<focusedlayout height="35">
+								<left>25</left>
+								<width>700</width>
+								<height>200</height>
+								<visible>$EXP[NextInfoHasLogo]</visible>
+								<include content="NextInfoLogoShadow">
+									<param name="left" value="-25" />
+									<param name="top" value="-25" />
+									<param name="width" value="750" />
+									<param name="height" value="250" />
+								</include>
 								<control type="image">
-									<left>0</left>
-									<top>1</top>
-									<width>446</width>
-									<height>33</height>
-									<colordiffuse>$VAR[NextAccent]</colordiffuse>
-									<texture>lists/focus.png</texture>
-									<visible>Control.HasFocus(41)</visible>
+									<width>700</width>
+									<height>200</height>
+									<aspectratio align="left" aligny="bottom">keep</aspectratio>
+									<fadetime>160</fadetime>
+									<texture>$VAR[NextInfoLogo]</texture>
+									<colordiffuse>$VAR[NextInfoLogoTint]</colordiffuse>
+									<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady]">Conditional</animation>
 								</control>
-								<control type="label">
-									<left>10</left>
-									<top>0</top>
-									<width>410</width>
-									<height>30</height>
-									<font>font27_narrow</font>
-									<label>$INFO[ListItem.Label] $INFO[ListItem.Label2]</label>
-									<scroll>true</scroll>
-									<visible>Control.HasFocus(41)</visible>
-								</control>
-								<control type="label">
-									<left>10</left>
-									<top>0</top>
-									<width>410</width>
-									<height>30</height>
-									<font>font27_narrow</font>
-									<label>[COLOR $VAR[NextAccent]]$INFO[ListItem.Label,,][/COLOR] $INFO[ListItem.Label2]</label>
-									<scroll>false</scroll>
-									<visible>!Control.HasFocus(41)</visible>
-								</control>
-							</focusedlayout>
-							<content>
-								<include condition="String.IsEqual(ListItem.DBTYPE,artist)">MusicInfoArtistInfo</include>
-								<include condition="String.IsEqual(ListItem.DBTYPE,album)">MusicInfoAlbumInfo</include>
-								<include condition="String.IsEqual(ListItem.DBTYPE,song)">MusicInfoSongInfo</include>
-							</content>
+							</control>
+							<control type="textbox">
+								<left>25</left>
+								<width>1100</width>
+								<height max="220">auto</height>
+								<font>next_display_xb88</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$VAR[NextMusicInfoTitle]</label>
+								<visible>!$EXP[NextInfoHasLogo] + $EXP[NextMusicInfoArtist]</visible>
+							</control>
+							<control type="textbox">
+								<left>25</left>
+								<width>600</width>
+								<height max="210">auto</height>
+								<font>next_display_xb56</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$VAR[NextMusicInfoTitle]</label>
+								<visible>!$EXP[NextInfoHasLogo] + !$EXP[NextMusicInfoArtist]</visible>
+							</control>
+							<control type="label">
+								<left>25</left>
+								<top>20</top>
+								<width>600</width>
+								<height>40</height>
+								<font>next_body_medium32</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$INFO[ListItem.Artist]</label>
+								<visible>!$EXP[NextMusicInfoArtist] + !String.IsEmpty(ListItem.Artist)</visible>
+							</control>
+							<include>NextMusicInfoMeta</include>
+							<!-- The description, four lines at most: an artist's at video
+							     info's measure, an album's or song's at the column's. -->
+							<control type="textbox">
+								<left>25</left>
+								<top>24</top>
+								<width>780</width>
+								<height max="138">auto</height>
+								<font>next_body26</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$VAR[NextInfoPlot]</label>
+								<visible>$EXP[NextMusicInfoArtist] + $EXP[NextMusicInfoHasText]</visible>
+							</control>
+							<control type="textbox">
+								<left>25</left>
+								<top>24</top>
+								<width>600</width>
+								<height max="138">auto</height>
+								<font>next_body26</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$VAR[NextInfoPlot]</label>
+								<visible>!$EXP[NextMusicInfoArtist] + $EXP[NextMusicInfoHasText]</visible>
+							</control>
+							<control type="label">
+								<left>25</left>
+								<top>16</top>
+								<width>600</width>
+								<height>29</height>
+								<font>next_body_medium22</font>
+								<textcolor>$VAR[NextDim]</textcolor>
+								<label>$INFO[ListItem.Genre]</label>
+								<visible>!String.IsEmpty(ListItem.Genre)</visible>
+							</control>
+						</control>
+					</control>
+					<!-- The pills: Play (an artist's songs, all of them), the album's
+					     artist or the song's album, and More. -->
+					<control type="grouplist" id="5000">
+						<left>120</left>
+						<top>586</top>
+						<width>1060</width>
+						<height>72</height>
+						<orientation>horizontal</orientation>
+						<itemgap>16</itemgap>
+						<defaultcontrol always="true">5001</defaultcontrol>
+						<onup>noop</onup>
+						<ondown condition="$EXP[NextMusicInfoHasList] + !$EXP[NextMusicInfoSong]">50</ondown>
+						<ondown condition="!$EXP[NextMusicInfoHasList] | $EXP[NextMusicInfoSong]">noop</ondown>
+						<onright condition="$EXP[NextMusicInfoHasList] + $EXP[NextMusicInfoColumn] + !$EXP[NextMusicInfoSong]">50</onright>
+						<onright condition="!$EXP[NextMusicInfoHasList] | !$EXP[NextMusicInfoColumn] | $EXP[NextMusicInfoSong]">noop</onright>
+						<control type="button" id="5001">
+							<include content="NextHeroPill">
+								<param name="label" value="$LOCALIZE[208]" />
+							</include>
+							<!-- Kodi leaves its Play hidden in an album opened from an
+							     artist, and may hide it for a song, where a click no
+							     longer reaches it: we play the album or the file. -->
+							<onclick condition="!$EXP[NextMusicInfoArtist] + Control.IsVisible(8)">SendClick(8)</onclick>
+							<onclick condition="String.IsEqual(ListItem.DBType,album) + !Control.IsVisible(8)">PlayMedia(musicdb://albums/$INFO[ListItem.DBID]/,isdir)</onclick>
+							<onclick condition="String.IsEqual(ListItem.DBType,album) + !Control.IsVisible(8)">Dialog.Close(musicinformation,true)</onclick>
+							<onclick condition="$EXP[NextMusicInfoSong] + !Control.IsVisible(8)">PlayMedia($ESCINFO[ListItem.FileNameAndPath])</onclick>
+							<onclick condition="$EXP[NextMusicInfoSong] + !Control.IsVisible(8)">Dialog.Close(songinformation,true)</onclick>
+							<onclick condition="$EXP[NextMusicInfoArtist]">PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)</onclick>
+							<onclick condition="$EXP[NextMusicInfoArtist]">Dialog.Close(musicinformation,true)</onclick>
+							<visible>!$EXP[NextMusicInfoArtist] | Integer.IsGreater(ListItem.DBID,0)</visible>
+						</control>
+						<include content="NextVideoInfoPill">
+							<param name="id" value="5002" />
+							<param name="label" value="$VAR[NextMusicInfoOther]" />
+							<param name="onclick" value="SendClick(12)" />
+							<param name="visible" value="!$EXP[NextMusicInfoArtist] + Control.IsVisible(12)" />
+						</include>
+						<include content="NextVideoInfoPill">
+							<param name="id" value="5009" />
+							<param name="label" value="$LOCALIZE[31871]" />
+							<param name="onclick" value="SetFocus(5100)" />
+							<param name="visible" value="$EXP[NextMusicInfoHasMenu]" />
+						</include>
+					</control>
+				</control>
+				<!-- While the albums row has the screen, the artist's name stays on top. -->
+				<control type="label">
+					<left>120</left>
+					<top>72</top>
+					<width>1680</width>
+					<height>72</height>
+					<aligny>center</aligny>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextMusicInfoTitle]</label>
+					<visible>$EXP[NextMusicInfoRow]</visible>
+					<animation effect="fade" time="300">VisibleChange</animation>
+				</control>
+
+				<!-- Kodi's list 50, a vertical panel so one control can be both
+				     shapes: an artist's albums, six square cards a row under the
+				     pills, rising with focus as video info's poster rows do; or an
+				     album's tracks and a song's credits, one a row in the column
+				     on the right, moved there. Its height is whole 64 px rows, so
+				     a track or credit never takes focus off the screen; the albums'
+				     taller rows end in a partial one, which the rise brings up. -->
+				<control type="group">
+					<top>712</top>
+					<visible>$EXP[NextMusicInfoHasList]</visible>
+					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+					<animation effect="slide" end="0,-536" time="450" tween="cubic" easing="inout" condition="$EXP[NextMusicInfoRow] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="0,-536" time="0" condition="$EXP[NextMusicInfoRow] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
+					<animation effect="slide" end="1120,-624" time="0" condition="$EXP[NextMusicInfoColumn]">Conditional</animation>
+					<control type="label">
+						<left>120</left>
+						<width>1680</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>next_display40</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$VAR[NextMusicInfoListTitle]</label>
+					</control>
+					<control type="panel" id="50">
+						<left>96</left>
+						<top>48</top>
+						<width>1824</width>
+						<height>896</height>
+						<orientation>vertical</orientation>
+						<include>NextRowScroll</include>
+						<preloaditems>2</preloaditems>
+						<onup condition="$EXP[NextMusicInfoArtist]">5000</onup>
+						<onup condition="!$EXP[NextMusicInfoArtist]">noop</onup>
+						<onleft condition="$EXP[NextMusicInfoColumn]">5000</onleft>
+						<onleft condition="!$EXP[NextMusicInfoColumn]">noop</onleft>
+						<onright>noop</onright>
+						<ondown>noop</ondown>
+						<onback>5000</onback>
+						<!-- An album opens its own info (Kodi). A track does nothing:
+						     Kodi runs no onclick on the list it fills, and its Play plays
+						     the album. -->
+						<itemlayout width="264" height="320" condition="$EXP[NextMusicInfoArtist]">
+							<include content="NextMusicCard">
+								<param name="has_focus" value="Control.HasFocus(50)" />
+								<param name="sub" value="$INFO[ListItem.Label2]" />
+							</include>
+						</itemlayout>
+						<focusedlayout width="264" height="320" condition="$EXP[NextMusicInfoArtist]">
+							<include content="NextMusicCard">
+								<param name="focused" value="true" />
+								<param name="has_focus" value="Control.HasFocus(50)" />
+								<param name="sub" value="$INFO[ListItem.Label2]" />
+							</include>
+						</focusedlayout>
+						<itemlayout width="1824" height="64" condition="$EXP[NextMusicInfoSong]">
+							<include>NextMusicInfoCreditRow</include>
+						</itemlayout>
+						<focusedlayout width="1824" height="64" condition="$EXP[NextMusicInfoSong]">
+							<include>NextMusicInfoCreditRow</include>
+						</focusedlayout>
+						<itemlayout width="1824" height="64">
+							<include content="NextMusicInfoTrackRow" />
+						</itemlayout>
+						<focusedlayout width="1824" height="64">
+							<include content="NextMusicInfoTrackRow">
+								<param name="focused" value="true" />
+							</include>
+						</focusedlayout>
+					</control>
+				</control>
+
+				<!-- More: video info's menu, its seat drawn under its buttons. -->
+				<control type="group">
+					<right>120</right>
+					<top>96</top>
+					<width>560</width>
+					<height>960</height>
+					<visible>$EXP[NextVideoInfoMenuOpen]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+					<control type="grouplist">
+						<width>560</width>
+						<height>960</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<control type="group">
+							<width>560</width>
+							<height>16</height>
+							<control type="image">
+								<width>560</width>
+								<height>56</height>
+								<texture border="28">next/disc56.png</texture>
+								<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							</control>
+						</control>
+						<include content="NextMusicInfoMenuItems">
+							<param name="row" value="NextVideoInfoMenuBack" />
+						</include>
+						<control type="group">
+							<width>560</width>
+							<height>16</height>
+							<control type="image">
+								<top>-40</top>
+								<width>560</width>
+								<height>56</height>
+								<texture border="28">next/disc56.png</texture>
+								<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							</control>
 						</control>
 					</control>
 				</control>
+				<control type="grouplist" id="5100">
+					<right>120</right>
+					<top>112</top>
+					<width>560</width>
+					<height>944</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<defaultcontrol always="true">5101</defaultcontrol>
+					<visible allowhiddenfocus="true">$EXP[NextVideoInfoMenuOpen]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+					<include content="NextMusicInfoMenuItems">
+						<param name="row" value="NextVideoInfoMenuRow" />
+					</include>
+				</control>
 			</control>
-			<control type="group">
-				<visible>String.IsEqual(ListItem.DBType,artist)</visible>
-				<include content="InfoDialogTopBarInfo">
-					<param name="main_label" value="$INFO[ListItem.Artist]" />
-					<param name="sub_label" value="$INFO[ListItem.Genre]" />
-					<param name="id" value="33333" />
-				</include>
-			</control>
-			<control type="group">
-				<visible>String.IsEqual(ListItem.DBType,album)</visible>
-				<include content="InfoDialogTopBarInfo">
-					<param name="main_label" value="$INFO[ListItem.Album]$INFO[ListItem.Year, ([COLOR grey],[/COLOR])]" />
-					<param name="sub_label" value="$INFO[ListItem.Artist]" />
-					<param name="id" value="33334" />
-				</include>
-			</control>
-			<control type="group">
-				<visible>String.IsEqual(ListItem.DBType,song) + !Window.IsActive(musicinformation)</visible>
-				<include content="InfoDialogTopBarInfo">
-					<param name="main_label" value="[COLOR $VAR[NextAccent]]$INFO[ListItem.TrackNumber]. [/COLOR]$INFO[ListItem.Title]" />
-					<param name="sub_label" value="$INFO[ListItem.Artist,, - ]$INFO[ListItem.Album]$INFO[ListItem.Year, ([COLOR grey],[/COLOR])]" />
-					<param name="id" value="33335" />
-				</include>
-			</control>
-		</control>
-		<control type="group">
-			<centerleft>50%</centerleft>
-			<width>1920</width>
-			<bottom>0</bottom>
-			<height>70</height>
-			<include>MediaFlags</include>
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>
 	</controls>

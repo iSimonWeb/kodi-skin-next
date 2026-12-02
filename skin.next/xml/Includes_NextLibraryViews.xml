@@ -36,6 +36,15 @@
 						<param name="focused" value="true" />
 					</include>
 				</focusedlayout>
+				<!-- Artists, albums and songs as square covers, on the same columns. -->
+				<itemlayout width="264" height="360" condition="$EXP[NextGridMusic]">
+					<include content="NextMusicCard" />
+				</itemlayout>
+				<focusedlayout width="264" height="360" condition="$EXP[NextGridMusic]">
+					<include content="NextMusicCard">
+						<param name="focused" value="true" />
+					</include>
+				</focusedlayout>
 				<itemlayout width="264" height="444" condition="!$EXP[NextGridLandscape]">
 					<include content="NextPosterCard">
 						<param name="left" value="24" />
@@ -124,6 +133,54 @@
 			</include>
 		</definition>
 	</include>
+	<!-- Home's square card at the posters' width, an album's cover or an
+	     artist's photo filling it; without one, a note (NextCardMusicBare). -->
+	<include name="NextMusicCard">
+		<param name="focused">false</param>
+		<param name="has_focus">Control.HasFocus(5100)</param>
+		<param name="sub">$VAR[NextMusicCardSub]</param>
+		<definition>
+			<include content="NextCard">
+				<param name="mask" value="square" />
+				<param name="width" value="216" />
+				<param name="height" value="216" />
+				<param name="ring_width" value="224" />
+				<param name="ring_height" value="224" />
+				<param name="inner_width" value="168" />
+				<param name="inner_height" value="168" />
+				<param name="logo_left" value="48" />
+				<param name="logo_top" value="48" />
+				<param name="logo_width" value="120" />
+				<param name="logo_height" value="120" />
+				<param name="bar_top" value="186" />
+				<param name="label_top" value="244" />
+				<param name="label_rest_top" value="230" />
+				<param name="label_drop" value="14" />
+				<param name="left" value="24" />
+				<param name="top" value="24" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="preview" value="false" />
+				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
+				<param name="has_art" value="!String.IsEmpty(ListItem.Art(thumb))" />
+				<param name="fallback" value="DefaultAlbumCover.png" />
+				<param name="title" value="$VAR[NextListSongTitle]" />
+				<param name="sub" value="$PARAM[sub]" />
+				<param name="progress" value="ListItem.PercentPlayed" />
+				<param name="has_progress" value="false" />
+				<param name="accent" value="$VAR[NextAccent]" />
+				<param name="label_width" value="240" />
+				<param name="logo" value="false" />
+				<param name="labelled" value="true" />
+			</include>
+		</definition>
+	</include>
+	<expression name="NextGridMusic">Container.Content(artists) | Container.Content(albums) | Container.Content(songs)</expression>
+	<!-- An album's or song's artist; an artist's genre. -->
+	<variable name="NextMusicCardSub">
+		<value condition="!String.IsEmpty(ListItem.Artist) + !String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Artist]</value>
+		<value>$INFO[ListItem.Genre]</value>
+	</variable>
 	<!-- Content whose art is a still rather than a poster. -->
 	<expression name="NextGridLandscape">Container.Content(episodes) | Container.Content(videos) | [Container.Content(musicvideos) + !Skin.HasSetting(show_musicvideoposter)]</expression>
 	<!-- A season without its own poster borrows its show's. -->
@@ -143,14 +200,15 @@
 
 	<!-- Which view a folder opens in. Each view shows only where it is the
 	     choice, so Kodi, which offers only visible views, can't bring back the
-	     one it saved for the folder. Until toggled, library video content and
-	     add-ons open in the Grid, a single season's episodes included; mixed
-	     episode lists (all seasons, a flattened show, recently added, custom
-	     nodes) and everything else in the List. The rail's View row stores
+	     one it saved for the folder. Until toggled, library video content,
+	     artists, albums and add-ons open in the Grid, a single season's
+	     episodes included; songs, mixed episode lists (all seasons, a
+	     flattened show, recently added, custom nodes) and everything else in
+	     the List. The rail's View row stores
 	     the other one under NextViewKey, per window and content type. -->
 	<expression name="NextEpisodesSeason">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://) + !String.IsEmpty(Container.ShowTitle) + !String.Contains(Container.FolderPath,/-1/) + !String.Contains(Container.FolderPath,/-2/)</expression>
-	<expression name="NextViewToggles">[Window.IsActive(videos) + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(addons)]] | [Window.IsActive(music) + Container.Content(addons)]</expression>
-	<expression name="NextViewGrid">[Window.IsActive(videos) + [[Container.Content(movies) + !String.IsEqual(Skin.String(Next.View.videos.movies),list)] | [Container.Content(sets) + !String.IsEqual(Skin.String(Next.View.videos.sets),list)] | [Container.Content(tvshows) + !String.IsEqual(Skin.String(Next.View.videos.tvshows),list)] | [Container.Content(seasons) + !String.IsEqual(Skin.String(Next.View.videos.seasons),list)] | [$EXP[NextEpisodesSeason] + !String.IsEqual(Skin.String(Next.View.videos.episodes),list)] | [Container.Content(episodes) + !$EXP[NextEpisodesSeason] + String.IsEqual(Skin.String(Next.View.videos.episodes.mixed),grid)] | [Container.Content(musicvideos) + !String.IsEqual(Skin.String(Next.View.videos.musicvideos),list)] | [Container.Content(videos) + !String.IsEqual(Skin.String(Next.View.videos.videos),list)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.videos.addons),list)]]] | [Window.IsActive(music) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.music.addons),list)]</expression>
+	<expression name="NextViewToggles">[Window.IsActive(videos) + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(addons)]] | [Window.IsActive(music) + [Container.Content(artists) | Container.Content(albums) | Container.Content(songs) | Container.Content(addons)]]</expression>
+	<expression name="NextViewGrid">[Window.IsActive(videos) + [[Container.Content(movies) + !String.IsEqual(Skin.String(Next.View.videos.movies),list)] | [Container.Content(sets) + !String.IsEqual(Skin.String(Next.View.videos.sets),list)] | [Container.Content(tvshows) + !String.IsEqual(Skin.String(Next.View.videos.tvshows),list)] | [Container.Content(seasons) + !String.IsEqual(Skin.String(Next.View.videos.seasons),list)] | [$EXP[NextEpisodesSeason] + !String.IsEqual(Skin.String(Next.View.videos.episodes),list)] | [Container.Content(episodes) + !$EXP[NextEpisodesSeason] + String.IsEqual(Skin.String(Next.View.videos.episodes.mixed),grid)] | [Container.Content(musicvideos) + !String.IsEqual(Skin.String(Next.View.videos.musicvideos),list)] | [Container.Content(videos) + !String.IsEqual(Skin.String(Next.View.videos.videos),list)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.videos.addons),list)]]] | [Window.IsActive(music) + [[Container.Content(artists) + !String.IsEqual(Skin.String(Next.View.music.artists),list)] | [Container.Content(albums) + !String.IsEqual(Skin.String(Next.View.music.albums),list)] | [Container.Content(songs) + String.IsEqual(Skin.String(Next.View.music.songs),grid)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.music.addons),list)]]]</expression>
 	<variable name="NextViewKey">
 		<value condition="Window.IsActive(music)">Next.View.music.$INFO[Container.Content]</value>
 		<value condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">Next.View.videos.episodes.mixed</value>
@@ -522,13 +580,15 @@
 		</definition>
 	</include>
 
-	<!-- The info panel: the focused item's clearlogo or title, its heading
-	     (an episode's number and title, a season, an artist for music), the
-	     meta tokens as the hero spaces them, a short plot or an add-on's
-	     description, and at the foot how much of it has been watched. No
-	     seat: it paints straight on the backdrop, over a wash of the room.
-	     The caller sets left; the others suit the Grid. An item with only a
-	     name (a source, a genre, a folder) shows no panel at all.
+	<!-- The info panel: a song's cover, the focused item's clearlogo or
+	     title, its heading (an episode's number and title, a season, an
+	     artist for music), the meta tokens as the hero spaces them, a short
+	     plot or an album's, artist's or add-on's description, and at the
+	     foot how much of it has been watched. No seat:
+	     it paints straight on the backdrop, on the room's glows
+	     (NextLibraryGlows). The caller sets left; the others suit the Grid.
+	     An item with only a name (a source, a genre, a folder) shows no
+	     panel at all.
 	     shadow_width is inner_width + 26, the logo shadow's box (see
 	     NextInfoLogoShadow); change the two together. -->
 	<include name="NextInfoPanel">
@@ -562,6 +622,25 @@
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
+					<!-- A song's album cover over its title, as the List shows no art. -->
+					<control type="group">
+						<width>$PARAM[inner_width]</width>
+						<height>264</height>
+						<visible>String.IsEqual(ListItem.DBType,song)</visible>
+						<control type="image">
+							<width>240</width>
+							<height>240</height>
+							<texture>next/square_mask.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						</control>
+						<control type="image">
+							<width>240</width>
+							<height>240</height>
+							<aspectratio>stretch</aspectratio>
+							<fadetime>160</fadetime>
+							<texture diffuse="next/square_mask.png" fallback="DefaultAlbumCover.png">$INFO[ListItem.Art(thumb)]</texture>
+						</control>
+					</control>
 					<!-- The clearlogo, kept to its shape at the box's lower left. Not a
 					     background texture: one held the last item's logo while the
 					     new one downloaded. -->
@@ -701,7 +780,7 @@
 	</variable>
 	<!-- Nothing the panel would show beyond the title: no logo, heading,
 	     meta, plot or foot. -->
-	<expression name="NextInfoBare">!$EXP[NextInfoHasLogo] + !$EXP[NextInfoHasHeading] + String.IsEmpty(ListItem.Year) + String.IsEmpty(ListItem.Premiered) + !Integer.IsGreater(ListItem.Duration(mins),0) + String.IsEmpty(ListItem.Rating) + !$EXP[NextInfoHasResolution] + String.IsEmpty(ListItem.HdrType) + !Integer.IsGreaterOrEqual(ListItem.AudioChannels,6) + String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.PlotOutline) + String.IsEmpty(ListItem.AddonDescription) + !$EXP[NextInfoShowCount] + !$EXP[NextInfoSetCount] + !$EXP[NextInfoHasBar] + !$EXP[NextInfoWatched]</expression>
+	<expression name="NextInfoBare">!$EXP[NextInfoHasLogo] + !$EXP[NextInfoHasHeading] + String.IsEmpty(ListItem.Year) + String.IsEmpty(ListItem.Premiered) + !Integer.IsGreater(ListItem.Duration(mins),0) + String.IsEmpty(ListItem.Rating) + !$EXP[NextInfoHasResolution] + String.IsEmpty(ListItem.HdrType) + !Integer.IsGreaterOrEqual(ListItem.AudioChannels,6) + String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.PlotOutline) + String.IsEmpty(ListItem.AddonDescription) + String.IsEmpty(ListItem.Property(Album_Description)) + String.IsEmpty(ListItem.Property(Artist_Description)) + !$EXP[NextInfoShowCount] + !$EXP[NextInfoSetCount] + !$EXP[NextInfoHasBar] + !$EXP[NextInfoWatched]</expression>
 	<expression name="NextInfoShowArt">String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)</expression>
 	<expression name="NextInfoHasLogo">[$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))] | [!$EXP[NextInfoShowArt] + !String.IsEmpty(ListItem.Art(clearlogo))]</expression>
 	<expression name="NextInfoHasHeading">String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season) | [[String.IsEqual(ListItem.DBType,musicvideo) | String.IsEqual(ListItem.DBType,song) | String.IsEqual(ListItem.DBType,album)] + !String.IsEmpty(ListItem.Artist)]</expression>
@@ -784,6 +863,8 @@
 	<!-- A season without a plot of its own tells its show's (Kodi 22). -->
 	<variable name="NextInfoPlot">
 		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Property(Album_Description)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,artist)">$INFO[ListItem.Property(Artist_Description)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(Container.ShowPlot)">$INFO[Container.ShowPlot]</value>
 		<value condition="Container.Content(addons) + String.IsEmpty(ListItem.PlotOutline)">$INFO[ListItem.AddonDescription]</value>
 		<value>$INFO[ListItem.PlotOutline]</value>

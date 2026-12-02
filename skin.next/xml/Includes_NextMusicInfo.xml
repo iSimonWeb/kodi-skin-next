@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DialogMusicInfo's parts (Phase 4 step 6). ListItem is the dialog's item
+     everywhere outside a list's layouts, a layout's condition included. The
+     pills, the More menu's rows and its open state are video info's
+     (Includes_NextVideoInfo.xml). -->
+<includes>
+	<expression name="NextMusicInfoArtist">String.IsEqual(ListItem.DBType,artist)</expression>
+	<expression name="NextMusicInfoSong">Window.IsActive(songinformation)</expression>
+	<!-- An album's tracks or a song's credits fill the column on the right;
+	     an artist's albums run in a row under the pills. -->
+	<expression name="NextMusicInfoColumn">!$EXP[NextMusicInfoArtist]</expression>
+	<expression name="NextMusicInfoHasList">Integer.IsGreater(Container(50).NumItems,0)</expression>
+	<!-- The albums row has focus: the header makes way, as video info's
+	     poster rows do. -->
+	<expression name="NextMusicInfoRow">Control.HasFocus(50) + $EXP[NextMusicInfoArtist]</expression>
+
+	<variable name="NextMusicInfoFanart">
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value>$INFO[ListItem.Art(artist.fanart)]</value>
+	</variable>
+	<variable name="NextMusicInfoTitle">
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="NextMusicInfoListTitle">
+		<value condition="$EXP[NextMusicInfoArtist]">$LOCALIZE[21888]</value>
+		<value condition="$EXP[NextMusicInfoSong]">$LOCALIZE[470]</value>
+		<value>$LOCALIZE[182]</value>
+	</variable>
+	<!-- Kodi's button 12: the album's artist, or the song's album. -->
+	<variable name="NextMusicInfoOther">
+		<value condition="$EXP[NextMusicInfoSong]">$LOCALIZE[24016]</value>
+		<value>$LOCALIZE[21891]</value>
+	</variable>
+	<variable name="NextMusicInfoTextTitle">
+		<value condition="$EXP[NextMusicInfoArtist]">$LOCALIZE[21887]</value>
+		<value condition="$EXP[NextMusicInfoHasComment] + !$EXP[NextMusicInfoHasText]">$LOCALIZE[569]</value>
+		<value>$LOCALIZE[21821]</value>
+	</variable>
+	<!-- More's text: the description, else a song's comment. -->
+	<variable name="NextMusicInfoText">
+		<value condition="$EXP[NextMusicInfoHasComment] + !$EXP[NextMusicInfoHasText]">$INFO[ListItem.Comment]</value>
+		<value>$VAR[NextInfoPlot]</value>
+	</variable>
+	<!-- An artist's dates: born or formed, then died or disbanded. -->
+	<variable name="NextMusicInfoArtistYears">
+		<value condition="!String.IsEmpty(ListItem.Property(Artist_Formed))">$INFO[ListItem.Property(Artist_Formed)]$INFO[ListItem.Property(Artist_Disbanded), – ,]</value>
+		<value>$INFO[ListItem.Property(Artist_Born)]$INFO[ListItem.Property(Artist_Died), – ,]</value>
+	</variable>
+
+	<!-- Meta tokens: an album's year, length, track count and label; a song's
+	     album, year, length and label; an artist's kind, dates and years active. -->
+	<include name="NextMusicInfoMeta">
+		<control type="grouplist">
+			<left>25</left>
+			<top>20</top>
+			<width>1000</width>
+			<height>29</height>
+			<orientation>horizontal</orientation>
+			<itemgap>28</itemgap>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Album]" /><param name="visible" value="$EXP[NextMusicInfoSong] + !String.IsEmpty(ListItem.Album)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Year]" /><param name="visible" value="!$EXP[NextMusicInfoArtist] + !String.IsEmpty(ListItem.Year)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoRuntime]" /><param name="visible" value="!$EXP[NextMusicInfoArtist] + !$EXP[NextMusicInfoSong] + Integer.IsGreater(ListItem.Duration(mins),0)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Duration]" /><param name="visible" value="$EXP[NextMusicInfoSong] + !String.IsEmpty(ListItem.Duration)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).NumItems,, ]$LOCALIZE[31873]" /><param name="visible" value="!$EXP[NextMusicInfoArtist] + !$EXP[NextMusicInfoSong] + $EXP[NextMusicInfoHasList]" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Property(Album_Label)]" /><param name="visible" value="!$EXP[NextMusicInfoArtist] + !String.IsEmpty(ListItem.Property(Album_Label))" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Rating,,/10]" /><param name="visible" value="!String.IsEmpty(ListItem.Rating)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Property(Artist_Type)]" /><param name="visible" value="$EXP[NextMusicInfoArtist] + !String.IsEmpty(ListItem.Property(Artist_Type))" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$VAR[NextMusicInfoArtistYears]" /><param name="visible" value="$EXP[NextMusicInfoArtist] + [!String.IsEmpty(ListItem.Property(Artist_Formed)) | !String.IsEmpty(ListItem.Property(Artist_Born))]" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Property(Artist_YearsActive)]" /><param name="visible" value="$EXP[NextMusicInfoArtist] + !String.IsEmpty(ListItem.Property(Artist_YearsActive))" /></include>
+		</control>
+	</include>
+
+	<!-- A row of the column: an album's track, its number in Bricolage and
+	     its length at the right, or a song's credit, the role over the names.
+	     The row is the panel's width, so the panel keeps one a line; it draws
+	     only the column's width. -->
+	<include name="NextMusicInfoTrackRow">
+		<param name="focused">false</param>
+		<definition>
+			<control type="group">
+				<visible>$PARAM[focused]</visible>
+				<control type="image">
+					<width>584</width>
+					<height>64</height>
+					<texture border="16">next/disc32.png</texture>
+					<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>12</left>
+					<top>16</top>
+					<width>6</width>
+					<height>32</height>
+					<texture border="3">next/disc6.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<visible>Control.HasFocus(50)</visible>
+				</control>
+			</control>
+			<control type="label">
+				<left>32</left>
+				<width>56</width>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>next_display32</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.TrackNumber]</label>
+			</control>
+			<control type="label">
+				<left>96</left>
+				<width>376</width>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$VAR[NextListSongTitle]</label>
+			</control>
+			<control type="label">
+				<left>464</left>
+				<width>96</width>
+				<height>64</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.Duration]</label>
+			</control>
+		</definition>
+	</include>
+	<include name="NextMusicInfoCreditRow">
+		<definition>
+			<control type="label">
+				<left>24</left>
+				<top>2</top>
+				<width>536</width>
+				<height>29</height>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>31</top>
+				<width>536</width>
+				<height>34</height>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$INFO[ListItem.Label2]</label>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The More menu's rows, as video info's: drawn once as the seat, once
+	     as the buttons. -->
+	<include name="NextMusicInfoMenuItems">
+		<definition>
+			<include content="$PARAM[row]">
+				<param name="id" value="5101" />
+				<param name="onup" value="noop" />
+				<param name="ondown" value="5102" />
+				<param name="label" value="$LOCALIZE[31033]" />
+				<param name="value" value="$INFO[ListItem.UserRating]" />
+				<param name="onclick" value="SendClick(7)" />
+				<param name="visible" value="!$EXP[NextMusicInfoArtist] + Control.IsVisible(7)" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5102" />
+				<param name="onup" value="5101" />
+				<param name="ondown" value="5103" />
+				<param name="label" value="$VAR[NextMusicInfoTextTitle]" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$VAR[NextMusicInfoTextTitle],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCVAR[NextMusicInfoText],home)" />
+				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="visible" value="$EXP[NextMusicInfoHasText] | $EXP[NextMusicInfoHasComment]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5103" />
+				<param name="onup" value="5102" />
+				<param name="ondown" value="5104" />
+				<param name="label" value="$LOCALIZE[31028]" />
+				<param name="onclick" value="SetProperty(fanart,$ESCVAR[NextMusicInfoFanart],home)" />
+				<param name="onclick2" value="ActivateWindow(1104)" />
+				<param name="visible" value="!$EXP[NextMusicInfoSong] + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart))]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5104" />
+				<param name="onup" value="5103" />
+				<param name="ondown" value="5105" />
+				<param name="label" value="$LOCALIZE[13511]" />
+				<param name="onclick" value="SendClick(10)" />
+				<param name="visible" value="Control.IsEnabled(10)" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5105" />
+				<param name="onup" value="5104" />
+				<param name="ondown" value="noop" />
+				<param name="label" value="$LOCALIZE[184]" />
+				<param name="onclick" value="SendClick(6)" />
+				<param name="visible" value="Control.IsEnabled(6)" />
+			</include>
+		</definition>
+	</include>
+	<expression name="NextMusicInfoHasText">!String.IsEmpty(ListItem.Plot) | [String.IsEqual(ListItem.DBType,album) + !String.IsEmpty(ListItem.Property(Album_Description))] | [$EXP[NextMusicInfoArtist] + !String.IsEmpty(ListItem.Property(Artist_Description))]</expression>
+	<!-- A song's comment shows only behind More: taggers fill it with codes. -->
+	<expression name="NextMusicInfoHasComment">String.IsEqual(ListItem.DBType,song) + !String.IsEmpty(ListItem.Comment)</expression>
+	<expression name="NextMusicInfoHasMenu">[!$EXP[NextMusicInfoArtist] + Control.IsVisible(7)] | $EXP[NextMusicInfoHasText] | $EXP[NextMusicInfoHasComment] | [!$EXP[NextMusicInfoSong] + [!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(artist.fanart))]] | Control.IsEnabled(10) | Control.IsEnabled(6)</expression>
+	<!-- A pool of room behind the header's text, so it holds over dark or
+	     bright fanart in either mode: the library's top-left glow in four
+	     mirrored quarters, an ellipse around the text column with no edge.
+	     The quarters meet at its centre, the glow's corner. -->
+	<include name="NextMusicInfoPool">
+		<param name="cx">960</param>
+		<param name="cy">400</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[cx]</left>
+				<top>$PARAM[cy]</top>
+				<control type="image">
+					<width>1100</width>
+					<height>800</height>
+					<texture>next/glow_tl.png</texture>
+					<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>-1100</left>
+					<width>1100</width>
+					<height>800</height>
+					<texture flipx="true">next/glow_tl.png</texture>
+					<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				</control>
+				<control type="image">
+					<top>-800</top>
+					<width>1100</width>
+					<height>800</height>
+					<texture flipy="true">next/glow_tl.png</texture>
+					<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>-1100</left>
+					<top>-800</top>
+					<width>1100</width>
+					<height>800</height>
+					<texture flipx="true" flipy="true">next/glow_tl.png</texture>
+					<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				</control>
+			</control>
+		</definition>
+	</include>
+</includes>

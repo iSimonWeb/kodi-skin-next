@@ -1185,3 +1185,9 @@ msgstr ""
 msgctxt "#31872"
 msgid "Mono"
 msgstr ""
+
+#: /xml/DialogMusicInfo.xml
+#. Music info: an album's track count, after the number, as in "9 tracks"
+msgctxt "#31873"
+msgid "tracks"
+msgstr ""
