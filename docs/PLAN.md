@@ -627,7 +627,12 @@ others aren't worth revamping, and leave Videos and Music in step 4.
    list is never too wide. Row variants for songs, files and sources. The
    rail's toggle switches List and Grid, remembered per window and content
    type, and Estuary's views leave Videos and Music; MyPics, MyPrograms and
-   the other windows keep them until Phase 5.
+   the other windows keep them until Phase 5. Until toggled, movies, sets,
+   shows, seasons, episodes, music videos and add-ons open in the Grid;
+   files, sources, genres and other folder lists in the List. Kodi lists
+   draw no group headers, so a mixed episode list groups by its sort (show,
+   season, episode) and the cards' show and episode lines (decided
+   2026-12-02).
 5. DialogVideoInfo: content-tinted backdrop, clearlogo, meta, play/resume,
    trailer and more, the cast row, and seasons for a show.
 6. Music: artists and albums as square cards, songs as the list, and
@@ -648,6 +653,14 @@ Text-size setting, translations (`strings.po`), a full Kodi 21 pass, XBT
 packaging, screenshots, icon and fanart, and releases from our own GitHub
 repository (a Kodi repository add-on so installs update themselves). The
 official repository comes later (§10).
+
+### Side task: media flags and logos
+
+Enrich the meta everywhere it shows (Home's hero, the info panel and
+dialogs, the player) with Kodi's media flags (https://kodi.wiki/view/Media_flags):
+resolution, HDR, codecs and audio as flags in place of plain tokens, with
+better official logos where the stock ones fall short. Research comes first:
+what the flags cover, the image packs available, and their licences.
 
 ### Side spike: mouse support
 
