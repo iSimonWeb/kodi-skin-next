@@ -34,6 +34,10 @@ def _video(kind, dbid):
     method, key, result = VIDEO[kind]
     d = recent.rpc(method, {key: dbid, "properties": VIDEO_PROPS[kind]})[result]
     path = d.get("file", "")
+    if kind == "tvshow":
+        # The library node, as Kodi's own lists give: from the show's folder
+        # on disk the dialog loads neither its cast nor its seasons row.
+        path = f"videodb://tvshows/titles/{dbid}/"
     li = xbmcgui.ListItem(d.get("title", ""), path=path, offscreen=True)
     li.setArt(recent.episode_art(d.get("art", {})) if kind == "episode" else d.get("art", {}))
     tag = li.getVideoInfoTag()

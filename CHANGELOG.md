@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.2] - 2026-12-02
+
+### Fixed
+
+- A TV show opened with Details from a Home slide shows its cast and its
+  seasons. The helper (0.16.1) handed the dialog the show's folder on disk,
+  from which Kodi loads neither; it now hands the library's node for the
+  show, as Kodi's own lists do. Found in the Phase 4 pass on Kodi 22 and 21,
+  which otherwise found the library views and both info dialogs sound in
+  light and dark mode on both.
+
 ## [0.32.1] - 2026-12-02
 
 ### Changed
