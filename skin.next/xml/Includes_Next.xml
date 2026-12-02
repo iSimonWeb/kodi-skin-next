@@ -473,8 +473,9 @@
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->
 	<expression name="NextCardMore">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>
-	<!-- An artist, album or song without art takes a note. -->
-	<expression name="NextCardMusicBare">[String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)] + String.IsEmpty(ListItem.Art(thumb))</expression>
+	<!-- An artist, album or song without art takes a note, as does a
+	     discography album outside the library, which Kodi gives its disc icon. -->
+	<expression name="NextCardMusicBare">[String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)] + [String.IsEmpty(ListItem.Art(thumb)) | String.IsEqual(ListItem.Art(thumb),DefaultAlbumCover.png)]</expression>
 	<expression name="NextCardGlyph">$EXP[NextCardMore] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph)) | $EXP[NextCardMusicBare]</expression>
 	<!-- A library's parent folder item takes an arrow up. -->
 	<variable name="NextCardGlyphText">

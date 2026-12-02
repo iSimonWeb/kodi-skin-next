@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.5] - 2026-12-02
+
+### Fixed
+
+- An album in an artist's discography without a cover shows our music
+  note, where it showed Kodi's disc icon: Kodi gives an album outside the
+  library its default cover rather than no art, which we now treat alike,
+  on Home and in the library too.
+
 ## [0.32.4] - 2026-12-02
 
 ### Fixed
