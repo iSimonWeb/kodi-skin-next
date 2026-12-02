@@ -14,8 +14,9 @@ It also bumps Next.Recent.Stamp after library changes, so Home rows whose
 plugin path carries the stamp reload, switches light and dark at sunrise and
 sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
 sun panel current (resources/lib/sun_panel.py), lists the add-ons picked for
-Home's channel rows in the background (resources/lib/channels.py), and runs
-the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
+Home's channel rows in the background (resources/lib/channels.py), publishes
+the video info dialog's resume point (InfoResume), and runs the script
+entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
@@ -43,6 +44,8 @@ import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib import logos  # noqa: E402
+from resources.lib import recent  # noqa: E402
+from resources.lib.hero import clock  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
@@ -120,6 +123,15 @@ PROP_INFO_LOGO = "Next.InfoLogo"
 PROP_INFO_LOGO_COLOUR = "Next.InfoLogo.Colour"
 LOGO_RETRY_S = 0.5    # between looks for a logo Kodi is still downloading
 LOGO_RETRIES = 20
+# The video info dialog's resume point, which no infolabel gives, with the
+# path it belongs to, so the skin shows it only for that item.
+PROP_INFO_RESUME = "Next.Info.Resume"
+PROP_INFO_RESUME_PATH = "Next.Info.ResumePath"
+RESUME_DETAILS = {
+    "movie": ("VideoLibrary.GetMovieDetails", "movieid", "moviedetails"),
+    "episode": ("VideoLibrary.GetEpisodeDetails", "episodeid", "episodedetails"),
+    "musicvideo": ("VideoLibrary.GetMusicVideoDetails", "musicvideoid", "musicvideodetails"),
+}
 SHOW_ART = "String.IsEqual(Container.ListItem.DBType,episode) | String.IsEqual(Container.ListItem.DBType,season)"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
@@ -333,6 +345,43 @@ class InfoLogo:
                 win.setProperty(PROP_INFO_LOGO_COLOUR, "1")
 
 
+class InfoResume:
+    """Publishes the video info dialog's resume point as a clock, once per
+    opening: the skin's Resume pill reads it while the path matches. A new
+    item clears the last one's first, and a failed lookup is retried."""
+
+    def __init__(self):
+        self.key = None
+        self.next_try = 0.0
+
+    def tick(self, win, now):
+        if not xbmc.getCondVisibility("Window.IsActive(movieinformation) + ListItem.IsResumable"):
+            self.key = None
+            return
+        kind = xbmc.getInfoLabel("ListItem.DBType")
+        dbid = xbmc.getInfoLabel("ListItem.DBID")
+        path = xbmc.getInfoLabel("ListItem.FileNameAndPath")
+        key = (kind, dbid, path)
+        if key == self.key or now < self.next_try:
+            return
+        win.clearProperty(PROP_INFO_RESUME)
+        win.clearProperty(PROP_INFO_RESUME_PATH)
+        if kind not in RESUME_DETAILS or not dbid.isdigit():
+            self.key = key
+            return
+        method, id_key, result = RESUME_DETAILS[kind]
+        self.next_try = now + RETRY_S    # until the lookup succeeds
+        details = recent.rpc(method, {id_key: int(dbid), "properties": ["resume"]})[result]
+        self.key = key
+        position = (details.get("resume") or {}).get("position", 0)
+        if position:
+            win.setProperty(PROP_INFO_RESUME, clock(position))
+            win.setProperty(PROP_INFO_RESUME_PATH, path)
+        else:
+            win.clearProperty(PROP_INFO_RESUME)
+            win.clearProperty(PROP_INFO_RESUME_PATH)
+
+
 def bump_recent(monitor):
     with monitor.lock:
         changed = monitor.library_changed
@@ -365,6 +414,7 @@ def main():
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
     info_logo = InfoLogo()
+    info_resume = InfoResume()
 
     while True:
         try:
@@ -411,6 +461,10 @@ def main():
                 info_logo.tick(win, now)
             except Exception as e:
                 log(f"info logo failed: {e}", xbmc.LOGWARNING)
+            try:
+                info_resume.tick(win, now)
+            except Exception as e:
+                log(f"info resume failed: {e}", xbmc.LOGWARNING)
             art = item_art()
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False

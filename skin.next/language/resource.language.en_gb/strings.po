@@ -1169,3 +1169,19 @@ msgstr ""
 msgctxt "#31869"
 msgid "watched"
 msgstr ""
+
+#: /xml/DialogVideoInfo.xml
+#. Video info: the pill and panel with the file's video, audio and subtitle streams
+msgctxt "#31870"
+msgid "Media details"
+msgstr ""
+
+#. Video info: the pill that opens the menu of rarer actions
+msgctxt "#31871"
+msgid "More"
+msgstr ""
+
+#. Video info: the media details panel's word for one audio channel
+msgctxt "#31872"
+msgid "Mono"
+msgstr ""

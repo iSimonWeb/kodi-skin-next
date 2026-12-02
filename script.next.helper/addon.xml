@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.12.2" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.13.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.12.1: measures the focused library item's clearlogo, so the info panel keeps a coloured one's colours in light mode.
+		<news>0.13.0: publishes the video info dialog's resume point, for its Resume pill.
+0.12.1: measures the focused library item's clearlogo, so the info panel keeps a coloured one's colours in light mode.
 0.11.8: an empty Home waits for the rows' loaders before moving focus.
 0.11.7: marks the hero's clearlogos as light or coloured for the skin.
 0.11.6: an empty Home hands focus to the hint's button, once every row has loaded.

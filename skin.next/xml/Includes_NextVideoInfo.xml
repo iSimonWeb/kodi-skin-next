@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DialogVideoInfo's parts (Phase 4 step 5). ListItem is the dialog's item
+     everywhere outside a list's layouts. -->
+<includes>
+	<expression name="NextVideoInfoFolder">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
+	<expression name="NextVideoInfoSet">String.IsEqual(ListItem.DBType,set)</expression>
+	<expression name="NextVideoInfoResumable">ListItem.IsResumable + !$EXP[NextVideoInfoFolder]</expression>
+	<!-- A poster row (a show's seasons, a set's movies) has focus: the header
+	     makes way for it, as Home's hero does for its rows. -->
+	<expression name="NextVideoInfoPosterRow">Control.HasFocus(5300) | [Control.HasFocus(50) + $EXP[NextVideoInfoSet]]</expression>
+	<expression name="NextVideoInfoMenuOpen">ControlGroup(5100).HasFocus</expression>
+	<expression name="NextVideoInfoDetailsShown">!String.IsEmpty(Window(Home).Property(Next.InfoDetails)) + Control.IsVisible(5004) + !$EXP[NextVideoInfoMenuOpen]</expression>
+
+	<!-- Resume from the helper's clock while it is this item's, else plainly. -->
+	<variable name="NextVideoInfoResume">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Info.ResumePath),ListItem.FileNameAndPath)">$LOCALIZE[31821] $INFO[Window(Home).Property(Next.Info.Resume)]</value>
+		<value>$LOCALIZE[13404]</value>
+	</variable>
+	<variable name="NextVideoInfoPlay">
+		<value condition="$EXP[NextVideoInfoFolder]">$LOCALIZE[1024]</value>
+		<value condition="$EXP[NextVideoInfoResumable]">$LOCALIZE[12021]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<!-- A show's seasons node; nothing for anything else, so the hidden row
+	     fetches nothing. -->
+	<variable name="NextVideoInfoSeasonsPath">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/</value>
+	</variable>
+	<variable name="NextVideoInfoDetailsSeat">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.InfoDetails))">$VAR[NextLine]</value>
+		<value>$VAR[NextSeat]</value>
+	</variable>
+
+	<variable name="NextVideoInfoListTitle">
+		<value condition="$EXP[NextVideoInfoSet]">$LOCALIZE[342]</value>
+		<value>$LOCALIZE[206]</value>
+	</variable>
+	<!-- Extended info's call for the item, as Estuary made it. -->
+	<variable name="NextVideoInfoEmbuaryCall">
+		<value condition="String.IsEqual(ListItem.DBType,movie)">movie,dbid=$INFO[ListItem.DBID]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">tv,dbid=$INFO[ListItem.DBID]</value>
+		<value>tv,query='$INFO[ListItem.TVShowTitle]',year=$INFO[ListItem.Year]</value>
+	</variable>
+
+	<!-- The More menu's rows, one expression each, so the pill shows only
+	     when one of them does. -->
+	<expression name="NextVideoInfoHasRating">Control.IsEnabled(7)</expression>
+	<expression name="NextVideoInfoHasDirector">!String.IsEmpty(ListItem.Director) + !$EXP[NextVideoInfoFolder]</expression>
+	<expression name="NextVideoInfoHasSet">!String.IsEmpty(ListItem.SetID) + !String.IsEqual(ListItem.SetID,0) + !$EXP[NextVideoInfoSet]</expression>
+	<expression name="NextVideoInfoHasVersions">String.IsEqual(ListItem.DBType,movie) + !ListItem.HasVideoVersions</expression>
+	<expression name="NextVideoInfoHasExtras">String.IsEqual(ListItem.DBType,movie) + !ListItem.HasVideoExtras</expression>
+	<expression name="NextVideoInfoHasFanart">!String.IsEmpty(ListItem.Art(fanart))</expression>
+	<expression name="NextVideoInfoHasPlot">!String.IsEmpty(ListItem.Plot)</expression>
+	<expression name="NextVideoInfoHasAlbum">String.IsEqual(ListItem.DBType,musicvideo)</expression>
+	<expression name="NextVideoInfoHasCinema">System.AddonIsEnabled(script.cinemavision) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
+	<expression name="NextVideoInfoHasEmbuary">System.AddonIsEnabled(script.embuary.info) + !String.IsEmpty(ListItem.DBID) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode)]</expression>
+	<expression name="NextVideoInfoHasMenu">$EXP[NextVideoInfoHasRating] | $EXP[NextVideoInfoHasDirector] | $EXP[NextVideoInfoHasSet] | $EXP[NextVideoInfoHasVersions] | $EXP[NextVideoInfoHasExtras] | $EXP[NextVideoInfoHasFanart] | $EXP[NextVideoInfoHasPlot] | $EXP[NextVideoInfoHasAlbum] | $EXP[NextVideoInfoHasCinema] | $EXP[NextVideoInfoHasEmbuary] | Control.IsEnabled(10) | Control.IsEnabled(6)</expression>
+
+	<!-- Meta tokens: the library panel's, with the certificate and Atmos. -->
+	<include name="NextVideoInfoMeta">
+		<control type="grouplist">
+			<top>20</top>
+			<width>1000</width>
+			<height>29</height>
+			<orientation>horizontal</orientation>
+			<itemgap>28</itemgap>
+			<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoYear]" /><param name="visible" value="!String.IsEmpty(ListItem.Year) | !String.IsEmpty(ListItem.Premiered)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoRuntime]" /><param name="visible" value="Integer.IsGreater(ListItem.Duration(mins),0)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Rating,,/10]" /><param name="visible" value="!String.IsEmpty(ListItem.Rating)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Mpaa]" /><param name="visible" value="!String.IsEmpty(ListItem.Mpaa)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoResolution]" /><param name="visible" value="$EXP[NextInfoHasResolution]" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoHdr]" /><param name="visible" value="!String.IsEmpty(ListItem.HdrType)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="Atmos" /><param name="visible" value="String.Contains(ListItem.AudioCodec,atmos)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoChannels]" /><param name="visible" value="Integer.IsGreaterOrEqual(ListItem.AudioChannels,6) + !String.Contains(ListItem.AudioCodec,atmos)" /></include>
+			<control type="label">
+				<width>auto</width>
+				<height>29</height>
+				<aligny>center</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$VAR[NextInfoState]</label>
+			</control>
+		</control>
+	</include>
+
+	<!-- The pills: Home's hero pills, Kodi's own buttons clicked behind them. -->
+	<include name="NextVideoInfoPill">
+		<param name="nofocuscolor">$VAR[NextSeat]</param>
+		<param name="onclick2">noop</param>
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<include content="NextHeroPill">
+					<param name="label" value="$PARAM[label]" />
+					<param name="nofocuscolor" value="$PARAM[nofocuscolor]" />
+				</include>
+				<onclick>$PARAM[onclick]</onclick>
+				<onclick>$PARAM[onclick2]</onclick>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A row of the More menu, the rail menu's rows: Up and Down name their
+	     neighbours, as Kodi passes over a hidden one, and Left and Back return
+	     to the pill. -->
+	<include name="NextVideoInfoMenuRow">
+		<param name="value"></param>
+		<param name="onclick2">noop</param>
+		<param name="onclick3">noop</param>
+		<definition>
+			<control type="group">
+				<width>560</width>
+				<height>80</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="button" id="$PARAM[id]">
+					<left>16</left>
+					<width>528</width>
+					<height>80</height>
+					<textoffsetx>40</textoffsetx>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<focusedcolor>$VAR[NextScreen]</focusedcolor>
+					<texturefocus border="12" colordiffuse="$VAR[NextLine]">next/disc24.png</texturefocus>
+					<texturenofocus />
+					<label>$PARAM[label]</label>
+					<onclick>$PARAM[onclick]</onclick>
+					<onclick>$PARAM[onclick2]</onclick>
+					<onclick>$PARAM[onclick3]</onclick>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onleft>5009</onleft>
+					<onright>noop</onright>
+					<onback>5009</onback>
+				</control>
+				<include content="NextRailMenuRowFront">
+					<param name="id" value="$PARAM[id]" />
+					<param name="value" value="$PARAM[value]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The menu's rows, drawn twice: once as the seat (row NextVideoInfoMenuBack),
+	     once as the buttons (NextVideoInfoMenuRow). -->
+	<include name="NextVideoInfoMenuItems">
+		<definition>
+			<include content="$PARAM[row]">
+				<param name="id" value="5101" />
+				<param name="onup" value="noop" />
+				<param name="ondown" value="5102" />
+				<param name="label" value="$LOCALIZE[31033]" />
+				<param name="value" value="$INFO[ListItem.UserRating]" />
+				<param name="onclick" value="SendClick(7)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasRating]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5102" />
+				<param name="onup" value="5101" />
+				<param name="ondown" value="5103" />
+				<param name="label" value="$LOCALIZE[31123]" />
+				<param name="onclick" value="SendClick(13)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasDirector]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5103" />
+				<param name="onup" value="5102" />
+				<param name="ondown" value="5104" />
+				<param name="label" value="$LOCALIZE[20457]" />
+				<param name="value" value="$INFO[ListItem.Set]" />
+				<param name="onclick" value="Dialog.Close(all,true)" />
+				<param name="onclick2" value="ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetId]/?setid=$INFO[ListItem.SetId],return)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasSet]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5104" />
+				<param name="onup" value="5103" />
+				<param name="ondown" value="5105" />
+				<param name="label" value="$LOCALIZE[40000]" />
+				<param name="onclick" value="SendClick(14)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasVersions]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5105" />
+				<param name="onup" value="5104" />
+				<param name="ondown" value="5106" />
+				<param name="label" value="$LOCALIZE[40211]" />
+				<param name="onclick" value="SendClick(15)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasExtras]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5106" />
+				<param name="onup" value="5105" />
+				<param name="ondown" value="5107" />
+				<param name="label" value="$LOCALIZE[207]" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$LOCALIZE[207],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)" />
+				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasPlot]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5107" />
+				<param name="onup" value="5106" />
+				<param name="ondown" value="5108" />
+				<param name="label" value="$LOCALIZE[31028]" />
+				<param name="onclick" value="SetProperty(fanart,$ESCINFO[ListItem.Art(fanart)],home)" />
+				<param name="onclick2" value="ActivateWindow(1104)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasFanart]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5108" />
+				<param name="onup" value="5107" />
+				<param name="ondown" value="5109" />
+				<param name="label" value="$LOCALIZE[132]" />
+				<param name="onclick" value="Dialog.Close(all,true)" />
+				<param name="onclick2" value="ActivateWindow(Music,musicdb://albums/?artist=$INFO[ListItem.Artist]&amp;albumartistonly=true&amp;compilation=false,return)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasAlbum]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5109" />
+				<param name="onup" value="5108" />
+				<param name="ondown" value="5110" />
+				<param name="label" value="$LOCALIZE[31003]" />
+				<param name="onclick" value="Dialog.Close(MovieInformation)" />
+				<param name="onclick2" value="RunScript(script.cinemavision,experience)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasCinema]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5110" />
+				<param name="onup" value="5109" />
+				<param name="ondown" value="5111" />
+				<param name="label" value="$LOCALIZE[31034]" />
+				<param name="onclick" value="RunScript(script.embuary.info,call=$VAR[NextVideoInfoEmbuaryCall])" />
+				<param name="visible" value="$EXP[NextVideoInfoHasEmbuary]" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5111" />
+				<param name="onup" value="5110" />
+				<param name="ondown" value="5112" />
+				<param name="label" value="$LOCALIZE[13511]" />
+				<param name="onclick" value="SendClick(10)" />
+				<param name="visible" value="Control.IsEnabled(10)" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5112" />
+				<param name="onup" value="5111" />
+				<param name="ondown" value="noop" />
+				<param name="label" value="$LOCALIZE[184]" />
+				<param name="onclick" value="SendClick(6)" />
+				<param name="visible" value="Control.IsEnabled(6)" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextVideoInfoMenuBack">
+		<definition>
+			<control type="group">
+				<width>560</width>
+				<height>80</height>
+				<visible>$PARAM[visible]</visible>
+				<include>NextRailMenuRowBack</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Media details: the streams' labels in words. -->
+	<variable name="NextVideoInfoCodec">
+		<value condition="String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc1)">H.264</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,h265)">HEVC</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,vp9)">VP9</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg4) | String.IsEqual(ListItem.VideoCodec,xvid) | String.IsEqual(ListItem.VideoCodec,divx) | String.IsEqual(ListItem.VideoCodec,dx50)">MPEG-4</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2video)">MPEG-2</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,vc1) | String.IsEqual(ListItem.VideoCodec,wvc1)">VC-1</value>
+		<value>$INFO[ListItem.VideoCodec,[UPPERCASE],[/UPPERCASE]]</value>
+	</variable>
+	<variable name="NextVideoInfoSize">
+		<value condition="$EXP[NextInfoHasResolution]">$VAR[NextInfoResolution]</value>
+		<value condition="!String.IsEmpty(ListItem.VideoResolution)">SD</value>
+	</variable>
+	<variable name="NextVideoInfoHdrName">
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
+		<value condition="!String.IsEmpty(ListItem.HdrType)">HDR</value>
+	</variable>
+	<variable name="NextVideoInfoAudio">
+		<value condition="String.IsEqual(ListItem.AudioCodec,ac3)">Dolby Digital</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">Dolby Digital Plus</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3_ddp_atmos)">Dolby Digital Plus Atmos</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd_atmos)">Dolby TrueHD Atmos</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma_x_imax)">IMAX DTS:X</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma_x)">DTS:X</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">DTS-HD MA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra)">DTS-HD HRA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dts) | String.IsEqual(ListItem.AudioCodec,dca)">DTS</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,opus)">Opus</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,vorbis)">Vorbis</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,pcm) | String.IsEqual(ListItem.AudioCodec,lpcm)">PCM</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,wma)">WMA</value>
+		<value>$INFO[ListItem.AudioCodec,[UPPERCASE],[/UPPERCASE]]</value>
+	</variable>
+	<variable name="NextVideoInfoChannels">
+		<value condition="Integer.IsGreaterOrEqual(ListItem.AudioChannels,8)">7.1</value>
+		<value condition="Integer.IsEqual(ListItem.AudioChannels,7)">6.1</value>
+		<value condition="Integer.IsEqual(ListItem.AudioChannels,6)">5.1</value>
+		<value condition="Integer.IsEqual(ListItem.AudioChannels,2)">$LOCALIZE[13320]</value>
+		<value condition="Integer.IsEqual(ListItem.AudioChannels,1)">$LOCALIZE[31872]</value>
+		<value>$INFO[ListItem.AudioChannels]</value>
+	</variable>
+	<include name="NextVideoInfoToken">
+		<definition>
+			<control type="label">
+				<width>auto</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>!String.IsEmpty($PARAM[info])</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- One block of the panel: its name in dim over its tokens. -->
+	<include name="NextVideoInfoBlock">
+		<definition>
+			<control type="group">
+				<width>516</width>
+				<height>71</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<width>516</width>
+					<height>29</height>
+					<aligny>center</aligny>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="grouplist">
+					<top>37</top>
+					<width>516</width>
+					<height>34</height>
+					<orientation>horizontal</orientation>
+					<itemgap>28</itemgap>
+					<include content="$PARAM[tokens]" />
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextVideoInfoVideoTokens">
+		<include content="NextVideoInfoToken"><param name="label" value="$VAR[NextVideoInfoCodec]" /><param name="info" value="ListItem.VideoCodec" /></include>
+		<include content="NextVideoInfoToken"><param name="label" value="$VAR[NextVideoInfoSize]" /><param name="info" value="ListItem.VideoResolution" /></include>
+		<include content="NextVideoInfoToken"><param name="label" value="$INFO[ListItem.VideoAspect,,:1]" /><param name="info" value="ListItem.VideoAspect" /></include>
+		<include content="NextVideoInfoToken"><param name="label" value="$VAR[NextVideoInfoHdrName]" /><param name="info" value="ListItem.HdrType" /></include>
+	</include>
+	<include name="NextVideoInfoAudioTokens">
+		<include content="NextVideoInfoToken"><param name="label" value="$VAR[NextVideoInfoAudio]" /><param name="info" value="ListItem.AudioCodec" /></include>
+		<include content="NextVideoInfoToken"><param name="label" value="$VAR[NextVideoInfoChannels]" /><param name="info" value="ListItem.AudioChannels" /></include>
+		<include content="NextVideoInfoToken"><param name="label" value="$INFO[ListItem.AudioLanguage,[UPPERCASE],[/UPPERCASE]]" /><param name="info" value="ListItem.AudioLanguage" /></include>
+	</include>
+	<include name="NextVideoInfoSubtitleTokens">
+		<include content="NextVideoInfoToken"><param name="label" value="$INFO[ListItem.SubtitleLanguage,[UPPERCASE],[/UPPERCASE]]" /><param name="info" value="ListItem.SubtitleLanguage" /></include>
+	</include>
+	<!-- The panel, the library info panel's seat, its foot 24 px over the
+	     pills: one seat per count of blocks shown, each block 95 px with its
+	     gap. -->
+	<expression name="NextVideoInfoHasVideo">!String.IsEmpty(ListItem.VideoCodec) | !String.IsEmpty(ListItem.VideoResolution)</expression>
+	<expression name="NextVideoInfoHasAudio">!String.IsEmpty(ListItem.AudioCodec)</expression>
+	<expression name="NextVideoInfoHasSubs">!String.IsEmpty(ListItem.SubtitleLanguage)</expression>
+	<include name="NextVideoInfoDetails">
+		<control type="group">
+			<right>120</right>
+			<top>149</top>
+			<width>596</width>
+			<height>413</height>
+			<visible>$EXP[NextVideoInfoDetailsShown]</visible>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<control type="image">
+				<top>0</top>
+				<width>596</width>
+				<height>413</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+				<visible>$EXP[NextVideoInfoHasVideo] + $EXP[NextVideoInfoHasAudio] + $EXP[NextVideoInfoHasSubs]</visible>
+			</control>
+			<control type="image">
+				<top>95</top>
+				<width>596</width>
+				<height>318</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+				<visible>[$EXP[NextVideoInfoHasVideo] + $EXP[NextVideoInfoHasAudio] + !$EXP[NextVideoInfoHasSubs]] | [$EXP[NextVideoInfoHasVideo] + !$EXP[NextVideoInfoHasAudio] + $EXP[NextVideoInfoHasSubs]] | [!$EXP[NextVideoInfoHasVideo] + $EXP[NextVideoInfoHasAudio] + $EXP[NextVideoInfoHasSubs]]</visible>
+			</control>
+			<control type="image">
+				<top>190</top>
+				<width>596</width>
+				<height>223</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+				<visible>[$EXP[NextVideoInfoHasVideo] + !$EXP[NextVideoInfoHasAudio] + !$EXP[NextVideoInfoHasSubs]] | [!$EXP[NextVideoInfoHasVideo] + $EXP[NextVideoInfoHasAudio] + !$EXP[NextVideoInfoHasSubs]] | [!$EXP[NextVideoInfoHasVideo] + !$EXP[NextVideoInfoHasAudio] + $EXP[NextVideoInfoHasSubs]]</visible>
+			</control>
+			<control type="grouplist">
+				<left>40</left>
+				<top>40</top>
+				<width>516</width>
+				<height>333</height>
+				<orientation>vertical</orientation>
+				<align>right</align>
+				<itemgap>24</itemgap>
+				<control type="label">
+					<width>516</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>next_display40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$LOCALIZE[31870]</label>
+				</control>
+				<include content="NextVideoInfoBlock">
+					<param name="title" value="$LOCALIZE[291]" />
+					<param name="tokens" value="NextVideoInfoVideoTokens" />
+					<param name="visible" value="$EXP[NextVideoInfoHasVideo]" />
+				</include>
+				<include content="NextVideoInfoBlock">
+					<param name="title" value="$LOCALIZE[292]" />
+					<param name="tokens" value="NextVideoInfoAudioTokens" />
+					<param name="visible" value="$EXP[NextVideoInfoHasAudio]" />
+				</include>
+				<include content="NextVideoInfoBlock">
+					<param name="title" value="$LOCALIZE[287]" />
+					<param name="tokens" value="NextVideoInfoSubtitleTokens" />
+					<param name="visible" value="$EXP[NextVideoInfoHasSubs]" />
+				</include>
+			</control>
+		</control>
+	</include>
+
+</includes>

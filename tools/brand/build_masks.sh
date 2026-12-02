@@ -13,6 +13,7 @@ lh=225
 lradius=18
 sw=250      # square side and corner radius
 sradius=14
+cw=160      # cast portrait: a disc, its radius half its side
 ring=4      # ring thickness; its outer radius is the card's radius + ring
 mkdir -p "$out"
 
@@ -45,6 +46,7 @@ card() {
 card poster216 $pw $ph $radius
 card landscape $lw $lh $lradius
 card square $sw $sw $sradius
+card cast $cw $cw $((cw / 2))
 
 # Discs and a ring for the skin settings page and Home: swatches, dots,
 # toggles, and pills and panels drawn as a disc stretched with border="D/2".

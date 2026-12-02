@@ -269,6 +269,48 @@
 			</include>
 		</definition>
 	</include>
+	<!-- A cast member in video info: a disc portrait, named and cast in the role
+	     beneath when focused. -->
+	<include name="NextCastCard">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="focused">false</param>
+		<param name="has_focus">true</param>
+		<definition>
+			<include content="NextCard">
+				<param name="mask" value="cast" />
+				<param name="width" value="160" />
+				<param name="height" value="160" />
+				<param name="ring_width" value="168" />
+				<param name="ring_height" value="168" />
+				<param name="inner_width" value="112" />
+				<param name="inner_height" value="112" />
+				<param name="logo_left" value="24" />
+				<param name="logo_top" value="24" />
+				<param name="logo_width" value="112" />
+				<param name="logo_height" value="112" />
+				<param name="bar_top" value="136" />
+				<param name="label_top" value="188" />
+				<param name="label_rest_top" value="188" />
+				<param name="label_drop" value="0" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="preview" value="false" />
+				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
+				<param name="has_art" value="true" />
+				<param name="fallback" value="DefaultActor.png" />
+				<param name="title" value="$INFO[ListItem.Label]" />
+				<param name="sub" value="$INFO[ListItem.Label2]" />
+				<param name="progress" value="ListItem.PercentPlayed" />
+				<param name="has_progress" value="false" />
+				<param name="accent" value="$VAR[NextAccent]" />
+				<param name="label_width" value="400" />
+				<param name="logo" value="false" />
+			</include>
+		</definition>
+	</include>
 	<!-- The card itself; use the shapes above. The zoom group holds the art and
 	     the ring, so they can't drift apart. The bar sits 24 px in from the sides
 	     and bottom, clear of the corners, as its own controls: a progress control

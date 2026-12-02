@@ -6,6 +6,38 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-02
+
+### Added
+
+- Video info is rebuilt as a full screen in Home's language, one dialog for
+  Kodi 21 and 22. The item's fanart fills the room through the hero's fade
+  over the backdrop's glows, with its clearlogo (or its title in Bricolage),
+  an episode's number and title, meta tokens (year, runtime, rating,
+  certificate, resolution, HDR, Atmos or 5.1/7.1, how much is watched), up
+  to four lines of plot and the genres on the left.
+- Hero pills under them. With a resume point, "Resume from" and the time
+  come first and "Play from beginning" second, both closing the dialog as
+  Kodi's Play does; otherwise Play, or Browse for a show, season or set.
+  Trailer, Versions and Extras (when the film has them) follow, and More
+  opens the rarer actions on a seat panel in the rail menu's style: your
+  rating, the director's other titles, the film's set, adding versions or
+  extras, the full plot, the fanart, CinemaVision and Extended info where
+  installed, choosing art and refreshing. Kodi's own buttons stay hidden and
+  our pills click them, Estuary's Kodi 22 pattern, on both versions.
+- Media details, our own panel on both versions in place of Kodi 22's
+  viewer: the video's codec, resolution, aspect and HDR, the audio's codec
+  (Dolby, DTS and their Atmos and DTS:X variants by name), channels and
+  language, and the subtitles' language.
+- Rows of Home's cards beneath: the cast as round portraits, named with
+  their role when focused; a show's seasons as posters from the library
+  node Kodi would browse, each opening its season; a set's films as posters.
+  A cast row sits whole under the pills; a poster row lifts the header away
+  with Home's handoff, leaving the item's name on top, and Down from the
+  seasons to the cast brings the header back.
+- The helper (0.13.0) publishes the dialog's resume point as a clock, which
+  no infolabel gives, for the Resume pill.
+
 ## [0.27.2] - 2026-12-02
 
 ### Changed

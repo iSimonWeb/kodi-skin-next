@@ -15,6 +15,7 @@
 	<include file="Includes_NextSeekOffset.xml" />
 	<include file="Includes_NextLibrary.xml" />
 	<include file="Includes_NextLibraryViews.xml" />
+	<include file="Includes_NextVideoInfo.xml" />
 	<include file="View_50_List.xml" />
 	<include file="View_51_Poster.xml" />
 	<include file="View_52_IconWall.xml" />
