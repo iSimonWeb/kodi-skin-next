@@ -135,17 +135,19 @@
 								<visible>$EXP[NextInfoHasHeading]</visible>
 							</control>
 							<include>NextVideoInfoMeta</include>
-							<!-- The plot, about 60 characters a line, four lines at most:
-							     Kodi cuts the box, not the lines, so it fits four. -->
-							<control type="textbox">
-								<left>25</left>
-								<top>24</top>
-								<width>780</width>
-								<height max="138">auto</height>
-								<font>next_body26</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$VAR[NextInfoPlot]</label>
-							</control>
+							<!-- The plot, about 60 characters a line, four lines at most,
+							     fading out when it runs past them. -->
+							<include content="NextInfoPlotBox">
+								<param name="id" value="5150" />
+								<param name="left" value="25" />
+								<param name="width" value="780" />
+								<param name="full" value="136" />
+								<param name="rise" value="-136" />
+								<param name="less1" value="102" />
+								<param name="head" value="85" />
+								<param name="ink" value="$VAR[NextVideoInfoPlotInk]" />
+								<param name="visible" value="true" />
+							</include>
 							<control type="label">
 								<left>25</left>
 								<top>16</top>

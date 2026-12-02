@@ -732,6 +732,7 @@
 						<param name="id" value="$PARAM[plot_id]" />
 						<param name="width" value="$PARAM[width]" />
 						<param name="full" value="340" />
+						<param name="rise" value="-340" />
 						<param name="less1" value="306" />
 						<param name="head" value="289" />
 						<param name="visible" value="!String.IsEqual(ListItem.DBType,song) + $EXP[NextInfoHasPlot]" />
@@ -740,6 +741,7 @@
 						<param name="id" value="$PARAM[song_plot_id]" />
 						<param name="width" value="$PARAM[width]" />
 						<param name="full" value="102" />
+						<param name="rise" value="-102" />
 						<param name="less1" value="68" />
 						<param name="head" value="51" />
 						<param name="visible" value="String.IsEqual(ListItem.DBType,song) + $EXP[NextInfoHasPlot]" />
@@ -810,24 +812,40 @@
 	     FreeType's rounding at other sizes moves a line by a pixel or two.
 	     Another fontset's lines differ, so it shows the plain plot.
 	     A grouplist draws only a child that fits it, so each window holds a
-	     group its own height, and the textbox overhangs that group. -->
+	     group its own height, and the textbox overhangs that group.
+	     The box sits in a vertical grouplist, so the windows rise back over
+	     it: rise, the full window's top, is -(full + that grouplist's
+	     itemgap), and pull, the slices' top, is -itemgap. ink is a
+	     variable that turns the box clear while it is cut, colour the plot's
+	     own, and fadein the condition for a fade in as it shows. -->
 	<include name="NextInfoPlotBox">
+		<param name="left">0</param>
+		<param name="top">24</param>
+		<param name="pull">0</param>
+		<param name="label">$VAR[NextInfoPlot]</param>
+		<param name="ink">$VAR[NextInfoPlotInk]</param>
+		<param name="colour">$VAR[NextScreen]</param>
+		<param name="fadein">false</param>
 		<definition>
 			<control type="textbox" id="$PARAM[id]">
-				<top>24</top>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height max="$PARAM[full]">auto</height>
 				<font>next_body26</font>
-				<textcolor>$VAR[NextInfoPlotInk]</textcolor>
-				<label>$VAR[NextInfoPlot]</label>
+				<textcolor>$PARAM[ink]</textcolor>
+				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
+				<animation effect="fade" start="0" end="100" time="220" condition="$PARAM[fadein]">Visible</animation>
 			</control>
 			<control type="grouplist">
-				<top>-$PARAM[full]</top>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[rise]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[head]</height>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext</visible>
+				<animation effect="fade" start="0" end="100" time="220" condition="$PARAM[fadein]">Visible</animation>
 				<control type="group">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[head]</height>
@@ -835,36 +853,39 @@
 						<width>$PARAM[width]</width>
 						<height>$PARAM[less1]</height>
 						<font>next_body26</font>
-						<textcolor>$VAR[NextScreen]</textcolor>
-						<label>$VAR[NextInfoPlot]</label>
+						<textcolor>$PARAM[colour]</textcolor>
+						<label>$PARAM[label]</label>
 					</control>
 				</control>
 			</control>
 			<!-- The slices: 17 of 3 px, so head is full less 51. -->
 			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[pull]</top>
 				<width>$PARAM[width]</width>
 				<height>51</height>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext</visible>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="0" /><param name="alpha" value="97" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="3" /><param name="alpha" value="91" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="6" /><param name="alpha" value="85" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="9" /><param name="alpha" value="79" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="12" /><param name="alpha" value="74" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="15" /><param name="alpha" value="68" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="18" /><param name="alpha" value="62" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="21" /><param name="alpha" value="56" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="24" /><param name="alpha" value="50" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="27" /><param name="alpha" value="44" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="30" /><param name="alpha" value="38" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="33" /><param name="alpha" value="32" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="36" /><param name="alpha" value="26" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="39" /><param name="alpha" value="21" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="42" /><param name="alpha" value="15" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="45" /><param name="alpha" value="9" /></include>
-					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="48" /><param name="alpha" value="3" /></include>
+				<animation effect="fade" start="0" end="100" time="220" condition="$PARAM[fadein]">Visible</animation>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="0" /><param name="alpha" value="97" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="3" /><param name="alpha" value="91" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="6" /><param name="alpha" value="85" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="9" /><param name="alpha" value="79" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="12" /><param name="alpha" value="74" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="15" /><param name="alpha" value="68" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="18" /><param name="alpha" value="62" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="21" /><param name="alpha" value="56" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="24" /><param name="alpha" value="50" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="27" /><param name="alpha" value="44" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="30" /><param name="alpha" value="38" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="33" /><param name="alpha" value="32" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="36" /><param name="alpha" value="26" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="39" /><param name="alpha" value="21" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="42" /><param name="alpha" value="15" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="45" /><param name="alpha" value="9" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="48" /><param name="alpha" value="3" /></include>
 			</control>
 		</definition>
 	</include>
@@ -887,8 +908,8 @@
 							<width>$PARAM[width]</width>
 							<height>$PARAM[full]</height>
 							<font>next_body26</font>
-							<textcolor>$VAR[NextScreen]</textcolor>
-							<label>$VAR[NextInfoPlot]</label>
+							<textcolor>$PARAM[colour]</textcolor>
+							<label>$PARAM[label]</label>
 						</control>
 					</control>
 				</control>

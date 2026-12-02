@@ -196,18 +196,24 @@
 							<visible>$EXP[NextPlayerPvr] + VideoPlayer.HasEpg</visible>
 						</control>
 					</control>
-					<!-- Three lines at most, 16 px under the line: the top pulls
-					     the grouplist's gap in. -->
-					<control type="textbox">
-						<top>-4</top>
-						<width>760</width>
-						<height max="108">auto</height>
-						<font>next_body26</font>
-						<textcolor>$VAR[NextDimDark]</textcolor>
-						<label>$INFO[VideoPlayer.Plot]</label>
-						<visible>Player.Paused + !String.IsEmpty(VideoPlayer.Plot)</visible>
-						<animation effect="fade" start="0" end="100" time="220" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
-					</control>
+					<!-- Three lines at most, fading out when it runs past them,
+					     16 px under the line: the top pulls the grouplist's gap
+					     in, and the fade's windows rise past it. -->
+					<include content="NextInfoPlotBox">
+						<param name="id" value="5150" />
+						<param name="top" value="-4" />
+						<param name="width" value="760" />
+						<param name="full" value="102" />
+						<param name="rise" value="-122" />
+						<param name="pull" value="-20" />
+						<param name="less1" value="68" />
+						<param name="head" value="51" />
+						<param name="label" value="$INFO[VideoPlayer.Plot]" />
+						<param name="ink" value="$VAR[NextPlayerPlotInk]" />
+						<param name="colour" value="$VAR[NextDimDark]" />
+						<param name="fadein" value="!Skin.HasSetting(Next.Lite)" />
+						<param name="visible" value="Player.Paused + !String.IsEmpty(VideoPlayer.Plot)" />
+					</include>
 				</control>
 			</control>
 			<!-- The track, its nub and a pending seek's marks (NextPlayerTrack):

@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.3] - 2026-12-02
+
+### Changed
+
+- The plot in video info and the plot the player shows when paused fade out
+  where they are cut, with the library panel's gradient, rather than
+  stopping mid-line. The fade's include takes its place, lines and colour
+  from each caller, which sets its own offsets, as Kodi does no arithmetic
+  in coordinates: four lines in video info, three over the paused player.
+  Each box now holds exactly its lines, as the panel's does.
+
 ## [0.32.2] - 2026-12-02
 
 ### Fixed
