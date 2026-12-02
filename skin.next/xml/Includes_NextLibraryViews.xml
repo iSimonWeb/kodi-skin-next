@@ -733,7 +733,7 @@
 						<param name="width" value="$PARAM[width]" />
 						<param name="full" value="340" />
 						<param name="less1" value="306" />
-						<param name="less2" value="272" />
+						<param name="head" value="289" />
 						<param name="visible" value="!String.IsEqual(ListItem.DBType,song) + $EXP[NextInfoHasPlot]" />
 					</include>
 					<include content="NextInfoPlotBox">
@@ -741,7 +741,7 @@
 						<param name="width" value="$PARAM[width]" />
 						<param name="full" value="102" />
 						<param name="less1" value="68" />
-						<param name="less2" value="34" />
+						<param name="head" value="51" />
 						<param name="visible" value="String.IsEqual(ListItem.DBType,song) + $EXP[NextInfoHasPlot]" />
 					</include>
 					<!-- The foot: progress through it, an episode count, or watched,
@@ -797,17 +797,20 @@
 			</control>
 		</definition>
 	</include>
-	<!-- The panel's plot, whose last two lines fade out when it runs past
-	     them, so it never stops abruptly; a plot that fits shows in full.
-	     Kodi can't fade text by line, so a cut plot hides the flow's box
-	     (which still sets the height and says, by HasNext, that it ran
-	     over) and draws each line once over it: all but the last two in
-	     full colour, then each of those through a grouplist one line tall,
-	     which clips a copy of the plot raised to show just that line. The
-	     heights are whole lines of next_body26: full, less1 and less2 (one
-	     and two lines fewer); the windows take its 34 px line at 1080p, and
+	<!-- The panel's plot, which fades out over its last line and a half
+	     when it runs past them, so it never stops abruptly; a plot that fits
+	     shows in full. Kodi can't fade text, so a cut plot hides the flow's
+	     box (which still sets the height and says, by HasNext, that it ran
+	     over) and draws each pixel once over it: in full colour down to head,
+	     the middle of the line above the last, through a grouplist that
+	     clips there, then in thin slices, each a grouplist that clips a copy
+	     of the plot raised to its place, at an alpha stepping down to nought
+	     at the box's foot. full is the box's whole lines of next_body26 and
+	     less1 one line fewer; the slices take its 34 px line at 1080p, and
 	     FreeType's rounding at other sizes moves a line by a pixel or two.
-	     Another fontset's lines differ, so it shows the plain plot. -->
+	     Another fontset's lines differ, so it shows the plain plot.
+	     A grouplist draws only a child that fits it, so each window holds a
+	     group its own height, and the textbox overhangs that group. -->
 	<include name="NextInfoPlotBox">
 		<definition>
 			<control type="textbox" id="$PARAM[id]">
@@ -819,67 +822,84 @@
 				<label>$VAR[NextInfoPlot]</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
-			<control type="textbox">
+			<control type="grouplist">
 				<top>-$PARAM[full]</top>
 				<width>$PARAM[width]</width>
-				<height>$PARAM[less2]</height>
-				<font>next_body26</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label>$VAR[NextInfoPlot]</label>
+				<height>$PARAM[head]</height>
+				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext</visible>
+				<control type="group">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[head]</height>
+					<control type="textbox">
+						<width>$PARAM[width]</width>
+						<height>$PARAM[less1]</height>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$VAR[NextInfoPlot]</label>
+					</control>
+				</control>
 			</control>
-			<include content="NextInfoPlotLine">
-				<param name="width" value="$PARAM[width]" />
-				<param name="above" value="$PARAM[less2]" />
-				<param name="height" value="$PARAM[less1]" />
-				<param name="colour" value="$VAR[NextInfoPlotFade]" />
-				<param name="visible" value="[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext" />
-			</include>
-			<include content="NextInfoPlotLine">
-				<param name="width" value="$PARAM[width]" />
-				<param name="above" value="$PARAM[less1]" />
-				<param name="height" value="$PARAM[full]" />
-				<param name="colour" value="$VAR[NextInfoPlotTail]" />
-				<param name="visible" value="[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext" />
-			</include>
+			<!-- The slices: 17 of 3 px, so head is full less 51. -->
+			<control type="grouplist">
+				<width>$PARAM[width]</width>
+				<height>51</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext</visible>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="0" /><param name="alpha" value="97" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="3" /><param name="alpha" value="91" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="6" /><param name="alpha" value="85" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="9" /><param name="alpha" value="79" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="12" /><param name="alpha" value="74" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="15" /><param name="alpha" value="68" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="18" /><param name="alpha" value="62" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="21" /><param name="alpha" value="56" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="24" /><param name="alpha" value="50" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="27" /><param name="alpha" value="44" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="30" /><param name="alpha" value="38" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="33" /><param name="alpha" value="32" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="36" /><param name="alpha" value="26" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="39" /><param name="alpha" value="21" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="42" /><param name="alpha" value="15" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="45" /><param name="alpha" value="9" /></include>
+					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="lift" value="48" /><param name="alpha" value="3" /></include>
+			</control>
 		</definition>
 	</include>
-	<!-- One line of a cut plot: the plot raised by the lines above it, in a
-	     grouplist one line tall that clips the rest. -->
-	<include name="NextInfoPlotLine">
+	<!-- One slice of a cut plot's fade, 3 px tall: the plot raised to head
+	     plus lift, at alpha. -->
+	<include name="NextInfoPlotSlice">
 		<definition>
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>34</height>
-				<orientation>vertical</orientation>
+				<height>3</height>
 				<usecontrolcoords>true</usecontrolcoords>
-				<visible>$PARAM[visible]</visible>
-				<control type="textbox">
-					<top>-$PARAM[above]</top>
+				<animation effect="fade" start="$PARAM[alpha]" end="$PARAM[alpha]" time="0" condition="true">Conditional</animation>
+				<control type="group">
 					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<font>next_body26</font>
-					<textcolor>$PARAM[colour]</textcolor>
-					<label>$VAR[NextInfoPlot]</label>
+					<height>3</height>
+					<control type="group">
+						<top>-$PARAM[head]</top>
+						<control type="textbox">
+							<top>-$PARAM[lift]</top>
+							<width>$PARAM[width]</width>
+							<height>$PARAM[full]</height>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$VAR[NextInfoPlot]</label>
+						</control>
+					</control>
 				</control>
 			</control>
 		</definition>
 	</include>
-	<!-- The flow's plot, hidden while it is cut, and NextScreen at the fade's
-	     alphas: the last line's and the one above's. A change to NextScreen
-	     belongs here too. -->
 	<expression name="NextInfoPlotFades">String.IsEqual(Skin.Font,Default)</expression>
+	<!-- The flow's plot, hidden while it is cut. -->
 	<variable name="NextInfoPlotInk">
 		<value condition="$EXP[NextInfoPlotFades] + [[Control.IsVisible(5191) + Container(5191).HasNext] | [Control.IsVisible(5192) + Container(5192).HasNext] | [Control.IsVisible(5193) + Container(5193).HasNext] | [Control.IsVisible(5194) + Container(5194).HasNext]]">00FFFFFF</value>
 		<value>$VAR[NextScreen]</value>
-	</variable>
-	<variable name="NextInfoPlotTail">
-		<value condition="Skin.HasSetting(Next.Light)">5915161C</value>
-		<value>59F2F3F6</value>
-	</variable>
-	<variable name="NextInfoPlotFade">
-		<value condition="Skin.HasSetting(Next.Light)">A615161C</value>
-		<value>A6F2F3F6</value>
 	</variable>
 	<!-- One of the panel's logo boxes. No fadetime and not a background
 	     texture: either held the last item's logo over the new one. -->

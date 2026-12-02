@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-12-02
+
+### Changed
+
+- A cut plot fades out as a gradient rather than in two grey steps, which
+  read as a lighter last line. The text stays full down to the middle of
+  its second-to-last line, then fades evenly to nothing at the foot of the
+  last, built from 3 px clip slices, each a copy of the plot at its own
+  opacity, so every pixel is still drawn once.
+
 ## [0.32.0] - 2026-12-02
 
 ### Changed
