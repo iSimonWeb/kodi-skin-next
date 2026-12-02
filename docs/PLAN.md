@@ -662,6 +662,14 @@ resolution, HDR, codecs and audio as flags in place of plain tokens, with
 better official logos where the stock ones fall short. Research comes first:
 what the flags cover, the image packs available, and their licences.
 
+### Side task: the helper is required
+
+The skin always runs with script.next.helper (decided 2026-12-02). Declare
+it in skin.next's `<requires>` so Kodi installs it with the skin and won't
+uninstall it alone. If it is disabled anyway, Home shows a short message in
+place of its rows, with a button to the helper's add-on page to re-enable
+it. Fallbacks for a missing helper then stay only where they are free.
+
 ### Side spike: mouse support
 
 Found during Phase 2's Kodi 21 pass: on Home, moving the mouse scrolls the
