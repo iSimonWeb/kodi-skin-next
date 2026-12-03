@@ -1191,3 +1191,29 @@ msgstr ""
 msgctxt "#31873"
 msgid "tracks"
 msgstr ""
+
+#: /xml/Home.xml
+#. Home: the heading shown in place of the rows while Next Helper is disabled
+msgctxt "#31874"
+msgid "Next Helper is turned off"
+msgstr ""
+
+#. Home: the heading shown in place of the rows while Next Helper is not installed
+msgctxt "#31875"
+msgid "Next Helper is missing"
+msgstr ""
+
+#. Home: the text under the heading while Next Helper is disabled or missing
+msgctxt "#31876"
+msgid "Next needs it for Home's rows, colours and settings."
+msgstr ""
+
+#. Home: the button that enables Next Helper again
+msgctxt "#31877"
+msgid "Turn it on"
+msgstr ""
+
+#. Home: the button that installs Next Helper when it is missing
+msgctxt "#31878"
+msgid "Install it"
+msgstr ""

@@ -724,8 +724,9 @@
 					<onleft condition="Window.IsActive(home)">9108</onleft>
 					<onright condition="Window.IsActive(home)">9151</onright>
 					<ondown condition="Window.IsActive(home) + $EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="Window.IsActive(home) + !$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="Window.IsActive(home) + !$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<ondown condition="Window.IsActive(home) + $EXP[NextHomeEmpty]">3200</ondown>
+					<ondown condition="Window.IsActive(home) + $EXP[NextHelperOff]">3300</ondown>
 				</control>
 				<control type="group">
 					<top>$PARAM[top]</top>
@@ -1060,17 +1061,30 @@
 		</definition>
 	</include>
 
+	<!-- The helper disabled or missing: Home shows its message in place of the
+	     hero and the rows (Home.xml, 3310). -->
+	<expression name="NextHelperOff">!System.AddonIsEnabled(script.next.helper)</expression>
+	<variable name="NextHelperOffTitle">
+		<value condition="System.HasAddon(script.next.helper)">$LOCALIZE[31874]</value>
+		<value>$LOCALIZE[31875]</value>
+	</variable>
+	<variable name="NextHelperOffButton">
+		<value condition="System.HasAddon(script.next.helper)">$LOCALIZE[31877]</value>
+		<value>$LOCALIZE[31878]</value>
+	</variable>
 	<!-- Home's hero (prototype Hero, PLAN §4.3): slides from the helper's hero
 	     feed in the hidden list 3001, whose autoscroll turns them every 9 s
 	     while the rows don't have focus. Down from the hero reaches the rows,
-	     which rest with the first one peeking in at y=760. -->
-	<expression name="NextHeroHasSlides">Integer.IsGreater(Container(3001).NumItems,0)</expression>
+	     which rest with the first one peeking in at y=760. A disabled helper's
+	     slides stay in the list until it reloads, so they count only while it
+	     runs. -->
+	<expression name="NextHeroHasSlides">!$EXP[NextHelperOff] + Integer.IsGreater(Container(3001).NumItems,0)</expression>
 	<!-- Loading counts, so the rows don't drop under the hero once it arrives. -->
 	<expression name="NextHeroRest">[$EXP[NextHeroHasSlides] | Container(3001).IsUpdating] + !ControlGroup(2000).HasFocus</expression>
 	<!-- Nothing to show: no slides and every row hidden, with nothing still
-	     loading (a loading row stays visible). Holds with the helper disabled,
-	     whose hero feed then fails empty. -->
-	<expression name="NextHomeEmpty">!$EXP[NextHeroHasSlides] + !Container(3001).IsUpdating + !Control.IsVisible(2110) + !Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !Control.IsVisible(2610) + !Control.IsVisible(2710)</expression>
+	     loading (a loading row stays visible). The helper's message takes its
+	     place while the helper is off. -->
+	<expression name="NextHomeEmpty">!$EXP[NextHelperOff] + !$EXP[NextHeroHasSlides] + !Container(3001).IsUpdating + !Control.IsVisible(2110) + !Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !Control.IsVisible(2610) + !Control.IsVisible(2710)</expression>
 	<!-- Home's slide and fade rules ask whether two or more rows are visible below a
 	     row: with only the focused row below it, the row just before the focused last
 	     row stays put and shows. NextHomeAnyN is any of rows N to 7 visible, NextHomeTwoN

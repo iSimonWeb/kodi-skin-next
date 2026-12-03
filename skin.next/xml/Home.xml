@@ -7,9 +7,12 @@
      2000, which the helper's colour service and the colour backdrop watch.
      Down from the hero hands off to the rows (PLAN §4.5): the hero and its
      fanart lift and fade, the rows rise and the bar compacts, all over
-     450 ms; Up from the first row or Back reverses it. -->
+     450 ms; Up from the first row or Back reverses it. With the helper
+     disabled or missing, a message with a button to turn it on or install
+     it takes the place of the hero and the rows. -->
 <window>
 	<defaultcontrol>3100</defaultcontrol>
+	<onload condition="$EXP[NextHelperOff]">SetFocus(3300)</onload>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<include>DefaultBackground</include>
@@ -121,6 +124,7 @@
 			     Each slide is that row's height plus the grouplist's 24 px item gap. -->
 			<control type="group" id="2000">
 				<top>176</top>
+				<visible>!$EXP[NextHelperOff]</visible>
 				<!-- At rest under the hero, the first row's title sits at y=760. The
 				     handoff's 450 ms; Reduce motion and Lite jump. -->
 				<animation effect="slide" end="0,584" time="450" tween="cubic" easing="inout" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + $EXP[NextHeroRest]">Conditional</animation>
@@ -292,9 +296,11 @@
 					<orientation>horizontal</orientation>
 					<itemgap>16</itemgap>
 					<onup>9100</onup>
-					<ondown condition="!$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="!$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<!-- Slides gone while focus is here, and Home empty: on to the hint. -->
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+					<!-- The helper turned off with focus here: on to its message. -->
+					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<!-- Play resumes where there is a resume point. -->
 					<control type="button" id="3101">
 						<include content="NextHeroPill">
@@ -367,6 +373,52 @@
 				</control>
 			</control>
 
+			<!-- The helper disabled or missing: a message in the empty hint's
+			     place, and a button that turns the helper on (Kodi asks to
+			     confirm) or, when it isn't installed, installs it. -->
+			<control type="group" id="3310">
+				<visible>$EXP[NextHelperOff]</visible>
+				<animation effect="fade" start="0" end="100" time="300">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<control type="label">
+					<left>120</left>
+					<top>470</top>
+					<width>1680</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextHelperOffTitle]</label>
+				</control>
+				<control type="textbox">
+					<left>460</left>
+					<top>558</top>
+					<width>1000</width>
+					<height>84</height>
+					<align>center</align>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31876]</label>
+				</control>
+				<control type="grouplist" id="3300">
+					<left>120</left>
+					<top>682</top>
+					<width>1680</width>
+					<height>72</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<onup>9100</onup>
+					<control type="button" id="3301">
+						<include content="NextHeroPill">
+							<param name="label" value="$VAR[NextHelperOffButton]" />
+						</include>
+						<onclick condition="System.HasAddon(script.next.helper)">EnableAddon(script.next.helper)</onclick>
+						<onclick condition="!System.HasAddon(script.next.helper)">InstallAddon(script.next.helper)</onclick>
+					</control>
+				</control>
+			</control>
+
 			<!-- The top bar, 96 px high at y=48, from the left to the right safe
 			     margin. The logo's button reaches 24 px left of the margin, so the
 			     mark itself sits on it, and its focus fill pads it like a pill.
@@ -389,7 +441,8 @@
 					<onclick>ActivateWindow(shutdownmenu)</onclick>
 					<onright>9103</onright>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				</control>
 				<!-- The sections, the prototype's 56 px from the logo mark. -->
@@ -404,7 +457,8 @@
 					<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
 					<onright condition="!$EXP[NextMiniPlayerShown]">9151</onright>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 					<control type="button" id="9103">
 						<include content="NextBarPill">
@@ -541,7 +595,8 @@
 				<onleft>9108</onleft>
 				<onright>9152</onright>
 				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+				<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				<include>NextMiniPlayer</include>
 				<control type="button" id="9151">

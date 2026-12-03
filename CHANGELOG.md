@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-03
+
+### Added
+
+- Next requires Next Helper: we declare it in the skin's requirements, so
+  Kodi installs the helper with the skin and won't remove it alone. Kodi's
+  add-on page already refuses to disable an add-on that an enabled one
+  requires, but we found JSON-RPC and other add-ons still can. So when the
+  helper is disabled or missing, Home shows a short message in place of the
+  hero and its rows, with one button: Turn it on, which asks Kodi to enable
+  it in place, or Install it when it isn't installed. Once the helper runs
+  again it reloads Home's feeds, which failed or went stale while it was
+  off, and hands focus back to the hero.
+
+### Fixed
+
+- Home no longer passes a disabled helper off as an empty library: it
+  showed the hint to add a video source where it now shows the helper's
+  message.
+
 ## [0.32.6] - 2026-12-02
 
 ### Fixed

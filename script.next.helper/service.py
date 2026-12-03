@@ -67,9 +67,8 @@ ROW_LISTS = (*range(2100, 2800, 100), *range(2101, 2801, 100))
 # of the hint Home shows when it has nothing at all, or else to the bar's first
 # section, Movies, above the rows. The rows count too, as the hero's feed can
 # prove empty before theirs and the hint shows only once every row has.
-HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
-              " + !Integer.IsGreater(Container(3001).NumItems,0)"
-              " + !Container(3001).IsUpdating"
+HERO_IDLE_EMPTY = "!Integer.IsGreater(Container(3001).NumItems,0) + !Container(3001).IsUpdating"
+HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus + {HERO_IDLE_EMPTY}"
               + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS))
 HERO_EMPTY_S = 1.0
 HOME_HINT = 3210            # the hint's group, visible only when Home is empty
@@ -78,6 +77,17 @@ MOVIES_PILL = 9103
 # Content can arrive with focus on the hint's button, which then hides with
 # Kodi's focus left on it unseen; we hand focus to Movies.
 HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
+OFF_MESSAGE = 3310          # Home's message while we are disabled or missing
+OFF_BUTTON = 3301           # its button, which turns us back on
+# That button keeps focus once it turns us on and the message hides. We hand
+# focus to the hero once it has slides, or, once Home's feeds settle without
+# any, to the hint's button or Movies, as for HERO_EMPTY.
+OFF_STRANDED = f"Control.HasFocus({OFF_BUTTON}) + !Control.IsVisible({OFF_MESSAGE})"
+HERO_HAS_SLIDES = "Integer.IsGreater(Container(3001).NumItems,0)"
+HOME_SETTLED = HERO_IDLE_EMPTY + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS)
+# Set at our first start in a session and never cleared, so a later start (turned
+# back on, or updated) knows Home's feeds may have failed or gone stale meanwhile.
+PROP_STARTED = "Next.Helper.Started"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
 # we hand focus to search, its neighbour in Home's bar, or to a library's view:
 # Kodi passes focus on any of the window's view ids to the active one.
@@ -543,6 +553,17 @@ def main():
     info_logo = InfoLogo()
     info_resume = InfoResume()
     info_show_cast = InfoShowCast()
+    off_stranded_at = None  # when focus was first seen on the hidden message's button
+    # The feeds Home asked for while we were off failed, or went stale, and only
+    # a new stamp reloads them. On a later start in the session we always bump;
+    # on the first, only for an idle empty hero, as a hero that is loading or
+    # has slides needs nothing.
+    if xbmc.getSkinDir() == SKIN:
+        restarted = bool(win.getProperty(PROP_STARTED))
+        if restarted or xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_IDLE_EMPTY}"):
+            win.setProperty(PROP_RECENT, str(int(time.time() * 1000)))
+            log("started again or on an empty hero, recent feeds reload")
+    win.setProperty(PROP_STARTED, "1")
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
@@ -587,6 +608,20 @@ def main():
                 xbmc.executebuiltin(f"SetFocus({SEARCH if home else LIBRARY_VIEW})")
             if home and xbmc.getCondVisibility(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
+            if home and xbmc.getCondVisibility(OFF_STRANDED):
+                if xbmc.getCondVisibility(HERO_HAS_SLIDES):
+                    xbmc.executebuiltin(f"SetFocus({HERO_GROUP})")
+                    off_stranded_at = None
+                elif not xbmc.getCondVisibility(HOME_SETTLED):
+                    off_stranded_at = None
+                elif off_stranded_at is None:
+                    off_stranded_at = now
+                elif now - off_stranded_at >= HERO_EMPTY_S:
+                    hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
+                    off_stranded_at = None
+            else:
+                off_stranded_at = None
             try:
                 info_logo.tick(win, now)
             except Exception as e:
