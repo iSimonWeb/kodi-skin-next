@@ -1982,4 +1982,353 @@
 		<value condition="ListItem.IsRecording">$VAR[NextAccentDark]</value>
 		<value>$VAR[NextScreenDark]</value>
 	</variable>
+	<!-- The channel and group managers (PLAN Phase 5 step 4, the managers):
+	     Kodi's lists in the dialogs' rows, with channels on the logo tile as
+	     the channels window draws them. -->
+	<!-- A channel in the channel manager (list 20): the logo tile, the name
+	     over its client, the lock and the number at the right, and an accent
+	     dot while it has changes not yet applied. A hidden channel fades. -->
+	<include name="NextPVRManagerChannel">
+		<param name="focused">false</param>
+		<definition>
+			<include content="NextDialogRowFocus">
+				<param name="width" value="728" />
+				<param name="height" value="104" />
+				<param name="bar_top" value="28" />
+				<param name="visible" value="$PARAM[focused] + Control.HasFocus($PARAM[list])" />
+			</include>
+			<control type="group">
+				<animation effect="fade" start="100" end="40" time="0" condition="!ListItem.Property(ActiveChannel)">Conditional</animation>
+				<control type="image">
+					<left>40</left>
+					<top>16</top>
+					<width>128</width>
+					<height>72</height>
+					<texture border="12">next/disc24.png</texture>
+					<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>52</left>
+					<top>24</top>
+					<width>104</width>
+					<height>56</height>
+					<aspectratio>keep</aspectratio>
+					<texture background="true">$INFO[ListItem.Property(icon)]</texture>
+				</control>
+				<control type="label">
+					<left>40</left>
+					<top>16</top>
+					<width>128</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon32</font>
+					<textcolor>$VAR[NextDimDark]</textcolor>
+					<label>$VAR[NextPVRManagerGlyph]</label>
+					<visible>String.IsEmpty(ListItem.Property(icon))</visible>
+				</control>
+				<control type="label">
+					<left>192</left>
+					<top>16</top>
+					<width>400</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreenDialog]</textcolor>
+					<scroll>$PARAM[focused]</scroll>
+					<label>$INFO[ListItem.Property(Name)]</label>
+				</control>
+				<control type="label">
+					<left>192</left>
+					<top>56</top>
+					<width>400</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$INFO[ListItem.Property(ClientName)]</label>
+				</control>
+				<control type="label">
+					<left>600</left>
+					<top>16</top>
+					<width>32</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon26</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>&#xE2FE;</label>
+					<visible>ListItem.Property(ParentalLocked)</visible>
+				</control>
+				<control type="label">
+					<left>632</left>
+					<top>16</top>
+					<width>64</width>
+					<height>72</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$INFO[ListItem.Property(Number)]</label>
+				</control>
+			</control>
+			<control type="image">
+				<left>708</left>
+				<top>48</top>
+				<width>8</width>
+				<height>8</height>
+				<texture>next/disc8.png</texture>
+				<colordiffuse>$VAR[NextAccentDialog]</colordiffuse>
+				<visible>ListItem.Property(Changed)</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- A channel in the group manager's lists (11 beside the group, 12 in
+	     it): the logo tile, the name and the number; on the focused row the
+	     number gives way to what a click does, plus to add and x to take out. -->
+	<include name="NextPVRManagerGroupChannel">
+		<param name="focused">false</param>
+		<definition>
+			<include content="NextDialogRowFocus">
+				<param name="width" value="388" />
+				<param name="visible" value="$PARAM[focused] + Control.HasFocus($PARAM[list])" />
+			</include>
+			<control type="image">
+				<left>40</left>
+				<top>12</top>
+				<width>100</width>
+				<height>56</height>
+				<texture border="12">next/disc24.png</texture>
+				<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>50</left>
+				<top>18</top>
+				<width>80</width>
+				<height>44</height>
+				<aspectratio>keep</aspectratio>
+				<texture background="true">$INFO[ListItem.ActualIcon]</texture>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>12</top>
+				<width>100</width>
+				<height>56</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon26</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$VAR[NextPVRManagerGlyph]</label>
+				<visible>String.IsEmpty(ListItem.ActualIcon)</visible>
+			</control>
+			<control type="label">
+				<left>160</left>
+				<width>176</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.ChannelName]</label>
+			</control>
+			<control type="label">
+				<left>336</left>
+				<width>52</width>
+				<height>80</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$INFO[ListItem.ChannelNumberLabel]</label>
+				<visible>![$PARAM[focused] + Control.HasFocus($PARAM[list])]</visible>
+			</control>
+			<control type="label">
+				<left>356</left>
+				<width>32</width>
+				<height>80</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon26</font>
+				<textcolor>$VAR[NextAccentDialog]</textcolor>
+				<label>$PARAM[glyph]</label>
+				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- A group in the group manager (list 13): its name over where it comes
+	     from, the client on Kodi 21 and the origin and client on Kodi 22. -->
+	<include name="NextPVRManagerGroup">
+		<param name="focused">false</param>
+		<definition>
+			<include content="NextDialogRowFocus">
+				<param name="width" value="392" />
+				<param name="height" value="96" />
+				<param name="bar_top" value="24" />
+				<param name="visible" value="$PARAM[focused] + Control.HasFocus($PARAM[list])" />
+			</include>
+			<control type="label">
+				<left>40</left>
+				<top>16</top>
+				<width>352</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>56</top>
+				<width>352</width>
+				<height>28</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$VAR[NextPVRManagerGroupSub]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- A channel with no logo: the kind's glyph on its tile. -->
+	<variable name="NextPVRManagerGlyph">
+		<value condition="!String.IsEmpty(Window.Property(IsRadio))">&#xE77E;</value>
+		<value>&#xE754;</value>
+	</variable>
+	<variable name="NextPVRManagerGroupSub">
+		<value condition="!String.IsEmpty(ListItem.Property(ClientName))">$INFO[ListItem.PVRGroupOrigin,,  ∙  ]$INFO[ListItem.Property(ClientName)]</value>
+		<value>$INFO[ListItem.PVRGroupOrigin]</value>
+	</variable>
+	<!-- A list's head over its column: Kodi's label, or ours, and the count. -->
+	<include name="NextPVRManagerHead">
+		<param name="id">0</param>
+		<param name="label"></param>
+		<param name="head_width">340</param>
+		<definition>
+			<control type="label" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>112</top>
+				<width>$PARAM[head_width]</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<scroll>true</scroll>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>112</top>
+				<width>$PARAM[width]</width>
+				<height>40</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$INFO[Container($PARAM[list]).NumItems]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- Kodi's TV/radio switch (34) as a side button: its label names the
+	     other kind, which the alt texture keeps in the same look. -->
+	<include name="NextPVRManagerKindButton">
+		<definition>
+			<control type="togglebutton" id="34">
+				<width>$PARAM[width]</width>
+				<height>72</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textoffsetx>24</textoffsetx>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<focusedcolor>$VAR[NextRoomDialog]</focusedcolor>
+				<disabledcolor>$VAR[NextDimDialog]</disabledcolor>
+				<texturefocus border="28" colordiffuse="$VAR[NextAccentDialog]">next/disc56.png</texturefocus>
+				<texturenofocus border="28" colordiffuse="$VAR[NextLineDialog]">next/disc56.png</texturenofocus>
+				<alttexturefocus border="28" colordiffuse="$VAR[NextAccentDialog]">next/disc56.png</alttexturefocus>
+				<alttexturenofocus border="28" colordiffuse="$VAR[NextLineDialog]">next/disc56.png</alttexturenofocus>
+				<label>$PARAM[label]</label>
+				<altlabel>$PARAM[altlabel]</altlabel>
+				<usealttexture>!String.IsEmpty(Window.Property(IsRadio))</usealttexture>
+			</control>
+		</definition>
+	</include>
+	<!-- A switch on a side button (the group manager's hide, 25): the label
+	     at the left and the switch at the right. -->
+	<include name="NextPVRManagerSwitchButton">
+		<definition>
+			<width>$PARAM[width]</width>
+			<height>72</height>
+			<aligny>center</aligny>
+			<textoffsetx>32</textoffsetx>
+			<font>next_body_medium26</font>
+			<textcolor>$VAR[NextScreenDialog]</textcolor>
+			<focusedcolor>$VAR[NextRoomDialog]</focusedcolor>
+			<disabledcolor>$VAR[NextDimDialog]</disabledcolor>
+			<texturefocus border="28" colordiffuse="$VAR[NextAccentDialog]">next/disc56.png</texturefocus>
+			<texturenofocus border="28" colordiffuse="$VAR[NextLineDialog]">next/disc56.png</texturenofocus>
+			<radiowidth>56</radiowidth>
+			<radioheight>32</radioheight>
+			<radioposx>$PARAM[radio_x]</radioposx>
+			<radioposy>20</radioposy>
+			<textureradioonfocus colordiffuse="$VAR[NextRoomDialog]">next/switch_on.png</textureradioonfocus>
+			<textureradioonnofocus colordiffuse="$VAR[NextAccentDialog]">next/switch_on.png</textureradioonnofocus>
+			<textureradioofffocus colordiffuse="$VAR[NextRoomDialog]">next/switch_off.png</textureradioofffocus>
+			<textureradiooffnofocus colordiffuse="$VAR[NextScreenDialog]">next/switch_off.png</textureradiooffnofocus>
+			<textureradioondisabled colordiffuse="$VAR[NextDimDialog]">next/switch_on.png</textureradioondisabled>
+			<textureradiooffdisabled colordiffuse="$VAR[NextDimDialog]">next/switch_off.png</textureradiooffdisabled>
+		</definition>
+	</include>
+	<!-- Radio RDS info (PLAN Phase 5 step 4): what the station sends, as a
+	     section's name over its facts, each fact a dim label and its value.
+	     A fact the station leaves empty is hidden, and its grouplist closes
+	     up; a section with none hides its name. -->
+	<include name="NextPVRRDSSection">
+		<param name="visible">true</param>
+		<definition>
+			<control type="label">
+				<width>720</width>
+				<height>56</height>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="NextPVRRDSRow">
+		<definition>
+			<control type="group">
+				<width>720</width>
+				<height>36</height>
+				<visible>!String.IsEmpty($PARAM[value])</visible>
+				<control type="label">
+					<width>240</width>
+					<height>36</height>
+					<aligny>center</aligny>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+				<control type="label">
+					<left>256</left>
+					<width>464</width>
+					<height>36</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreenDialog]</textcolor>
+					<scroll>true</scroll>
+					<label>$INFO[$PARAM[value]]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<expression name="NextPVRRDSSong">!String.IsEmpty(RDS.Band) | !String.IsEmpty(RDS.Artist) | !String.IsEmpty(RDS.Title) | !String.IsEmpty(RDS.Composer) | !String.IsEmpty(RDS.Conductor) | !String.IsEmpty(RDS.Album) | !String.IsEmpty(RDS.Comment)</expression>
+	<expression name="NextPVRRDSStudio">!String.IsEmpty(RDS.PhoneStudio) | !String.IsEmpty(RDS.EmailStudio) | !String.IsEmpty(RDS.SMSStudio)</expression>
+	<expression name="NextPVRRDSProgramme">!String.IsEmpty(RDS.ProgNow) | !String.IsEmpty(RDS.ProgNext) | !String.IsEmpty(RDS.ProgStyle) | !String.IsEmpty(RDS.ProgStation) | !String.IsEmpty(RDS.ProgHost) | !String.IsEmpty(RDS.ProgEditStaff) | !String.IsEmpty(RDS.ProgHomepage)</expression>
+	<expression name="NextPVRRDSHotline">!String.IsEmpty(RDS.PhoneHotline) | !String.IsEmpty(RDS.EmailHotline)</expression>
+	<expression name="NextPVRRDSNews">!String.IsEmpty(RDS.InfoNews) | !String.IsEmpty(RDS.InfoNewsLocal) | !String.IsEmpty(RDS.InfoStock) | !String.IsEmpty(RDS.InfoSport) | !String.IsEmpty(RDS.Infolottery) | !String.IsEmpty(RDS.InfoWeather) | !String.IsEmpty(RDS.InfoCinema) | !String.IsEmpty(RDS.InfoHoroscope) | !String.IsEmpty(RDS.InfoOther)</expression>
+	<expression name="NextPVRRDSText">!String.IsEmpty(RDS.GetLine(0)) | !String.IsEmpty(RDS.GetLine(1)) | !String.IsEmpty(RDS.GetLine(2)) | !String.IsEmpty(RDS.GetLine(3))</expression>
+	<expression name="NextPVRRDSNone">!$EXP[NextPVRRDSSong] + !$EXP[NextPVRRDSStudio] + !$EXP[NextPVRRDSProgramme] + !$EXP[NextPVRRDSHotline] + !$EXP[NextPVRRDSNews] + !$EXP[NextPVRRDSText]</expression>
 </includes>

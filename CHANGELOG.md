@@ -6,6 +6,49 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-03
+
+### Changed
+
+- The channel manager is ours (Phase 5 step 4, the managers). The
+  channels stand at the left in the dialogs' rows, each on the logo tile
+  the channels window draws, with the name over its PVR client, a lock
+  when it is parentally locked and the number at the right; a hidden
+  channel fades, and an accent dot marks one with changes not yet applied.
+  The focused channel's card heads the middle column, its logo large on
+  the tile beside its name and client, over Kodi's options for it as the
+  guide search's rows: switches for active, guide and lock, the name as an
+  edit, the logo as a button with the logo at its end, and the guide
+  source as a spin. The buttons stand at the right, OK, apply and cancel
+  over the list's own (refresh logos, new channel, the group manager and
+  the other kind's channels), and the position in the list sits at the
+  header's end.
+- The group manager is ours too: three lists in the same rows, the groups
+  (their client on Kodi 21; their origin and client on Kodi 22, which adds
+  `ListItem.PVRGroupOrigin`), the channels beside the focused group and
+  the channels in it, each under its head and count, with a plus or a
+  cross on the focused channel for what a click does. Kodi disables both
+  channel lists for a group that takes no changes, such as a client's
+  own; they fade, and Left and Right skip them. Hide group is a switch on
+  a side button.
+- Both managers open on OK, as Estuary's do: Kodi fills their lists only
+  after the window has taken its default focus, so a list as the default
+  control is left without focus. Both were checked on Kodi 22 for TV and
+  radio; Kodi 21 is not yet run.
+- Radio RDS info stands on our dialog frame: the song and the studio's
+  contacts at the left, the programme and the hotline at the right, the
+  news and the last four lines of radio text across the foot, each fact a
+  dim label and its value, shown only when the station sends it. With
+  nothing sent, a short panel names the station and says so. Over the
+  visualisation it takes the player's dark tokens. The stations we can
+  test send no RDS, so we have seen only that short panel live; the full
+  layout we checked with sample text in place of Kodi's RDS labels.
+- For radio test data, Kodi 22 has a second IPTV Simple instance with an
+  Italian list of 79 radio stations (kept out of the repository). It has
+  no logos, so their tiles are blank, in the channels window as in the
+  managers. We dropped Estuary's `ChannelManagerList` and `RDSInfoLine`
+  includes, which nothing uses any more.
+
 ## [0.39.0] - 2026-12-03
 
 ### Changed

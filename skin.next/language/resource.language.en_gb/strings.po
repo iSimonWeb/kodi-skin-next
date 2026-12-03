@@ -1329,3 +1329,15 @@ msgstr ""
 msgctxt "#31897"
 msgid "Reminder set"
 msgstr ""
+
+#: /xml/DialogPVRChannelManager.xml
+#. PVR channel manager: the line in place of the list when there are no channels of the kind on show
+msgctxt "#31898"
+msgid "No channels"
+msgstr ""
+
+#: /xml/DialogPVRRadioRDSInfo.xml
+#. Radio RDS info: the line in place of the facts when the playing station sends no RDS data
+msgctxt "#31899"
+msgid "This station sends no RDS data."
+msgstr ""

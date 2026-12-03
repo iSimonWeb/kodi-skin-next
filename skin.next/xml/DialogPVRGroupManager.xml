@@ -1,228 +1,272 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- PVR group manager (PLAN Phase 5 step 4, the managers): three lists in
+     the dialogs' rows, the groups, the channels beside the focused group
+     and the channels in it, with the buttons at the right. A click moves a
+     channel between the two channel lists, which Kodi disables for a group
+     that takes no changes; Left and Right then skip them. The ids and types
+     are Kodi's, the same on Kodi 21 and 22, where the groups add their
+     origin. -->
 <window>
 	<defaultcontrol always="true">29</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
 		<control type="group">
 			<centertop>50%</centertop>
-			<height>995</height>
 			<centerleft>50%</centerleft>
-			<width>1820</width>
+			<width>1800</width>
+			<height>880</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="1820" />
-				<param name="height" value="995" />
-				<param name="header_label" value="$VAR[PVRGroupMgrHeader]$INFO[Container(13).NumItems, (,)]" />
+				<param name="width" value="1800" />
+				<param name="height" value="880" />
+				<param name="header_label" value="$VAR[PVRGroupMgrHeader]" />
 				<param name="header_id" value="1" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
 			</include>
+			<!-- Groups. -->
+			<include content="NextPVRManagerHead">
+				<param name="left" value="40" />
+				<param name="width" value="392" />
+				<param name="head_width" value="344" />
+				<param name="label" value="$LOCALIZE[31089]" />
+				<param name="list" value="13" />
+			</include>
+			<control type="list" id="13">
+				<left>24</left>
+				<top>168</top>
+				<width>424</width>
+				<height>672</height>
+				<onup>13</onup>
+				<ondown>13</ondown>
+				<onleft>9000</onleft>
+				<onright condition="Control.IsEnabled(11)">11</onright>
+				<onright condition="!Control.IsEnabled(11) + Control.IsEnabled(12)">12</onright>
+				<onright condition="!Control.IsEnabled(11) + !Control.IsEnabled(12)">9000</onright>
+				<pagecontrol>73</pagecontrol>
+				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<itemlayout width="424" height="96">
+					<include content="NextPVRManagerGroup">
+						<param name="list" value="13" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="424" height="96">
+					<include content="NextPVRManagerGroup">
+						<param name="list" value="13" />
+						<param name="focused" value="true" />
+					</include>
+				</focusedlayout>
+			</control>
+			<control type="scrollbar" id="73">
+				<left>452</left>
+				<top>168</top>
+				<width>6</width>
+				<height>672</height>
+				<onleft>13</onleft>
+				<onright>11</onright>
+				<include>NextDialogScrollbarLook</include>
+			</control>
+			<!-- The channels beside the group: a click adds one. -->
 			<control type="group">
-				<left>0</left>
-				<top>80</top>
-				<control type="label">
-					<description>name label</description>
-					<left>0</left>
-					<top>0</top>
-					<width>440</width>
-					<height>70</height>
-					<label>[COLOR $VAR[NextAccent]]$LOCALIZE[31089]: [/COLOR]$INFO[Container(13).NumItems]</label>
-					<align>center</align>
-					<aligny>center</aligny>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>55</top>
-					<width>440</width>
-					<height>855</height>
-					<texture border="40">buttons/dialogbutton-nofo.png</texture>
-				</control>
-				<control type="list" id="13">
-					<left>20</left>
-					<top>75</top>
-					<width>400</width>
-					<height>815</height>
-					<onup>13</onup>
-					<ondown>13</ondown>
-					<onleft>9000</onleft>
-					<onright>73</onright>
-					<pagecontrol>73</pagecontrol>
-					<scrolltime>200</scrolltime>
-					<itemlayout width="400" height="70">
-						<control type="label">
-							<left>20</left>
-							<right>70</right>
-							<height>70</height>
-							<aligny>center</aligny>
-							<font>font27</font>
-							<textcolor>grey</textcolor>
-							<label>[B]$INFO[ListItem.Label][/B]</label>
-						</control>
-						<control type="image">
-							<width>60</width>
-							<height>60</height>
-							<right>5</right>
-							<top>5</top>
-							<texture>$INFO[ListItem.Icon]</texture>
-							<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-							<bordersize>2</bordersize>
-							<aspectratio>keep</aspectratio>
-						</control>
+				<animation effect="fade" start="100" end="40" time="0" condition="!Control.IsEnabled(11)">Conditional</animation>
+				<include content="NextPVRManagerHead">
+					<param name="id" value="21" />
+					<param name="left" value="504" />
+					<param name="width" value="388" />
+					<param name="head_width" value="340" />
+					<param name="list" value="11" />
+				</include>
+				<control type="list" id="11">
+					<left>488</left>
+					<top>168</top>
+					<width>420</width>
+					<height>640</height>
+					<onup>11</onup>
+					<ondown>11</ondown>
+					<onleft>13</onleft>
+					<onright condition="Control.IsEnabled(12)">12</onright>
+					<onright condition="!Control.IsEnabled(12)">9000</onright>
+					<pagecontrol>71</pagecontrol>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<itemlayout width="420" height="80">
+						<include content="NextPVRManagerGroupChannel">
+							<param name="list" value="11" />
+							<param name="glyph" value="&#xE3D4;" />
+						</include>
 					</itemlayout>
-					<focusedlayout width="400" height="70">
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<right>0</right>
-							<bottom>0</bottom>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture>lists/focus.png</texture>
-							<visible>Control.HasFocus(13)</visible>
-						</control>
-						<control type="label">
-							<left>20</left>
-							<top>5</top>
-							<right>70</right>
-							<height>30</height>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<label>[B]$INFO[ListItem.Label][/B]</label>
-							<scroll>true</scroll>
-						</control>
-						<control type="label">
-							<left>20</left>
-							<top>35</top>
-							<right>70</right>
-							<height>30</height>
-							<font>font10</font>
-							<aligny>center</aligny>
-							<label>[I]$INFO[ListItem.Property(ClientName)][/I]</label>
-							<scroll>true</scroll>
-						</control>
-						<control type="image">
-							<width>60</width>
-							<height>60</height>
-							<right>5</right>
-							<top>5</top>
-							<texture>$INFO[ListItem.Icon]</texture>
-							<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-							<bordersize>2</bordersize>
-							<aspectratio>keep</aspectratio>
-						</control>
+					<focusedlayout width="420" height="80">
+						<include content="NextPVRManagerGroupChannel">
+							<param name="list" value="11" />
+							<param name="glyph" value="&#xE3D4;" />
+							<param name="focused" value="true" />
+						</include>
 					</focusedlayout>
 				</control>
-				<control type="scrollbar" id="73">
-					<left>420</left>
-					<top>75</top>
-					<width>12</width>
-					<height>815</height>
-					<onleft>13</onleft>
-					<onright>11</onright>
-					<ondown>73</ondown>
-					<onup>73</onup>
-					<orientation>vertical</orientation>
+				<control type="label">
+					<left>528</left>
+					<top>168</top>
+					<width>364</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$LOCALIZE[31898]</label>
+					<visible>Integer.IsEqual(Container(11).NumItems,0) + Integer.IsGreater(Container(13).NumItems,0)</visible>
+				</control>
+				<control type="scrollbar" id="71">
+					<left>912</left>
+					<top>168</top>
+					<width>6</width>
+					<height>640</height>
+					<onleft>11</onleft>
+					<onright>12</onright>
+					<include>NextDialogScrollbarLook</include>
 				</control>
 			</control>
+			<!-- The channels in the group: a click takes one out. -->
 			<control type="group">
-				<description>Channels list</description>
-				<left>440</left>
-				<top>80</top>
-				<include content="ChannelManagerList">
-					<param name="header_id" value="21" />
-					<param name="list_id" value="11" />
-					<param name="scrollbar_id" value="71" />
-					<param name="onright" value="12" />
-					<param name="onleft" value="73" />
+				<animation effect="fade" start="100" end="40" time="0" condition="!Control.IsEnabled(12)">Conditional</animation>
+				<include content="NextPVRManagerHead">
+					<param name="id" value="22" />
+					<param name="left" value="964" />
+					<param name="width" value="388" />
+					<param name="head_width" value="340" />
+					<param name="list" value="12" />
 				</include>
+				<control type="list" id="12">
+					<left>948</left>
+					<top>168</top>
+					<width>420</width>
+					<height>640</height>
+					<onup>12</onup>
+					<ondown>12</ondown>
+					<onleft condition="Control.IsEnabled(11)">11</onleft>
+					<onleft condition="!Control.IsEnabled(11)">13</onleft>
+					<onright>9000</onright>
+					<pagecontrol>72</pagecontrol>
+					<scrolltime tween="cubic" easing="out">220</scrolltime>
+					<itemlayout width="420" height="80">
+						<include content="NextPVRManagerGroupChannel">
+							<param name="list" value="12" />
+							<param name="glyph" value="&#xE4F6;" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="420" height="80">
+						<include content="NextPVRManagerGroupChannel">
+							<param name="list" value="12" />
+							<param name="glyph" value="&#xE4F6;" />
+							<param name="focused" value="true" />
+						</include>
+					</focusedlayout>
+				</control>
+				<control type="scrollbar" id="72">
+					<left>1372</left>
+					<top>168</top>
+					<width>6</width>
+					<height>640</height>
+					<onleft>12</onleft>
+					<onright>9000</onright>
+					<include>NextDialogScrollbarLook</include>
+				</control>
+				<control type="label">
+					<left>988</left>
+					<top>168</top>
+					<width>364</width>
+					<height>80</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<scroll>true</scroll>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$LOCALIZE[31882]</label>
+					<visible>Integer.IsEqual(Container(12).NumItems,0) + Integer.IsGreater(Container(13).NumItems,0)</visible>
+				</control>
 			</control>
-			<control type="group">
-				<description>Grouped Channels list</description>
-				<left>940</left>
-				<top>80</top>
-				<include content="ChannelManagerList">
-					<param name="header_id" value="22" />
-					<param name="list_id" value="12" />
-					<param name="scrollbar_id" value="72" />
-					<param name="onright" value="9000" />
-					<param name="onleft" value="71" />
-				</include>
-			</control>
+			<!-- OK, then the focused group's own: add, rename, hide, delete,
+			     its thumbnail, and the other kind's groups. -->
 			<control type="grouplist" id="9000">
-				<left>1450</left>
-				<top>70</top>
-				<width>370</width>
-				<height>715</height>
-				<itemgap>-20</itemgap>
-				<align>center</align>
+				<left>1420</left>
+				<top>112</top>
+				<width>340</width>
+				<height>616</height>
 				<orientation>vertical</orientation>
-				<onleft>12</onleft>
+				<itemgap>0</itemgap>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onleft condition="Control.IsEnabled(12)">12</onleft>
+				<onleft condition="!Control.IsEnabled(12) + Control.IsEnabled(11)">11</onleft>
+				<onleft condition="!Control.IsEnabled(12) + !Control.IsEnabled(11)">13</onleft>
 				<onright>13</onright>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
-				<control type="button" id="29">
-					<description>OK</description>
-					<width>370</width>
-					<include>SettingsItemCommon</include>
-					<font>font25_title</font>
-					<label>$LOCALIZE[186]</label>
+				<control type="group">
+					<width>340</width>
+					<height>88</height>
+					<include content="NextDialogSideButton">
+						<param name="id" value="29" />
+						<param name="width" value="340" />
+						<param name="label" value="$LOCALIZE[186]" />
+					</include>
 				</control>
-				<control type="button" id="26">
-					<description>Add Group</description>
-					<width>370</width>
-					<include>SettingsItemCommon</include>
-					<font>font25_title</font>
-					<label>$LOCALIZE[31044]</label>
+				<control type="group">
+					<width>340</width>
+					<height>88</height>
+					<include content="NextDialogSideButton">
+						<param name="id" value="26" />
+						<param name="width" value="340" />
+						<param name="label" value="$LOCALIZE[31044]" />
+					</include>
 				</control>
-				<control type="button" id="27">
-					<description>Rename Group</description>
-					<width>370</width>
-					<include>SettingsItemCommon</include>
-					<font>font25_title</font>
-					<label>$LOCALIZE[31045]</label>
+				<control type="group">
+					<width>340</width>
+					<height>88</height>
+					<include content="NextDialogSideButton">
+						<param name="id" value="27" />
+						<param name="width" value="340" />
+						<param name="label" value="$LOCALIZE[31045]" />
+					</include>
 				</control>
-				<control type="radiobutton" id="25">
-					<description>Hide Group</description>
-					<width>370</width>
-					<include>SettingsItemCommon</include>
-					<font>font25_title</font>
-					<label>$LOCALIZE[19289]</label>
-					<radiowidth>100</radiowidth>
-					<radioposy>13</radioposy>
+				<control type="group">
+					<width>340</width>
+					<height>88</height>
+					<control type="radiobutton" id="25">
+						<description>Hide group</description>
+						<include content="NextPVRManagerSwitchButton">
+							<param name="width" value="340" />
+							<param name="radio_x" value="252" />
+						</include>
+						<label>$LOCALIZE[19289]</label>
+					</control>
 				</control>
-				<control type="button" id="28">
-					<description>Delete Group</description>
-					<width>370</width>
-					<include>SettingsItemCommon</include>
-					<font>font25_title</font>
-					<label>$LOCALIZE[31046]</label>
+				<control type="group">
+					<width>340</width>
+					<height>88</height>
+					<include content="NextDialogSideButton">
+						<param name="id" value="28" />
+						<param name="width" value="340" />
+						<param name="label" value="$LOCALIZE[31046]" />
+					</include>
 				</control>
-				<control type="button" id="35">
-					<description>Regenerate Group Thumbnail</description>
-					<width>370</width>
-					<include>SettingsItemCommon</include>
-					<font>font25_title</font>
-					<label>$LOCALIZE[13315]</label>
+				<control type="group">
+					<width>340</width>
+					<height>88</height>
+					<include content="NextDialogSideButton">
+						<param name="id" value="35" />
+						<param name="width" value="340" />
+						<param name="label" value="$LOCALIZE[13315]" />
+					</include>
 				</control>
-				<control type="togglebutton" id="34">
-					<description>TV/Radio toggle</description>
-					<width>370</width>
-					<include>SettingsItemCommon</include>
-					<font>font25_title</font>
-					<label>$LOCALIZE[19174]</label>
-					<altlabel>$LOCALIZE[19173]</altlabel>
-					<usealttexture>!String.IsEmpty(Window.Property(IsRadio))</usealttexture>
+				<control type="group">
+					<width>340</width>
+					<height>88</height>
+					<include content="NextPVRManagerKindButton">
+						<param name="width" value="340" />
+						<param name="label" value="$LOCALIZE[19174]" />
+						<param name="altlabel" value="$LOCALIZE[19173]" />
+					</include>
 				</control>
-			</control>
-			<control type="image">
-				<left>1450</left>
-				<bottom>50</bottom>
-				<width>370</width>
-				<height>200</height>
-				<texture>$INFO[Container(13).ListItem.Icon]</texture>
-				<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-				<bordersize>2</bordersize>
-				<aspectratio>keep</aspectratio>
 			</control>
 		</control>
 		<control type="label" id="20">
-			<description>Fake Label used to pass on name label</description>
+			<description>The group's name, which Kodi sets; we read the list instead</description>
 			<visible>false</visible>
 		</control>
 	</controls>

@@ -161,107 +161,6 @@
 			</focusedlayout>
 		</definition>
 	</include>
-	<include name="ChannelManagerList">
-		<control type="grouplist">
-			<orientation>horizontal</orientation>
-			<left>0</left>
-			<align>center</align>
-			<width>510</width>
-			<control type="label" id="$PARAM[header_id]">
-				<width>auto</width>
-				<height>70</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textcolor>$VAR[NextAccent]</textcolor>
-			</control>
-			<control type="label">
-				<width>auto</width>
-				<height>70</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<label>[COLOR $VAR[NextAccent]]: [/COLOR]$INFO[Container($PARAM[list_id]).Numitems]</label>
-			</control>
-		</control>
-		<control type="image">
-			<left>0</left>
-			<top>55</top>
-			<width>510</width>
-			<height>855</height>
-			<texture border="40">buttons/dialogbutton-nofo.png</texture>
-		</control>
-		<control type="list" id="$PARAM[list_id]">
-			<left>20</left>
-			<top>75</top>
-			<width>470</width>
-			<height>815</height>
-			<onup>$PARAM[list_id]</onup>
-			<ondown>$PARAM[list_id]</ondown>
-			<onleft>$PARAM[onleft]</onleft>
-			<onright>$PARAM[scrollbar_id]</onright>
-			<pagecontrol>$PARAM[scrollbar_id]</pagecontrol>
-			<scrolltime>200</scrolltime>
-			<itemlayout height="70" width="470">
-				<control type="image">
-					<width>60</width>
-					<height>60</height>
-					<right>5</right>
-					<top>5</top>
-					<texture>$INFO[ListItem.ActualIcon]</texture>
-					<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-					<bordersize>2</bordersize>
-					<aspectratio>keep</aspectratio>
-				</control>
-				<control type="label">
-					<left>20</left>
-					<right>70</right>
-					<height>70</height>
-					<aligny>center</aligny>
-					<font>font27</font>
-					<textcolor>grey</textcolor>
-					<label>$INFO[ListItem.ChannelNumberLabel,[B],[/B] - ]$INFO[ListItem.ChannelName]</label>
-				</control>
-			</itemlayout>
-			<focusedlayout height="70" width="470">
-				<control type="image">
-					<left>0</left>
-					<right>0</right>
-					<bottom>0</bottom>
-					<colordiffuse>$VAR[NextAccent]</colordiffuse>
-					<texture>lists/focus.png</texture>
-					<visible>Control.HasFocus($PARAM[list_id])</visible>
-				</control>
-				<control type="image">
-					<width>60</width>
-					<height>60</height>
-					<right>5</right>
-					<top>5</top>
-					<texture>$INFO[ListItem.ActualIcon]</texture>
-					<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-					<bordersize>2</bordersize>
-					<aspectratio>keep</aspectratio>
-				</control>
-				<control type="label">
-					<left>20</left>
-					<right>70</right>
-					<height>70</height>
-					<font>font27</font>
-					<aligny>center</aligny>
-					<label>$INFO[ListItem.ChannelNumberLabel,[B],[/B] - ]$INFO[ListItem.ChannelName]</label>
-				</control>
-			</focusedlayout>
-		</control>
-		<control type="scrollbar" id="$PARAM[scrollbar_id]">
-			<left>495</left>
-			<top>75</top>
-			<width>12</width>
-			<height>815</height>
-			<onleft>$PARAM[list_id]</onleft>
-			<onright>$PARAM[onright]</onright>
-			<ondown>$PARAM[scrollbar_id]</ondown>
-			<onup>$PARAM[scrollbar_id]</onup>
-			<orientation>vertical</orientation>
-		</control>
-	</include>
 	<include name="PVRProgress">
 		<control type="group">
 			<animation effect="fade" time="400">VisibleChange</animation>
@@ -487,29 +386,6 @@
 					</itemlayout>
 					<content sortby="date" sortorder="$PARAM[folder_sortorder]">$INFO[ListItem.FilenameAndPath]</content>
 				</control>
-			</control>
-		</control>
-	</include>
-	<include name="RDSInfoLine">
-		<control type="grouplist">
-			<visible>!String.IsEmpty($PARAM[value])</visible>
-			<height>45</height>
-			<orientation>horizontal</orientation>
-			<itemgap>10</itemgap>
-			<control type="label">
-				<width>auto</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<label>$PARAM[label]:</label>
-				<textcolor>$VAR[NextAccent]</textcolor>
-			</control>
-			<control type="label">
-				<width>auto</width>
-				<height>40</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<label>$INFO[$PARAM[value]]</label>
-				<scroll>true</scroll>
 			</control>
 		</control>
 	</include>
