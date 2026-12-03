@@ -11,10 +11,13 @@
 			<include content="DialogBackgroundCommons">
 				<param name="width" value="600" />
 				<param name="height" value="80" />
-				<param name="glow" value="false" />
+				<param name="shadow" value="false" />
 				<param name="flat_bottom" value="true" />
 				<param name="header_label" value="$LOCALIZE[31072]" />
 				<param name="header_id" value="2" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
 			</include>
 			<control type="panel" id="9000">
 				<include>ButtonMenuList</include>

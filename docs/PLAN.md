@@ -242,7 +242,11 @@ item's bias colours under its fanart, slightly transparent.
   shape has its own corner radius (posters 14, landscape 18, square 14,
   buttons fully round, panels 28). One radius on everything is a template
   tell.
-- **No drop shadows.** Depth comes from the bias glow and from scale.
+- **No drop shadows.** Depth comes from the bias glow and from scale. The
+  one exception is dialogs (decided 2026-12-03, see
+  [decisions.md](decisions.md)): a dialog floats over a window it has no
+  colour of its own to glow from, so it casts a soft neutral shadow, lit
+  from above.
 - **Metadata as discrete tokens** (year, runtime, rating, media flags such as
   4K, HDR and Atmos from Kodi's stream info), spaced apart rather than joined
   with separators.
@@ -317,7 +321,7 @@ quick, functional feedback.
 - **Warm cream light mode → cool daylight neutral (`#EDEFF3`).** Cream bases
   are a cliché of generated design, and they shift poster colours warm.
 - **Uniform rounded cards with grey shadows → radius by content shape, no
-  shadows, glow-lit depth.**
+  shadows, glow-lit depth.** Dialogs alone cast a shadow (§4).
 - **Left side rail (Estuary, and the category-sections reference) → top bar.** It gives the hero the
   whole width and frees Left and Right for the rows.
 

@@ -1420,12 +1420,14 @@
 		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]">CCEDEFF3</value>
 		<value>$VAR[NextScrimDark]</value>
 	</variable>
-	<!-- The glow behind a dialog: the accent, as the focused pill wears it, at
-	     the backdrop's default glow strength; the dark variant over the player. -->
-	<variable name="NextDialogGlow">
-		<value condition="$EXP[NextOverPlayer] + !String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),66]</value>
-		<value condition="$EXP[NextOverPlayer]">6630AEE0</value>
-		<value>$VAR[NextBiasDefault]</value>
+	<!-- The shadow under a dialog: neutral dark, softer in light mode, and
+	     the dark one over the player, where it has to read over the video. -->
+	<variable name="NextShadowDark">
+		<value>CC000000</value>
+	</variable>
+	<variable name="NextShadowDialog">
+		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]">6614151B</value>
+		<value>$VAR[NextShadowDark]</value>
 	</variable>
 
 	<!-- The accent at the strength of a backdrop glow with no fanart behind it,

@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-03
+
+### Changed
+
+- Dialogs cast a soft drop shadow, lit from above, in place of the accent
+  glow behind them, which read as odd: the accent marks focus, and a ring
+  of it around a whole panel fought the focused pill inside it. The shadow
+  falls 24 px below the panel and fades out 64 px past it; it is black in
+  dark mode and over the player, so it still reads over video, and a
+  softer cool dark in light mode. The search and power menus and Lite mode
+  still draw none. This is the one exception to our no-shadows rule, and
+  PLAN §4 and the decisions note say so.
+
+### Fixed
+
+- The space around dialog headings matches the rest of Next now. Headings
+  take the info panel's line, Bricolage 40 in a 48 px line 40 px in from
+  the side, and in our own dialogs (yes/no, OK, progress, the text viewer)
+  they sit 40 px from the top with the body 24 px under them, on the same
+  40 px axis as the body and the pills, which now sit 40 px off the foot.
+  Most of Estuary's dialogs that share the frame centre the heading in the
+  80 px band their layouts leave above the content, instead of pressing it
+  into the top of a 70 px band, and the close button sits on the heading's
+  line.
+  Over centred content, as in the power and search menus and the keypad,
+  the heading is centred too.
+
 ## [0.34.0] - 2026-12-03
 
 ### Changed

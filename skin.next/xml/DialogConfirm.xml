@@ -17,27 +17,24 @@
 				<param name="header_label" value="" />
 				<param name="header_id" value="1" />
 				<param name="tone" value="Dialog" />
-				<param name="header_left" value="56" />
 				<param name="header_top" value="40" />
-				<param name="header_height" value="56" />
-				<param name="header_font" value="next_display40" />
-				<param name="close_top" value="44" />
+				<param name="close_top" value="40" />
 				<param name="close_right" value="40" />
 			</include>
 			<control type="textbox" id="9">
-				<left>56</left>
-				<top>120</top>
-				<width>848</width>
-				<height>170</height>
+				<left>40</left>
+				<top>112</top>
+				<width>880</width>
+				<height>182</height>
 				<font>next_body26</font>
 				<textcolor>$VAR[NextScreenDialog]</textcolor>
 				<label></label>
 				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
 			</control>
 			<control type="progress" id="20">
-				<left>56</left>
-				<top>314</top>
-				<width>848</width>
+				<left>40</left>
+				<top>318</top>
+				<width>880</width>
 				<height>8</height>
 				<texturebg border="4" colordiffuse="$VAR[NextLineDialog]">next/disc8.png</texturebg>
 				<lefttexture />
@@ -47,9 +44,9 @@
 			</control>
 			<control type="grouplist" id="9000">
 				<orientation>horizontal</orientation>
-				<left>56</left>
-				<top>350</top>
-				<width>848</width>
+				<left>40</left>
+				<top>358</top>
+				<width>880</width>
 				<height>72</height>
 				<itemgap>16</itemgap>
 				<include content="NextDialogPill">

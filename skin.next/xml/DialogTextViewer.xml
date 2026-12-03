@@ -19,28 +19,25 @@
 				<param name="header_label" value="$LOCALIZE[13406]" />
 				<param name="header_id" value="1" />
 				<param name="tone" value="Dialog" />
-				<param name="header_left" value="56" />
 				<param name="header_top" value="40" />
-				<param name="header_height" value="56" />
-				<param name="header_font" value="next_display40" />
-				<param name="close_top" value="44" />
+				<param name="close_top" value="40" />
 				<param name="close_right" value="40" />
 			</include>
 			<control type="textbox" id="5">
-				<left>56</left>
-				<top>128</top>
-				<width>1056</width>
-				<height>744</height>
+				<left>40</left>
+				<top>112</top>
+				<width>1072</width>
+				<height>752</height>
 				<font>next_body26</font>
 				<monofont>Mono26</monofont>
 				<textcolor>$VAR[NextScreenDialog]</textcolor>
 				<pagecontrol>3000</pagecontrol>
 			</control>
 			<control type="scrollbar" id="3000">
-				<left>1137</left>
-				<top>128</top>
+				<left>1136</left>
+				<top>112</top>
 				<width>24</width>
-				<height>744</height>
+				<height>752</height>
 				<orientation>vertical</orientation>
 				<showonepage>false</showonepage>
 				<texturesliderbackground border="0,3,0,3" colordiffuse="$VAR[NextLineDialog]">next/scroll24.png</texturesliderbackground>
@@ -50,9 +47,9 @@
 				<onup>3000</onup>
 			</control>
 			<control type="label">
-				<left>56</left>
-				<top>896</top>
-				<width>1056</width>
+				<left>40</left>
+				<top>888</top>
+				<width>1072</width>
 				<height>32</height>
 				<font>next_body22</font>
 				<textcolor>$VAR[NextDimDialog]</textcolor>

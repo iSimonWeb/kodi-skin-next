@@ -899,23 +899,31 @@
 		</definition>
 	</include>
 	<!-- The dialog frame: a veil over the window behind, the panel on seat
-	     with the panels' 28 px corners, lit from behind by a glow in the
-	     accent (PLAN §4: depth from glow, never a shadow), and
-	     the heading in Bricolage. tone picks the colours (NextRoomDialog and
+	     with the panels' 28 px corners over a soft shadow lit from above
+	     (PLAN §4's one exception to no shadows), and the heading in
+	     Bricolage. tone picks the colours (NextRoomDialog and
 	     its kin, Includes_Next.xml): Estuary's dialogs keep "Dark", as their
-	     text stays light until they are restyled. The header and close
-	     button default to Estuary's 70 px band, which their layouts expect.
-	     A frame that is only the header over a list of its own drops the
-	     glow and squares its foot, so the two read as one panel. -->
+	     text stays light until they are restyled. The heading takes the info
+	     panel's line (Bricolage 40 in 48 px, 40 px in from the side); by
+	     default it is centred in the 80 px band that Estuary's layouts leave
+	     above their content, and Next's own dialogs set it 40 px down, with
+	     their body 24 px under it. The close button sits on the heading's
+	     line. Over centred content (the power and search menus, the keypad)
+	     header_align centres it, with header_left matching header_right so
+	     the close button can't pull it off the middle. A frame that is only
+	     the header over a list of its own drops the shadow and squares its
+	     foot, so the two read as one panel. -->
 	<include name="DialogBackgroundCommons">
 		<param name="tone">Dark</param>
 		<param name="header_left">40</param>
-		<param name="header_top">0</param>
-		<param name="header_height">70</param>
-		<param name="header_font">next_display32</param>
-		<param name="close_top">11</param>
-		<param name="close_right">10</param>
-		<param name="glow">true</param>
+		<param name="header_right">100</param>
+		<param name="header_align">left</param>
+		<param name="header_top">16</param>
+		<param name="header_height">48</param>
+		<param name="header_font">next_display40</param>
+		<param name="close_top">16</param>
+		<param name="close_right">16</param>
+		<param name="shadow">true</param>
 		<param name="flat_bottom">false</param>
 		<param name="darken_bg">true</param>
 		<definition>
@@ -942,13 +950,14 @@
 			<control type="group">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
+				<!-- 64 px around the panel, shifted 24 px down. -->
 				<control type="image">
-					<left>-96</left>
-					<top>-96</top>
-					<right>-96</right>
-					<bottom>-96</bottom>
-					<texture border="124" colordiffuse="$VAR[NextDialogGlow]">next/dialog_glow.png</texture>
-					<visible>$PARAM[glow] + !Skin.HasSetting(Next.Lite)</visible>
+					<left>-64</left>
+					<top>-40</top>
+					<right>-64</right>
+					<bottom>-88</bottom>
+					<texture border="116" colordiffuse="$VAR[NextShadow$PARAM[tone]]">next/dialog_shadow.png</texture>
+					<visible>$PARAM[shadow] + !Skin.HasSetting(Next.Lite)</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -968,11 +977,12 @@
 				<control type="label" id="$PARAM[header_id]">
 					<left>$PARAM[header_left]</left>
 					<top>$PARAM[header_top]</top>
-					<right>100</right>
+					<right>$PARAM[header_right]</right>
 					<height>$PARAM[header_height]</height>
 					<font>$PARAM[header_font]</font>
 					<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
 					<label>$PARAM[header_label]</label>
+					<align>$PARAM[header_align]</align>
 					<aligny>center</aligny>
 				</control>
 				<control type="button" id="22002">

@@ -66,11 +66,12 @@ white ring110 110 110 \
 white dialog_pill 112 100 \
   "qx=abs(i+0.5-56)-(56-8-36); qy=abs(j+0.5-50)-(50-14-36);
    d=hypot(max(qx,0),max(qy,0))+min(max(qx,qy),0)-36; min(max(0.5-d,0),1)"
-# The dialog glow, the bias light behind a dialog's panel: 70% strength
-# under the panel's 28 px corners, falling as (1-t)^2 to nothing 96 px out;
-# stretched with border="124".
-white dialog_glow 248 248 \
-  "$(sdf d 248 248 96 28) tt=min(max(d/96,0),1); 0.7*(1-tt)^2"
+# The dialog's drop shadow: a 28 px panel corner pulled in 12 px, so the
+# shadow already fades under the panel's edge, then falling as (1-t)^3 to
+# nothing 64 px past it. Drawn 64 px around the panel and shifted down
+# (DialogBackgroundCommons); stretched with border="116".
+white dialog_shadow 232 232 \
+  "$(sdf d 232 232 76 16) tt=min(max((d+12)/88,0),1); (1-tt)^3"
 # The text viewer's scrollbar: a 6 px disc centred in a 24 px wide target,
 # stretched down into a round-ended bar with border="0,3,0,3".
 white scroll24 24 6 "d=hypot(i+0.5-12,j+0.5-3)-3; min(max(0.5-d,0),1)"
