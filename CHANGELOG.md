@@ -6,6 +6,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-03
+
+### Changed
+
+- The small system dialogs are Next's now (Phase 5 step 2). The shared
+  dialog frame lost Estuary's accent header band: a seat panel with the
+  panels' 28 px corners and a Bricolage heading, lit from behind by a glow
+  in the accent, the colour its focused pill wears, which is our depth
+  instead of a shadow, and is dropped in Lite mode. Dialog buttons
+  are Home's pills, on line at rest and the accent when focused. Yes/no,
+  OK and progress put the heading, message, a slim bar and the pills on
+  one left axis. The text viewer is a column of body text with a slim
+  scrollbar and the page count under it, and its arrow buttons are gone,
+  as the pointer can drag the bar. The close button shows only for the
+  pointer and touch, as a remote has Back.
+- Dialogs we restyle follow the mode, and go dark over the player, which
+  stays dark. Estuary's dialogs that share the frame (select, settings,
+  the search and power menus, add-on settings and others) keep the dark
+  tokens until their own step restyles them, since their text stays
+  light, and Estuary's dark panel colour now matches our seat.
+- Notifications and background progress are dark notices in the top right
+  corner, under the clock: the toast's icon beside its title and line,
+  and the progress's heading and percentage over its line and an accent
+  bar. They keep the dark tokens in both modes, so one notice reads over
+  Home, the libraries and video alike, and the progress steps below a
+  notification while one shows.
+
 ## [0.33.1] - 2026-12-03
 
 ### Fixed

@@ -603,6 +603,26 @@
 		</animation>
 	</include>
 
+	<!-- A notice in the corner (notification, background progress) comes and
+	     goes as the OSD does: 24 px from the right and a fade, 220 ms, cubic
+	     out; reduce motion keeps the fade. -->
+	<include name="NextNoticeOpenClose">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+			<effect type="slide" start="24,0" end="0,0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowOpen" reversible="false">
+			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+			<effect type="slide" start="0,0" end="24,0" time="220" tween="cubic" easing="out" />
+		</animation>
+		<animation type="WindowClose" reversible="false">
+			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
+		</animation>
+	</include>
+
 	<!-- The hero-to-rows handoff (PLAN §4.5), while a row has focus: the hero
 	     and its fanart slide up by the prototype's hero lift, 420 px, and fade, 450 ms,
 	     cubic in-out. Reduce motion keeps a short fade, and Lite swaps at once,
@@ -1359,6 +1379,53 @@
 		<value condition="Skin.HasSetting(Next.Light)">80177498</value>
 		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),80]</value>
 		<value>8030AEE0</value>
+	</variable>
+
+	<!-- Dialog tones, which DialogBackgroundCommons and the dialog buttons take
+	     as a suffix: "Dark" is the dark tokens above, for Estuary's dialogs
+	     whose text stays light until they are restyled; "Dialog" follows the
+	     mode, and goes dark over the player, which stays dark. -->
+	<expression name="NextOverPlayer">Window.IsVisible(fullscreenvideo) | Window.IsVisible(visualisation) | Window.IsVisible(fullscreengame)</expression>
+	<variable name="NextRoomDialog">
+		<value condition="$EXP[NextOverPlayer]">$VAR[NextRoomDark]</value>
+		<value>$VAR[NextRoom]</value>
+	</variable>
+	<variable name="NextSeatDialog">
+		<value condition="$EXP[NextOverPlayer]">$VAR[NextSeatDark]</value>
+		<value>$VAR[NextSeat]</value>
+	</variable>
+	<variable name="NextScreenDialog">
+		<value condition="$EXP[NextOverPlayer]">$VAR[NextScreenDark]</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
+	<variable name="NextDimDialog">
+		<value condition="$EXP[NextOverPlayer]">$VAR[NextDimDark]</value>
+		<value>$VAR[NextDim]</value>
+	</variable>
+	<variable name="NextLineDialog">
+		<value condition="$EXP[NextOverPlayer]">$VAR[NextLineDark]</value>
+		<value>$VAR[NextLine]</value>
+	</variable>
+	<variable name="NextAccentDialog">
+		<value condition="$EXP[NextOverPlayer]">$VAR[NextAccentDark]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<!-- The veil a dialog draws over the window behind it: room, lighter over
+	     the player so the picture still reads. -->
+	<variable name="NextScrimDark">
+		<value condition="$EXP[NextOverPlayer]">9914151B</value>
+		<value>B314151B</value>
+	</variable>
+	<variable name="NextScrimDialog">
+		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]">CCEDEFF3</value>
+		<value>$VAR[NextScrimDark]</value>
+	</variable>
+	<!-- The glow behind a dialog: the accent, as the focused pill wears it, at
+	     the backdrop's default glow strength; the dark variant over the player. -->
+	<variable name="NextDialogGlow">
+		<value condition="$EXP[NextOverPlayer] + !String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),66]</value>
+		<value condition="$EXP[NextOverPlayer]">6630AEE0</value>
+		<value>$VAR[NextBiasDefault]</value>
 	</variable>
 
 	<!-- The accent at the strength of a backdrop glow with no fanart behind it,

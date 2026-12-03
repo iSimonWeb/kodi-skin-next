@@ -54,8 +54,23 @@ card cast $cw $cw $((cw / 2))
 disc() {
   white "disc$1" "$1" "$1" "$(sdf d "$1" "$1" 0 $(($1 / 2))) min(max(0.5-d,0),1)"
 }
-for d in 6 8 16 20 24 28 32 36 44 56 60 64 72 88; do disc $d; done
+for d in 6 8 16 20 24 28 32 36 44 48 56 60 64 72 88; do disc $d; done
 # The swatch's focus ring: 11 px outside an 88 px swatch, 4 px thick.
 white ring110 110 110 \
   "$(sdf outer 110 110 0 55) $(sdf inner 110 110 4 51)
    min(max(0.5-outer,0),1)*min(max(0.5+inner,0),1)"
+
+# The dialog button: a 72 px pill inset 8 px across and 14 px down a 112 x 100
+# canvas, so the 100 px buttons Estuary's dialogs set edge to edge stand 72
+# tall with a 16 px gap; stretched with border="44,50,44,50".
+white dialog_pill 112 100 \
+  "qx=abs(i+0.5-56)-(56-8-36); qy=abs(j+0.5-50)-(50-14-36);
+   d=hypot(max(qx,0),max(qy,0))+min(max(qx,qy),0)-36; min(max(0.5-d,0),1)"
+# The dialog glow, the bias light behind a dialog's panel: 70% strength
+# under the panel's 28 px corners, falling as (1-t)^2 to nothing 96 px out;
+# stretched with border="124".
+white dialog_glow 248 248 \
+  "$(sdf d 248 248 96 28) tt=min(max(d/96,0),1); 0.7*(1-tt)^2"
+# The text viewer's scrollbar: a 6 px disc centred in a 24 px wide target,
+# stretched down into a round-ended bar with border="0,3,0,3".
+white scroll24 24 6 "d=hypot(i+0.5-12,j+0.5-3)-3; min(max(0.5-d,0),1)"

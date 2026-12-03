@@ -99,28 +99,59 @@
 		<textoffsety>10</textoffsety>
 		<textcolor>$VAR[NextAccent]</textcolor>
 	</include>
+	<!-- A dialog's button: Next's pill, 72 tall inside Estuary's 100 px slot
+	     (next/dialog_pill.png's margins keep a gap between neighbours), on
+	     line at rest and the accent with room text when focused. tone as
+	     DialogBackgroundCommons. -->
 	<include name="DefaultDialogButton">
 		<param name="width">300</param>
 		<param name="height">100</param>
 		<param name="wrapmultiline">false</param>
-		<param name="font">font25_title</param>
+		<param name="font">next_body_medium26</param>
 		<param name="onclick"></param>
 		<param name="visible">true</param>
 		<param name="enable">true</param>
+		<!-- No caller passes tone yet: steps 3, 5 and 6 will, as they restyle. -->
+		<param name="tone">Dark</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<label>$PARAM[label]</label>
 				<font>$PARAM[font]</font>
-				<textoffsetx>20</textoffsetx>
+				<textoffsetx>32</textoffsetx>
 				<onclick>$PARAM[onclick]</onclick>
 				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
 				<align>center</align>
-				<texturefocus border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texturefocus>
-				<texturenofocus border="40">buttons/dialogbutton-nofo.png</texturenofocus>
+				<aligny>center</aligny>
+				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
+				<disabledcolor>$VAR[NextDim$PARAM[tone]]</disabledcolor>
+				<texturefocus border="44,50,44,50" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/dialog_pill.png</texturefocus>
+				<texturenofocus border="44,50,44,50" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/dialog_pill.png</texturenofocus>
 				<visible>$PARAM[visible]</visible>
 				<enable>$PARAM[enable]</enable>
+			</control>
+		</definition>
+	</include>
+	<!-- A pill in a dialog we have restyled: Home's hero pill in the dialog
+	     tone, as wide as its label with a floor, so short answers still make
+	     a target. Kodi sets the label. -->
+	<include name="NextDialogPill">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width min="200">auto</width>
+				<height>72</height>
+				<textoffsetx>40</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<focusedcolor>$VAR[NextRoomDialog]</focusedcolor>
+				<disabledcolor>$VAR[NextDimDialog]</disabledcolor>
+				<texturefocus border="36" colordiffuse="$VAR[NextAccentDialog]">next/disc72.png</texturefocus>
+				<texturenofocus border="36" colordiffuse="$VAR[NextLineDialog]">next/disc72.png</texturenofocus>
+				<label></label>
 			</control>
 		</definition>
 	</include>

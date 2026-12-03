@@ -1217,3 +1217,8 @@ msgstr ""
 msgctxt "#31878"
 msgid "Install it"
 msgstr ""
+
+#. Text viewer: the page count, before "2/8"
+msgctxt "#31879"
+msgid "Page"
+msgstr ""

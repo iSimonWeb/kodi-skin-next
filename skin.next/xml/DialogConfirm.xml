@@ -1,54 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Yes/no, OK and progress: Next's dialog frame, the heading, message and
+     bar on one axis, and the buttons as pills beneath them. Kodi fills
+     heading 1, text 9 and progress 20, and shows the buttons it needs. -->
 <window>
 	<include>Animation_DialogPopupOpenClose</include>
 	<depth>DepthDialog+</depth>
 	<controls>
 		<control type="group">
-			<height>400</height>
 			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
-			<width>915</width>
+			<width>960</width>
+			<height>470</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="915" />
-				<param name="height" value="380" />
+				<param name="width" value="960" />
+				<param name="height" value="470" />
 				<param name="header_label" value="" />
 				<param name="header_id" value="1" />
+				<param name="tone" value="Dialog" />
+				<param name="header_left" value="56" />
+				<param name="header_top" value="40" />
+				<param name="header_height" value="56" />
+				<param name="header_font" value="next_display40" />
+				<param name="close_top" value="44" />
+				<param name="close_right" value="40" />
 			</include>
 			<control type="textbox" id="9">
-				<left>30</left>
-				<top>82</top>
-				<width>855</width>
-				<height>165</height>
+				<left>56</left>
+				<top>120</top>
+				<width>848</width>
+				<height>170</height>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
 				<label></label>
 				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
 			</control>
 			<control type="progress" id="20">
-				<left>30</left>
-				<top>262</top>
-				<width>855</width>
-				<height>24</height>
+				<left>56</left>
+				<top>314</top>
+				<width>848</width>
+				<height>8</height>
+				<texturebg border="4" colordiffuse="$VAR[NextLineDialog]">next/disc8.png</texturebg>
+				<lefttexture />
+				<midtexture border="4" colordiffuse="$VAR[NextAccentDialog]">next/disc8.png</midtexture>
+				<righttexture />
 				<info>System.Progressbar</info>
 			</control>
 			<control type="grouplist" id="9000">
 				<orientation>horizontal</orientation>
-				<left>0</left>
-				<top>290</top>
-				<width>915</width>
-				<align>center</align>
-				<include content="DefaultDialogButton">
+				<left>56</left>
+				<top>350</top>
+				<width>848</width>
+				<height>72</height>
+				<itemgap>16</itemgap>
+				<include content="NextDialogPill">
 					<param name="id" value="11" />
-					<param name="label" value="" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogPill">
 					<param name="id" value="10" />
-					<param name="label" value="" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogPill">
 					<param name="id" value="12" />
-					<param name="label" value="" />
 				</include>
 			</control>
 		</control>
 	</controls>
 </window>
-
