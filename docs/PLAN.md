@@ -592,18 +592,53 @@ way to get frames.
 
 ### Phase 4: library browsing and info
 
-MyVideoNav views (poster wall, landscape list, compact list), DialogVideoInfo
+MyVideoNav views (list and grid), DialogVideoInfo
 (content-tinted, cast row, seasons), music library views and album info.
+There is no prototype page for this phase: we design straight in Kodi, on
+Home's tokens, cards and focus (decided 2026-12-01). `docs/library-map.md`
+maps each window to the Kodi controls and info labels it needs, and surveys
+Estuary's library windows.
+The library keeps two views, List and Grid (decided 2026-12-02): Estuary's
+others aren't worth revamping, and leave Videos and Music in step 4.
 
-- First, a default backdrop: a glow for any item without fanart or
-  colours, shared by the library views and Home, where the hero and rows
-  fall back to it in place of the plain room colour.
-- The library lists also show as a grid of Home's cards (same shapes,
-  focus and labels), with a list/grid toggle beside the filter and sort
-  toolbar, remembered per window.
-- Each rebuilt window's header reaches the miniplayer (button 9190) with
-  Up: Estuary's windows show the pill in their header but never navigate
-  to it.
+0. Map: what MyVideoNav and MyMusicNav show per content type, Estuary's
+   views and which we keep, the side media menu, the two info dialogs, the
+   info labels each needs, and where Kodi 21 and 22 differ.
+1. Default backdrop: a glow for any item without fanart or colours, shared
+   by the library views and Home, where the hero and rows fall back to it
+   in place of the plain room colour.
+2. Library frame: a slim icon rail on the left that widens with labels
+   when focused, in place of a header (Up from deep in a grid is many
+   presses away) and of Estuary's side menu. Top to bottom: the Kodi logo
+   (Home), the sections of Home's bar, then the view's actions (search,
+   sort, filter, the list/grid toggle, and a three-dot menu for the rare
+   ones), and the miniplayer (button 9190) at the foot, cover only when
+   collapsed. Left from the first column or any list, or the Menu key from
+   anywhere, reaches it; Back still goes up a folder. Over the content, a
+   title and item count (not focusable) and the clock. The toggle is
+   remembered per window and content type. The info dialogs stay full
+   screen, without the rail (decided 2026-12-02).
+3. Grid: Estuary's InfoWall rebuilt as a grid of Home's cards (same shapes,
+   focus and labels), at most four or five posters a row, beside a smaller
+   floating rounded panel on the right with the focused item's quick info.
+   The panel is shared with the List.
+4. List: Estuary's WideList rebuilt, a list on the left whose rows carry
+   meta, and the info panel on the right, the column ratio chosen so the
+   list is never too wide. Row variants for songs, files and sources. The
+   rail's toggle switches List and Grid, remembered per window and content
+   type, and Estuary's views leave Videos and Music; MyPics, MyPrograms and
+   the other windows keep them until Phase 5. Until toggled, movies, sets,
+   shows, seasons, a single season's episodes, music videos and add-ons
+   open in the Grid; mixed episode lists (all seasons, a flattened show,
+   recently added, custom nodes), files, sources, genres and other folder
+   lists in the List, where a mixed list's rows name the show over the
+   episode's number and title (decided 2026-12-02).
+5. DialogVideoInfo: content-tinted backdrop, clearlogo, meta, play/resume,
+   trailer and more, the cast row, and seasons for a show.
+6. Music: artists and albums as square cards, songs as the list, and
+   DialogMusicInfo (album info with its tracks).
+7. A pass on Kodi 22 and 21.
+   (Done 2026-12-03: fixes 0.32.2 to 0.32.6 came out of it.)
 
 ### Phase 5: everything else
 
@@ -619,6 +654,22 @@ Text-size setting, translations (`strings.po`), a full Kodi 21 pass, XBT
 packaging, screenshots, icon and fanart, and releases from our own GitHub
 repository (a Kodi repository add-on so installs update themselves). The
 official repository comes later (§10).
+
+### Side task: media flags and logos
+
+Enrich the meta everywhere it shows (Home's hero, the info panel and
+dialogs, the player) with Kodi's media flags (https://kodi.wiki/view/Media_flags):
+resolution, HDR, codecs and audio as flags in place of plain tokens, with
+better official logos where the stock ones fall short. Research comes first:
+what the flags cover, the image packs available, and their licences.
+
+### Side task: the helper is required
+
+The skin always runs with script.next.helper (decided 2026-12-02). Declare
+it in skin.next's `<requires>` so Kodi installs it with the skin and won't
+uninstall it alone. If it is disabled anyway, Home shows a short message in
+place of its rows, with a button to the helper's add-on page to re-enable
+it. Fallbacks for a missing helper then stay only where they are free.
 
 ### Side spike: mouse support
 

@@ -41,6 +41,12 @@
 	<expression name="NextPlayerEpisode">VideoPlayer.Content(episodes) + !String.IsEmpty(VideoPlayer.Episode)</expression>
 	<expression name="NextPlayerHasMeta">!String.IsEmpty(VideoPlayer.Year) | String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,8K) | String.IsEqual(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,720) | !String.IsEmpty(VideoPlayer.HdrType) | Integer.IsGreaterOrEqual(VideoPlayer.AudioChannels,6)</expression>
 
+	<!-- The paused plot's flow box, hidden while it is cut (NextInfoPlotBox). -->
+	<variable name="NextPlayerPlotInk">
+		<value condition="$EXP[NextInfoPlotFades] + Control.IsVisible(5150) + Container(5150).HasNext">00FFFFFF</value>
+		<value>$VAR[NextDimDark]</value>
+	</variable>
+
 	<!-- The volume bar takes the player's dark tokens over fullscreen video and
 	     the visualisation, and the mode's own everywhere else. -->
 	<expression name="NextVolumeDark">Window.IsActive(fullscreenvideo) | Window.IsActive(visualisation)</expression>

@@ -1,0 +1,1040 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The library frame (PLAN Phase 4 step 2): MyVideoNav's and MyMusicNav's
+     rail and header. Focus sent to 5100 lands on whichever view is active:
+     Kodi hands focus on any id in a window's views to the current one. -->
+<includes>
+	<!-- The frame over the views: header, the scrim while the rail is open,
+	     then the rail. library is video or music, for its actions. -->
+	<include name="NextLibraryFrame">
+		<definition>
+			<include>NextLibraryHeader</include>
+			<control type="image">
+				<depth>DepthSideBlade</depth>
+				<include>FullScreenDimensions</include>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextRoom]</colordiffuse>
+				<visible>ControlGroup(9000).HasFocus</visible>
+				<animation effect="fade" start="72" end="72" time="0" condition="true">Conditional</animation>
+				<include>NextRailFade</include>
+			</control>
+			<include content="NextRail">
+				<param name="library" value="$PARAM[library]" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- The header: title, breadcrumb and item count on the content's axis,
+	     the clock at the right margin; nothing in it takes focus. -->
+	<include name="NextLibraryHeader">
+		<control type="group">
+			<depth>DepthBars</depth>
+			<control type="grouplist">
+				<left>148</left>
+				<top>48</top>
+				<width>1400</width>
+				<height>96</height>
+				<orientation>horizontal</orientation>
+				<itemgap>24</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="label">
+					<width max="900">auto</width>
+					<height>96</height>
+					<aligny>center</aligny>
+					<font>next_display56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextLibraryTitle]</label>
+				</control>
+				<!-- The smaller labels sit on the title's baseline. -->
+				<control type="label">
+					<top>14</top>
+					<width max="600">auto</width>
+					<height>96</height>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$VAR[NextLibraryCrumb]</label>
+					<visible>$EXP[NextLibraryCrumbShown]</visible>
+				</control>
+				<control type="label">
+					<top>14</top>
+					<width>auto</width>
+					<height>96</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$VAR[NextLibraryCount]</label>
+					<visible>!Container.IsUpdating</visible>
+				</control>
+				<!-- What narrows the list, in the accent: Kodi relabels the
+				     watched toggle (10) with its state, All being none. -->
+				<control type="label">
+					<top>14</top>
+					<width>auto</width>
+					<height>96</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextAccent]</textcolor>
+					<label>$INFO[Control.GetLabel(10)]</label>
+					<visible>$EXP[NextLibraryWatchable] + !String.IsEqual(Control.GetLabel(10),$LOCALIZE[16100])</visible>
+				</control>
+				<control type="label">
+					<top>14</top>
+					<width>auto</width>
+					<height>96</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextAccent]</textcolor>
+					<label>$LOCALIZE[31052]</label>
+					<visible>Container.Filtered</visible>
+				</control>
+			</control>
+			<control type="label">
+				<left>1300</left>
+				<top>66</top>
+				<width>500</width>
+				<height>60</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$VAR[NextClock]</label>
+			</control>
+		</control>
+	</include>
+	<!-- The section the folder belongs to, by the rail's names, then where in it. -->
+	<variable name="NextLibraryTitle">
+		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[Container.PluginName]</value>
+		<value condition="String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
+		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
+		<value condition="$EXP[NextRailMovies]">$LOCALIZE[342]</value>
+		<value condition="$EXP[NextRailTVShows]">$LOCALIZE[31861]</value>
+		<value>$VAR[BreadcrumbsVideoVar]</value>
+	</variable>
+	<!-- A crumb that only repeats Kodi's name for the section. -->
+	<expression name="NextLibraryCrumbSection">[Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
+	<!-- The crumb's values, as a condition, so an empty crumb leaves no gap. -->
+	<expression name="NextLibraryCrumbShown">[Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]</expression>
+	<variable name="NextLibraryCrumb">
+		<value condition="Window.IsActive(videos) + Container.Content()">$INFO[Container.PluginCategory]</value>
+		<value condition="$EXP[NextLibraryCrumbSection]" />
+		<value condition="!String.IsEmpty(Container.ShowTitle) + !String.IsEqual(Container.ShowTitle,Container.FolderName)">$INFO[Container.ShowTitle]$INFO[Container.FolderName, / ]</value>
+		<value condition="!String.IsEmpty(Container.PluginCategory)">$INFO[Container.PluginCategory]</value>
+		<value>$INFO[Container.FolderName]</value>
+	</variable>
+	<!-- Where Kodi offers the watched filter (10): its row in the three-dot
+	     menu and its state in the header. -->
+	<expression name="NextLibraryWatchable">Window.IsActive(videos) + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos)]</expression>
+	<variable name="NextLibraryCount">
+		<value condition="Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31864]]</value>
+		<value>$INFO[Container.NumItems,, $LOCALIZE[31865]]</value>
+	</variable>
+
+	<!-- The rail. Collapsed it is a column of glyphs in the 120 px left of
+	     the content; with focus it widens into a seat panel with labels over
+	     the dimmed view. Each row is a group whose button names its
+	     neighbours, so Kodi passes over a hidden row along its own up or
+	     down, as in the player's menu. Left from the views and Kodi's Menu
+	     key (menucontrol) reach it; Right and Back return to the view. -->
+	<include name="NextRail">
+		<definition>
+			<control type="group" id="9000">
+				<depth>DepthSideBlade</depth>
+				<defaultcontrol always="false">8</defaultcontrol>
+				<control type="image">
+					<left>-40</left>
+					<width>480</width>
+					<height>100%</height>
+					<texture border="28">next/disc56.png</texture>
+					<colordiffuse>$VAR[NextSeat]</colordiffuse>
+					<visible>ControlGroup(9000).HasFocus</visible>
+					<include>NextRailSlide</include>
+				</control>
+				<!-- Kodi's sort and order buttons, clicked by the rail's rows. -->
+				<control type="button" id="3">
+					<include>HiddenObject</include>
+				</control>
+				<control type="button" id="4">
+					<include>HiddenObject</include>
+				</control>
+				<!-- Wide and tall enough not to clip the More list and the
+				     three-dot menu. -->
+				<control type="grouplist" id="9001">
+					<top>66</top>
+					<width>1500</width>
+					<height>1014</height>
+					<orientation>vertical</orientation>
+					<itemgap>4</itemgap>
+					<!-- The logo: the mark alone, and the logotype beside it once the
+					     rail opens. -->
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9010">
+							<include>NextRailButton</include>
+							<onup>noop</onup>
+							<ondown>9003</ondown>
+							<onclick>ActivateWindow(home)</onclick>
+						</control>
+						<control type="image">
+							<left>34</left>
+							<top>4</top>
+							<width>190</width>
+							<height>52</height>
+							<texture>logo/logo-horizontal-icon.png</texture>
+							<colordiffuse>$VAR[NextRailLogoIcon]</colordiffuse>
+						</control>
+						<control type="image">
+							<left>34</left>
+							<top>4</top>
+							<width>190</width>
+							<height>52</height>
+							<texture>logo/logo-horizontal-type.png</texture>
+							<colordiffuse>$VAR[NextRailLogoType]</colordiffuse>
+							<visible>ControlGroup(9000).HasFocus</visible>
+							<include>NextRailReveal</include>
+						</control>
+					</control>
+					<include content="NextRailGap"><param name="height" value="12" /></include>
+					<!-- Home's sections. -->
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9003">
+							<include>NextRailButton</include>
+							<onup>9010</onup>
+							<ondown>9004</ondown>
+							<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+							<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9003" />
+							<param name="glyph" value="&#xE792;" />
+							<param name="label" value="$LOCALIZE[342]" />
+							<param name="current" value="$EXP[NextRailMovies]" />
+						</include>
+					</control>
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9004">
+							<include>NextRailButton</include>
+							<onup>9003</onup>
+							<ondown>9005</ondown>
+							<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+							<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9004" />
+							<param name="glyph" value="&#xE754;" />
+							<param name="label" value="$LOCALIZE[31861]" />
+							<param name="current" value="$EXP[NextRailTVShows]" />
+						</include>
+					</control>
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9005">
+							<include>NextRailButton</include>
+							<onup>9004</onup>
+							<ondown>9006</ondown>
+							<onclick>ActivateWindow(Music,root,return)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9005" />
+							<param name="glyph" value="&#xE340;" />
+							<param name="label" value="$LOCALIZE[2]" />
+							<param name="current" value="$EXP[NextRailMusic]" />
+						</include>
+					</control>
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9006">
+							<include>NextRailButton</include>
+							<onup>9005</onup>
+							<ondown>9007</ondown>
+							<onclick>ActivateWindow(TVChannels)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9006" />
+							<param name="glyph" value="&#xE0F2;" />
+							<param name="label" value="$LOCALIZE[31862]" />
+						</include>
+					</control>
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9007">
+							<include>NextRailButton</include>
+							<onup>9006</onup>
+							<ondown>9008</ondown>
+							<onclick>ActivateWindow(1100)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9007" />
+							<param name="glyph" value="&#xE596;" />
+							<param name="label" value="$LOCALIZE[24001]" />
+							<param name="current" value="$EXP[NextRailAddons]" />
+						</include>
+					</control>
+					<!-- More: Home's More list, hanging beside the row. -->
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9008">
+							<include>NextRailButton</include>
+							<onup>9007</onup>
+							<ondown>8</ondown>
+							<onclick>SetFocus(9310)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9008" />
+							<param name="glyph" value="&#xE1FC;" />
+							<param name="label" value="$LOCALIZE[31850]" />
+							<param name="lit" value="Control.HasFocus(9310)" />
+						</include>
+						<include>NextRailMore</include>
+					</control>
+					<!-- A hairline between where to go and what to do here. -->
+					<control type="group">
+						<width>440</width>
+						<height>24</height>
+						<control type="image">
+							<left>44</left>
+							<top>11</top>
+							<width>32</width>
+							<height>2</height>
+							<texture>colors/white.png</texture>
+							<colordiffuse>$VAR[NextLine]</colordiffuse>
+						</control>
+					</control>
+					<!-- The view's actions. Search (8) and the filters (19, 199) are
+					     Kodi's own buttons. -->
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="8">
+							<include>NextRailButton</include>
+							<onup>9008</onup>
+							<ondown>9012</ondown>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="8" />
+							<param name="glyph" value="&#xE30C;" />
+							<param name="label" value="$LOCALIZE[137]" />
+						</include>
+					</control>
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<visible>Control.IsEnabled(3)</visible>
+						<control type="button" id="9012">
+							<include>NextRailButton</include>
+							<onup>8</onup>
+							<ondown>9013</ondown>
+							<onclick>SendClick(3)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9012" />
+							<param name="glyph" value="&#xE444;" />
+							<param name="label" value="$LOCALIZE[31022]" />
+							<param name="value" value="$INFO[Container.SortMethod]" />
+						</include>
+					</control>
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<visible>Control.IsEnabled(4)</visible>
+						<control type="button" id="9013">
+							<include>NextRailButton</include>
+							<onup>9012</onup>
+							<ondown>19</ondown>
+							<onclick>SendClick(4)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9013" />
+							<param name="glyph" value="$VAR[NextRailOrderGlyph]" />
+							<param name="label" value="$LOCALIZE[31032]" />
+							<param name="value" value="$INFO[Container.SortOrder]" />
+						</include>
+					</control>
+					<!-- The keyboard filter, or the smart filter where the library
+					     offers one. Focus goes back to the view first, so the rail
+					     closes behind the dialog. -->
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<visible>Container.CanFilter + !Container.CanFilterAdvanced</visible>
+						<control type="button" id="19">
+							<include>NextRailButton</include>
+							<onup>9013</onup>
+							<ondown>199</ondown>
+							<onclick>SetFocus(5100)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="19" />
+							<param name="glyph" value="&#xE268;" />
+							<param name="label" value="$LOCALIZE[587]" />
+							<param name="value" value="$VAR[NextRailFilterValue]" />
+						</include>
+					</control>
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<visible>Container.CanFilterAdvanced</visible>
+						<control type="button" id="199">
+							<include>NextRailButton</include>
+							<onup>19</onup>
+							<ondown>9015</ondown>
+							<onclick>SetFocus(5100)</onclick>
+							<onclick>Filter</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="199" />
+							<param name="glyph" value="&#xE268;" />
+							<param name="label" value="$LOCALIZE[587]" />
+							<param name="value" value="$VAR[NextRailFilterValue]" />
+						</include>
+					</control>
+					<!-- List or grid, where the content has both: stores the other
+					     one for this window and content, then has Kodi pick up the
+					     view that shows now (NextViewGrid). -->
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<visible>$EXP[NextViewToggles]</visible>
+						<control type="button" id="9015">
+							<include>NextRailButton</include>
+							<onup>199</onup>
+							<ondown>9016</ondown>
+							<onclick>Skin.SetString($VAR[NextViewKey],$VAR[NextViewOther])</onclick>
+							<onclick>Container.SetViewMode(5200)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9015" />
+							<param name="glyph" value="&#xE464;" />
+							<param name="label" value="$LOCALIZE[31866]" />
+							<param name="value" value="$INFO[Container.Viewmode]" />
+						</include>
+					</control>
+					<!-- The rare actions, in a menu that rises beside this row. -->
+					<control type="group">
+						<width>440</width>
+						<height>60</height>
+						<control type="button" id="9016">
+							<include>NextRailButton</include>
+							<onup>9015</onup>
+							<ondown condition="$EXP[NextMiniPlayerShown]">9190</ondown>
+							<ondown condition="!$EXP[NextMiniPlayerShown]">noop</ondown>
+							<onclick>SetFocus(9300)</onclick>
+						</control>
+						<include content="NextRailRowFront">
+							<param name="id" value="9016" />
+							<param name="glyph" value="&#xE1FE;" />
+							<param name="label" value="$LOCALIZE[31020]" />
+							<param name="lit" value="ControlGroup(9300).HasFocus" />
+						</include>
+						<include content="NextRailMenu">
+							<param name="library" value="$PARAM[library]" />
+						</include>
+					</control>
+				</control>
+				<include>NextRailMiniPlayer</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Which section the folder is in: its glyph fills and its label lights. -->
+	<expression name="NextRailAddons">String.StartsWith(Container.FolderPath,addons://) | String.StartsWith(Container.FolderPath,plugin://)</expression>
+	<expression name="NextRailMovies">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(movies) | Container.Content(sets) | String.StartsWith(Container.FolderPath,videodb://movies/) | String.StartsWith(Container.FolderPath,library://video/movies/)]</expression>
+	<expression name="NextRailTVShows">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,library://video/tvshows/)]</expression>
+	<expression name="NextRailMusic">Window.IsActive(music) + !$EXP[NextRailAddons]</expression>
+	<variable name="NextRailOrderGlyph">
+		<value condition="Container.SortDirection(descending)">&#xE03E;</value>
+		<value>&#xE08E;</value>
+	</variable>
+	<variable name="NextRailFilterValue">
+		<value condition="Container.Filtered">$LOCALIZE[31052]</value>
+	</variable>
+	<variable name="NextRailLogoIcon">
+		<value condition="Control.HasFocus(9010)">$VAR[NextRoom]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<variable name="NextRailLogoType">
+		<value condition="Control.HasFocus(9010)">$VAR[NextRoom]</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
+
+	<!-- A row's button: no fill at rest, the accent pill when focused, which
+	     only happens with the rail open. Its text is drawn by the row. -->
+	<include name="NextRailButton">
+		<left>16</left>
+		<width>408</width>
+		<height>60</height>
+		<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+		<texturenofocus />
+		<label />
+		<onleft>noop</onleft>
+		<onright>5100</onright>
+		<onback>5100</onback>
+	</include>
+	<include name="NextRailGap">
+		<definition>
+			<control type="group">
+				<width>440</width>
+				<height>$PARAM[height]</height>
+			</control>
+		</definition>
+	</include>
+	<!-- A row's glyph, label and value over its button. The glyph stays when
+	     the rail closes; the current section's glyph takes Phosphor's fill
+	     weight. lit marks a row whose menu is open. -->
+	<include name="NextRailRowFront">
+		<param name="current">false</param>
+		<param name="value"></param>
+		<param name="lit">false</param>
+		<definition>
+			<control type="image">
+				<left>16</left>
+				<width>408</width>
+				<height>60</height>
+				<texture border="30">next/disc60.png</texture>
+				<colordiffuse>$VAR[NextLine]</colordiffuse>
+				<visible>$PARAM[lit]</visible>
+			</control>
+			<control type="group">
+				<visible>Control.HasFocus($PARAM[id])</visible>
+				<control type="label">
+					<left>40</left>
+					<width>40</width>
+					<height>60</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon32</font>
+					<textcolor>$VAR[NextRoom]</textcolor>
+					<label>$PARAM[glyph]</label>
+				</control>
+				<control type="group">
+					<visible>ControlGroup(9000).HasFocus</visible>
+					<control type="label">
+						<left>104</left>
+						<width>300</width>
+						<height>60</height>
+						<aligny>center</aligny>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextRoom]</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+					<control type="label">
+						<left>200</left>
+						<width>200</width>
+						<height>60</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextRoom]</textcolor>
+						<label>$PARAM[value]</label>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<visible>!Control.HasFocus($PARAM[id])</visible>
+				<control type="label">
+					<left>40</left>
+					<width>40</width>
+					<height>60</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon_fill32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>$PARAM[current]</visible>
+				</control>
+				<control type="label">
+					<left>40</left>
+					<width>40</width>
+					<height>60</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$PARAM[glyph]</label>
+					<visible>!$PARAM[current]</visible>
+				</control>
+				<control type="group">
+					<visible>ControlGroup(9000).HasFocus</visible>
+					<include>NextRailReveal</include>
+					<control type="label">
+						<left>104</left>
+						<width>300</width>
+						<height>60</height>
+						<aligny>center</aligny>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+					<control type="label">
+						<left>200</left>
+						<width>200</width>
+						<height>60</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$PARAM[value]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Motion (PLAN §4.5): the panel slides out over 240 ms, cubic out, as
+	     the focus zoom; the labels follow it 16 px. Reduce motion keeps the
+	     fades, and Lite swaps at once. -->
+	<include name="NextRailSlide">
+		<animation type="Visible" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="-320,0" end="0,0" time="240" tween="cubic" easing="out" />
+			<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="0,0" end="-320,0" time="200" tween="cubic" easing="in" />
+			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="in" />
+		</animation>
+		<include>NextRailFadeReduced</include>
+	</include>
+	<include name="NextRailReveal">
+		<animation type="Visible" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="slide" start="-16,0" end="0,0" time="240" tween="cubic" easing="out" />
+			<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="120" />
+		</animation>
+		<include>NextRailFadeReduced</include>
+	</include>
+	<include name="NextRailFade">
+		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
+		</animation>
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="200" />
+		</animation>
+	</include>
+	<include name="NextRailFadeReduced">
+		<animation type="Visible" condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="0" end="100" time="200" />
+		</animation>
+		<animation type="Hidden" condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+			<effect type="fade" start="100" end="0" time="200" />
+		</animation>
+	</include>
+
+	<!-- The rail's More list: Home's rows and entries on a seat panel beside
+	     the open rail, its first row level with More. Left and Back return to
+	     More, Right to the view. -->
+	<include name="NextRailMore">
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>592</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + System.GetBool(gamesgeneral.enable)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>512</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + !System.GetBool(gamesgeneral.enable)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="list" id="9310">
+			<left>472</left>
+			<top>-10</top>
+			<width>368</width>
+			<height>560</height>
+			<visible allowhiddenfocus="true">Control.HasFocus(9310)</visible>
+			<include>NextRailFade</include>
+			<onup>noop</onup>
+			<ondown>noop</ondown>
+			<onleft>9008</onleft>
+			<onright>5100</onright>
+			<onback>9008</onback>
+			<include content="NextMoreList">
+				<param name="back" value="SetFocus(9008)" />
+			</include>
+		</control>
+	</include>
+
+	<!-- The three-dot menu (Actions): rows of 80 on a seat panel beside the
+	     open rail, in the player menu's style, its foot level with its row so
+	     it grows upward as rows apply. Kodi's own buttons stay in the window:
+	     the watched filter (10), party mode (16) and unlock (11). Left and
+	     Back return to its row, Right to the view. -->
+	<include name="NextRailMenu">
+		<definition>
+			<control type="image">
+				<left>456</left>
+				<top>20</top>
+				<width>560</width>
+				<height>56</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeat]</colordiffuse>
+				<visible>ControlGroup(9300).HasFocus</visible>
+				<include>NextRailFade</include>
+			</control>
+			<control type="grouplist" id="9300">
+				<left>456</left>
+				<top>-700</top>
+				<width>560</width>
+				<height>760</height>
+				<orientation>vertical</orientation>
+				<align>right</align>
+				<itemgap>0</itemgap>
+				<visible allowhiddenfocus="true">ControlGroup(9300).HasFocus</visible>
+				<include>NextRailFade</include>
+				<control type="group">
+					<width>560</width>
+					<height>16</height>
+					<control type="image">
+						<width>560</width>
+						<height>56</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+					</control>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$EXP[NextLibraryWatchable]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="10">
+						<include>NextRailMenuButton</include>
+						<onup>noop</onup>
+						<ondown>16</ondown>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="10" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Window.IsActive(music) | Container.Content(musicvideos)</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="16">
+						<include>NextRailMenuButton</include>
+						<onup>10</onup>
+						<ondown>11</ondown>
+						<label>$LOCALIZE[589]</label>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="16" />
+						<param name="value" value="$VAR[NextRailPartyMode]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Window.IsActive(videos) + System.HasLocks</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="11">
+						<include>NextRailMenuButton</include>
+						<onup>16</onup>
+						<ondown>619</ondown>
+						<label>$LOCALIZE[20336]</label>
+						<onclick>mastermode</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="11" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>!Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="619">
+						<include>NextRailMenuButton</include>
+						<onup>11</onup>
+						<ondown>612</ondown>
+						<label>$VAR[NextRailUpdateLabel]</label>
+						<onclick>UpdateLibrary($PARAM[library])</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="619" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="612">
+						<include>NextRailMenuButton</include>
+						<onup>619</onup>
+						<ondown>621</ondown>
+						<label>$LOCALIZE[31056]</label>
+						<onclick>ActivateWindow($PARAM[library]playlist)</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="612" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Container.Content(addons)</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="621">
+						<include>NextRailMenuButton</include>
+						<onup>612</onup>
+						<ondown>622</ondown>
+						<label>$LOCALIZE[21452]</label>
+						<onclick>ActivateWindow(addonbrowser,addons://more/$VAR[NextRailMoreAddons]/,return)</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="621" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>String.IsEmpty(Container.PluginName) + [[Window.IsActive(videos) + Container.Content()] | [Window.IsActive(music) + String.IsEmpty(Container.FolderPath)]]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="622">
+						<include>NextRailMenuButton</include>
+						<onup>621</onup>
+						<ondown>623</ondown>
+						<label>$LOCALIZE[31117]</label>
+						<onclick condition="System.AddonIsEnabled(plugin.library.node.editor)">ActivateWindow(programs,plugin://plugin.library.node.editor/?ltype=$PARAM[library],return)</onclick>
+						<onclick condition="System.HasAddon(plugin.library.node.editor) + !System.AddonIsEnabled(plugin.library.node.editor)">EnableAddon(plugin.library.node.editor)</onclick>
+						<onclick condition="!System.HasAddon(plugin.library.node.editor)">InstallAddon(plugin.library.node.editor)</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="622" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>Window.IsActive(videos) + Container.Content(studios) + !System.AddonIsEnabled(resource.images.studios.white)</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="623">
+						<include>NextRailMenuButton</include>
+						<onup>622</onup>
+						<ondown>624</ondown>
+						<label>$LOCALIZE[31009]</label>
+						<onclick>InstallAddon(resource.images.studios.white)</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="623" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>!String.IsEmpty(Container.PluginName)</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="624">
+						<include>NextRailMenuButton</include>
+						<onup>623</onup>
+						<ondown>noop</ondown>
+						<label>$LOCALIZE[10140]</label>
+						<onclick>Addon.OpenSettings($INFO[Container.PluginName])</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="624" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<variable name="NextRailPartyMode">
+		<value condition="MusicPartyMode.Enabled">$LOCALIZE[16041]</value>
+	</variable>
+	<variable name="NextRailUpdateLabel">
+		<value condition="Library.IsScanningVideo | Library.IsScanningMusic">$LOCALIZE[13353]</value>
+		<value>$LOCALIZE[653]</value>
+	</variable>
+	<variable name="NextRailMoreAddons">
+		<value condition="Window.IsActive(music)">audio</value>
+		<value>video</value>
+	</variable>
+	<include name="NextRailMenuRowBack">
+		<control type="image">
+			<width>560</width>
+			<height>80</height>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+		</control>
+	</include>
+	<include name="NextRailMenuButton">
+		<left>16</left>
+		<width>528</width>
+		<height>80</height>
+		<textoffsetx>40</textoffsetx>
+		<aligny>center</aligny>
+		<font>next_body32</font>
+		<textcolor>$VAR[NextScreen]</textcolor>
+		<focusedcolor>$VAR[NextScreen]</focusedcolor>
+		<texturefocus border="12" colordiffuse="$VAR[NextLine]">next/disc24.png</texturefocus>
+		<texturenofocus />
+		<onleft>9016</onleft>
+		<onright>5100</onright>
+		<onback>9016</onback>
+	</include>
+	<include name="NextRailMenuRowFront">
+		<param name="value"></param>
+		<definition>
+			<control type="image">
+				<left>16</left>
+				<top>16</top>
+				<width>6</width>
+				<height>48</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccent]</colordiffuse>
+				<visible>Control.HasFocus($PARAM[id])</visible>
+			</control>
+			<control type="label">
+				<right>48</right>
+				<width>240</width>
+				<height>80</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$PARAM[value]</label>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The miniplayer at the rail's foot (button 9190), while something plays,
+	     held to the bottom margin, as Kodi stretches the canvas to the
+	     display's aspect. Collapsed, a seat capsule with the play or pause
+	     glyph over the cover; open, Home's pill in line on the seat panel,
+	     with the title over the artist or show. -->
+	<include name="NextRailMiniPlayer">
+		<control type="group" id="9189">
+			<visible>$EXP[NextMiniPlayerShown]</visible>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<control type="group">
+				<left>32</left>
+				<bottom>72</bottom>
+				<height>112</height>
+				<visible>!ControlGroup(9000).HasFocus</visible>
+				<include>NextRailFade</include>
+				<control type="image">
+					<width>56</width>
+					<height>112</height>
+					<texture border="28">next/disc56.png</texture>
+					<colordiffuse>$VAR[NextSeat]</colordiffuse>
+				</control>
+				<control type="label">
+					<top>6</top>
+					<width>56</width>
+					<height>48</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon_fill26</font>
+					<textcolor>$VAR[NextAccent]</textcolor>
+					<label>$VAR[NextMiniPlayerState]</label>
+				</control>
+				<include content="NextRailMiniArt">
+					<param name="left" value="8" />
+					<param name="top" value="62" />
+					<param name="size" value="40" />
+				</include>
+			</control>
+			<control type="button" id="9190">
+				<left>16</left>
+				<bottom>72</bottom>
+				<width>408</width>
+				<height>60</height>
+				<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+				<texturenofocus border="30" colordiffuse="$VAR[NextLine]">next/disc60.png</texturenofocus>
+				<label />
+				<visible allowhiddenfocus="true">ControlGroup(9000).HasFocus</visible>
+				<include>NextRailFade</include>
+				<onclick>Action(FullScreen)</onclick>
+				<onup>9016</onup>
+				<ondown>noop</ondown>
+				<onleft>noop</onleft>
+				<onright>5100</onright>
+				<onback>5100</onback>
+			</control>
+			<control type="group">
+				<left>16</left>
+				<bottom>72</bottom>
+				<height>60</height>
+				<visible>ControlGroup(9000).HasFocus</visible>
+				<include>NextRailReveal</include>
+				<control type="label">
+					<left>16</left>
+					<width>40</width>
+					<height>60</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon_fill26</font>
+					<textcolor>$VAR[NextMiniPlayerGlyph]</textcolor>
+					<label>$VAR[NextMiniPlayerState]</label>
+				</control>
+				<include content="NextRailMiniArt">
+					<param name="left" value="64" />
+					<param name="top" value="8" />
+					<param name="size" value="44" />
+				</include>
+				<control type="group">
+					<left>120</left>
+					<include>NextMiniPlayerLines</include>
+				</control>
+			</control>
+		</control>
+	</include>
+	<!-- The cover, a channel's logo kept whole, or a line tile with a glyph for
+	     the kind of media, as in Home's miniplayer. -->
+	<include name="NextRailMiniArt">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<control type="image">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<aspectratio>scale</aspectratio>
+					<texture background="true" diffuse="next/square_mask.png">$VAR[NextMiniPlayerArt]</texture>
+					<visible>$EXP[NextMiniPlayerHasCover]</visible>
+				</control>
+				<control type="image">
+					<width>$PARAM[size]</width>
+					<height>$PARAM[size]</height>
+					<aspectratio>keep</aspectratio>
+					<texture background="true">$INFO[Player.Icon]</texture>
+					<visible>$EXP[NextMiniPlayerHasIcon]</visible>
+				</control>
+				<control type="group">
+					<visible>!$EXP[NextMiniPlayerHasCover] + !$EXP[NextMiniPlayerHasIcon]</visible>
+					<control type="image">
+						<width>$PARAM[size]</width>
+						<height>$PARAM[size]</height>
+						<texture colordiffuse="$VAR[NextLine]">next/square_mask.png</texture>
+					</control>
+					<control type="label">
+						<width>$PARAM[size]</width>
+						<height>$PARAM[size]</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$VAR[NextMiniPlayerKind]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+</includes>

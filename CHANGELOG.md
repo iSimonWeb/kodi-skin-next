@@ -6,6 +6,411 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.32.6] - 2026-12-02
+
+### Fixed
+
+- A season's episode cards name the episode over its number ("S2 E5")
+  rather than repeating the show's name, which the season already gives.
+  Mixed episode lists, such as recently added, still name the show.
+
+## [0.32.5] - 2026-12-02
+
+### Fixed
+
+- An album in an artist's discography without a cover shows our music
+  note, where it showed Kodi's disc icon: Kodi gives an album outside the
+  library its default cover rather than no art, which we now treat alike,
+  on Home and in the library too.
+
+## [0.32.4] - 2026-12-02
+
+### Fixed
+
+- A movie source's folders open in the List, as files do. Kodi gives a
+  scraped source's folders its scraper's content type, so they took the
+  Grid of movies or shows and showed blank text cards; any folder outside
+  the library, smart playlists, add-ons and UPnP now counts as a file
+  listing, whatever its content type, and has no List and Grid toggle.
+
+## [0.32.3] - 2026-12-02
+
+### Changed
+
+- The plot in video info and the plot the player shows when paused fade out
+  where they are cut, with the library panel's gradient, rather than
+  stopping mid-line. The fade's include takes its place, lines and colour
+  from each caller, which sets its own offsets, as Kodi does no arithmetic
+  in coordinates: four lines in video info, three over the paused player.
+  Each box now holds exactly its lines, as the panel's does.
+
+## [0.32.2] - 2026-12-02
+
+### Fixed
+
+- A TV show opened with Details from a Home slide shows its cast and its
+  seasons. The helper (0.16.1) handed the dialog the show's folder on disk,
+  from which Kodi loads neither; it now hands the library's node for the
+  show, as Kodi's own lists do. Found in the Phase 4 pass on Kodi 22 and 21,
+  which otherwise found the library views and both info dialogs sound in
+  light and dark mode on both.
+
+## [0.32.1] - 2026-12-02
+
+### Changed
+
+- A cut plot fades out as a gradient rather than in two grey steps, which
+  read as a lighter last line. The text stays full down to the middle of
+  its second-to-last line, then fades evenly to nothing at the foot of the
+  last, built from 3 px clip slices, each a copy of the plot at its own
+  opacity, so every pixel is still drawn once.
+
+## [0.32.0] - 2026-12-02
+
+### Changed
+
+- Clearlogos in the library's info panel are sized by their shape, so a
+  squarer logo no longer looks small beside a wide one. The helper (0.16.0)
+  now measures each logo's proportions, in dark mode too, and the panel picks
+  one of four box heights: 104 for logos 3.15:1 or wider, 128 down to 2.3:1,
+  144 down to 1.85:1 and 160 for anything squarer, about where the heights
+  even out the logos' areas. While a new logo waits for its verdict the panel
+  keeps the last one's box, so the text below it moves at most once.
+- A logo changes with a clean cut when focus moves. The crossfade we had
+  kept the old logo on screen until the new one had loaded.
+- The panel now sits as far from the bottom of the screen as from the top,
+  where it kept the height of its old box, and its content starts level
+  with the first row of posters. The progress bar and watched count follow
+  the plot with a 48 px gap, twice the gap above the plot, rather than
+  standing at the panel's foot; an item without a plot keeps the same gap
+  under its meta. The plot shows up to ten lines, and a song up to three
+  under its cover, which is what fits a 160 logo and the foot on a 16:9
+  screen with 728 px to fill.
+- A plot that runs past its lines fades out over its last two, at 65% and
+  35%, instead of stopping mid-sentence. Kodi can't mask text, so each faded
+  line is a copy of the plot seen through a one-line window that clips it,
+  and every line is drawn exactly once: overlaid copies made the lines
+  beneath look heavier. The windows assume the default fontset's line,
+  which we measured at 33.8 px and which renders as 34 at 1080p, 1200p and
+  4K; under Arial, whose lines are shorter, the plot shows plain.
+
+## [0.31.0] - 2026-12-02
+
+### Added
+
+- Music joins our language. Artists and albums open as a grid of square
+  covers and songs as a list, each switchable from the rail; the info panel
+  shows a song's cover and an album's or artist's description. An artist,
+  album or song without art shows a music note, on Home too.
+- Music info opens full screen like video info, on Kodi 21 and 22: the cover
+  as a square card beside the title, artist, meta tokens and description
+  over a soft pool of the room, then Play, a jump between album and artist
+  information, and a More menu (rating, description or biography, a song's
+  comment, fanart, choosing art, refreshing). An album lists its tracks in a
+  column, a song its credits, and an artist their discography as square
+  cards that rise into a grid with focus. Play falls back to the album or
+  the song itself where Kodi hides its own button, as in an album opened
+  from artist info.
+- A song's comment shows only behind More, since tags often fill it with
+  encoder data rather than words.
+
+### Removed
+
+- Estuary's music info includes and the variables only they used.
+
+## [0.30.1] - 2026-12-02
+
+### Changed
+
+- The library's straight washes, which boxed the screen, give way to three
+  soft round glows of the room over the backdrop: a large one behind the
+  title and rail, a fainter one behind the clock, and a large one behind the
+  info panel that runs into it. They are kept light enough for the fanart to
+  breathe, hide in the info dialogs and in Lite mode, and fade out before
+  any edge on every screen ratio we offer, so one set serves them all.
+  `tools/brand/build_glows.sh` builds them, dithered against banding and
+  seeded so a rebuild is byte-identical.
+- The soft shadow behind a mixed white-and-colour logo is lighter, at 23%.
+
+## [0.30.0] - 2026-12-02
+
+### Changed
+
+- The library's info panel, in the List and the Grid, drops its box and sits
+  on the backdrop over a soft wash of the room that thickens toward the
+  screen's edge.
+
+### Added
+
+- Clearlogos get a third verdict from the helper (0.15.0). Light ones are
+  inked as before; mixed ones, white beside colour such as A Quiet Place
+  Part II, judged mostly by how pale their outline is, get a soft shadow in
+  light mode, in the panel and the video info dialog; coloured ones show as
+  they are. Home's channel logos keep their ink unchanged. We measured about
+  8 ms to judge a logo and about 11 ms to draw its shadow, each once and
+  cached; each cache write clears out the shadows it no longer names.
+
+## [0.29.0] - 2026-12-02
+
+### Added
+
+- A season's info shows its show's cast. The helper (0.14.0) looks the show
+  up by title and year and hands the skin a ready query, so titles with &,
+  + or % work too. It is the show's main cast, without roles.
+
+### Fixed
+
+- Video info keeps a show's seasons in view when focus moves down to the
+  cast: as on Home, the last row stops under the one before it, in place of
+  the handoff that slid the seasons away.
+- Cast photos are cropped to fill their disc instead of being squashed.
+- Down from the pills does nothing when there is no row below, instead of
+  reaching for a hidden one.
+
+## [0.28.1] - 2026-12-02
+
+### Fixed
+
+- In light mode a clearlogo's ink is decided before the logo shows, from
+  verdicts the helper (0.13.1) caches, so a coloured logo no longer flashes
+  as a dark stain and moving through the grid no longer shows the last logo
+  over the new one. A logo we can't measure in time shows as it is.
+- The video info dialog's logo is measured too, whether the dialog opened
+  from a library or from Home, and a context menu over the library no longer
+  changes the panel's logo.
+- Without the helper running, light mode shows clearlogos as they are
+  instead of holding them back; after a skin reload the helper picks its
+  state back up.
+
+## [0.28.0] - 2026-12-02
+
+### Added
+
+- Video info is rebuilt as a full screen in Home's language, one dialog for
+  Kodi 21 and 22. The item's fanart fills the room through the hero's fade
+  over the backdrop's glows, with its clearlogo (or its title in Bricolage),
+  an episode's number and title, meta tokens (year, runtime, rating,
+  certificate, resolution, HDR, Atmos or 5.1/7.1, how much is watched), up
+  to four lines of plot and the genres on the left.
+- Hero pills under them. With a resume point, "Resume from" and the time
+  come first and "Play from beginning" second, both closing the dialog as
+  Kodi's Play does; otherwise Play, or Browse for a show, season or set.
+  Trailer, Versions and Extras (when the film has them) follow, and More
+  opens the rarer actions on a seat panel in the rail menu's style: your
+  rating, the director's other titles, the film's set, adding versions or
+  extras, the full plot, the fanart, CinemaVision and Extended info where
+  installed, choosing art and refreshing. Kodi's own buttons stay hidden and
+  our pills click them, Estuary's Kodi 22 pattern, on both versions.
+- Media details, our own panel on both versions in place of Kodi 22's
+  viewer: the video's codec, resolution, aspect and HDR, the audio's codec
+  (Dolby, DTS and their Atmos and DTS:X variants by name), channels and
+  language, and the subtitles' language.
+- Rows of Home's cards beneath: the cast as round portraits, named with
+  their role when focused; a show's seasons as posters from the library
+  node Kodi would browse, each opening its season; a set's films as posters.
+  A cast row sits whole under the pills; a poster row lifts the header away
+  with Home's handoff, leaving the item's name on top, and Down from the
+  seasons to the cast brings the header back.
+- The helper (0.13.0) publishes the dialog's resume point as a clock, which
+  no infolabel gives, for the Resume pill.
+
+## [0.27.2] - 2026-12-02
+
+### Changed
+
+- An item with nothing to tell but its name (a source, a genre, a folder)
+  now shows no panel at all, where 0.27.1 set its name large in the panel's
+  place: the list says it already. The List still keeps its width.
+
+## [0.27.1] - 2026-12-02
+
+### Changed
+
+- An item with nothing to tell but its name (a source, a genre, a year, a
+  plain folder, a library node) no longer gets an info panel with a lone
+  title: its name stands alone where the panel would be, larger, in
+  Bricolage. Any logo, heading, meta, plot or watched state brings the
+  panel back. The List keeps its width.
+- In the Grid, unfocused cards' labels sit 14 px closer to their cards
+  (posters 338 px from the card's top instead of 352, stills 239 instead
+  of 253, add-on icons 230 instead of 244), while the focused card's label
+  keeps its old place, clear of the zoom. A zoomed card now sits further
+  from the row above's labels than from its own: on a poster row the
+  ring's gap to the labels above grows from about 12 px to 26 px, against
+  11 px to its own label. Rows keep their 444 px and 345 px pitch. The
+  label travels between the two places with the zoom, on focus and
+  unfocus alike, with the same 240 ms cubic tween, and doesn't move under
+  reduced motion.
+- Up and Down wrap at the ends of both views: Up on the Grid's first row
+  reaches the last and Down on the last row the first, as the List
+  already did.
+
+## [0.27.0] - 2026-12-02
+
+### Added
+
+- The List, the library's second view: one-line rows on the left beside
+  the same info panel as the Grid, in the same place, so switching views
+  changes only the left side. Rows start on the header's axis and carry
+  their meta in right-aligned columns that line up down the list: year,
+  runtime, rating and a watched check, a resume point in the accent or a
+  show's watched count for films, shows, seasons and episodes; a season's
+  episodes lead with their number in Bricolage, and mixed episode lists
+  take a taller row with the show over the episode's number and title.
+  Songs show the track number, artist and length; albums a small cover,
+  artist and year; files, sources, genres and add-ons their icon and
+  Kodi's second label. The focused row takes the panel's seat, with the
+  accent bar while the list has focus, and the room thickens behind the
+  rows so they read over bright fanart. It covers every kind of content in
+  Videos and Music, Kodi 22's versions and extras lists included.
+- The column ratio we chose: a 1058 px list (x 148 to 1206), a 40 px gap,
+  and the 596 px panel at x 1246, as in the Grid. Rows are 72 px, 88 px for
+  mixed episodes, and the meta columns take the right 440 px, which leaves
+  a film's title 522 px: the list never runs wider than the Grid's four
+  posters.
+- The rail's View row switches between Grid and List and remembers the
+  choice per window and kind of content, in skin strings. Each view shows
+  only where it is the choice, so Kodi's own per-folder view memory can't
+  bring the other back. Until toggled, films, sets, shows, seasons, a
+  single season's episodes, music videos, plugin videos and add-ons open
+  in the Grid; mixed episode lists (all seasons, a flattened show,
+  recently added, custom nodes) and every other list open in the List. The
+  row is hidden where only the List applies, which is all of Music except its
+  add-ons until Music's grid lands.
+- The Grid shows add-ons as square icon cards on the posters' columns, in
+  Videos and Music.
+
+### Changed
+
+- Every card in the Grid is labelled, not only the focused one: the rest
+  show their two lines in dim, so the gaps between rows carry the titles.
+  Labelled cards swap colour on focus without fading, which had made the
+  last focused card's label flash. Home's rows are unchanged.
+- Estuary's views leave Videos and Music; MyPics, MyPrograms and the other
+  windows keep them until Phase 5. With them go Estuary's side panels,
+  scrollbars and media flags in both windows.
+- The header names the section as the rail does (Series rather than Kodi's
+  TV shows), and drops a crumb that only repeats Kodi's name for it.
+- The info panel names a song by its title over its artist, an album over
+  its artist, and shows an add-on's description.
+
+### Fixed
+
+- Focus sent to the view from the rail, the filters or the helper's rescue
+  of a hidden miniplayer lands on whichever view is active (helper 0.12.2).
+
+## [0.26.0] - 2026-12-02
+
+### Added
+
+- The Grid, the first of the library's two views: Home's cards in a panel,
+  with Home's focus zoom, ring and resume bar, and only the focused card
+  labelled beneath it. Posters for films, sets, shows and seasons, four to a
+  row; landscape stills for episodes, plugin videos and music videos (unless
+  the music video posters setting is on), two to a row. Its cards start on
+  the header's axis, each row keeps the room the focused card's label needs
+  as Home's rows do, and the rows run to the screen's bottom edge at 16:9
+  and 16:10 alike. Kodi offers it for those kinds of content in Videos as
+  Grid; Estuary's views stay offered until the List lands. Left from the
+  first column opens the rail, and Right at a row's end stays put rather
+  than wrapping round. Under the Grid, Estuary's media flags at the foot of
+  the screen give way to the panel's tokens.
+- The info panel beside it, which the List will share: a floating seat with
+  the panels' corners, just translucent enough for the bias light to tint
+  it, level with the grid's first row. It shows the focused item's
+  clearlogo (a show's for its seasons and episodes) or its title in
+  Bricolage, an episode's number and title or a season's name, the hero's
+  meta tokens (year, runtime, rating, resolution, HDR, surround), a plot of
+  up to seven lines (a season without one tells its show's on Kodi 22), and
+  at its foot a resume bar, a show's or season's watched count (3/10
+  watched) over a bar, a set's count, or a check for something watched.
+- In light mode the panel's clearlogo keeps its colours when the helper has
+  measured it as coloured, as the hero's does; a white or unmeasured one
+  takes the text colour. The helper (0.12.1) measures the focused library
+  item's logo once Kodi has cached it.
+- The column ratio we chose: four posters a row (1008 px of cards, 1080 px
+  with the zoom's margin) beside a 596 px panel. Five posters, the other end
+  of the range, would match three landscape cards at Home's size but leave
+  the panel about 320 px, too narrow for a plot line; four leave it about
+  40 characters a line at body size, and the grid still shows two full rows
+  of posters. The panel sits centred in the free space between the focused
+  last poster's ring (x=1169) and the screen's edge, at x=1246 to 1842.
+  Landscape cards fit two to the grid's width, so an episode grid leaves a
+  wider gap before the panel.
+- A library's parent folder item draws an arrow up on its card's seat.
+
+## [0.25.0] - 2026-12-02
+
+### Added
+
+- The library frame: Videos and Music trade Estuary's side menu and top bar
+  for a slim rail on the left. Collapsed it is a column of glyphs: the Kodi
+  mark (Home), Home's sections under the bar's names (Series, TV) with the
+  current one in Phosphor's fill weight, and More, which opens the same list
+  as Home's More pill; then search, sort, order, filter, the list/grid toggle
+  and a three-dot Actions menu, and the miniplayer at its foot while
+  something plays. With
+  focus it widens into a seat panel with labels and each action's value (the
+  sort method, the order, the view), the logotype unfurls beside the mark,
+  and the view dims behind it. Left from the first item or column of any
+  view, and Kodi's Menu key, open it; Right and Back return to the view, and
+  Back in the view still goes up a folder. Estuary's Poster and Shift views
+  used to wrap round on Left; they now go to the rail, or to Estuary's side
+  menu in the windows that keep it. Reduce motion keeps the fades, and
+  Lite swaps at once.
+- The three-dot Actions menu rises beside the rail with the rare actions in the
+  player menu's style: the watched filter, party mode, unlock, update
+  library, the playlist, get more, the node editor, studio icons and add-on
+  settings, each where Estuary showed it.
+- Over the content, a header in Bricolage: the section, the folder in the
+  dim, the item count, the watched filter's state and a filtered mark in the
+  accent, and the clock at the right margin.
+
+### Changed
+
+- Estuary's views stay until steps 3 to 5 rebuild them, drawn at the width
+  right of the collapsed rail and scaled about the bottom-right corner so
+  they keep their layout under the header. The toggle runs Kodi's next view
+  for now. MyPics, MyPrograms and the other windows keep Estuary's side menu.
+- Home's More list (its rows and entries) is one include, shared by Home's
+  bar and the rail.
+- The icon fonts gain the sort, order, filter, grid, three-dot and nine-dot
+  glyphs.
+
+## [0.24.0] - 2026-12-02
+
+### Added
+
+- The bias backdrop leaves Home: Videos and Music draw it in place of
+  Estuary's background, and the helper follows the focused item there and in
+  the video and music info dialogs at Home's poll rate, so a movie's fanart
+  tints its library row and stays behind its information. Estuary's views
+  stay for now. While a video or visualisation plays behind a library, the
+  library keeps Estuary's video under a room scrim instead. The miniplayer's
+  stranded-focus rescue now hands focus to a library's view too.
+- An item without fanart takes its colours from the next art Kodi has
+  cached: the poster, landscape art, cover or thumb, then a channel's icon or
+  logo, whose transparent pixels no longer count (they used to read as
+  whatever colour sat under them). A Live TV row now tints from each
+  channel's logo, and albums from their cover.
+- Art with no hue at all (only white, grey or black, such as a white channel
+  logo) passes to the item's next art, so a grey fanart lets a coloured
+  poster tint the room. An item with no art, or none with a hue, lights the
+  room with a default glow in the accent, at low strength and in the light
+  accent in light mode, where Home and the libraries used to drop to flat
+  room or a fixed blue-grey pair. Art with a single hue among greys builds
+  both glows from that hue; greys never count. Hueless results are cached
+  like any other, so grey art is measured once.
+
+### Changed
+
+- An uncached fanart no longer hides our backdrop behind Estuary's: the
+  backdrop shows the fanart at once over the next best pair, which makes
+  Kodi cache it, and crossfades to the fanart's own colours once it can read
+  them. Estuary's fallback image on Home is gone with it. The helper's
+  colour cache starts over, as hueless art used to be stored with the old
+  neutral pair. Helper 0.12.0.
+
 ## [0.23.0] - 2026-12-01
 
 ### Added

@@ -1,17 +1,22 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Colour service for the Next skin.
 
-Watches the focused item's fanart on Home, or the hero slide's, and publishes
-a colour pair as window properties. It reads only textures Kodi has already
-cached and never downloads, so an uncached image is retried briefly and then
-skipped.
+Watches the focused item's art on Home (or the hero slide's), in the video and
+music libraries and in their info dialogs, and publishes a colour pair as
+window properties: from the fanart, else the poster, cover or thumb, else a
+channel's icon or logo, passing over art with no hue. With none left it
+publishes an empty pair, which the skin draws as a glow in the accent. It
+reads only textures Kodi has already cached and never downloads: while art
+ahead of the chosen one is still uncached we retry briefly, and the backdrop
+shows an uncached fanart, so Kodi caches it.
 
 It also bumps Next.Recent.Stamp after library changes, so Home rows whose
 plugin path carries the stamp reload, switches light and dark at sunrise and
 sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
 sun panel current (resources/lib/sun_panel.py), lists the add-ons picked for
-Home's channel rows in the background (resources/lib/channels.py), and runs
-the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
+Home's channel rows in the background (resources/lib/channels.py), publishes
+the video info dialog's resume point (InfoResume), and runs the script
+entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
@@ -30,6 +35,7 @@ import json  # noqa: E402
 import os  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
+import urllib.parse  # noqa: E402
 from collections import OrderedDict  # noqa: E402
 
 import xbmcgui  # noqa: E402
@@ -38,7 +44,11 @@ import xbmcvfs  # noqa: E402
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
-from resources.lib.colours import pair_from_bytes  # noqa: E402
+from resources.lib import logos  # noqa: E402
+from resources.lib import logo_verdict  # noqa: E402
+from resources.lib import recent  # noqa: E402
+from resources.lib.hero import clock  # noqa: E402
+from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
@@ -69,20 +79,32 @@ MOVIES_PILL = 9103
 # Kodi's focus left on it unseen; we hand focus to Movies.
 HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
-# we hand focus to search, its neighbour in the bar.
+# we hand focus to search, its neighbour in Home's bar, or to a library's view:
+# Kodi passes focus on any of the window's view ids to the active one.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
 SEARCH = 9151
-FANART = "Container.ListItem.Art(fanart)"
+LIBRARY_VIEW = 5100
+LIBRARIES = "Window.IsActive(videos) | Window.IsActive(music)"
+# DialogMusicInfo serves both music windows. Their ListItem is the dialog's
+# item, whatever has focus inside.
+INFO_DIALOGS = ("Window.IsActive(movieinformation) | Window.IsActive(musicinformation)"
+                " | Window.IsActive(songinformation)")
+FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {INFO_DIALOGS}"
+# The art we take colours from, best first: the fanart, which the backdrop
+# also shows, then the item's own picture, then a channel's icon or logo. Art
+# with no hue passes to the next.
+ART_CHAIN = ("fanart", "poster", "landscape", "thumb", "icon", "clearlogo")
 # While the hero holds the screen the backdrop takes its slide's colours, so
 # the glows show through hero_fade.png under the hero's own fanart.
 HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
               + "".join(f" | ControlGroup({g}).HasFocus" for g in BAR_GROUPS)
               + "] + Integer.IsGreater(Container(3001).NumItems,0)")
-HERO_FANART = "Container(3001).ListItem.Art(fanart)"
+# With no art, or none with a hue, the skin draws its default glow.
+DEFAULT_PAIR = NO_HUE
 
 POLL_S = 0.1
 IDLE_S = 1.0          # another skin is active
-AWAY_S = 0.3          # Home is not the active window
+AWAY_S = 0.3          # none of FOLLOWED is active
 SETTLE_S = 0.15       # the fanart must hold this long before we extract
 RETRY_S = 0.3         # between looks at the texture cache
 RETRIES = 5
@@ -92,13 +114,49 @@ IDLE_SAVE_MIN_S = 5   # least gap between idle saves
 CACHE_MAX = 4000
 CACHE_DIR = "special://profile/addon_data/script.next.helper/"
 CACHE_FILE = CACHE_DIR + "colours.json"
-CACHE_VERSION = 1
+CACHE_VERSION = 2     # 2: art with no hue gives the empty pair
 
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
-PROP_FALLBACK = "Next.Fallback"
 PROP_RECENT = "Next.Recent.Stamp"
+# The info panel's or info dialog's clearlogo once we have decided how to show
+# it, whether light mode inks it, the shadow light mode draws behind a mixed
+# one, and the height of the info panel's box for its shape. The skin holds the
+# logo back until the url matches its item's.
+PROP_INFO_LOGO = "Next.InfoLogo"
+PROP_INFO_LOGO_INK = "Next.InfoLogo.Ink"
+PROP_INFO_LOGO_SHADOW = "Next.InfoLogo.Shadow"
+PROP_INFO_LOGO_SIZE = "Next.InfoLogo.Size"
+# The box heights the skin knows, by the least width over height that takes
+# each, widest first; a squarer logo takes LOGO_SIZE_SQUARE. The heights grow
+# about as 1/sqrt(shape), so logos of every shape cover a like area.
+LOGO_SIZES = ((3.15, "104"), (2.3, "128"), (1.85, "144"))
+LOGO_SIZE_SQUARE = "160"
+# Set while the service runs: without it the skin shows logos as they are.
+PROP_RUNNING = "Next.Helper.Running"
+LOGO_HOLD_S = 0.6     # with no verdict by then, the logo shows as it is
+LOGO_RETRY_S = 0.2    # between looks for a logo Kodi is still downloading
+LOGO_RETRIES = 50
+# Whose item the logo is: an info dialog's while it is the topmost modal
+# dialog, else a library's focused item while no modal dialog covers it. Under
+# anything else, such as a context menu, we leave the logo as it stands.
+INFO_ON_TOP = " | ".join(f"Window.IsModalDialogTopmost({w})"
+                         for w in ("movieinformation", "musicinformation", "songinformation"))
+LIBRARY_ON_TOP = f"[{LIBRARIES}] + !System.HasActiveModalDialog"
+# The video info dialog's resume point, which no infolabel gives, with the
+# path it belongs to, so the skin shows it only for that item.
+PROP_INFO_RESUME = "Next.Info.Resume"
+PROP_INFO_RESUME_PATH = "Next.Info.ResumePath"
+RESUME_DETAILS = {
+    "movie": ("VideoLibrary.GetMovieDetails", "movieid", "moviedetails"),
+    "episode": ("VideoLibrary.GetEpisodeDetails", "episodeid", "episodedetails"),
+    "musicvideo": ("VideoLibrary.GetMusicVideoDetails", "musicvideoid", "musicvideodetails"),
+}
+# A season's show cast: the encoded actors node for the show, with the season
+# it is for, as no node takes a show id and a skin can't encode a title.
+PROP_INFO_SHOW_CAST = "Next.Info.ShowCast"
+PROP_INFO_SHOW_CAST_FOR = "Next.Info.ShowCastFor"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
 LIBRARY_QUIET_S = 2.0
@@ -178,42 +236,54 @@ class Store:
             log(f"cache save failed: {e}", xbmc.LOGWARNING)
 
 
-def home_focused(win):
-    """True when Home's rows, hero or top bar have focus, not a dialog over them."""
-    return xbmc.getCondVisibility(
-        " | ".join(f"ControlGroup({g}).HasFocus" for g in (2000, HERO_GROUP, *BAR_GROUPS)))
+def item_label():
+    """The info dialog's item, else the hero's slide while the hero or the bar
+    has focus over slides, else the focused item, which a dialog over Home or
+    a library leaves in place."""
+    if xbmc.getCondVisibility(INFO_DIALOGS):
+        return "ListItem"
+    if xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_SHOWN}"):
+        return "Container(3001).ListItem"
+    return "Container.ListItem"
 
 
-def fanart_label():
-    """The hero's slide while the hero or the bar has focus over slides, else
-    the focused item, which a dialog over Home leaves in place."""
-    if xbmc.getCondVisibility(HERO_SHOWN):
-        return HERO_FANART
-    return FANART
+def item_art():
+    """The focused item's art along ART_CHAIN, without blanks, repeats or the
+    skin's default icons, which Kodi never caches. The first entry is always
+    the fanart, empty without one."""
+    item = item_label()
+    found = []
+    for kind in ART_CHAIN:
+        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        if url and ("/" in url or "\\" in url) and url not in found:
+            found.append(url)
+        elif kind == "fanart":
+            found.append("")
+    return tuple(found)
 
 
-def show_fallback(url):
-    """Estuary's backdrop under ours loads url, so Kodi caches it for a retry;
-    an empty url returns it to its default."""
-    win = xbmcgui.Window(HOME_WINDOW_ID)
-    if home_focused(win):
-        win.setProperty(PROP_FALLBACK, url)
-
-
-def clear_backdrop(fallback=""):
-    """Fade our backdrop out over Estuary's, which shows fallback or its default.
-    The slots stay as they are, so only the backdrop's own fade runs."""
-    win = xbmcgui.Window(HOME_WINDOW_ID)
-    if not home_focused(win):
-        return
-    win.setProperty(PROP_FALLBACK, fallback)
-    win.setProperty(PROP_BACKDROP, "")
+def colours_of(store, url):
+    """The pair for url and how long it took ("cache" from the store), or None
+    when Kodi hasn't cached it."""
+    if cached_path(url):
+        pair = store.get(url)
+        if pair:
+            return pair, "cache"
+    started = time.monotonic()
+    data = cached_texture(url)
+    if data is None:
+        return None
+    pair = pair_from_bytes(data)
+    ms = round((time.monotonic() - started) * 1000)
+    store.put(url, pair)
+    log(f"{ms} ms {pair[0]} {pair[1]} {url[-60:]}")
+    return pair, str(ms)
 
 
 def publish(pair, ms, url):
-    """A visible backdrop crossfades to the idle slot. A hidden one gets the
-    active slot refilled, so it fades in once, already showing the new art.
-    Next.Fallback stays until ours has faded in (see main)."""
+    """A visible backdrop crossfades to the idle slot. Before our first publish,
+    or after a skin reload wipes our properties, it is hidden: we fill the
+    active slot, so it fades in once, already showing the new art."""
     win = xbmcgui.Window(HOME_WINDOW_ID)
     active = win.getProperty(PROP_SLOT) or "A"   # the skin shows A while it's empty
     if win.getProperty(PROP_BACKDROP):
@@ -254,6 +324,16 @@ class Monitor(xbmc.Monitor):
                 self.actions.append(args)
 
 
+def logo_size(shape):
+    """The info panel's box height for a logo's shape, empty when unknown."""
+    if not shape:
+        return ""
+    for least, size in LOGO_SIZES:
+        if shape >= least:
+            return size
+    return LOGO_SIZE_SQUARE
+
+
 def run_actions(monitor):
     """Script actions sent as JSONRPC.NotifyAll {"sender": ADDON_ID,
     "message": "run", "data": [action, arg]}: Addons.ExecuteAddon now reaches
@@ -266,6 +346,167 @@ def run_actions(monitor):
             default.main(["default.py", *args])
         except Exception as e:
             log(f"action {args!r} failed: {e}", xbmc.LOGWARNING)
+
+
+class InfoLogo:
+    """Measures the clearlogo of the item the info panel or the info dialog
+    shows, as the hero's are, and publishes its url once decided, with the
+    verdict: light mode inks a light logo, draws a soft shadow behind a mixed
+    one and keeps a coloured one's colours, and the info panel sizes its box
+    by the logo's shape. The skin shows the logo only while the url is its
+    item's, so a verdict never outlives its logo and a new logo never shows the
+    old one's state. The box size is left as it stands until the shape is
+    known, so the panel reflows at most once per logo. Verdicts are cached,
+    so a logo seen before shows at once."""
+
+    def __init__(self):
+        self.url = None
+        self.seen_at = 0.0
+        self.decided = False
+        self.ink = False
+        self.shadow = ""
+        self.size = ""
+        self.tries = 0
+        self.next_try = 0.0
+
+    def tick(self, win, now):
+        if xbmc.getCondVisibility(INFO_ON_TOP):
+            item = "ListItem"
+        elif xbmc.getCondVisibility(LIBRARY_ON_TOP):
+            item = "Container.ListItem"
+        else:
+            return
+        show = f"String.IsEqual({item}.DBType,episode) | String.IsEqual({item}.DBType,season)"
+        kind = "tvshow.clearlogo" if xbmc.getCondVisibility(show) else "clearlogo"
+        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        if url != self.url:
+            self.url, self.seen_at, self.decided = url, now, False
+            self.tries, self.next_try = 0, 0.0
+            win.clearProperty(PROP_INFO_LOGO)
+        if not url:
+            return
+        if self.decided and win.getProperty(PROP_INFO_LOGO) != url:
+            self.publish(win, self.ink, self.shadow, self.size)    # a skin reload wiped our properties
+        if not url.startswith(logos.MEASURED):
+            if not self.decided:           # never measured: nothing to wait for
+                self.publish(win, False, "", "")
+            return
+        if self.tries < LOGO_RETRIES and now >= self.next_try:
+            self.tries += 1
+            self.next_try = now + LOGO_RETRY_S
+            known = logos.info_verdict(url)
+            if known is not None:
+                verdict, shadow, shape = known
+                size = logo_size(shape)
+                if size:
+                    self.tries = LOGO_RETRIES
+                elif self.tries < LOGO_RETRIES:
+                    size = None            # no shape yet: keep trying for it
+                ink = verdict == logo_verdict.LIGHT
+                if not self.decided or (ink, shadow) != (self.ink, self.shadow) or size is not None:
+                    self.publish(win, ink, shadow, size)
+                return
+            if self.tries == LOGO_RETRIES:     # no verdict to come: settle on the default box
+                self.publish(win, False, "", "")
+                return
+        if not self.decided and now - self.seen_at >= LOGO_HOLD_S:
+            self.publish(win, False, "", None)
+
+    def publish(self, win, ink, shadow, size):
+        """The ink, shadow and size before the url: the skin reads them once
+        the url matches. A size of None leaves the box as it stands."""
+        if ink:
+            win.setProperty(PROP_INFO_LOGO_INK, "1")
+        else:
+            win.clearProperty(PROP_INFO_LOGO_INK)
+        if shadow:
+            win.setProperty(PROP_INFO_LOGO_SHADOW, shadow)
+        else:
+            win.clearProperty(PROP_INFO_LOGO_SHADOW)
+        if size:
+            win.setProperty(PROP_INFO_LOGO_SIZE, size)
+        elif size is not None:
+            win.clearProperty(PROP_INFO_LOGO_SIZE)
+        else:
+            size = win.getProperty(PROP_INFO_LOGO_SIZE)
+        win.setProperty(PROP_INFO_LOGO, self.url)
+        self.decided, self.ink, self.shadow, self.size = True, ink, shadow, size
+
+
+class InfoResume:
+    """Publishes the video info dialog's resume point as a clock, once per
+    opening: the skin's Resume pill reads it while the path matches. A new
+    item clears the last one's first, and a failed lookup is retried."""
+
+    def __init__(self):
+        self.key = None
+        self.next_try = 0.0
+
+    def tick(self, win, now):
+        if not xbmc.getCondVisibility("Window.IsActive(movieinformation) + ListItem.IsResumable"):
+            self.key = None
+            return
+        kind = xbmc.getInfoLabel("ListItem.DBType")
+        dbid = xbmc.getInfoLabel("ListItem.DBID")
+        path = xbmc.getInfoLabel("ListItem.FileNameAndPath")
+        key = (kind, dbid, path)
+        if key == self.key or now < self.next_try:
+            return
+        win.clearProperty(PROP_INFO_RESUME)
+        win.clearProperty(PROP_INFO_RESUME_PATH)
+        if kind not in RESUME_DETAILS or not dbid.isdigit():
+            self.key = key
+            return
+        method, id_key, result = RESUME_DETAILS[kind]
+        self.next_try = now + RETRY_S    # until the lookup succeeds
+        details = recent.rpc(method, {id_key: int(dbid), "properties": ["resume"]})[result]
+        self.key = key
+        position = (details.get("resume") or {}).get("position", 0)
+        if position:
+            win.setProperty(PROP_INFO_RESUME, clock(position))
+            win.setProperty(PROP_INFO_RESUME_PATH, path)
+        else:
+            win.clearProperty(PROP_INFO_RESUME)
+            win.clearProperty(PROP_INFO_RESUME_PATH)
+
+
+def show_cast_path(title, year):
+    """The actors node grouped from a query for the show by title, and by
+    year when known, so a remake of the same name stays apart."""
+    rules = [{"field": "title", "operator": "is", "value": [title]}]
+    if year:
+        rules.append({"field": "year", "operator": "is", "value": [str(year)]})
+    xsp = {"type": "tvshows", "group": {"type": "actors"}, "rules": {"and": rules}}
+    return "videodb://tvshows/actors/?xsp=" + urllib.parse.quote(json.dumps(xsp), safe="")
+
+
+class InfoShowCast:
+    """Publishes a season's show cast path while the video info dialog shows
+    a season, once per season; a failed lookup is retried."""
+
+    def __init__(self):
+        self.key = None
+        self.next_try = 0.0
+
+    def tick(self, win, now):
+        if not xbmc.getCondVisibility(
+                "Window.IsActive(movieinformation) + String.IsEqual(ListItem.DBType,season)"):
+            self.key = None
+            return
+        dbid = xbmc.getInfoLabel("ListItem.DBID")
+        if dbid == self.key or now < self.next_try or not dbid.isdigit():
+            return
+        win.clearProperty(PROP_INFO_SHOW_CAST)
+        win.clearProperty(PROP_INFO_SHOW_CAST_FOR)
+        self.next_try = now + RETRY_S    # until the lookup succeeds
+        season = recent.rpc("VideoLibrary.GetSeasonDetails",
+                            {"seasonid": int(dbid), "properties": ["tvshowid"]})["seasondetails"]
+        show = recent.rpc("VideoLibrary.GetTVShowDetails",
+                          {"tvshowid": season["tvshowid"], "properties": ["title", "year"]})["tvshowdetails"]
+        self.key = dbid
+        if show.get("title"):
+            win.setProperty(PROP_INFO_SHOW_CAST, show_cast_path(show["title"], show.get("year")))
+            win.setProperty(PROP_INFO_SHOW_CAST_FOR, dbid)
 
 
 def bump_recent(monitor):
@@ -290,17 +531,22 @@ def main():
     monitor = Monitor(auto, sun)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
-    seen = None          # the fanart URL we are tracking
+    seen = None          # the art we are tracking, from item_art
     seen_at = 0.0
     tries = 0
     next_try = 0.0
     done = True
-    published = None     # the URL currently shown in the active slot
+    shown = None         # the pair and fanart in the active slot
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
+    info_logo = InfoLogo()
+    info_resume = InfoResume()
+    info_show_cast = InfoShowCast()
 
     while True:
+        if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
+            win.setProperty(PROP_RUNNING, "1")
         try:
             auto.tick()
         except Exception as e:
@@ -322,12 +568,13 @@ def main():
             log(f"channels failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
-        elif not xbmc.getCondVisibility("Window.IsActive(home)"):
+        elif not xbmc.getCondVisibility(FOLLOWED):
             wait = AWAY_S
         else:
             wait = POLL_S
             now = time.monotonic()
-            if xbmc.getCondVisibility(HERO_EMPTY):
+            home = xbmc.getCondVisibility("Window.IsActive(home)")
+            if home and xbmc.getCondVisibility(HERO_EMPTY):
                 if hero_empty_at is None:
                     hero_empty_at = now
                 elif now - hero_empty_at >= HERO_EMPTY_S:
@@ -337,60 +584,58 @@ def main():
             else:
                 hero_empty_at = None
             if xbmc.getCondVisibility(MINI_STRANDED):
-                xbmc.executebuiltin(f"SetFocus({SEARCH})")
-            if xbmc.getCondVisibility(HINT_STRANDED):
+                xbmc.executebuiltin(f"SetFocus({SEARCH if home else LIBRARY_VIEW})")
+            if home and xbmc.getCondVisibility(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
-            url = xbmc.getInfoLabel(fanart_label())
-            fallback = win.getProperty(PROP_FALLBACK)
-            if url != seen:
-                seen, seen_at, tries, next_try, done = url, now, 0, 0.0, False
-                # With ours hidden, another item's fallback would stay on screen.
-                if fallback and fallback != url and not win.getProperty(PROP_BACKDROP):
-                    show_fallback("")
-            elif fallback and published == url and now - last_pub >= FADE_S:
-                show_fallback("")    # ours covers it now
-            elif done and url and url == published and not win.getProperty(PROP_SLOT):
+            try:
+                info_logo.tick(win, now)
+            except Exception as e:
+                log(f"info logo failed: {e}", xbmc.LOGWARNING)
+            try:
+                info_resume.tick(win, now)
+            except Exception as e:
+                log(f"info resume failed: {e}", xbmc.LOGWARNING)
+            try:
+                info_show_cast.tick(win, now)
+            except Exception as e:
+                log(f"info show cast failed: {e}", xbmc.LOGWARNING)
+            art = item_art()
+            if art != seen:
+                seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False
+            elif done and shown is not None and not win.getProperty(PROP_SLOT):
                 done = False     # a skin reload wiped our properties
+                shown = None
             elif (not done and now - seen_at >= SETTLE_S and now >= next_try
                   and now - last_pub >= FADE_S
                   and not xbmc.getCondVisibility("Container.Scrolling")):
-                try:
+                # The first cached art with a hue gives the colours; the store
+                # keeps hueless results too, so none is measured twice. While
+                # art ahead of it is uncached we publish the best pair so far
+                # and look again: the backdrop shows an uncached fanart, which
+                # makes Kodi cache it, and the views load the rest.
+                fanart = art[0]
+                found = None
+                waiting = False
+                for url in art:
                     if not url:
-                        clear_backdrop()
-                        published = None
-                        done = True
-                    else:
-                        pair = store.get(url) if cached_path(url) else None
-                        if pair:
-                            publish(pair, "cache", url)
-                            published = url
-                            done = True
-                        else:
-                            started = time.monotonic()
-                            data = cached_texture(url)
-                            if data is not None:
-                                pair = pair_from_bytes(data)
-                                ms = round((time.monotonic() - started) * 1000)
-                                store.put(url, pair)
-                                publish(pair, str(ms), url)
-                                published = url
-                                log(f"{ms} ms {pair[0]} {pair[1]} {url[-60:]}")
-                                done = True
-                            else:
-                                tries += 1
-                                next_try = now + RETRY_S
-                                done = tries >= RETRIES
-                                if done:
-                                    clear_backdrop(url)
-                                    published = None
-                                elif tries == 1:
-                                    show_fallback(url)
-                except Exception as e:
-                    log(f"extract failed for {url[-60:]}: {e}", xbmc.LOGWARNING)
-                    clear_backdrop(url)
-                    published = None
-                    done = True
-                if done:
+                        continue
+                    try:
+                        found = colours_of(store, url)
+                        waiting = waiting or found is None
+                    except Exception as e:
+                        log(f"extract failed for {url[-60:]}: {e}", xbmc.LOGWARNING)
+                        found = None
+                    if found and found[0] != NO_HUE:
+                        break
+                    found = None     # uncached, failed or no hue: try the next
+                tries += 1
+                done = not waiting or tries >= RETRIES
+                if not done:
+                    next_try = now + RETRY_S
+                pair, ms = found or (DEFAULT_PAIR, "default")
+                if (pair, fanart) != shown:
+                    publish(pair, ms, fanart)
+                    shown = (pair, fanart)
                     last_pub = time.monotonic()
 
         run_actions(monitor)
@@ -407,5 +652,15 @@ def main():
     store.save()
 
 
+def run():
+    win = xbmcgui.Window(HOME_WINDOW_ID)
+    try:
+        main()
+    finally:
+        for prop in (PROP_RUNNING, PROP_INFO_LOGO, PROP_INFO_LOGO_INK,
+                     PROP_INFO_LOGO_SHADOW, PROP_INFO_LOGO_SIZE):
+            win.clearProperty(prop)
+
+
 if __name__ == "__main__":
-    main()
+    run()

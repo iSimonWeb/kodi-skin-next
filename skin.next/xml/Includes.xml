@@ -7,12 +7,16 @@
 	<include file="Includes_MediaMenu.xml" />
 	<include file="Includes_Buttons.xml" />
 	<include file="Includes_DialogSelect.xml" />
-	<include file="Includes_MusicInfo.xml" />
 	<include file="Includes_PVR.xml" />
 	<include file="Includes_Next.xml" />
 	<include file="Includes_NextSwatches.xml" />
 	<include file="Includes_NextPlayer.xml" />
 	<include file="Includes_NextSeekOffset.xml" />
+	<include file="Includes_NextLibrary.xml" />
+	<include file="Includes_NextLibraryViews.xml" />
+	<include file="Includes_NextLibraryGlows.xml" />
+	<include file="Includes_NextVideoInfo.xml" />
+	<include file="Includes_NextMusicInfo.xml" />
 	<include file="View_50_List.xml" />
 	<include file="View_51_Poster.xml" />
 	<include file="View_52_IconWall.xml" />
