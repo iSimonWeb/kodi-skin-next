@@ -1311,3 +1311,21 @@ msgstr ""
 msgctxt "#31894"
 msgid "Group by folder"
 msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. PVR info: the state token of a programme being recorded now
+msgctxt "#31895"
+msgid "Recording now"
+msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. PVR info: the state token of a programme with a timer set
+msgctxt "#31896"
+msgid "Timer set"
+msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. PVR info: the state token of a programme with a reminder set
+msgctxt "#31897"
+msgid "Reminder set"
+msgstr ""

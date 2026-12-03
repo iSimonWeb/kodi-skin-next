@@ -6,6 +6,50 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-03
+
+### Changed
+
+- PVR info is ours (Phase 5 step 4, last piece), for a programme and a
+  recording alike, on the video info's stage: the programme's own picture
+  full-bleed through the hero fade (never the channel's logo, which Kodi
+  puts in its place when the guide has none), the channel's logo on its dark
+  tile with its name and number, the title in Bricolage, the episode, a row
+  of tokens (a timer's or recording's state, the times, day, length, rating,
+  year and genre), a bar while it airs, and the plot fading after four
+  lines. Kodi's own buttons are the pills, as Kodi hides and names them, so
+  one file is meant to serve Kodi 21 and 22, which share their ids, though
+  we have run it only on Kodi 22 so far; More holds the plot in full, the
+  fanart and, on Kodi 22, the same director. Cast, director, writer, first
+  aired, size, expiry and backend sit as facts under the pills, up to seven
+  rows, with names on one line on Kodi 22 too. To leave room for a title
+  on two lines over the episode, the pills sit lower than on the video
+  info, as the facts are few.
+- The channels OSD and the channel guide over playback are a panel at the
+  left on the player's dark seat, as its menus are: the group's name over
+  its channels, drawn as the channels window draws them, with Left and
+  Right still stepping through the groups; or the playing channel's name
+  over its programmes, each with its times, the episode or genre, a bar
+  while it airs and a timer's mark. Both hold the selection near the top,
+  the OSD on the fourth row and the guide on the third, so what comes next
+  shows below it. Kodi selects the playing channel, which the skin's
+  selected colour used to paint in the accent; its row now keeps its
+  colours and takes a play mark in the logo tile's corner, in the channels
+  window too, and the record mark in the other corner grows to 32 px to
+  match it. The OSD now opens on the playing channel, not on the one last
+  selected in the channels window: the helper (0.20.0) moves the selection
+  there as it opens. Channel number input over playback takes the dark
+  seat.
+- The channels window's programme column no longer leaves a gap for an
+  empty plot: the Next line sat up to six lines low. The plot there, and in
+  the recordings, timers and search windows, fades where it is cut, as the
+  library panel's does. The add-on channels' group reads in the medium
+  weight while it is on show, as a PVR group on show does, so it no longer
+  looks dim once focus moves to its channels.
+- The channel and group managers already stand on the dialog frame from
+  step 2 and keep their Estuary rows for now; the radio RDS info stays
+  Estuary's until we have a radio channel to test it with.
+
 ## [0.38.0] - 2026-12-03
 
 ### Changed

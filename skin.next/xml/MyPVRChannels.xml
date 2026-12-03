@@ -28,10 +28,12 @@
 			<include>NextPVRChannels</include>
 			<include content="NextPVRChannelNow">
 				<param name="item" value="Container(50).ListItem" />
+				<param name="plot_id" value="5291" />
 				<param name="visible" value="String.IsEmpty(Window.Property(Next.PVR.Addons))" />
 			</include>
 			<include content="NextPVRChannelNow">
 				<param name="item" value="Container(5300).ListItem" />
+				<param name="plot_id" value="5292" />
 				<param name="visible" value="!String.IsEmpty(Window.Property(Next.PVR.Addons))" />
 			</include>
 			<include content="NextLibraryFrame">

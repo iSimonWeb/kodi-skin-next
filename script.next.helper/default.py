@@ -16,6 +16,11 @@ CUSTOM_HEX = "Next.AccentCustom"
 VARIANTS = {"dark": "Next.AccentDark", "light": "Next.AccentLight"}
 CUSTOM_VARIANTS = {"dark": "Next.AccentCustomDark", "light": "Next.AccentCustomLight"}
 
+# The channels OSD's list, and how long to wait for Kodi to fill it.
+OSD_LIST = 11
+OSD_WAIT_TRIES = 20
+OSD_WAIT_MS = 25
+
 # Our strings.po: the hex keyboard's heading, and its heading after a bad entry.
 HEX_HEADING = 32010
 HEX_INVALID = 32011
@@ -129,10 +134,32 @@ def browse_subtitle():
     streams.browse()
 
 
+def focus_playing_channel():
+    """The channels OSD opens on the channel last selected in the channels
+    window (unless Kodi's preselect setting is on): move it to the playing one.
+    Kodi fills list 11 before the onload that runs us, so a short wait covers
+    only a slow start."""
+    count = 0
+    for _ in range(OSD_WAIT_TRIES):
+        if not xbmc.getCondVisibility("Window.IsActive(pvrosdchannels)"):
+            return
+        count = int(xbmc.getInfoLabel(f"Container({OSD_LIST}).NumItems") or 0)
+        if count:
+            break
+        xbmc.sleep(OSD_WAIT_MS)
+    if xbmc.getCondVisibility(f"Container({OSD_LIST}).ListItem.IsPlaying"):
+        return
+    for index in range(count):
+        if xbmc.getCondVisibility(f"Container({OSD_LIST}).ListItemAbsolute({index}).IsPlaying"):
+            xbmc.executebuiltin(f"SetFocus({OSD_LIST},{index},absolute)")
+            return
+
+
 ACTIONS = {
     "accent_input": input_accent,
     "browse_subtitle": browse_subtitle,
     "location": choose_location,
+    "osd_channel": focus_playing_channel,
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "refresh_accent": lambda: refresh_accent(),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
