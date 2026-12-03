@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.33.1] - 2026-12-03
+
+### Fixed
+
+- With the helper off and a video playing, Home showed the video through
+  its message, as the helper's opaque backdrop had gone with it. Home's own
+  room colour now covers the video while the helper is off.
+
 ## [0.33.0] - 2026-12-03
 
 ### Added
