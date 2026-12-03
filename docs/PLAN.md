@@ -645,8 +645,39 @@ others aren't worth revamping, and leave Videos and Music in step 4.
 Settings (tile layout), Live TV and radio (three-column layout, guide, and
 the add-on channel sources of Phase 2 step 8 alongside PVR), the
 add-on browser, search, and system dialogs (select, context menu, keyboard,
-busy, notifications, yes/no, progress), plus profiles, weather, screensaver
-and shutdown menu.
+busy, notifications, yes/no, progress), plus profiles, weather and the
+shutdown menu. Like Phase 4 it has no prototype page: we design straight in
+Kodi. `docs/phase-5-map.md` surveys each window, its Kodi-owned controls and
+its Kodi 21/22 differences. Steps (agreed 2026-12-03):
+
+1. The helper is required (the side task below, moved here): skin.next
+   declares it in `<requires>`, and Home shows a message with a button to
+   re-enable it when it is disabled.
+2. Dialog frame: `DialogBackgroundCommons` and `DefaultDialogButton`, which
+   frame most system dialogs, then yes/no, OK, progress, notifications and
+   the text viewer.
+3. Menus: context menu, select, the shutdown menu, in the idiom of our rail
+   and player menus.
+4. Live TV and radio: three columns on the channels window, the guide,
+   recordings, timers, PVR search, PVR info and the channel OSD. The first
+   window outside the libraries to reuse their frame, so the library
+   includes take a window parameter here. Where the add-on channel sources
+   and the groups column come from is decided at the start of the step.
+5. Keyboard and number pad: restyled keys on Kodi's fixed grid.
+6. Settings: tiles for the sections, categories, dialog and add-on settings,
+   system info, calibration.
+7. Add-on browser and add-on info.
+8. Profiles and weather.
+9. Search: a results window in the skin's style, on the library views with
+   a search bar on top, replacing the search menu that sends "Search in
+   library" to Global Search (an add-on we don't ship, so Kodi offers to
+   install it).
+10. The other windows: Pictures, Programs, Favourites, Games, playlists, the
+    file manager and the event log, on the library frame.
+11. A pass on Kodi 22 and 21.
+
+The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
+would need a screensaver extension in the helper (decided 2026-12-03).
 
 ### Phase 6: polish and release
 
@@ -657,6 +688,8 @@ official repository comes later (§10).
 
 ### Side task: media flags and logos
 
+Comes after Phase 5 (decided 2026-12-03).
+
 Enrich the meta everywhere it shows (Home's hero, the info panel and
 dialogs, the player) with Kodi's media flags (https://kodi.wiki/view/Media_flags):
 resolution, HDR, codecs and audio as flags in place of plain tokens, with
@@ -664,6 +697,8 @@ better official logos where the stock ones fall short. Research comes first:
 what the flags cover, the image packs available, and their licences.
 
 ### Side task: the helper is required
+
+Moved into Phase 5 as its step 1 (decided 2026-12-03).
 
 The skin always runs with script.next.helper (decided 2026-12-02). Declare
 it in skin.next's `<requires>` so Kodi installs it with the skin and won't
