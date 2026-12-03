@@ -638,6 +638,7 @@ others aren't worth revamping, and leave Videos and Music in step 4.
 6. Music: artists and albums as square cards, songs as the list, and
    DialogMusicInfo (album info with its tracks).
 7. A pass on Kodi 22 and 21.
+   (Done 2026-12-03: fixes 0.32.2 to 0.32.6 came out of it.)
 
 ### Phase 5: everything else
 
