@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The library frame (PLAN Phase 4 step 2): MyVideoNav's and MyMusicNav's
-     rail and header. Focus sent to 5100 lands on whichever view is active:
-     Kodi hands focus on any id in a window's views to the current one. -->
+     rail and header, and the TV and radio channels windows'. view is where
+     Right and Back from the rail go: 5100 lands on whichever library view is
+     active, as Kodi hands focus on any id in a window's views to the current
+     one. pvr is true in the PVR windows, which swap the library's actions for
+     their own. -->
 <includes>
 	<!-- The frame over the views: header, the scrim while the rail is open,
 	     then the rail. library is video or music, for its actions. -->
 	<include name="NextLibraryFrame">
+		<param name="library"></param>
+		<param name="view">5100</param>
+		<param name="pvr">false</param>
 		<definition>
 			<include>NextLibraryHeader</include>
 			<control type="image">
@@ -19,6 +25,8 @@
 			</control>
 			<include content="NextRail">
 				<param name="library" value="$PARAM[library]" />
+				<param name="view" value="$PARAM[view]" />
+				<param name="pvr" value="$PARAM[pvr]" />
 			</include>
 		</definition>
 	</include>
@@ -63,7 +71,7 @@
 					<font>next_body26</font>
 					<textcolor>$VAR[NextDim]</textcolor>
 					<label>$VAR[NextLibraryCount]</label>
-					<visible>!Container.IsUpdating</visible>
+					<visible>$EXP[NextLibraryCountShown]</visible>
 				</control>
 				<!-- What narrows the list, in the accent: Kodi relabels the
 				     watched toggle (10) with its state, All being none. -->
@@ -103,6 +111,8 @@
 	</include>
 	<!-- The section the folder belongs to, by the rail's names, then where in it. -->
 	<variable name="NextLibraryTitle">
+		<value condition="Window.IsActive(tvchannels)">$LOCALIZE[31851]</value>
+		<value condition="Window.IsActive(radiochannels)">$LOCALIZE[19021]</value>
 		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[Container.PluginName]</value>
 		<value condition="String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
 		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
@@ -113,8 +123,10 @@
 	<!-- A crumb that only repeats Kodi's name for the section. -->
 	<expression name="NextLibraryCrumbSection">[Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
 	<!-- The crumb's values, as a condition, so an empty crumb leaves no gap. -->
-	<expression name="NextLibraryCrumbShown">[Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]</expression>
+	<expression name="NextLibraryCrumbShown">$EXP[NextRailLiveTV] | [Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]</expression>
 	<variable name="NextLibraryCrumb">
+		<value condition="$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons))">$LOCALIZE[24001]</value>
+		<value condition="$EXP[NextRailLiveTV]">$INFO[Control.GetLabel(29)]</value>
 		<value condition="Window.IsActive(videos) + Container.Content()">$INFO[Container.PluginCategory]</value>
 		<value condition="$EXP[NextLibraryCrumbSection]" />
 		<value condition="!String.IsEmpty(Container.ShowTitle) + !String.IsEqual(Container.ShowTitle,Container.FolderName)">$INFO[Container.ShowTitle]$INFO[Container.FolderName, / ]</value>
@@ -124,7 +136,16 @@
 	<!-- Where Kodi offers the watched filter (10): its row in the three-dot
 	     menu and its state in the header. -->
 	<expression name="NextLibraryWatchable">Window.IsActive(videos) + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos)]</expression>
+	<!-- The channels windows count the channels on show: Kodi's, or the
+	     add-on group's. -->
+	<!-- The count hides while its list loads: in the channels windows the
+	     list on show, as focus sits on the groups there. -->
+	<expression name="NextLibraryCountShown">[!$EXP[NextRailLiveTV] + !Container.IsUpdating] | [$EXP[NextRailLiveTV] + String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(5300).IsUpdating]</expression>
 	<variable name="NextLibraryCount">
+		<value condition="$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + Integer.IsEqual(Container(5300).NumItems,1)">$INFO[Container(5300).NumItems,, $LOCALIZE[31880]]</value>
+		<value condition="$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons))">$INFO[Container(5300).NumItems,, $LOCALIZE[31881]]</value>
+		<value condition="$EXP[NextRailLiveTV] + Integer.IsEqual(Container(50).NumItems,1)">$INFO[Container(50).NumItems,, $LOCALIZE[31880]]</value>
+		<value condition="$EXP[NextRailLiveTV]">$INFO[Container(50).NumItems,, $LOCALIZE[31881]]</value>
 		<value condition="Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31864]]</value>
 		<value>$INFO[Container.NumItems,, $LOCALIZE[31865]]</value>
 	</variable>
@@ -170,7 +191,7 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9010">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>noop</onup>
 							<ondown>9003</ondown>
 							<onclick>ActivateWindow(home)</onclick>
@@ -200,7 +221,7 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9003">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9010</onup>
 							<ondown>9004</ondown>
 							<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
@@ -217,7 +238,7 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9004">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9003</onup>
 							<ondown>9005</ondown>
 							<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
@@ -234,7 +255,7 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9005">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9004</onup>
 							<ondown>9006</ondown>
 							<onclick>ActivateWindow(Music,root,return)</onclick>
@@ -250,7 +271,7 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9006">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9005</onup>
 							<ondown>9007</ondown>
 							<onclick>ActivateWindow(TVChannels)</onclick>
@@ -259,13 +280,14 @@
 							<param name="id" value="9006" />
 							<param name="glyph" value="&#xE0F2;" />
 							<param name="label" value="$LOCALIZE[31862]" />
+							<param name="current" value="$EXP[NextRailLiveTV]" />
 						</include>
 					</control>
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9007">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9006</onup>
 							<ondown>9008</ondown>
 							<onclick>ActivateWindow(1100)</onclick>
@@ -282,9 +304,9 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9008">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9007</onup>
-							<ondown>8</ondown>
+							<ondown>9020</ondown>
 							<onclick>SetFocus(9310)</onclick>
 						</control>
 						<include content="NextRailRowFront">
@@ -293,7 +315,7 @@
 							<param name="label" value="$LOCALIZE[31850]" />
 							<param name="lit" value="Control.HasFocus(9310)" />
 						</include>
-						<include>NextRailMore</include>
+						<include content="NextRailMore"><param name="view" value="$PARAM[view]" /></include>
 					</control>
 					<!-- A hairline between where to go and what to do here. -->
 					<control type="group">
@@ -308,15 +330,49 @@
 							<colordiffuse>$VAR[NextLine]</colordiffuse>
 						</control>
 					</control>
+					<!-- The PVR windows' other areas, TV's or radio's as Kodi's
+					     IsRadio says. -->
+					<include content="NextRailPVRArea">
+						<param name="pvr" value="$PARAM[pvr]" />
+						<param name="view" value="$PARAM[view]" />
+						<param name="id" value="9020" />
+						<param name="up" value="9008" />
+						<param name="down" value="9021" />
+						<param name="area" value="Guide" />
+						<param name="glyph" value="&#xE7B4;" />
+						<param name="label" value="$LOCALIZE[19069]" />
+					</include>
+					<include content="NextRailPVRArea">
+						<param name="pvr" value="$PARAM[pvr]" />
+						<param name="view" value="$PARAM[view]" />
+						<param name="id" value="9021" />
+						<param name="up" value="9020" />
+						<param name="down" value="9022" />
+						<param name="area" value="Recordings" />
+						<param name="glyph" value="&#xE3EE;" />
+						<param name="label" value="$LOCALIZE[19017]" />
+					</include>
+					<include content="NextRailPVRArea">
+						<param name="pvr" value="$PARAM[pvr]" />
+						<param name="view" value="$PARAM[view]" />
+						<param name="id" value="9022" />
+						<param name="up" value="9021" />
+						<param name="down" value="8" />
+						<param name="area" value="Timers" />
+						<param name="glyph" value="&#xE492;" />
+						<param name="label" value="$LOCALIZE[19040]" />
+					</include>
 					<!-- The view's actions. Search (8) and the filters (19, 199) are
-					     Kodi's own buttons. -->
+					     Kodi's own buttons; in the PVR windows search opens PVR's. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="8">
-							<include>NextRailButton</include>
-							<onup>9008</onup>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<onup>9022</onup>
 							<ondown>9012</ondown>
+							<onclick condition="$PARAM[pvr] + String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(TVSearch)</onclick>
+							<onclick condition="$PARAM[pvr] + !String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(RadioSearch)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="8" />
@@ -329,7 +385,7 @@
 						<height>60</height>
 						<visible>Control.IsEnabled(3)</visible>
 						<control type="button" id="9012">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>8</onup>
 							<ondown>9013</ondown>
 							<onclick>SendClick(3)</onclick>
@@ -346,7 +402,7 @@
 						<height>60</height>
 						<visible>Control.IsEnabled(4)</visible>
 						<control type="button" id="9013">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9012</onup>
 							<ondown>19</ondown>
 							<onclick>SendClick(4)</onclick>
@@ -366,10 +422,11 @@
 						<height>60</height>
 						<visible>Container.CanFilter + !Container.CanFilterAdvanced</visible>
 						<control type="button" id="19">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9013</onup>
 							<ondown>199</ondown>
-							<onclick>SetFocus(5100)</onclick>
+							<onclick condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onclick>
+							<onclick condition="!String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus(5301)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="19" />
@@ -383,10 +440,11 @@
 						<height>60</height>
 						<visible>Container.CanFilterAdvanced</visible>
 						<control type="button" id="199">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>19</onup>
 							<ondown>9015</ondown>
-							<onclick>SetFocus(5100)</onclick>
+							<onclick condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onclick>
+							<onclick condition="!String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus(5301)</onclick>
 							<onclick>Filter</onclick>
 						</control>
 						<include content="NextRailRowFront">
@@ -404,7 +462,7 @@
 						<height>60</height>
 						<visible>$EXP[NextViewToggles]</visible>
 						<control type="button" id="9015">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>199</onup>
 							<ondown>9016</ondown>
 							<onclick>Skin.SetString($VAR[NextViewKey],$VAR[NextViewOther])</onclick>
@@ -417,12 +475,14 @@
 							<param name="value" value="$INFO[Container.Viewmode]" />
 						</include>
 					</control>
-					<!-- The rare actions, in a menu that rises beside this row. -->
+					<!-- The rare actions, in a menu that rises beside this row. The
+					     PVR windows have none of them. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
+						<visible>!$PARAM[pvr]</visible>
 						<control type="button" id="9016">
-							<include>NextRailButton</include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9015</onup>
 							<ondown condition="$EXP[NextMiniPlayerShown]">9190</ondown>
 							<ondown condition="!$EXP[NextMiniPlayerShown]">noop</ondown>
@@ -436,10 +496,34 @@
 						</include>
 						<include content="NextRailMenu">
 							<param name="library" value="$PARAM[library]" />
+							<param name="view" value="$PARAM[view]" />
 						</include>
 					</control>
 				</control>
-				<include>NextRailMiniPlayer</include>
+				<include content="NextRailMiniPlayer"><param name="view" value="$PARAM[view]" /></include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A PVR area's row: opens that area's TV or radio window. -->
+	<include name="NextRailPVRArea">
+		<definition>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<visible>$PARAM[pvr]</visible>
+				<control type="button" id="$PARAM[id]">
+					<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+					<onup>$PARAM[up]</onup>
+					<ondown>$PARAM[down]</ondown>
+					<onclick condition="String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(TV$PARAM[area])</onclick>
+					<onclick condition="!String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(Radio$PARAM[area])</onclick>
+				</control>
+				<include content="NextRailRowFront">
+					<param name="id" value="$PARAM[id]" />
+					<param name="glyph" value="$PARAM[glyph]" />
+					<param name="label" value="$PARAM[label]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -449,6 +533,7 @@
 	<expression name="NextRailMovies">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(movies) | Container.Content(sets) | String.StartsWith(Container.FolderPath,videodb://movies/) | String.StartsWith(Container.FolderPath,library://video/movies/)]</expression>
 	<expression name="NextRailTVShows">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,library://video/tvshows/)]</expression>
 	<expression name="NextRailMusic">Window.IsActive(music) + !$EXP[NextRailAddons]</expression>
+	<expression name="NextRailLiveTV">Window.IsActive(tvchannels) | Window.IsActive(radiochannels)</expression>
 	<variable name="NextRailOrderGlyph">
 		<value condition="Container.SortDirection(descending)">&#xE03E;</value>
 		<value>&#xE08E;</value>
@@ -465,18 +550,29 @@
 		<value>$VAR[NextScreen]</value>
 	</variable>
 
+	<!-- Right and Back from the rail: to the view, or in the channels windows
+	     back to the add-on group while it is on show (11 would leave it). -->
+	<include name="NextRailToView">
+		<definition>
+			<onright condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">$PARAM[view]</onright>
+			<onright condition="!String.IsEmpty(Window.Property(Next.PVR.Addons))">5301</onright>
+			<onback condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">$PARAM[view]</onback>
+			<onback condition="!String.IsEmpty(Window.Property(Next.PVR.Addons))">5301</onback>
+		</definition>
+	</include>
 	<!-- A row's button: no fill at rest, the accent pill when focused, which
 	     only happens with the rail open. Its text is drawn by the row. -->
 	<include name="NextRailButton">
-		<left>16</left>
-		<width>408</width>
-		<height>60</height>
-		<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
-		<texturenofocus />
-		<label />
-		<onleft>noop</onleft>
-		<onright>5100</onright>
-		<onback>5100</onback>
+		<definition>
+			<left>16</left>
+			<width>408</width>
+			<height>60</height>
+			<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+			<texturenofocus />
+			<label />
+			<onleft>noop</onleft>
+			<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
+		</definition>
 	</include>
 	<include name="NextRailGap">
 		<definition>
@@ -633,6 +729,7 @@
 	     the open rail, its first row level with More. Left and Back return to
 	     More, Right to the view. -->
 	<include name="NextRailMore">
+		<definition>
 		<control type="image">
 			<left>456</left>
 			<top>-26</top>
@@ -663,12 +760,14 @@
 			<onup>noop</onup>
 			<ondown>noop</ondown>
 			<onleft>9008</onleft>
-			<onright>5100</onright>
+			<onright condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">$PARAM[view]</onright>
+			<onright condition="!String.IsEmpty(Window.Property(Next.PVR.Addons))">5301</onright>
 			<onback>9008</onback>
 			<include content="NextMoreList">
 				<param name="back" value="SetFocus(9008)" />
 			</include>
 		</control>
+		</definition>
 	</include>
 
 	<!-- The three-dot menu (Actions): rows of 80 on a seat panel beside the
@@ -714,7 +813,7 @@
 					<visible>$EXP[NextLibraryWatchable]</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="10">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>noop</onup>
 						<ondown>16</ondown>
 					</control>
@@ -728,7 +827,7 @@
 					<visible>Window.IsActive(music) | Container.Content(musicvideos)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="16">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>10</onup>
 						<ondown>11</ondown>
 						<label>$LOCALIZE[589]</label>
@@ -744,7 +843,7 @@
 					<visible>Window.IsActive(videos) + System.HasLocks</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="11">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>16</onup>
 						<ondown>619</ondown>
 						<label>$LOCALIZE[20336]</label>
@@ -760,7 +859,7 @@
 					<visible>!Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="619">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>11</onup>
 						<ondown>612</ondown>
 						<label>$VAR[NextRailUpdateLabel]</label>
@@ -776,7 +875,7 @@
 					<visible>Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="612">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>619</onup>
 						<ondown>621</ondown>
 						<label>$LOCALIZE[31056]</label>
@@ -792,7 +891,7 @@
 					<visible>Container.Content(addons)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="621">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>612</onup>
 						<ondown>622</ondown>
 						<label>$LOCALIZE[21452]</label>
@@ -808,7 +907,7 @@
 					<visible>String.IsEmpty(Container.PluginName) + [[Window.IsActive(videos) + Container.Content()] | [Window.IsActive(music) + String.IsEmpty(Container.FolderPath)]]</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="622">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>621</onup>
 						<ondown>623</ondown>
 						<label>$LOCALIZE[31117]</label>
@@ -826,7 +925,7 @@
 					<visible>Window.IsActive(videos) + Container.Content(studios) + !System.AddonIsEnabled(resource.images.studios.white)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="623">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>622</onup>
 						<ondown>624</ondown>
 						<label>$LOCALIZE[31009]</label>
@@ -842,7 +941,7 @@
 					<visible>!String.IsEmpty(Container.PluginName)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="624">
-						<include>NextRailMenuButton</include>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
 						<onup>623</onup>
 						<ondown>noop</ondown>
 						<label>$LOCALIZE[10140]</label>
@@ -875,19 +974,21 @@
 		</control>
 	</include>
 	<include name="NextRailMenuButton">
-		<left>16</left>
-		<width>528</width>
-		<height>80</height>
-		<textoffsetx>40</textoffsetx>
-		<aligny>center</aligny>
-		<font>next_body32</font>
-		<textcolor>$VAR[NextScreen]</textcolor>
-		<focusedcolor>$VAR[NextScreen]</focusedcolor>
-		<texturefocus border="12" colordiffuse="$VAR[NextLine]">next/disc24.png</texturefocus>
-		<texturenofocus />
-		<onleft>9016</onleft>
-		<onright>5100</onright>
-		<onback>9016</onback>
+		<definition>
+			<left>16</left>
+			<width>528</width>
+			<height>80</height>
+			<textoffsetx>40</textoffsetx>
+			<aligny>center</aligny>
+			<font>next_body32</font>
+			<textcolor>$VAR[NextScreen]</textcolor>
+			<focusedcolor>$VAR[NextScreen]</focusedcolor>
+			<texturefocus border="12" colordiffuse="$VAR[NextLine]">next/disc24.png</texturefocus>
+			<texturenofocus />
+			<onleft>9016</onleft>
+			<onright>$PARAM[view]</onright>
+			<onback>9016</onback>
+		</definition>
 	</include>
 	<include name="NextRailMenuRowFront">
 		<param name="value"></param>
@@ -920,6 +1021,7 @@
 	     glyph over the cover; open, Home's pill in line on the seat panel,
 	     with the title over the artist or show. -->
 	<include name="NextRailMiniPlayer">
+		<definition>
 		<control type="group" id="9189">
 			<visible>$EXP[NextMiniPlayerShown]</visible>
 			<animation effect="fade" time="200">VisibleChange</animation>
@@ -965,8 +1067,7 @@
 				<onup>9016</onup>
 				<ondown>noop</ondown>
 				<onleft>noop</onleft>
-				<onright>5100</onright>
-				<onback>5100</onback>
+				<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
 			</control>
 			<control type="group">
 				<left>16</left>
@@ -995,6 +1096,7 @@
 				</control>
 			</control>
 		</control>
+		</definition>
 	</include>
 	<!-- The cover, a channel's logo kept whole, or a line tile with a glyph for
 	     the kind of media, as in Home's miniplayer. -->

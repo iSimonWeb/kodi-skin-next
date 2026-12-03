@@ -6,6 +6,56 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-03
+
+### Changed
+
+- The TV and radio channels windows are ours (Phase 5 step 4, first
+  piece): three columns on the library's frame, with its rail and header.
+  The header names Live TV or Radio, the group on show and how many
+  channels it holds. Groups run down the left, the one on show in the
+  screen's colour; channels fill the List's place, each a logo on a dark
+  tile, its name and number, what is on and a thin bar of how far through
+  it is; the programme takes the info panel's place, with its picture,
+  title, times and genre, a bar between start and end, the plot and what
+  comes next. The tiles stay dark in both modes, so white and coloured
+  logos both hold without measuring them. Most programme pictures in our
+  test guide fail to load, so the channel's logo sits under each picture
+  and shows whenever there is none.
+- The groups column is Kodi's own group list (id 11), not one the helper
+  builds from `PVR.GetChannelGroups` as planned. We found that Kodi fills
+  that list itself in every PVR window and switches the channels on Right
+  or a click, while a group path sent from outside (`ActivateWindow` with
+  `pvr://channels/tv/<group>@<client>/`) closes and reopens the window,
+  and JSON-RPC doesn't say which client a group comes from. Moving along
+  the list switches the channels too: once a selection holds for a moment
+  the helper sends Right with a window property set, which the list reads
+  as switch and stay. The helper looks at focus again just before sending
+  it, and sends it only when the selected group differs from the one on
+  show, compared without the encoding, trailing slash or client id; Kodi
+  runs the Right a moment later, so a key pressed in that moment could
+  still catch it. Kodi's channel list keeps its context menu, timers and
+  number input, which now shows in a seat pill at the centre. A group with
+  no channels, where Kodi lists only its parent folder, shows a quiet line
+  saying so, and Right stays on the groups there.
+- The add-on channels picked in the skin settings are one more group,
+  pinned under a hairline at the foot of the groups column with the
+  add-ons' names, shown when the helper has cached any. Picking it swaps
+  Kodi's channel list for ours of every cached add-on channel, which plays
+  as Home's rows play them. Right and Back from the rail return to it while
+  it is on show, and coming back from the player while an add-on channel
+  still plays opens the window on it again.
+- The backdrop follows the focused channel, taking the programme's picture
+  as its fanart and its colours from the picture or the logo.
+- The library frame takes the window it serves: where Right and Back from
+  the rail go, and whether it is a PVR window. There the rail swaps the
+  library's actions for the guide, recordings and timers, its search
+  opens PVR search, and TV is marked as the section. The library windows
+  look as before. The header's count waits for the list on show to load,
+  not for whichever list has focus.
+- Next Helper 0.17.0: the group follower, the add-on group's feed
+  (`source=addons`) and the channel backdrop.
+
 ## [0.35.0] - 2026-12-03
 
 ### Changed

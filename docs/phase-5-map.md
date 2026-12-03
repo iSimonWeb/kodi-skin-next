@@ -103,10 +103,9 @@ Risk: what is likely to break, or what we cannot see from XML.
   direction, and the Kodi radios 5-8 and 31 that a three-column layout must
   keep, hidden, as the library rail kept 3/4/10/11/16.
 - **The three columns**: groups, channels, now-playing. Channels are Kodi's
-  container 50. Groups have no Kodi container: either a list on
-  `pvr://channels/tv/` (lists groups as folders? **(Kodi source, verify)**) or
-  H through JSON-RPC `PVR.GetChannelGroups`, with `SendClick(28)` as the
-  fallback. Now-playing reuses `PVRInfoPanel` data (X/Includes_PVR.xml:373),
+  container 50. Groups are Kodi's list 11, which every PVR window
+  fills and which switches container 50 natively (found in step 4a; the
+  survey first assumed there was none). Now-playing reuses `PVRInfoPanel` data (X/Includes_PVR.xml:373),
   `PVRProgress` (:265), and our `NextBiasSlot` (X/Includes_Next.xml:72), which
   H already feeds from a channel's logo (H/service.py:94).
 - **Add-on channel sources** (Phase 2 step 8): Home's rows come from

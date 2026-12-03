@@ -666,11 +666,14 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    recordings, timers, PVR search, PVR info and the channel OSD. The first
    window outside the libraries to reuse their frame, so the library
    includes take a window parameter here. Decided 2026-12-03: the groups
-   column is a list fed by the helper from JSON-RPC `PVR.GetChannelGroups`,
-   and picking a group switches Kodi's channel container 50 to it; the
-   add-on channel sources are one extra group at the end of that column,
-   whose channels are a plain list on the helper's plugin path, so PVR
-   groups keep Kodi's own container (context menu, number input, timers).
+   column is Kodi's own group list 11, which every PVR window fills and
+   which switches container 50 natively (a helper list from JSON-RPC was
+   the first choice, but switching a group from outside reopens the window
+   on a path that needs the PVR client id, which JSON-RPC doesn't give).
+   The add-on channel sources are one extra group pinned at the foot of
+   that column, as Kodi's list takes no extra items, and their channels are
+   a plain list on the helper's plugin path, so PVR groups keep Kodi's own
+   container (context menu, number input, timers).
    Test data is IPTV Simple Client, already set up on both Kodis. Built in
    four pieces: (a) the channels window, (b) the guide, (c) recordings,
    timers and PVR search, (d) PVR info and the channel OSD.

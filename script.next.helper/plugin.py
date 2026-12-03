@@ -19,7 +19,9 @@ its clearlogo is measured as coloured (see _mark_logos).
 info=channels&kind=tv|radio is Home's Live TV or Radio row: PVR's channels and
 the picked add-ons' items from the service's cache (resources/lib/channels.py).
 It never lists another plugin itself. A PVR channel plays through
-info=play_channel&id=<channelid>, as PVR hands out no path to play.
+info=play_channel&id=<channelid>, as PVR hands out no path to play. With
+source=addons it is the channels window's add-on group instead: every cached
+add-on item, and no PVR channels or window card.
 
 info=audio and info=subtitles are the playing video's tracks for the OSD's
 audio and subtitles menu (resources/lib/streams.py); default.py sets the one
@@ -200,10 +202,10 @@ def _mark_logos(cards):
             li.setProperty("Next.LogoLight" if known[url] else "Next.LogoColour", "1")
 
 
-def list_channels(handle, kind):
+def list_channels(handle, kind, addons_only=False):
     started = time.monotonic()
     items = []
-    entries = channels.row(kind)
+    entries = channels.addon_entries(kind) if addons_only else channels.row(kind)
     with_card = any(e[0] == "pvr" for e in entries)
     if with_card:
         entries = entries[:recent.FEED_LIMIT - 1]   # room for the card within the row's limit
@@ -236,7 +238,7 @@ def list_channels(handle, kind):
     xbmcplugin.addDirectoryItems(handle, items, len(items))
     xbmcplugin.setContent(handle, "videos" if kind == "tv" else "songs")
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
-    log(f"channels {kind}: {len(items)} items, total "
+    log(f"channels {kind}{' addons' if addons_only else ''}: {len(items)} items, total "
         f"{round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
 
 
@@ -306,7 +308,7 @@ def main(argv):
         list_percent(handle, params["value"])
     elif info == "channels" and params.get("kind") in channels.KINDS:
         try:
-            list_channels(handle, params["kind"])
+            list_channels(handle, params["kind"], params.get("source") == "addons")
         except Exception as e:
             log(f"channels failed: {e}", xbmc.LOGERROR)
             xbmcplugin.endOfDirectory(handle, succeeded=False)

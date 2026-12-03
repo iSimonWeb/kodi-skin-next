@@ -1222,3 +1222,20 @@ msgstr ""
 msgctxt "#31879"
 msgid "Page"
 msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio header: the channel count, after the number, as in "1 channel"
+msgctxt "#31880"
+msgid "channel"
+msgstr ""
+
+#. Live TV and radio header: the channel count, after the number, as in "16 channels"
+msgctxt "#31881"
+msgid "channels"
+msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. Live TV and radio: the line in the channel column for a group with no channels
+msgctxt "#31882"
+msgid "No channels in this group"
+msgstr ""

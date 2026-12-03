@@ -53,3 +53,5 @@ timer e492
 coffee e1c2
 hourglass-simple e2ba
 youtube-logo e4fc
+calendar-dots e7b4
+record e3ee
