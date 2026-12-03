@@ -183,7 +183,10 @@
 				</control>
 			</control>
 			<!-- OK, then the focused group's own: add, rename, hide, delete,
-			     its thumbnail, and the other kind's groups. -->
+			     its thumbnail, and the other kind's groups. Each sits in a
+			     group for the gap, so each carries its own links (see
+			     NextDialogSideButton); left goes to 12, and past it along its
+			     own links when it is disabled. -->
 			<control type="grouplist" id="9000">
 				<left>1420</left>
 				<top>112</top>
@@ -203,6 +206,11 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="29" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="noop" />
+						<param name="down" value="26" />
+						<param name="left" value="12" />
+						<param name="right" value="13" />
 						<param name="label" value="$LOCALIZE[186]" />
 					</include>
 				</control>
@@ -212,6 +220,11 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="26" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="29" />
+						<param name="down" value="27" />
+						<param name="left" value="12" />
+						<param name="right" value="13" />
 						<param name="label" value="$LOCALIZE[31044]" />
 					</include>
 				</control>
@@ -221,6 +234,11 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="27" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="26" />
+						<param name="down" value="25" />
+						<param name="left" value="12" />
+						<param name="right" value="13" />
 						<param name="label" value="$LOCALIZE[31045]" />
 					</include>
 				</control>
@@ -234,6 +252,10 @@
 							<param name="radio_x" value="252" />
 						</include>
 						<label>$LOCALIZE[19289]</label>
+						<onup>27</onup>
+						<ondown>28</ondown>
+						<onleft>12</onleft>
+						<onright>13</onright>
 					</control>
 				</control>
 				<control type="group">
@@ -242,6 +264,11 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="28" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="25" />
+						<param name="down" value="35" />
+						<param name="left" value="12" />
+						<param name="right" value="13" />
 						<param name="label" value="$LOCALIZE[31046]" />
 					</include>
 				</control>
@@ -251,6 +278,11 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="35" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="28" />
+						<param name="down" value="34" />
+						<param name="left" value="12" />
+						<param name="right" value="13" />
 						<param name="label" value="$LOCALIZE[13315]" />
 					</include>
 				</control>
@@ -259,6 +291,10 @@
 					<height>88</height>
 					<include content="NextPVRManagerKindButton">
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="35" />
+						<param name="left" value="12" />
+						<param name="right" value="13" />
 						<param name="label" value="$LOCALIZE[19174]" />
 						<param name="altlabel" value="$LOCALIZE[19173]" />
 					</include>

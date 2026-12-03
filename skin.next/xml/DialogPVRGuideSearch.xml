@@ -182,7 +182,8 @@
 					<label>$LOCALIZE[19125]</label>
 				</control>
 			</control>
-			<!-- Search, save, reset and cancel. -->
+			<!-- Search, save, reset and cancel, each in a group for the gap
+			     and so carrying its own links (see NextDialogSideButton). -->
 			<control type="grouplist" id="9000">
 				<left>1460</left>
 				<top>112</top>
@@ -200,6 +201,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="26" />
 						<param name="width" value="300" />
+						<param name="nav" value="true" />
+						<param name="up" value="noop" />
+						<param name="down" value="29" />
+						<param name="left" value="7000" />
 						<param name="label" value="$LOCALIZE[137]" />
 					</include>
 				</control>
@@ -209,6 +214,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="29" />
 						<param name="width" value="300" />
+						<param name="nav" value="true" />
+						<param name="up" value="26" />
+						<param name="down" value="28" />
+						<param name="left" value="7000" />
 						<param name="label" value="$LOCALIZE[190]" />
 					</include>
 				</control>
@@ -218,6 +227,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="28" />
 						<param name="width" value="300" />
+						<param name="nav" value="true" />
+						<param name="up" value="29" />
+						<param name="down" value="25" />
+						<param name="left" value="7000" />
 						<param name="label" value="$LOCALIZE[13007]" />
 					</include>
 				</control>
@@ -227,6 +240,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="25" />
 						<param name="width" value="300" />
+						<param name="nav" value="true" />
+						<param name="up" value="28" />
+						<param name="down" value="noop" />
+						<param name="left" value="7000" />
 						<param name="label" value="$LOCALIZE[222]" />
 					</include>
 				</control>

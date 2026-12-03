@@ -2297,8 +2297,14 @@
 		</definition>
 	</include>
 	<!-- Kodi's TV/radio switch (34) as a side button: its label names the
-	     other kind, which the alt texture keeps in the same look. -->
+	     other kind, which the alt texture keeps in the same look. nav, up,
+	     down, left and right as on NextDialogSideButton. -->
 	<include name="NextPVRManagerKindButton">
+		<param name="nav">false</param>
+		<param name="up">noop</param>
+		<param name="down">noop</param>
+		<param name="left">noop</param>
+		<param name="right">noop</param>
 		<definition>
 			<control type="togglebutton" id="34">
 				<width>$PARAM[width]</width>
@@ -2317,6 +2323,12 @@
 				<label>$PARAM[label]</label>
 				<altlabel>$PARAM[altlabel]</altlabel>
 				<usealttexture>!String.IsEmpty(Window.Property(IsRadio))</usealttexture>
+				<include content="NextSideLinks" condition="$PARAM[nav]">
+					<param name="up" value="$PARAM[up]" />
+					<param name="down" value="$PARAM[down]" />
+					<param name="left" value="$PARAM[left]" />
+					<param name="right" value="$PARAM[right]" />
+				</include>
 			</control>
 		</definition>
 	</include>

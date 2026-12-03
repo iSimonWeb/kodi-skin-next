@@ -174,7 +174,11 @@
 				<texture background="true">$INFO[Container(20).ListItem.Property(icon)]</texture>
 				<visible>Integer.IsGreater(Container(20).NumItems,0) + Control.IsVisible(7) + Control.IsVisible(8) + Control.IsVisible(9)</visible>
 			</control>
-			<!-- OK, apply now and cancel. -->
+			<!-- OK, apply now and cancel. Each button sits in a group for the
+			     gap, so each carries its own links: up and down through both
+			     columns, Kodi passing over the disabled ones along their own
+			     links, and left to the options (with no channels there are
+			     none, and left goes nowhere, as in Estuary). -->
 			<control type="grouplist" id="9000">
 				<left>1420</left>
 				<top>112</top>
@@ -193,6 +197,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="4" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="noop" />
+						<param name="down" value="5" />
+						<param name="left" value="9002" />
 						<param name="label" value="$LOCALIZE[186]" />
 					</include>
 				</control>
@@ -202,6 +210,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="5" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="4" />
+						<param name="down" value="6" />
+						<param name="left" value="9002" />
 						<param name="label" value="$LOCALIZE[14070]" />
 					</include>
 				</control>
@@ -211,6 +223,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="6" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="5" />
+						<param name="down" value="35" />
+						<param name="left" value="9002" />
 						<param name="label" value="$LOCALIZE[222]" />
 					</include>
 				</control>
@@ -235,6 +251,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="35" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="6" />
+						<param name="down" value="31" />
+						<param name="left" value="9002" />
 						<param name="label" value="$LOCALIZE[19041]" />
 					</include>
 				</control>
@@ -244,6 +264,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="31" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="35" />
+						<param name="down" value="30" />
+						<param name="left" value="9002" />
 						<param name="label" value="$LOCALIZE[19204]" />
 					</include>
 				</control>
@@ -253,6 +277,10 @@
 					<include content="NextDialogSideButton">
 						<param name="id" value="30" />
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="31" />
+						<param name="down" value="34" />
+						<param name="left" value="9002" />
 						<param name="label" value="$LOCALIZE[19205]" />
 					</include>
 				</control>
@@ -261,6 +289,9 @@
 					<height>88</height>
 					<include content="NextPVRManagerKindButton">
 						<param name="width" value="340" />
+						<param name="nav" value="true" />
+						<param name="up" value="30" />
+						<param name="left" value="9002" />
 						<param name="label" value="$LOCALIZE[19024]" />
 						<param name="altlabel" value="$LOCALIZE[19023]" />
 					</include>

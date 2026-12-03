@@ -668,12 +668,21 @@
 		</definition>
 	</include>
 	<!-- A button beside a dialog's list: 72 tall and as wide as its column,
-	     on line at rest and the accent with room text when focused. -->
+	     on line at rest and the accent with room text when focused. In a
+	     group inside a grouplist, the grouplist links the groups and the
+	     button never reads that, so the caller sets nav true and passes up,
+	     down, left and right; a button the grouplist holds directly keeps
+	     nav false and the grouplist's own links. -->
 	<include name="NextDialogSideButton">
 		<param name="width">328</param>
 		<param name="label"></param>
 		<param name="visible">true</param>
 		<param name="tone">Dialog</param>
+		<param name="nav">false</param>
+		<param name="up">noop</param>
+		<param name="down">noop</param>
+		<param name="left">noop</param>
+		<param name="right">noop</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
 				<width>$PARAM[width]</width>
@@ -689,7 +698,24 @@
 				<texturefocus border="28" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc56.png</texturefocus>
 				<texturenofocus border="28" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc56.png</texturenofocus>
 				<visible>$PARAM[visible]</visible>
+				<include content="NextSideLinks" condition="$PARAM[nav]">
+					<param name="up" value="$PARAM[up]" />
+					<param name="down" value="$PARAM[down]" />
+					<param name="left" value="$PARAM[left]" />
+					<param name="right" value="$PARAM[right]" />
+				</include>
 			</control>
+		</definition>
+	</include>
+	<!-- A side button's own links, emitted only when the caller sets nav:
+	     even a link whose condition is false stops a grouplist from setting
+	     that direction. -->
+	<include name="NextSideLinks">
+		<definition>
+			<onup>$PARAM[up]</onup>
+			<ondown>$PARAM[down]</ondown>
+			<onleft>$PARAM[left]</onleft>
+			<onright>$PARAM[right]</onright>
 		</definition>
 	</include>
 	<!-- A tile in the power and search menus: 224 by 200, sunk into the

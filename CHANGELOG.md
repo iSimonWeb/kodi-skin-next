@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.40.3] - 2026-12-03
+
+### Fixed
+
+- Up, Down and Left now move between the side buttons of the channel
+  manager, the group manager and the guide search, where focus used to
+  stay on the first button. Each button sits in a wrapper group for its
+  gap, and a grouplist writes its links onto its direct children, so the
+  wrappers held them and the buttons had none. The side button now takes
+  its own links when a dialog asks for them, and writes none otherwise:
+  even a link whose condition is false stops a grouplist from setting that
+  direction, which would have cut the select dialog's buttons off from its
+  list.
+
 ## [0.40.2] - 2026-12-03
 
 ### Fixed
