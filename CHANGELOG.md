@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.40.1] - 2026-12-03
+
+### Changed
+
+- The playing channel no longer carries a play glyph in its logo tile's
+  corner. Three small accent bars stand before its name instead, on the
+  name's baseline and no taller than its capitals, and the name steps
+  aside for them on that row only. Each bar is a looping zoom about its
+  foot at its own pace, so the three never move in step; when playback
+  pauses, or with reduced motion or Lite on, the loops ease back and the
+  bars stand still at uneven heights.
+  It works the same in the channels window and in the dark channels panel
+  over playback, and the record mark keeps the other corner.
+
+### Fixed
+
+- A channel without a logo showed an empty dark tile: Kodi hands a radio
+  channel from an M3U without logos a non-empty icon path that never
+  loads, so a fallback on an empty icon never fired. The logo's image now
+  falls back to a dim television or radio glyph whenever it fails to load,
+  in the channels window and panel, the guide, the PVR lists and info, and
+  both managers. We chose a fallback image over a glyph drawn under the
+  logo because many channel logos have clear backgrounds and the glyph
+  would show through them. tools/brand/build_channel_glyphs.sh renders the
+  two glyphs from our Phosphor subset. The managers also showed the wrong
+  kind's glyph in their rows when opened over the other kind's window:
+  a list row reads the window beneath, so the test now names the manager.
+  Seen on Kodi 22; Kodi 21 is not yet run.
+
 ## [0.40.0] - 2026-12-03
 
 ### Changed

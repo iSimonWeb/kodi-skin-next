@@ -283,10 +283,12 @@
 		</definition>
 	</include>
 	<!-- A channel: its logo on a dark tile, as on a screen whichever the
-	     mode, so white and coloured logos both hold, with a play mark on the
-	     one playing (Kodi selects it, so the labels keep their colours); the
-	     name and number, then what is on and how far through it is. Kodi lists only its parent
-	     folder for an empty group: that row is the empty line. -->
+	     mode, so white and coloured logos both hold; the name and number,
+	     with an equaliser before the name on the one playing (Kodi selects
+	     it, so the labels keep their colours), then what is on and how far
+	     through it is. Kodi lists only its parent folder for an empty group:
+	     that row is the empty line. radio says whether the channels are
+	     radio's, for the glyph a channel without a logo shows. -->
 	<include name="NextPVRChannelRow">
 		<param name="focused">false</param>
 		<param name="logo">$INFO[ListItem.Icon]</param>
@@ -295,6 +297,7 @@
 		<param name="has_progress">ListItem.HasEpg</param>
 		<param name="bar">$VAR[NextDim]</param>
 		<param name="tone"></param>
+		<param name="radio">$EXP[NextPVRRadio]</param>
 		<definition>
 			<control type="label">
 				<left>32</left>
@@ -317,15 +320,14 @@
 					<texture border="12">next/disc24.png</texture>
 					<colordiffuse>$VAR[NextPVRTile$PARAM[tone]]</colordiffuse>
 				</control>
-				<control type="image">
-					<left>46</left>
-					<top>26</top>
-					<width>114</width>
-					<height>60</height>
-					<aspectratio>keep</aspectratio>
-					<fadetime>120</fadetime>
-					<texture background="true">$PARAM[logo]</texture>
-				</control>
+				<include content="NextPVRLogo">
+					<param name="left" value="46" />
+					<param name="top" value="26" />
+					<param name="width" value="114" />
+					<param name="height" value="60" />
+					<param name="logo" value="$PARAM[logo]" />
+					<param name="radio" value="$PARAM[radio]" />
+				</include>
 				<!-- Recording now: the record glyph in the accent, in the tile's corner. -->
 				<control type="label">
 					<left>142</left>
@@ -339,18 +341,14 @@
 					<label>&#xE3EE;</label>
 					<visible>ListItem.IsRecording</visible>
 				</control>
-				<!-- On now: the play glyph in the accent, in the other corner. -->
-				<control type="label">
-					<left>32</left>
-					<top>64</top>
-					<width>32</width>
-					<height>32</height>
-					<align>center</align>
-					<aligny>center</aligny>
-					<font>next_icon_fill26</font>
-					<textcolor>$VAR[NextAccent$PARAM[tone]]</textcolor>
-					<label>&#xE3D0;</label>
+				<!-- On now: the equaliser before the name, which steps aside for it. -->
+				<control type="group">
+					<left>202</left>
+					<top>29</top>
 					<visible>ListItem.IsPlaying</visible>
+					<include content="NextPVREqualiser">
+						<param name="tone" value="$PARAM[tone]" />
+					</include>
 				</control>
 				<control type="label">
 					<left>202</left>
@@ -363,6 +361,20 @@
 					<selectedcolor>$VAR[NextScreen$PARAM[tone]]</selectedcolor>
 					<scroll>$PARAM[focused]</scroll>
 					<label>$INFO[ListItem.Label]</label>
+					<visible>!ListItem.IsPlaying</visible>
+				</control>
+				<control type="label">
+					<left>232</left>
+					<top>18</top>
+					<width>310</width>
+					<height>42</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+					<selectedcolor>$VAR[NextScreen$PARAM[tone]]</selectedcolor>
+					<scroll>$PARAM[focused]</scroll>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>ListItem.IsPlaying</visible>
 				</control>
 				<control type="label">
 					<left>526</left>
@@ -418,6 +430,90 @@
 	<variable name="NextPVRTileDark">
 		<value>FF0C0D11</value>
 	</variable>
+	<!-- Whether the channels on show are radio's. A manager says so on its
+	     own window, which a row in its lists has to name (Window.Property
+	     there reads the window beneath); the PVR windows say so too, and the
+	     player's channel dialogs list the kind it plays. -->
+	<expression name="NextPVRRadio">[Window.IsActive(PVRGroupManager) + !String.IsEmpty(Window(PVRGroupManager).Property(IsRadio))] | [!Window.IsActive(PVRGroupManager) + Window.IsActive(PVRChannelManager) + !String.IsEmpty(Window(PVRChannelManager).Property(IsRadio))] | [!Window.IsActive(PVRGroupManager) + !Window.IsActive(PVRChannelManager) + [!String.IsEmpty(Window.Property(IsRadio)) | Window.IsActive(RadioChannels) | Window.IsActive(RadioGuide) | Window.IsActive(RadioRecordings) | Window.IsActive(RadioTimers) | Window.IsActive(RadioTimerRules) | Window.IsActive(RadioSearch) | [PVR.IsPlayingRadio + [Window.IsActive(PVROSDChannels) | Window.IsActive(PVROSDGuide)]]]]</expression>
+	<!-- A channel's logo in its box on the tile. A channel without one, or
+	     whose logo fails to load, shows its kind's glyph instead, as the
+	     image's fallback rather than a glyph under it, so a logo with a clear
+	     background doesn't show it through. -->
+	<include name="NextPVRLogo">
+		<param name="radio">$EXP[NextPVRRadio]</param>
+		<param name="fadetime">120</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio>keep</aspectratio>
+				<fadetime>$PARAM[fadetime]</fadetime>
+				<texture background="true" fallback="next/channel_tv.png">$PARAM[logo]</texture>
+				<visible>![$PARAM[radio]] + [$PARAM[visible]]</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<aspectratio>keep</aspectratio>
+				<fadetime>$PARAM[fadetime]</fadetime>
+				<texture background="true" fallback="next/channel_radio.png">$PARAM[logo]</texture>
+				<visible>[$PARAM[radio]] + [$PARAM[visible]]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The playing channel's equaliser: three accent bars standing on the
+	     name's baseline, as tall as its capitals. Each breathes at its own
+	     pace, so together they never repeat in step; paused, the
+	     animations ease back and the bars stand still at uneven heights. -->
+	<include name="NextPVREqualiser">
+		<param name="tone"></param>
+		<definition>
+			<include content="NextPVREqualiserBar">
+				<param name="left" value="0" />
+				<param name="top" value="12" />
+				<param name="height" value="8" />
+				<param name="peak" value="250" />
+				<param name="time" value="520" />
+				<param name="tone" value="$PARAM[tone]" />
+			</include>
+			<include content="NextPVREqualiserBar">
+				<param name="left" value="7" />
+				<param name="top" value="0" />
+				<param name="height" value="20" />
+				<param name="peak" value="35" />
+				<param name="time" value="680" />
+				<param name="tone" value="$PARAM[tone]" />
+			</include>
+			<include content="NextPVREqualiserBar">
+				<param name="left" value="14" />
+				<param name="top" value="7" />
+				<param name="height" value="13" />
+				<param name="peak" value="40" />
+				<param name="time" value="430" />
+				<param name="tone" value="$PARAM[tone]" />
+			</include>
+		</definition>
+	</include>
+	<!-- A bar stands still at its height, top over the foot, while paused;
+	     playing, it swings to peak percent of that and back, about its foot. -->
+	<include name="NextPVREqualiserBar">
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>4</width>
+				<height>$PARAM[height]</height>
+				<texture border="2">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccent$PARAM[tone]]</colordiffuse>
+				<animation effect="zoom" start="100,100" end="100,$PARAM[peak]" center="$PARAM[left],20" time="$PARAM[time]" tween="sine" easing="inout" pulse="true" condition="!Player.Paused + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			</control>
+		</definition>
+	</include>
 	<variable name="NextPVRFocusSeat">
 		<value>$VAR[NextInfoPanelSeat]</value>
 	</variable>
@@ -463,14 +559,14 @@
 							<texture>next/landscape_mask.png</texture>
 							<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
 						</control>
-						<control type="image">
-							<left>128</left>
-							<top>85</top>
-							<width>260</width>
-							<height>120</height>
-							<aspectratio>keep</aspectratio>
-							<texture background="true">$PARAM[logo]</texture>
-						</control>
+						<include content="NextPVRLogo">
+							<param name="left" value="128" />
+							<param name="top" value="85" />
+							<param name="width" value="260" />
+							<param name="height" value="120" />
+							<param name="logo" value="$PARAM[logo]" />
+							<param name="fadetime" value="0" />
+						</include>
 						<control type="image">
 							<width>516</width>
 							<height>290</height>
@@ -795,14 +891,14 @@
 				<texture border="12">next/disc24.png</texture>
 				<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
 			</control>
-			<control type="image">
-				<left>14</left>
-				<top>14</top>
-				<width>92</width>
-				<height>52</height>
-				<aspectratio>keep</aspectratio>
-				<texture background="true">$INFO[ListItem.Icon]</texture>
-			</control>
+			<include content="NextPVRLogo">
+				<param name="left" value="14" />
+				<param name="top" value="14" />
+				<param name="width" value="92" />
+				<param name="height" value="52" />
+				<param name="logo" value="$INFO[ListItem.Icon]" />
+				<param name="fadetime" value="0" />
+			</include>
 			<control type="label">
 				<left>140</left>
 				<top>8</top>
@@ -923,14 +1019,14 @@
 					<texture>next/landscape_mask.png</texture>
 					<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
 				</control>
-				<control type="image">
-					<left>100</left>
-					<top>62</top>
-					<width>200</width>
-					<height>100</height>
-					<aspectratio>keep</aspectratio>
-					<texture background="true">$VAR[NextPVRGuideLogo]</texture>
-				</control>
+				<include content="NextPVRLogo">
+					<param name="left" value="100" />
+					<param name="top" value="62" />
+					<param name="width" value="200" />
+					<param name="height" value="100" />
+					<param name="logo" value="$VAR[NextPVRGuideLogo]" />
+					<param name="fadetime" value="0" />
+				</include>
 				<control type="image">
 					<width>400</width>
 					<height>225</height>
@@ -1163,16 +1259,14 @@
 					<texture border="12">next/disc24.png</texture>
 					<colordiffuse>$VAR[NextPVRListTile]</colordiffuse>
 				</control>
-				<control type="image">
-					<left>46</left>
-					<top>26</top>
-					<width>114</width>
-					<height>60</height>
-					<aspectratio>keep</aspectratio>
-					<fadetime>120</fadetime>
-					<texture background="true">$VAR[NextPVRListLogo]</texture>
-					<visible>!ListItem.IsFolder + !$EXP[NextPVRListAction]</visible>
-				</control>
+				<include content="NextPVRLogo">
+					<param name="left" value="46" />
+					<param name="top" value="26" />
+					<param name="width" value="114" />
+					<param name="height" value="60" />
+					<param name="logo" value="$VAR[NextPVRListLogo]" />
+					<param name="visible" value="!ListItem.IsFolder + !$EXP[NextPVRListAction]" />
+				</include>
 				<control type="image">
 					<left>32</left>
 					<top>16</top>
@@ -1656,14 +1750,14 @@
 				<texture border="12">next/disc24.png</texture>
 				<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
 			</control>
-			<control type="image">
-				<left>11</left>
-				<top>8</top>
-				<width>85</width>
-				<height>44</height>
-				<aspectratio>keep</aspectratio>
-				<texture background="true">$VAR[NextPVRListLogo]</texture>
-			</control>
+			<include content="NextPVRLogo">
+				<param name="left" value="11" />
+				<param name="top" value="8" />
+				<param name="width" value="85" />
+				<param name="height" value="44" />
+				<param name="logo" value="$VAR[NextPVRListLogo]" />
+				<param name="fadetime" value="0" />
+			</include>
 			<control type="grouplist">
 				<left>131</left>
 				<width>869</width>
@@ -2007,26 +2101,14 @@
 					<texture border="12">next/disc24.png</texture>
 					<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
 				</control>
-				<control type="image">
-					<left>52</left>
-					<top>24</top>
-					<width>104</width>
-					<height>56</height>
-					<aspectratio>keep</aspectratio>
-					<texture background="true">$INFO[ListItem.Property(icon)]</texture>
-				</control>
-				<control type="label">
-					<left>40</left>
-					<top>16</top>
-					<width>128</width>
-					<height>72</height>
-					<align>center</align>
-					<aligny>center</aligny>
-					<font>next_icon32</font>
-					<textcolor>$VAR[NextDimDark]</textcolor>
-					<label>$VAR[NextPVRManagerGlyph]</label>
-					<visible>String.IsEmpty(ListItem.Property(icon))</visible>
-				</control>
+				<include content="NextPVRLogo">
+					<param name="left" value="52" />
+					<param name="top" value="24" />
+					<param name="width" value="104" />
+					<param name="height" value="56" />
+					<param name="logo" value="$INFO[ListItem.Property(icon)]" />
+					<param name="fadetime" value="0" />
+				</include>
 				<control type="label">
 					<left>192</left>
 					<top>16</top>
@@ -2101,26 +2183,14 @@
 				<texture border="12">next/disc24.png</texture>
 				<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
 			</control>
-			<control type="image">
-				<left>50</left>
-				<top>18</top>
-				<width>80</width>
-				<height>44</height>
-				<aspectratio>keep</aspectratio>
-				<texture background="true">$INFO[ListItem.ActualIcon]</texture>
-			</control>
-			<control type="label">
-				<left>40</left>
-				<top>12</top>
-				<width>100</width>
-				<height>56</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>next_icon26</font>
-				<textcolor>$VAR[NextDimDark]</textcolor>
-				<label>$VAR[NextPVRManagerGlyph]</label>
-				<visible>String.IsEmpty(ListItem.ActualIcon)</visible>
-			</control>
+			<include content="NextPVRLogo">
+				<param name="left" value="50" />
+				<param name="top" value="18" />
+				<param name="width" value="80" />
+				<param name="height" value="44" />
+				<param name="logo" value="$INFO[ListItem.ActualIcon]" />
+				<param name="fadetime" value="0" />
+			</include>
 			<control type="label">
 				<left>160</left>
 				<width>176</width>
@@ -2190,11 +2260,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A channel with no logo: the kind's glyph on its tile. -->
-	<variable name="NextPVRManagerGlyph">
-		<value condition="!String.IsEmpty(Window.Property(IsRadio))">&#xE77E;</value>
-		<value>&#xE754;</value>
-	</variable>
 	<variable name="NextPVRManagerGroupSub">
 		<value condition="!String.IsEmpty(ListItem.Property(ClientName))">$INFO[ListItem.PVRGroupOrigin,,  ∙  ]$INFO[ListItem.Property(ClientName)]</value>
 		<value>$INFO[ListItem.PVRGroupOrigin]</value>

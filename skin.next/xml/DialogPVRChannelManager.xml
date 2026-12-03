@@ -92,25 +92,13 @@
 					<texture border="16">next/disc32.png</texture>
 					<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
 				</control>
-				<control type="image">
-					<left>24</left>
-					<top>16</top>
-					<width>208</width>
-					<height>112</height>
-					<aspectratio>keep</aspectratio>
-					<fadetime>120</fadetime>
-					<texture background="true">$INFO[Container(20).ListItem.Property(icon)]</texture>
-				</control>
-				<control type="label">
-					<width>256</width>
-					<height>144</height>
-					<align>center</align>
-					<aligny>center</aligny>
-					<font>next_icon56</font>
-					<textcolor>$VAR[NextDimDark]</textcolor>
-					<label>$VAR[NextPVRManagerGlyph]</label>
-					<visible>String.IsEmpty(Container(20).ListItem.Property(icon))</visible>
-				</control>
+				<include content="NextPVRLogo">
+					<param name="left" value="24" />
+					<param name="top" value="16" />
+					<param name="width" value="208" />
+					<param name="height" value="112" />
+					<param name="logo" value="$INFO[Container(20).ListItem.Property(icon)]" />
+				</include>
 				<control type="label">
 					<left>280</left>
 					<top>24</top>
