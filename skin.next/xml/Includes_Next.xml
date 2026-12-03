@@ -623,6 +623,177 @@
 		</animation>
 	</include>
 
+	<!-- A focused row in a list on a panel, as the More list, the player's
+	     streams (NextStreamsRow), DialogSubtitles and the select draw it: a
+	     line plate inset 16 px from the list's sides, with the accent bar at
+	     its left edge. The caller gives the plate's width and the bar's
+	     place, as coordinates take no arithmetic. tone as
+	     DialogBackgroundCommons. -->
+	<include name="NextDialogRowFocus">
+		<param name="height">80</param>
+		<param name="bar_top">16</param>
+		<param name="bar_height">48</param>
+		<param name="tone">Dialog</param>
+		<definition>
+			<control type="image">
+				<left>16</left>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture border="12">next/disc24.png</texture>
+				<colordiffuse>$VAR[NextLine$PARAM[tone]]</colordiffuse>
+				<visible>$PARAM[visible]</visible>
+			</control>
+			<control type="image">
+				<left>16</left>
+				<top>$PARAM[bar_top]</top>
+				<width>6</width>
+				<height>$PARAM[bar_height]</height>
+				<texture border="3">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccent$PARAM[tone]]</colordiffuse>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- A dialog list's scrollbar: a 6 px track on line, shown only past a page. -->
+	<include name="NextDialogScrollbarLook">
+		<param name="tone">Dialog</param>
+		<definition>
+			<orientation>vertical</orientation>
+			<showonepage>false</showonepage>
+			<texturesliderbackground border="3" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc6.png</texturesliderbackground>
+			<texturesliderbar border="3" colordiffuse="$VAR[NextDim$PARAM[tone]]">next/disc6.png</texturesliderbar>
+			<texturesliderbarfocus border="3" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc6.png</texturesliderbarfocus>
+			<textureslidernib />
+			<textureslidernibfocus />
+		</definition>
+	</include>
+	<!-- A button beside a dialog's list: 72 tall and as wide as its column,
+	     on line at rest and the accent with room text when focused. -->
+	<include name="NextDialogSideButton">
+		<param name="width">328</param>
+		<param name="label"></param>
+		<param name="visible">true</param>
+		<param name="tone">Dialog</param>
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>$PARAM[width]</width>
+				<height>72</height>
+				<label>$PARAM[label]</label>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textoffsetx>24</textoffsetx>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
+				<disabledcolor>$VAR[NextDim$PARAM[tone]]</disabledcolor>
+				<texturefocus border="28" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc56.png</texturefocus>
+				<texturenofocus border="28" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc56.png</texturenofocus>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- A tile in the power and search menus: 224 by 200, sunk into the
+	     panel in the room colour, its glyph over its label; on focus it is
+	     lit with the accent, the glyph filled and the label bold. The
+	     caller's button takes NextMenuTileButton and its actions;
+	     NextMenuTileFront draws over it. sublabel is a dim line under the
+	     label (the shutdown timer's time left). focus is the condition for the
+	     focused look: Control.HasFocus of the button, or in a container's
+	     layouts false and Control.HasFocus of the container. Layouts can't
+	     wrap a label, so they pass label_control textbox, top-aligned. -->
+	<include name="NextMenuTileButton">
+		<width>224</width>
+		<height>200</height>
+		<texturefocus border="24" colordiffuse="$VAR[NextAccentDialog]">next/disc48.png</texturefocus>
+		<texturenofocus border="24" colordiffuse="$VAR[NextRoomDialog]">next/disc48.png</texturenofocus>
+		<label></label>
+	</include>
+	<include name="NextMenuTileFront">
+		<param name="sublabel"></param>
+		<param name="label_control">label</param>
+		<param name="label_aligny">center</param>
+		<definition>
+			<control type="label">
+				<top>28</top>
+				<width>224</width>
+				<height>56</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon40</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<label>$PARAM[glyph]</label>
+				<visible>![$PARAM[focus]]</visible>
+			</control>
+			<control type="label">
+				<top>28</top>
+				<width>224</width>
+				<height>56</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon_fill40</font>
+				<textcolor>$VAR[NextRoomDialog]</textcolor>
+				<label>$PARAM[glyph]</label>
+				<visible>$PARAM[focus]</visible>
+			</control>
+			<control type="$PARAM[label_control]">
+				<left>16</left>
+				<top>92</top>
+				<width>192</width>
+				<height>64</height>
+				<align>center</align>
+				<aligny>$PARAM[label_aligny]</aligny>
+				<wrapmultiline>true</wrapmultiline>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>![$PARAM[focus]]</visible>
+			</control>
+			<control type="$PARAM[label_control]">
+				<left>16</left>
+				<top>92</top>
+				<width>192</width>
+				<height>64</height>
+				<align>center</align>
+				<aligny>$PARAM[label_aligny]</aligny>
+				<wrapmultiline>true</wrapmultiline>
+				<font>next_body_bold26</font>
+				<textcolor>$VAR[NextRoomDialog]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[focus]</visible>
+			</control>
+			<control type="label">
+				<left>16</left>
+				<top>156</top>
+				<width>192</width>
+				<height>28</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$PARAM[sublabel]</label>
+				<visible>![$PARAM[focus]]</visible>
+			</control>
+			<control type="label">
+				<left>16</left>
+				<top>156</top>
+				<width>192</width>
+				<height>28</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextRoomDialog]</textcolor>
+				<label>$PARAM[sublabel]</label>
+				<visible>$PARAM[focus]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Master mode's tile: an open lock to enter it, a closed one to leave. -->
+	<variable name="NextPowerMasterGlyph">
+		<value condition="System.IsMaster">&#xE2FE;</value>
+		<value>&#xE300;</value>
+	</variable>
+
 	<!-- The hero-to-rows handoff (PLAN §4.5), while a row has focus: the hero
 	     and its fanart slide up by the prototype's hero lift, 420 px, and fade, 450 ms,
 	     cubic in-out. Reduce motion keeps a short fade, and Lite swaps at once,
@@ -1420,13 +1591,13 @@
 		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]">CCEDEFF3</value>
 		<value>$VAR[NextScrimDark]</value>
 	</variable>
-	<!-- The shadow under a dialog: neutral dark, softer in light mode, and
-	     the dark one over the player, where it has to read over the video. -->
+	<!-- The shadow under a dialog: neutral dark at the logo shadow's strength,
+	     tinted to the ink in light mode, black otherwise. -->
 	<variable name="NextShadowDark">
-		<value>CC000000</value>
+		<value>3B000000</value>
 	</variable>
 	<variable name="NextShadowDialog">
-		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]">6614151B</value>
+		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]">3B14151B</value>
 		<value>$VAR[NextShadowDark]</value>
 	</variable>
 

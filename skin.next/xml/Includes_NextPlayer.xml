@@ -525,7 +525,8 @@
 
 	<!-- The player's menus (the three-dot menu, and the audio and subtitles
 	     menu after it): rows of 80 on a seat panel, in the More list's style
-	     with the dark tokens. A row is a group holding a seat strip, its
+	     with the dark tokens (tone "Dialog" for the context menu, which shares
+	     the button and the bar). A row is a group holding a seat strip, its
 	     button, then its accent bar and value over the button's highlight,
 	     so a bottom-aligned grouplist of rows grows the panel upward. -->
 	<variable name="NextPlayerMenuRecord">
@@ -543,6 +544,7 @@
 		</definition>
 	</include>
 	<include name="NextPlayerMenuButton">
+		<param name="tone">Dark</param>
 		<definition>
 			<left>16</left>
 			<width>$PARAM[width]</width>
@@ -550,14 +552,15 @@
 			<textoffsetx>40</textoffsetx>
 			<aligny>center</aligny>
 			<font>next_body32</font>
-			<textcolor>$VAR[NextScreenDark]</textcolor>
-			<focusedcolor>$VAR[NextScreenDark]</focusedcolor>
-			<texturefocus border="12" colordiffuse="$VAR[NextLineDark]">next/disc24.png</texturefocus>
+			<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+			<focusedcolor>$VAR[NextScreen$PARAM[tone]]</focusedcolor>
+			<texturefocus border="12" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc24.png</texturefocus>
 			<texturenofocus />
 		</definition>
 	</include>
 	<include name="NextPlayerMenuRowFront">
 		<param name="value"></param>
+		<param name="tone">Dark</param>
 		<definition>
 			<control type="image">
 				<left>16</left>
@@ -565,7 +568,7 @@
 				<width>6</width>
 				<height>48</height>
 				<texture border="3">next/disc6.png</texture>
-				<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
+				<colordiffuse>$VAR[NextAccent$PARAM[tone]]</colordiffuse>
 				<visible>Control.HasFocus($PARAM[id])</visible>
 			</control>
 			<control type="label">
@@ -575,7 +578,7 @@
 				<align>right</align>
 				<aligny>center</aligny>
 				<font>next_body26</font>
-				<textcolor>$VAR[NextDimDark]</textcolor>
+				<textcolor>$VAR[NextDim$PARAM[tone]]</textcolor>
 				<label>$PARAM[value]</label>
 			</control>
 		</definition>
@@ -640,23 +643,11 @@
 				<texture>colors/white.png</texture>
 				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
 			</control>
-			<control type="image">
-				<left>16</left>
-				<width>448</width>
-				<height>80</height>
-				<texture border="12">next/disc24.png</texture>
-				<colordiffuse>$VAR[NextLineDark]</colordiffuse>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-			</control>
-			<control type="image">
-				<left>16</left>
-				<top>16</top>
-				<width>6</width>
-				<height>48</height>
-				<texture border="3">next/disc6.png</texture>
-				<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
-				<visible>$PARAM[focused] + Control.HasFocus($PARAM[list])</visible>
-			</control>
+			<include content="NextDialogRowFocus">
+				<param name="width" value="448" />
+				<param name="tone" value="Dark" />
+				<param name="visible" value="$PARAM[focused] + Control.HasFocus($PARAM[list])" />
+			</include>
 			<control type="label">
 				<left>56</left>
 				<width>336</width>

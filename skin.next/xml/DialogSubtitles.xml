@@ -122,23 +122,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout width="1184" height="96">
-						<control type="image">
-							<left>16</left>
-							<width>1152</width>
-							<height>96</height>
-							<texture border="12">next/disc24.png</texture>
-							<colordiffuse>$VAR[NextLineDark]</colordiffuse>
-							<visible>Control.HasFocus(120)</visible>
-						</control>
-						<control type="image">
-							<left>16</left>
-							<top>20</top>
-							<width>6</width>
-							<height>56</height>
-							<texture border="3">next/disc6.png</texture>
-							<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
-							<visible>Control.HasFocus(120)</visible>
-						</control>
+						<include content="NextDialogRowFocus">
+							<param name="width" value="1152" />
+							<param name="height" value="96" />
+							<param name="bar_top" value="20" />
+							<param name="bar_height" value="56" />
+							<param name="tone" value="Dark" />
+							<param name="visible" value="Control.HasFocus(120)" />
+						</include>
 						<control type="image">
 							<left>48</left>
 							<top>12</top>
@@ -216,13 +207,9 @@
 					<onright>150</onright>
 					<ondown>73</ondown>
 					<onup>73</onup>
-					<orientation>vertical</orientation>
-					<showonepage>false</showonepage>
-					<texturesliderbackground border="3" colordiffuse="$VAR[NextLineDark]">next/disc6.png</texturesliderbackground>
-					<texturesliderbar border="3" colordiffuse="$VAR[NextDimDark]">next/disc6.png</texturesliderbar>
-					<texturesliderbarfocus border="3" colordiffuse="$VAR[NextAccentDark]">next/disc6.png</texturesliderbarfocus>
-					<textureslidernib />
-					<textureslidernibfocus />
+					<include content="NextDialogScrollbarLook">
+						<param name="tone" value="Dark" />
+					</include>
 				</control>
 			</control>
 			<!-- Services, then the status, manual search, the logo and the notice. -->
@@ -270,23 +257,14 @@
 						</control>
 					</itemlayout>
 					<focusedlayout width="360" height="80">
-						<control type="image">
-							<left>16</left>
-							<width>328</width>
-							<height>80</height>
-							<texture border="12">next/disc24.png</texture>
-							<colordiffuse>$VAR[NextLineDark]</colordiffuse>
-							<visible>Control.HasFocus(150)</visible>
-						</control>
-						<control type="image">
-							<left>16</left>
-							<top>16</top>
-							<width>6</width>
-							<height>48</height>
-							<texture border="3">next/disc6.png</texture>
-							<colordiffuse>$VAR[NextAccentDark]</colordiffuse>
-							<visible>Control.HasFocus(150)</visible>
-						</control>
+						<include content="NextDialogRowFocus">
+							<param name="width" value="328" />
+							<param name="height" value="80" />
+							<param name="bar_top" value="16" />
+							<param name="bar_height" value="48" />
+							<param name="tone" value="Dark" />
+							<param name="visible" value="Control.HasFocus(150)" />
+						</include>
 						<control type="label">
 							<left>48</left>
 							<width>240</width>

@@ -910,9 +910,8 @@
 	     their body 24 px under it. The close button sits on the heading's
 	     line. Over centred content (the power and search menus, the keypad)
 	     header_align centres it, with header_left matching header_right so
-	     the close button can't pull it off the middle. A frame that is only
-	     the header over a list of its own drops the shadow and squares its
-	     foot, so the two read as one panel. -->
+	     the close button can't pull it off the middle. header_scroll lets a
+	     long localised heading scroll rather than cut off. -->
 	<include name="DialogBackgroundCommons">
 		<param name="tone">Dark</param>
 		<param name="header_left">40</param>
@@ -921,10 +920,10 @@
 		<param name="header_top">16</param>
 		<param name="header_height">48</param>
 		<param name="header_font">next_display40</param>
+		<param name="header_scroll">false</param>
 		<param name="close_top">16</param>
 		<param name="close_right">16</param>
 		<param name="shadow">true</param>
-		<param name="flat_bottom">false</param>
 		<param name="darken_bg">true</param>
 		<definition>
 			<control type="image">
@@ -966,14 +965,6 @@
 					<bottom>0</bottom>
 					<texture border="28" colordiffuse="$VAR[NextSeat$PARAM[tone]]">next/disc56.png</texture>
 				</control>
-				<control type="image">
-					<left>0</left>
-					<right>0</right>
-					<bottom>0</bottom>
-					<height>28</height>
-					<texture colordiffuse="$VAR[NextSeat$PARAM[tone]]">colors/white.png</texture>
-					<visible>$PARAM[flat_bottom]</visible>
-				</control>
 				<control type="label" id="$PARAM[header_id]">
 					<left>$PARAM[header_left]</left>
 					<top>$PARAM[header_top]</top>
@@ -984,6 +975,7 @@
 					<label>$PARAM[header_label]</label>
 					<align>$PARAM[header_align]</align>
 					<aligny>center</aligny>
+					<scroll>$PARAM[header_scroll]</scroll>
 				</control>
 				<control type="button" id="22002">
 					<description>button overlay to avoid closing in dialog area</description>

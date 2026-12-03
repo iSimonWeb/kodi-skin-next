@@ -6,6 +6,43 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-03
+
+### Changed
+
+- The menus are Next's now (Phase 5 step 3). The power menu is a panel of
+  tiles, each a glyph over its label, sunk into the panel in the room
+  colour and lit with the accent on focus, its glyph turning from outline
+  to filled and its label bold. It shows only the actions the system
+  offers, up to five in one centred row with the panel sized to them; six
+  make a grid of three columns, and seven or eight one of four, the last
+  row left-aligned under the first. Search draws its three choices the
+  same way, with a YouTube glyph for the last. Both panels keep their
+  tiles 32 px in from the sides and 40 px off the foot, and their
+  headings scroll rather than cut off in long languages.
+- The context menu takes the rows of Home's More list and the player's
+  menus, in the dialog tone: 80 px rows in Atkinson 32, a line plate and
+  the accent bar on the focused one. The panel follows the mode, casts the
+  dialogs' shadow and fits its rows; past twelve rows it scrolls, and the
+  bar steps aside, as the menu then can't tell where the focused row is.
+  Kodi still centres it on the focused control, but it keeps the safe
+  margins, 120 px from the sides and 72 from the top and bottom.
+- The select dialog is ours: the list in the dialogs' rows (a check and the
+  accent mark what a multiple select has chosen; the detailed list keeps a
+  square of art and two lines under the label), Kodi's buttons as a column
+  beside it, and the item count at its foot. The heading sits on the 40 px
+  axis with the list 24 px under it. Kodi 21's video versions and extras
+  take the same layout behind their poster. Kodi 22's stream selects open
+  in it too and show their streams' language, codec and channels, as
+  their own layouts depend on a feature Kodi 21 lacks.
+- The focused row of a list on a panel is one shared piece now, used by
+  the select, the subtitle search and the player's audio and subtitles
+  menu, and the player's menu rows take a tone so the context menu can
+  share them.
+
+- Dialog shadows are softer, at 23% like the logo shadow, in both modes
+  and over the player.
+
 ## [0.34.1] - 2026-12-03
 
 ### Changed

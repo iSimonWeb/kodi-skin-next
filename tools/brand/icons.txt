@@ -41,3 +41,15 @@ funnel-simple e268
 squares-four e464
 dots-three e1fe
 dots-nine e1fc
+power e3da
+arrow-clockwise e036
+moon e330
+moon-stars e58e
+sign-out e42a
+user-switch e756
+lock-key e2fe
+lock-key-open e300
+timer e492
+coffee e1c2
+hourglass-simple e2ba
+youtube-logo e4fc
