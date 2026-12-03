@@ -1245,3 +1245,69 @@ msgstr ""
 msgctxt "#31883"
 msgid "Go to"
 msgstr ""
+
+#: /xml/MyPVRRecordings.xml
+#. Live TV and radio recordings: the heading of an empty recordings list
+msgctxt "#31884"
+msgid "No recordings yet"
+msgstr ""
+
+#: /xml/MyPVRRecordings.xml
+#. Live TV and radio recordings: the text under the empty list's heading
+msgctxt "#31885"
+msgid "Programmes you record from the guide or a channel's menu are listed here, ready to play."
+msgstr ""
+
+#: /xml/MyPVRTimers.xml
+#. Live TV and radio timers: the heading of an empty timers list
+msgctxt "#31886"
+msgid "No timers set"
+msgstr ""
+
+#: /xml/MyPVRTimers.xml
+#. Live TV and radio timers: the text under the empty list's heading; Add timer is the row above it
+msgctxt "#31887"
+msgid "Set a timer or a reminder on a programme in the guide, or add one above."
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the heading under the search bar before anything is searched
+msgctxt "#31888"
+msgid "Search the guide"
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the text under that heading; Saved searches is Kodi's row of that name
+msgctxt "#31889"
+msgid "Find programmes by title, or by their description too, across every channel. Searches you save are kept under Saved searches."
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the heading when a search finds nothing
+msgctxt "#31890"
+msgid "No programmes found"
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the text under that heading
+msgctxt "#31891"
+msgid "Nothing in the guide matches this search. Edit it to include descriptions or widen the dates."
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio recordings header: the count, after the number, as in "1 recording"
+msgctxt "#31892"
+msgid "recording"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml /xml/Includes_NextPVR.xml
+#. Live TV and radio recordings header: the count, after the number, as in "12 recordings"; also a folder's count
+msgctxt "#31893"
+msgid "recordings"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio recordings: the rail menu's toggle that groups recordings into folders
+msgctxt "#31894"
+msgid "Group by folder"
+msgstr ""

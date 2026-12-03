@@ -63,3 +63,7 @@ arrow-line-right e064
 arrow-line-up e066
 arrow-line-down e05c
 list-bullets e2f2
+folder e24a
+plus e3d4
+warning e4e0
+bell e0ce

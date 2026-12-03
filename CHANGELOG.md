@@ -6,6 +6,55 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-03
+
+### Changed
+
+- The TV and radio recordings, timers and search windows are ours (Phase 5
+  step 4, third piece), on the library's frame as the channels and guide
+  are. Each is Kodi's own list on the library List's axis, in the channels
+  column's rows widened: the channel's logo on its dark tile with a state
+  mark in the corner, the title over the channel, and when at the right. A
+  recording shows its date and length, a check once watched and a bar of
+  how much has been; a timer and a found programme show their times and
+  day, with a bar while they air. A timer's mark tells recording now, a
+  reminder, a repeating timer or one in trouble, and a disabled timer reads
+  dim. Folders and Kodi's Add timer row take a glyph on a line tile. The
+  focused item's details stand in the programme column, through the
+  channels window's panel, which now takes its picture, tokens and bar
+  from the window. There the channel and the genre or the timer's kind sit
+  on a second row of tokens, each capped so both fit, and the panel leaves
+  out what comes next, which is the channel's and not the item's.
+- PVR search draws Kodi's New search and Edit search row as a search bar,
+  with the query in it once a search has run; the header names the query.
+  The guide search dialog is ours too: the field as a pill with the search
+  glyph, Kodi's options as rows in three columns by what they narrow (the
+  programme, its time, the channels), with a new switch for the toggles
+  (`tools/brand/build_switch.sh`) and Phosphor's caret for the spins
+  (`tools/brand/build_carets.sh`), and the buttons at the right. Kodi 22's
+  start and end any time toggles show there; Kodi 21 has none, so it hides
+  them.
+- Each window has an empty state on the list's axis: the area's glyph on a
+  seat disc, what is missing, and how to fill it. IPTV Simple, our test
+  backend, can't record, so recordings and timers show only these; a
+  search that finds nothing says so and points at Edit search. Kodi keeps
+  only the parent folder in an empty recordings list, and it draws blank
+  under the message; an empty saved searches folder keeps it as a row.
+- The rail's PVR areas run Channels, Guide, Recordings, Timers and Search,
+  each marked when on show, so the rail moves between all five both ways;
+  in the search window the Search row opens a new search. Kodi's timers
+  windows click 8 to hide disabled timers, the id of the rail's search, so
+  the library frame now takes the search row's id, and the timers windows
+  give it another. Kodi's PVR toggles (group by folder and deleted
+  recordings, hide disabled timers) and the recordings' watched filter are
+  rows in the rail's three-dot menu, where Kodi writes their state; the
+  deleted recordings row shows only when Kodi shows its toggle. The
+  lists leave the keyboard filter off the rail, so the rail fits with that
+  menu. The recordings header adds the backend's disk use where it reports
+  one. We added four Phosphor glyphs: folder, plus, warning and bell.
+- Next Helper 0.19.0: the backdrop follows the focused item in the
+  recordings, timers and search windows.
+
 ## [0.37.0] - 2026-12-03
 
 ### Changed

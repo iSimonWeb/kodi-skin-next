@@ -26,11 +26,11 @@
 			<include content="NextPVRGroups" />
 			<include>NextPVRAddonGroup</include>
 			<include>NextPVRChannels</include>
-			<include content="NextPVRNow">
+			<include content="NextPVRChannelNow">
 				<param name="item" value="Container(50).ListItem" />
 				<param name="visible" value="String.IsEmpty(Window.Property(Next.PVR.Addons))" />
 			</include>
-			<include content="NextPVRNow">
+			<include content="NextPVRChannelNow">
 				<param name="item" value="Container(5300).ListItem" />
 				<param name="visible" value="!String.IsEmpty(Window.Property(Next.PVR.Addons))" />
 			</include>

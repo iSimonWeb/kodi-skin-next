@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.18.0" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.19.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.18.0: the guide window's group list switches groups as focus settles on one, as the channels window's does, and its backdrop follows the focused programme.
+		<news>0.19.0: the backdrop follows the focused item in the recordings, timers and search windows, and focus left on a hidden miniplayer returns to their list.
+0.18.0: the guide window's group list switches groups as focus settles on one, as the channels window's does, and its backdrop follows the focused programme.
 0.17.0: the channels window's group list switches groups as focus settles on one, its add-on group lists every cached add-on channel, and its backdrop follows the channel, with the programme's picture as fanart.
 0.16.1: a TV show opened from a Home slide shows its cast and seasons.
 0.16.0: also measures a clearlogo's shape, so the info panel can size it.

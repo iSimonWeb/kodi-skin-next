@@ -91,8 +91,8 @@ HOME_SETTLED = HERO_IDLE_EMPTY + "".join(f" + !Container({i}).IsUpdating" for i 
 PROP_STARTED = "Next.Helper.Started"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
 # we hand focus to search, its neighbour in Home's bar, to a library's view
-# (Kodi passes focus on any of the window's view ids to the active one), or to
-# the channels or guide window's group list.
+# (Kodi passes focus on any of the window's view ids to the active one), to
+# the channels or guide window's group list, or to a PVR list's view.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
 SEARCH = 9151
 LIBRARY_VIEW = 5100
@@ -103,6 +103,9 @@ LIBRARIES = "Window.IsActive(videos) | Window.IsActive(music)"
 # The guide windows share the group list, and their epggrid is view 50 too.
 PVR_CHANNELS = "Window.IsActive(tvchannels) | Window.IsActive(radiochannels)"
 PVR_WINDOWS = f"{PVR_CHANNELS} | Window.IsActive(tvguide) | Window.IsActive(radioguide)"
+# The recordings, timers and search windows: one list, Kodi's view (50).
+PVR_LISTS = " | ".join(f"Window.IsActive({k}{a})" for a in ("recordings", "timers", "search")
+                       for k in ("tv", "radio"))
 GROUP_LIST = 11
 CHANNEL_VIEW = 50
 ADDON_CHANNELS = 5300
@@ -111,7 +114,7 @@ PROP_PVR_ADDONS = "Next.PVR.Addons"
 # item, whatever has focus inside.
 INFO_DIALOGS = ("Window.IsActive(movieinformation) | Window.IsActive(musicinformation)"
                 " | Window.IsActive(songinformation)")
-FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {PVR_WINDOWS} | {INFO_DIALOGS}"
+FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {PVR_WINDOWS} | {PVR_LISTS} | {INFO_DIALOGS}"
 # The art we take colours from, best first: the fanart, which the backdrop
 # also shows, then the item's own picture, then a channel's icon or logo. Art
 # with no hue passes to the next.
@@ -277,6 +280,8 @@ def item_label():
     if xbmc.getCondVisibility(PVR_WINDOWS):
         addons = xbmc.getCondVisibility(f"!String.IsEmpty(Window.Property({PROP_PVR_ADDONS}))")
         return f"Container({ADDON_CHANNELS if addons else CHANNEL_VIEW}).ListItem"
+    if xbmc.getCondVisibility(PVR_LISTS):
+        return f"Container({CHANNEL_VIEW}).ListItem"
     if xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_SHOWN}"):
         return "Container(3001).ListItem"
     return "Container.ListItem"
@@ -687,7 +692,12 @@ def main():
             else:
                 hero_empty_at = None
             if xbmc.getCondVisibility(MINI_STRANDED):
-                view = GROUP_LIST if xbmc.getCondVisibility(PVR_WINDOWS) else LIBRARY_VIEW
+                if xbmc.getCondVisibility(PVR_WINDOWS):
+                    view = GROUP_LIST
+                elif xbmc.getCondVisibility(PVR_LISTS):
+                    view = CHANNEL_VIEW
+                else:
+                    view = LIBRARY_VIEW
                 xbmc.executebuiltin(f"SetFocus({SEARCH if home else view})")
             if home and xbmc.getCondVisibility(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
