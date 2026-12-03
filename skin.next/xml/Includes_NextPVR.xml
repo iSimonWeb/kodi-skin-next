@@ -6,47 +6,55 @@
 	<!-- Groups: Kodi's group list (11), which Kodi fills, selects the shown
 	     group in, and switches the channels to on Right or a click. The
 	     helper switches them as the selection settles (GroupFollower), with
-	     Next.PVR.GroupSync set: then Right switches and stays. Below it, the
-	     add-on channels' group, shown when the helper has cached any. -->
+	     Next.PVR.GroupSync set: then Right switches and stays. In the channels
+	     windows the add-on group sits below it (bottom, down). -->
 	<include name="NextPVRGroups">
-		<control type="list" id="11">
-			<left>148</left>
-			<top>176</top>
-			<width>360</width>
-			<bottom>208</bottom>
-			<onleft>9000</onleft>
-			<onright condition="String.IsEmpty(Window.Property(Next.PVR.GroupSync)) + !$EXP[NextPVRGroupEmpty]">50</onright>
-			<onright condition="!String.IsEmpty(Window.Property(Next.PVR.GroupSync))">ClearProperty(Next.PVR.GroupSync)</onright>
-			<onup>noop</onup>
-			<ondown>5301</ondown>
-			<onfocus>ClearProperty(Next.PVR.Addons)</onfocus>
-			<include>NextRowScroll</include>
-			<itemlayout width="360" height="72">
-				<include content="NextPVRGroupRow" />
-			</itemlayout>
-			<focusedlayout width="360" height="72">
-				<control type="image">
-					<width>360</width>
-					<height>72</height>
-					<texture border="16">next/disc32.png</texture>
-					<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
-					<visible>Control.HasFocus(11)</visible>
-				</control>
-				<control type="image">
-					<left>12</left>
-					<top>18</top>
-					<width>6</width>
-					<height>36</height>
-					<texture border="3">next/disc6.png</texture>
-					<colordiffuse>$VAR[NextAccent]</colordiffuse>
-					<visible>Control.HasFocus(11)</visible>
-				</control>
-				<include content="NextPVRGroupRow">
-					<param name="focused" value="Control.HasFocus(11)" />
-					<param name="ink" value="$VAR[NextPVRGroupInk]" />
-				</include>
-			</focusedlayout>
-		</control>
+		<param name="bottom">208</param>
+		<param name="down">5301</param>
+		<definition>
+			<control type="list" id="11">
+				<left>148</left>
+				<top>176</top>
+				<width>360</width>
+				<bottom>$PARAM[bottom]</bottom>
+				<onleft>9000</onleft>
+				<onright condition="String.IsEmpty(Window.Property(Next.PVR.GroupSync)) + !$EXP[NextPVRGroupEmpty]">50</onright>
+				<onright condition="!String.IsEmpty(Window.Property(Next.PVR.GroupSync))">ClearProperty(Next.PVR.GroupSync)</onright>
+				<onup>noop</onup>
+				<ondown>$PARAM[down]</ondown>
+				<onfocus>ClearProperty(Next.PVR.Addons)</onfocus>
+				<include>NextRowScroll</include>
+				<itemlayout width="360" height="72">
+					<include content="NextPVRGroupRow" />
+				</itemlayout>
+				<focusedlayout width="360" height="72">
+					<control type="image">
+						<width>360</width>
+						<height>72</height>
+						<texture border="16">next/disc32.png</texture>
+						<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+						<visible>Control.HasFocus(11)</visible>
+					</control>
+					<control type="image">
+						<left>12</left>
+						<top>18</top>
+						<width>6</width>
+						<height>36</height>
+						<texture border="3">next/disc6.png</texture>
+						<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						<visible>Control.HasFocus(11)</visible>
+					</control>
+					<include content="NextPVRGroupRow">
+						<param name="focused" value="Control.HasFocus(11)" />
+						<param name="ink" value="$VAR[NextPVRGroupInk]" />
+					</include>
+				</focusedlayout>
+			</control>
+		</definition>
+	</include>
+	<!-- The add-on channels' group, pinned below Kodi's, in the channels
+	     windows only: the guide has no programmes for them. -->
+	<include name="NextPVRAddonGroup">
 		<control type="group">
 			<left>148</left>
 			<bottom>72</bottom>
@@ -145,7 +153,9 @@
 			</control>
 		</definition>
 	</include>
-	<expression name="NextPVRGroupShown">String.IsEqual(ListItem.Label,Control.GetLabel(29)) + String.IsEmpty(Window.Property(Next.PVR.Addons))</expression>
+	<!-- Kodi names the group on show in label 29, or 30 in the guide. -->
+	<expression name="NextPVRGroupShown">[[!$EXP[NextPVRGuide] + String.IsEqual(ListItem.Label,Control.GetLabel(29))] | [$EXP[NextPVRGuide] + String.IsEqual(ListItem.Label,Control.GetLabel(30))]] + String.IsEmpty(Window.Property(Next.PVR.Addons))</expression>
+	<expression name="NextPVRGuide">Window.IsActive(tvguide) | Window.IsActive(radioguide)</expression>
 	<variable name="NextPVRGroupInk">
 		<value condition="Control.HasFocus(11)">$VAR[NextScreen]</value>
 		<value>$VAR[NextDim]</value>
@@ -560,5 +570,380 @@
 				<label>$INFO[PVR.ChannelNumberInput]</label>
 			</control>
 		</control>
+	</include>
+	<!-- The guide (PLAN Phase 5 step 4b): Kodi's epggrid (50) beside the
+	     groups, on the channels column's axis at x=548 and as wide as the
+	     channels and programme columns together, with the focused
+	     programme's details below it. Channels are rows, time runs across:
+	     Kodi calls that orientation vertical. A block's controls with ids
+	     1 to 14 stretch with the programme's length from the layout's 120
+	     px; Kodi hides a label 1 left too narrow to read. -->
+	<include name="NextPVRGuideGrid">
+		<control type="epggrid" id="50">
+			<left>548</left>
+			<top>176</top>
+			<width>1254</width>
+			<height>568</height>
+			<orientation>vertical</orientation>
+			<scrolltime tween="cubic" easing="out">300</scrolltime>
+			<!-- The time across the grid, and the ruler's marks in blocks. -->
+			<timeblocks>24</timeblocks>
+			<rulerunit>6</rulerunit>
+			<onleft>11</onleft>
+			<onright>noop</onright>
+			<onup>noop</onup>
+			<ondown>noop</ondown>
+			<onback>11</onback>
+			<viewtype label="19069">list</viewtype>
+			<!-- The now line, over a faint wash on what has aired. -->
+			<progresstexture border="0,0,3,0" colordiffuse="$VAR[NextAccent]">next/epg_now.png</progresstexture>
+			<!-- The day on show, over the ruler. -->
+			<rulerdatelayout width="1254" height="40">
+				<control type="label">
+					<width>1254</width>
+					<height>40</height>
+					<aligny>top</aligny>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</rulerdatelayout>
+			<rulerlayout width="240" height="48">
+				<control type="image">
+					<top>26</top>
+					<width>2</width>
+					<height>14</height>
+					<texture>colors/white.png</texture>
+					<colordiffuse>$VAR[NextLine]</colordiffuse>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<width>200</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</rulerlayout>
+			<channellayout width="300" height="80">
+				<include content="NextPVRGuideChannel" />
+			</channellayout>
+			<focusedchannellayout width="300" height="80">
+				<include content="NextPVRGuideChannel">
+					<param name="font" value="next_body_medium26" />
+					<param name="ink" value="$VAR[NextScreen]" />
+				</include>
+			</focusedchannellayout>
+			<itemlayout width="120" height="80">
+				<include content="NextPVRGuideBlock" />
+			</itemlayout>
+			<focusedlayout width="120" height="80">
+				<include content="NextPVRGuideBlock">
+					<param name="seat" value="$VAR[NextPVRGuideFocusSeat]" />
+					<param name="ink" value="$VAR[NextPVRGuideFocusInk]" />
+					<param name="dim" value="$VAR[NextPVRGuideFocusInk]" />
+					<param name="mark" value="$VAR[NextPVRGuideFocusInk]" />
+					<param name="font" value="next_body_bold26" />
+				</include>
+			</focusedlayout>
+		</control>
+		<!-- A group with no channels: the channels column's empty line. -->
+		<control type="label">
+			<left>580</left>
+			<top>264</top>
+			<width>1190</width>
+			<height>80</height>
+			<aligny>center</aligny>
+			<font>next_body26</font>
+			<textcolor>$VAR[NextDim]</textcolor>
+			<label>$LOCALIZE[31882]</label>
+			<visible>Integer.IsEqual(Container(50).NumItems,0) + !Container(50).IsUpdating</visible>
+		</control>
+	</include>
+	<!-- A channel's row head: its logo on the dark tile, as in the channels
+	     column, then its name over its number. -->
+	<include name="NextPVRGuideChannel">
+		<param name="font">next_body26</param>
+		<param name="ink">$VAR[NextDim]</param>
+		<definition>
+			<control type="image">
+				<top>6</top>
+				<width>120</width>
+				<height>68</height>
+				<texture border="12">next/disc24.png</texture>
+				<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>14</left>
+				<top>14</top>
+				<width>92</width>
+				<height>52</height>
+				<aspectratio>keep</aspectratio>
+				<texture background="true">$INFO[ListItem.Icon]</texture>
+			</control>
+			<control type="label">
+				<left>140</left>
+				<top>8</top>
+				<width>144</width>
+				<height>36</height>
+				<aligny>center</aligny>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[ink]</textcolor>
+				<label>$INFO[ListItem.ChannelName]</label>
+			</control>
+			<control type="label">
+				<left>140</left>
+				<top>42</top>
+				<width>144</width>
+				<height>28</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.ChannelNumberLabel]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- A programme: a seat block with its title and times; a timer or a
+	     recording puts the record glyph before the times. Focused, the block
+	     takes the accent with room's ink while the grid has focus. Every
+	     label is a 1, so a block too short to read shows none. -->
+	<include name="NextPVRGuideBlock">
+		<param name="seat">$VAR[NextSeat]</param>
+		<param name="ink">$VAR[NextScreen]</param>
+		<param name="dim">$VAR[NextDim]</param>
+		<param name="mark">$VAR[NextAccent]</param>
+		<param name="font">next_body_medium26</param>
+		<definition>
+			<control type="image" id="2">
+				<top>6</top>
+				<width>114</width>
+				<height>68</height>
+				<texture border="12">next/disc24.png</texture>
+				<colordiffuse>$PARAM[seat]</colordiffuse>
+			</control>
+			<control type="label" id="1">
+				<left>16</left>
+				<top>10</top>
+				<width>82</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>$PARAM[font]</font>
+				<textcolor>$PARAM[ink]</textcolor>
+				<label>$VAR[NextPVRGuideBlockTitle]</label>
+			</control>
+			<control type="label" id="1">
+				<left>16</left>
+				<top>42</top>
+				<width>82</width>
+				<height>26</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$PARAM[dim]</textcolor>
+				<label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, – ]</label>
+				<visible>!$EXP[NextPVRGuideMarked]</visible>
+			</control>
+			<control type="label" id="1">
+				<left>14</left>
+				<top>42</top>
+				<width>24</width>
+				<height>26</height>
+				<aligny>center</aligny>
+				<font>next_icon_fill26</font>
+				<textcolor>$PARAM[mark]</textcolor>
+				<label>&#xE3EE;</label>
+				<visible>$EXP[NextPVRGuideMarked]</visible>
+			</control>
+			<control type="label" id="1">
+				<left>44</left>
+				<top>42</top>
+				<width>54</width>
+				<height>26</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$PARAM[dim]</textcolor>
+				<label>$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, – ]</label>
+				<visible>$EXP[NextPVRGuideMarked]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- Kodi fills a channel's hours without programmes with untitled gaps. -->
+	<variable name="NextPVRGuideBlockTitle">
+		<value condition="String.IsEmpty(ListItem.Label)">$LOCALIZE[19055]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<expression name="NextPVRGuideMarked">ListItem.HasTimer | ListItem.IsRecording | ListItem.HasTimerSchedule</expression>
+	<variable name="NextPVRGuideFocusSeat">
+		<value condition="Control.HasFocus(50)">$VAR[NextAccent]</value>
+		<value>$VAR[NextLine]</value>
+	</variable>
+	<variable name="NextPVRGuideFocusInk">
+		<value condition="Control.HasFocus(50)">$VAR[NextRoom]</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
+
+	<!-- The focused programme, below the grid: its picture over the
+	     channel's logo on the dark tile, then title, times, channel and
+	     genre, how far through it is while it airs, and the plot. -->
+	<include name="NextPVRGuideDetails">
+		<control type="group">
+			<left>548</left>
+			<top>776</top>
+			<width>1254</width>
+			<height>232</height>
+			<visible>!String.IsEmpty(Container(50).ListItem.Label) + Integer.IsGreater(Container(50).NumItems,0)</visible>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<control type="group">
+				<width>400</width>
+				<height>225</height>
+				<control type="image">
+					<width>400</width>
+					<height>225</height>
+					<texture>next/landscape_mask.png</texture>
+					<colordiffuse>$VAR[NextPVRTile]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>100</left>
+					<top>62</top>
+					<width>200</width>
+					<height>100</height>
+					<aspectratio>keep</aspectratio>
+					<texture background="true">$VAR[NextPVRGuideLogo]</texture>
+				</control>
+				<control type="image">
+					<width>400</width>
+					<height>225</height>
+					<aspectratio scalediffuse="false">scale</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true" diffuse="next/landscape_mask.png">$VAR[NextPVRGuidePicture]</texture>
+				</control>
+			</control>
+			<control type="grouplist">
+				<left>440</left>
+				<width>814</width>
+				<height>232</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="label">
+					<top>-6</top>
+					<width>814</width>
+					<height>56</height>
+					<aligny>center</aligny>
+					<font>next_display40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextPVRGuideTitle]</label>
+				</control>
+				<control type="grouplist">
+					<top>10</top>
+					<width>814</width>
+					<height>29</height>
+					<orientation>horizontal</orientation>
+					<itemgap>28</itemgap>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.StartTime]$INFO[Container(50).ListItem.EndTime, – ]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.StartTime)" /></include>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.ChannelName]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.ChannelName)" /></include>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.Genre]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.Genre)" /></include>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.EpisodeName]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.EpisodeName)" /></include>
+				</control>
+				<!-- How far through, while it airs. -->
+				<control type="group">
+					<top>20</top>
+					<width>814</width>
+					<height>6</height>
+					<visible>Integer.IsGreater(Container(50).ListItem.Progress,0) + Integer.IsLess(Container(50).ListItem.Progress,100)</visible>
+					<control type="image">
+						<width>814</width>
+						<height>6</height>
+						<texture border="3">next/disc6.png</texture>
+						<colordiffuse>$VAR[NextLine]</colordiffuse>
+					</control>
+					<control type="progress">
+						<width>814</width>
+						<height>6</height>
+						<info>Container(50).ListItem.Progress</info>
+						<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+						<midtexture border="3" colordiffuse="$VAR[NextAccent]">next/disc6.png</midtexture>
+						<reveal>true</reveal>
+					</control>
+				</control>
+				<control type="textbox">
+					<top>18</top>
+					<width>814</width>
+					<height max="104">auto</height>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[Container(50).ListItem.Plot]</label>
+				</control>
+			</control>
+		</control>
+	</include>
+	<!-- The programme's picture, and the channel's logo under it: Kodi 22
+	     names the logo apart, 21 has it as the item's icon. -->
+	<variable name="NextPVRGuidePicture">
+		<value condition="!String.IsEmpty(Container(50).ListItem.EpgEventIcon)">$INFO[Container(50).ListItem.EpgEventIcon]</value>
+		<value condition="!String.IsEmpty(Container(50).ListItem.ChannelLogo) + !String.IsEqual(Container(50).ListItem.Icon,Container(50).ListItem.ChannelLogo)">$INFO[Container(50).ListItem.Icon]</value>
+	</variable>
+	<variable name="NextPVRGuideTitle">
+		<value condition="!String.IsEmpty(Container(50).ListItem.Title)">$INFO[Container(50).ListItem.Title]</value>
+		<value>$INFO[Container(50).ListItem.Label]</value>
+	</variable>
+	<variable name="NextPVRGuideLogo">
+		<value condition="!String.IsEmpty(Container(50).ListItem.ChannelLogo)">$INFO[Container(50).ListItem.ChannelLogo]</value>
+		<value>$INFO[Container(50).ListItem.Icon]</value>
+	</variable>
+	<!-- A guide control: a round glyph button in a slightly wider slot, room on
+	     the dialog's seat at rest, the accent with the glyph filled in room
+	     when focused, zooming as the player's buttons do. -->
+	<include name="NextGuideControl">
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<width>88</width>
+				<height>80</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="group">
+					<left>8</left>
+					<top>4</top>
+					<width>72</width>
+					<height>72</height>
+					<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !Skin.HasSetting(Next.ReduceMotion)">
+						<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
+					</animation>
+					<control type="button" id="$PARAM[id]">
+						<width>72</width>
+						<height>72</height>
+						<label></label>
+						<font></font>
+						<texturefocus colordiffuse="$VAR[NextAccentDialog]">next/disc72.png</texturefocus>
+						<texturenofocus colordiffuse="$VAR[NextRoomDialog]">next/disc72.png</texturenofocus>
+						<onleft>$PARAM[left]</onleft>
+						<onright>$PARAM[right]</onright>
+						<onup>noop</onup>
+						<ondown>noop</ondown>
+						<onclick>$PARAM[onclick]</onclick>
+					</control>
+					<control type="label">
+						<width>72</width>
+						<height>72</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon32</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<label>$PARAM[glyph]</label>
+						<visible>!Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="label">
+						<width>72</width>
+						<height>72</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon_fill32</font>
+						<textcolor>$VAR[NextRoomDialog]</textcolor>
+						<label>$PARAM[glyph]</label>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
+				</control>
+			</control>
+		</definition>
 	</include>
 </includes>

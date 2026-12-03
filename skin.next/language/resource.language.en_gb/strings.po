@@ -1239,3 +1239,9 @@ msgstr ""
 msgctxt "#31882"
 msgid "No channels in this group"
 msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio guide: the rail row that opens the guide's controls (jump to now, a date, a channel or a group)
+msgctxt "#31883"
+msgid "Go to"
+msgstr ""

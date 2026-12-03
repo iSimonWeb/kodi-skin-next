@@ -55,3 +55,11 @@ hourglass-simple e2ba
 youtube-logo e4fc
 calendar-dots e7b4
 record e3ee
+clock e19a
+rewind e6a8
+fast-forward e6a6
+arrow-line-left e062
+arrow-line-right e064
+arrow-line-up e066
+arrow-line-down e05c
+list-bullets e2f2

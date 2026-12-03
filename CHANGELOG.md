@@ -6,6 +6,50 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-03
+
+### Changed
+
+- The TV and radio guide windows are ours (Phase 5 step 4, second piece),
+  on the library's frame as the channels windows are. The header names the
+  TV or radio guide, the group on show and how many channels it holds.
+  Kodi's group list runs down the left as in the channels windows, and the
+  helper switches the guide as focus settles on a group there; the guide
+  has no grid folder path, so the helper reads the group from the focused
+  channel's path. The add-on channels have no programmes, so the guide
+  leaves their group out. Left from the grid moves back through the
+  programmes, as in Kodi's guide, so the groups column is reached with
+  Back.
+- The grid is Kodi's epggrid, which we had not styled before: channels as
+  rows, each a logo on the dark tile with its name and number, a day line
+  and a ruler marked every half hour over two hours, and programmes as
+  rounded seat blocks with their title and times. The focused block takes
+  the accent with room's ink while the grid has focus, a quieter line fill
+  when it doesn't. The now line is the accent over a faint wash on what has
+  aired, a new texture built by `tools/brand/build_guide_now.sh`. Kodi
+  stretches a block's controls with ids 1 to 14 and hides only a label 1
+  too narrow to read, so every label in a block is a 1 and short blocks
+  show none. Hours without programmes, which Kodi fills with untitled gaps,
+  read "No information available". A timer or a recording puts the record
+  glyph before the times.
+- The focused programme's details sit below the grid rather than over it:
+  its picture over the channel's logo, title, times, channel and genre, a
+  bar of how far through it is while it airs, and the plot. Kodi 22 gives
+  a programme the channel's logo as its icon, so the picture shows only
+  when it differs from the logo.
+- The guide controls dialog is ours: a dialog panel at the foot of the
+  screen, without a veil, so the grid stays in view as it moves, with the
+  programme, channel and group jumps as round glyph buttons and the focused
+  one's action named below. Kodi binds it only to a keyboard key, so the
+  rail has a Go to row in the guide that opens it.
+- The rail's PVR rows start with Channels, and the area on show takes the
+  filled glyph, so the rail moves between the channels and the guide both
+  ways. We added eight Phosphor glyphs for the controls. In the guide the
+  rail leaves out Sort and Order, as the grid has nothing to sort, so the
+  rail fits the screen.
+- Next Helper 0.18.0: the group follower and the backdrop in the guide
+  windows.
+
 ## [0.36.0] - 2026-12-03
 
 ### Changed

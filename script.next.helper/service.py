@@ -15,9 +15,9 @@ plugin path carries the stamp reload, switches light and dark at sunrise and
 sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
 sun panel current (resources/lib/sun_panel.py), lists the add-ons picked for
 Home's channel rows in the background (resources/lib/channels.py), publishes
-the video info dialog's resume point (InfoResume), has the channels window's
-group list switch groups as focus moves along it (GroupFollower), and runs the
-script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
+the video info dialog's resume point (InfoResume), has the channels and guide
+windows' group list switch groups as focus moves along it (GroupFollower), and
+runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
@@ -92,7 +92,7 @@ PROP_STARTED = "Next.Helper.Started"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
 # we hand focus to search, its neighbour in Home's bar, to a library's view
 # (Kodi passes focus on any of the window's view ids to the active one), or to
-# the channels window's group list.
+# the channels or guide window's group list.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
 SEARCH = 9151
 LIBRARY_VIEW = 5100
@@ -100,7 +100,9 @@ LIBRARIES = "Window.IsActive(videos) | Window.IsActive(music)"
 # The TV and radio channels windows: their groups column is Kodi's group list
 # (11), their channels Kodi's view (50), or in the add-on group our list of the
 # add-ons' channels (5300) while the skin sets Next.PVR.Addons on the window.
+# The guide windows share the group list, and their epggrid is view 50 too.
 PVR_CHANNELS = "Window.IsActive(tvchannels) | Window.IsActive(radiochannels)"
+PVR_WINDOWS = f"{PVR_CHANNELS} | Window.IsActive(tvguide) | Window.IsActive(radioguide)"
 GROUP_LIST = 11
 CHANNEL_VIEW = 50
 ADDON_CHANNELS = 5300
@@ -109,7 +111,7 @@ PROP_PVR_ADDONS = "Next.PVR.Addons"
 # item, whatever has focus inside.
 INFO_DIALOGS = ("Window.IsActive(movieinformation) | Window.IsActive(musicinformation)"
                 " | Window.IsActive(songinformation)")
-FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {PVR_CHANNELS} | {INFO_DIALOGS}"
+FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {PVR_WINDOWS} | {INFO_DIALOGS}"
 # The art we take colours from, best first: the fanart, which the backdrop
 # also shows, then the item's own picture, then a channel's icon or logo. Art
 # with no hue passes to the next.
@@ -186,7 +188,7 @@ PROP_INFO_SHOW_CAST_FOR = "Next.Info.ShowCastFor"
 PROP_GROUP_SYNC = "Next.PVR.GroupSync"
 GROUP_SETTLE_S = 0.35
 GROUP_SYNC_CLEAR_S = 0.5
-GROUP_FOCUSED = f"[{PVR_CHANNELS}] + Control.HasFocus({GROUP_LIST}) + !System.HasActiveModalDialog"
+GROUP_FOCUSED = f"[{PVR_WINDOWS}] + Control.HasFocus({GROUP_LIST}) + !System.HasActiveModalDialog"
 
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
 LIBRARY_QUIET_S = 2.0
@@ -272,7 +274,7 @@ def item_label():
     a library leaves in place."""
     if xbmc.getCondVisibility(INFO_DIALOGS):
         return "ListItem"
-    if xbmc.getCondVisibility(PVR_CHANNELS):
+    if xbmc.getCondVisibility(PVR_WINDOWS):
         addons = xbmc.getCondVisibility(f"!String.IsEmpty(Window.Property({PROP_PVR_ADDONS}))")
         return f"Container({ADDON_CHANNELS if addons else CHANNEL_VIEW}).ListItem"
     if xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_SHOWN}"):
@@ -526,8 +528,8 @@ def group_key(path):
 
 
 class GroupFollower:
-    """Switches the channels window to the group list's selection once it
-    holds (see GROUP_SETTLE_S), each selection once."""
+    """Switches the channels or guide window to the group list's selection
+    once it holds (see GROUP_SETTLE_S), each selection once."""
 
     def __init__(self):
         self.seen = None      # the selected group's path, and since when
@@ -544,7 +546,9 @@ class GroupFollower:
             self.seen = self.sent = None
             return
         path = xbmc.getInfoLabel(f"Container({GROUP_LIST}).ListItem.FolderPath")
-        shown = xbmc.getInfoLabel(f"Container({CHANNEL_VIEW}).FolderPath")
+        # The guide's grid has no folder path; its items carry the group's.
+        shown = (xbmc.getInfoLabel(f"Container({CHANNEL_VIEW}).FolderPath")
+                 or xbmc.getInfoLabel(f"Container({CHANNEL_VIEW}).ListItem.Path"))
         item, current = group_key(path), group_key(shown)
         if not item or item == current or item == self.sent:
             self.seen = None
@@ -683,7 +687,7 @@ def main():
             else:
                 hero_empty_at = None
             if xbmc.getCondVisibility(MINI_STRANDED):
-                view = GROUP_LIST if xbmc.getCondVisibility(PVR_CHANNELS) else LIBRARY_VIEW
+                view = GROUP_LIST if xbmc.getCondVisibility(PVR_WINDOWS) else LIBRARY_VIEW
                 xbmc.executebuiltin(f"SetFocus({SEARCH if home else view})")
             if home and xbmc.getCondVisibility(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")

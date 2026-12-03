@@ -23,7 +23,8 @@
 		<include>NextLibraryBackground</include>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
-			<include>NextPVRGroups</include>
+			<include content="NextPVRGroups" />
+			<include>NextPVRAddonGroup</include>
 			<include>NextPVRChannels</include>
 			<include content="NextPVRNow">
 				<param name="item" value="Container(50).ListItem" />
