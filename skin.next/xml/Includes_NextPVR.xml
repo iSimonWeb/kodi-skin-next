@@ -45,7 +45,7 @@
 						<visible>Control.HasFocus(11)</visible>
 					</control>
 					<include content="NextPVRGroupRow">
-						<param name="focused" value="Control.HasFocus(11)" />
+						<param name="focused" value="true" />
 						<param name="ink" value="$VAR[NextPVRGroupInk]" />
 					</include>
 				</focusedlayout>
@@ -137,7 +137,9 @@
 		</control>
 	</include>
 	<!-- A group's name: the one on show in the screen's colour and medium
-	     weight, the rest dim; focused, the one under focus. -->
+	     weight, the rest dim; focused, the one under focus. focused feeds
+	     <scroll>, which takes true or false, not a condition: Kodi scrolls a
+	     focused layout's label only while the list has focus. -->
 	<include name="NextPVRGroupRow">
 		<param name="focused">false</param>
 		<param name="ink">$VAR[NextDim]</param>

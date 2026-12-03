@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.40.2] - 2026-12-03
+
+### Fixed
+
+- A long group name in the Live TV and radio windows' groups column, such
+  as the one Kodi gives each IPTV Simple instance, now scrolls under focus
+  instead of ending in an ellipsis. The row passed a condition to
+  `<scroll>`, which takes only true or false, so it never scrolled.
+
 ## [0.40.1] - 2026-12-03
 
 ### Changed
