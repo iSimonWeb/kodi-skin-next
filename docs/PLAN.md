@@ -686,9 +686,23 @@ packaging, screenshots, icon and fanart, and releases from our own GitHub
 repository (a Kodi repository add-on so installs update themselves). The
 official repository comes later (§10).
 
+### Side task: Home's visual polish
+
+Comes after Phase 5 and before media flags (decided 2026-12-03). It carries
+what Phase 4 gave the library's panel and backdrop back to Home, so it is
+mostly reuse, but it is designed with the frontend-design skill:
+
+- The hero's plot fades where it is cut, as in the info screens, and how
+  many lines it shows depends on the logo's shape and the height it ends up
+  at, as the library panel does.
+- Home's washes become the soft round glows of the room that the library
+  views have (8f890ba).
+- Home's blank screens, the empty library and the helper's message, get the
+  default accent-based glow.
+
 ### Side task: media flags and logos
 
-Comes after Phase 5 (decided 2026-12-03).
+Comes after Phase 5 and Home's visual polish (decided 2026-12-03).
 
 Enrich the meta everywhere it shows (Home's hero, the info panel and
 dialogs, the player) with Kodi's media flags (https://kodi.wiki/view/Media_flags):
