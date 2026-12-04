@@ -692,7 +692,15 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    the build: long-press accents through that keymap, written and removed by
    an opt-in helper setting, never silently; else an accent key that cycles
    the last letter typed (e, è, é, ê); and a suggestion row from the helper
-   (library titles, past searches). Kodi's dialog has no long press of its
+   (library titles, past searches). An accent picked from the popup is typed
+   by Kodi itself, so it lands at the cursor, mid-word too: the helper clicks
+   Symbols (304), the key that carries the letter in the active layout, then
+   Symbols again (`SendClick`), offering only the accents that layout has.
+   Replacing the whole text through `Input.SendText` would move the cursor
+   to the end, so it serves suggestions only. The spike also checks that a
+   longpress mapping doesn't make normal presses lag (Kodi may wait for the
+   release) and that the layer switch doesn't flicker; a lag rules long press
+   out for the accent key. Kodi's dialog has no long press of its
    own, and its layouts keep accents on the base and shift layers. No swipe
    typing. Kodi 22 on Android
    and tvOS uses the platform keyboard by default
