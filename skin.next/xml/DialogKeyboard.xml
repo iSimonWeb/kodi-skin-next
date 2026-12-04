@@ -25,8 +25,8 @@
 			<include>Visible_Fade</include>
 			<!-- Suggestions and IME lines stand above the panel, so it steps
 			     down to make room for them. -->
-			<animation effect="slide" end="0,100" time="200" tween="cubic" easing="out" condition="[Integer.IsGreater(Container(9010).NumItems,0) | Control.IsVisible(313)] + !Skin.HasSetting(Next.ReduceMotion)">conditional</animation>
-			<animation effect="slide" end="0,100" time="0" condition="[Integer.IsGreater(Container(9010).NumItems,0) | Control.IsVisible(313)] + Skin.HasSetting(Next.ReduceMotion)">conditional</animation>
+			<animation effect="slide" end="0,100" time="200" tween="cubic" easing="out" condition="[[Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]] | Control.IsVisible(313)] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">conditional</animation>
+			<animation effect="slide" end="0,100" time="0" condition="[[Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]] | Control.IsVisible(313)] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">conditional</animation>
 			<include content="DialogBackgroundCommons">
 				<param name="width" value="1708" />
 				<param name="height" value="744" />
@@ -86,7 +86,7 @@
 					<control type="button" id="100">
 						<description>(0,0) key button</description>
 						<onup condition="!Control.IsVisible(100)">304</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is1] | $EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3]">32</onup>
 						<onup condition="$EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5]">305</onup>
 						<onup condition="$EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7]">302</onup>
@@ -105,7 +105,7 @@
 					<control type="button" id="101">
 						<description>(0,1) key button</description>
 						<onup condition="!Control.IsVisible(101)">100</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5]">32</onup>
 						<onup condition="$EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7]">305</onup>
 						<onup condition="$EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9]">302</onup>
@@ -124,7 +124,7 @@
 					<control type="button" id="102">
 						<description>(0,2) key button</description>
 						<onup condition="!Control.IsVisible(102)">101</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7]">32</onup>
 						<onup condition="$EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9]">305</onup>
 						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11]">302</onup>
@@ -143,7 +143,7 @@
 					<control type="button" id="103">
 						<description>(0,3) key button</description>
 						<onup condition="!Control.IsVisible(103)">102</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9]">32</onup>
 						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11]">305</onup>
 						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">302</onup>
@@ -161,7 +161,7 @@
 					<control type="button" id="104">
 						<description>(0,4) key button</description>
 						<onup condition="!Control.IsVisible(104)">103</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11]">32</onup>
 						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">305</onup>
 						<ondown condition="!Control.IsVisible(104)">103</ondown>
@@ -179,7 +179,7 @@
 					<control type="button" id="105">
 						<description>(0,5) key button</description>
 						<onup condition="!Control.IsVisible(105)">104</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
 						<ondown condition="!Control.IsVisible(105)">104</ondown>
 						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11] | $EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">120</ondown>
@@ -196,7 +196,7 @@
 					<control type="button" id="106">
 						<description>(0,6) key button</description>
 						<onup condition="!Control.IsVisible(106)">105</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
 						<ondown condition="!Control.IsVisible(106)">105</ondown>
 						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">120</ondown>
@@ -214,7 +214,7 @@
 					<control type="button" id="107">
 						<description>(0,7) key button</description>
 						<onup condition="!Control.IsVisible(107)">106</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is8]">306</onup>
 						<onup condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
 						<ondown condition="!Control.IsVisible(107)">106</ondown>
@@ -232,7 +232,7 @@
 					<control type="button" id="108">
 						<description>(0,8) key button</description>
 						<onup condition="!Control.IsVisible(108)">107</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10]">306</onup>
 						<onup condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
 						<ondown condition="!Control.IsVisible(108)">107</ondown>
@@ -250,7 +250,7 @@
 					<control type="button" id="109">
 						<description>(0,9) key button</description>
 						<onup condition="!Control.IsVisible(109)">108</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">306</onup>
 						<onup condition="$EXP[NextKbRow0Is13]">32</onup>
 						<ondown condition="!Control.IsVisible(109)">108</ondown>
@@ -267,7 +267,7 @@
 					<control type="button" id="110">
 						<description>(0,10) key button</description>
 						<onup condition="!Control.IsVisible(110)">109</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is11]">8</onup>
 						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">306</onup>
 						<ondown condition="!Control.IsVisible(110)">109</ondown>
@@ -284,7 +284,7 @@
 					<control type="button" id="111">
 						<description>(0,11) key button</description>
 						<onup condition="!Control.IsVisible(111)">110</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">8</onup>
 						<ondown condition="!Control.IsVisible(111)">110</ondown>
 						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">125</ondown>
@@ -299,7 +299,7 @@
 					<control type="button" id="112">
 						<description>(0,12) key button</description>
 						<onup condition="!Control.IsVisible(112)">111</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
 						<onup condition="$EXP[NextKbRow0Is13]">8</onup>
 						<ondown condition="!Control.IsVisible(112)">111</ondown>
 						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">126</ondown>
@@ -1452,8 +1452,8 @@
 				<height>500</height>
 				<itemgap>0</itemgap>
 				<orientation>vertical</orientation>
-				<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">95200</onup>
-				<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+				<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+				<onup>95200</onup>
 				<ondown>95200</ondown>
 				<onleft>78500</onleft>
 				<onright>140</onright>
@@ -1487,9 +1487,11 @@
 					<param name="tone" value="Dialog" />
 				</include>
 			</control>
-			<!-- Above the panel, on seat pills: the autocompletion add-on's
-			     suggestions, or the IME's code and candidates (313/314),
-			     which take their place. -->
+			<!-- Above the panel, on seat pills: for a search or a filter, the
+			     helper's library titles matching the typed text, chosen by the
+			     window beneath (AutoCompletionContentVar), each with its kind's
+			     glyph, or the IME's code and candidates (313/314), which take
+			     their place. Picking a title types it in. -->
 			<control type="panel" id="9010">
 				<left>32</left>
 				<top>-200</top>
@@ -1501,7 +1503,7 @@
 				<onright>9010</onright>
 				<onup>noop</onup>
 				<ondown>105</ondown>
-				<visible>!Control.IsVisible(313)</visible>
+				<visible>!Control.IsVisible(313) + $EXP[NextKbSuggest]</visible>
 				<itemlayout width="433" height="88">
 					<control type="image">
 						<left>8</left>
@@ -1509,6 +1511,18 @@
 						<width>417</width>
 						<height>72</height>
 						<texture border="36" colordiffuse="$VAR[NextSeatDialog]">next/disc72.png</texture>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>8</top>
+						<width>40</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Property(Next.Glyph)]</label>
+						<font>next_icon26</font>
+						<textcolor>$VAR[NextDimDialog]</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
 					</control>
 					<control type="label">
 						<left>40</left>
@@ -1519,6 +1533,18 @@
 						<font>next_body26</font>
 						<textcolor>$VAR[NextScreenDialog]</textcolor>
 						<aligny>center</aligny>
+						<visible>String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
+					</control>
+					<control type="label">
+						<left>88</left>
+						<top>8</top>
+						<width>305</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Label]</label>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<aligny>center</aligny>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
 					</control>
 				</itemlayout>
 				<focusedlayout width="433" height="88">
@@ -1530,6 +1556,18 @@
 						<texture border="36" colordiffuse="$VAR[NextAccentDialog]">next/disc72.png</texture>
 					</control>
 					<control type="label">
+						<left>36</left>
+						<top>8</top>
+						<width>40</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Property(Next.Glyph)]</label>
+						<font>next_icon26</font>
+						<textcolor>$VAR[NextRoomDialog]</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
+					</control>
+					<control type="label">
 						<left>40</left>
 						<top>8</top>
 						<width>353</width>
@@ -1539,6 +1577,19 @@
 						<textcolor>$VAR[NextRoomDialog]</textcolor>
 						<aligny>center</aligny>
 						<scroll>true</scroll>
+						<visible>String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
+					</control>
+					<control type="label">
+						<left>88</left>
+						<top>8</top>
+						<width>305</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Label]</label>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextRoomDialog]</textcolor>
+						<aligny>center</aligny>
+						<scroll>true</scroll>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
 					</control>
 				</focusedlayout>
 				<content>$VAR[AutoCompletionContentVar]</content>

@@ -26,6 +26,13 @@ add-on item, and no PVR channels or window card.
 info=audio and info=subtitles are the playing video's tracks for the OSD's
 audio and subtitles menu (resources/lib/streams.py); default.py sets the one
 picked.
+
+info=suggest&kind=video|music|all&q=<typed text> is the keyboard's suggestion
+row, library titles of that kind matching the text (resources/lib/suggest.py).
+q comes last and is read raw: Kodi passes what was typed unescaped. Picking one
+runs info=suggest_pick, which types the title into the keyboard with
+Input.SendText, leaving it open, and moves focus to its OK button. The text is
+never logged.
 """
 import sys
 import time
@@ -36,7 +43,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import channels, hero, inprogress, logos, recent, streams
+from resources.lib import channels, hero, inprogress, logos, recent, streams, suggest
 
 BASE = "plugin://script.next.helper/"
 
@@ -278,6 +285,44 @@ def list_streams(handle, kind):
     xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
 
 
+KEYBOARD_EDIT = 312     # the keyboard's text field
+KEYBOARD_DONE = 300     # the keyboard's OK button
+PICK_SENDS = 2
+PICK_RETRY_MS = 100
+# kind: the Phosphor glyph a suggestion's pill carries.
+SUGGEST_GLYPH = {"movie": "\ue792", "tvshow": "\ue754",     # film-strip, television
+                 "artist": "\ue340", "album": "\ue340"}     # music-notes
+
+
+def list_suggestions(handle, kinds, text):
+    items = []
+    for title, kind in suggest.match(text, suggest.read_cache(), kinds):
+        li = xbmcgui.ListItem(title, offscreen=True)
+        li.setProperty("Next.Glyph", SUGGEST_GLYPH[kind])
+        query = urllib.parse.urlencode({"info": "suggest_pick", "title": title})
+        items.append((f"{BASE}?{query}", li, False))
+    xbmcplugin.addDirectoryItems(handle, items, len(items))
+    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+
+
+def pick_suggestion(handle, title):
+    # Kodi runs the clicked item as media: end that wait first, then type.
+    if handle >= 0:
+        xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem(offscreen=True))
+    try:
+        # Sent once more if the field doesn't show it, as a first send can
+        # land while Kodi is still busy with the click.
+        for attempt in range(PICK_SENDS):
+            if attempt:
+                xbmc.sleep(PICK_RETRY_MS)
+            recent.rpc("Input.SendText", {"text": title, "done": False})
+            if xbmc.getInfoLabel(f"Control.GetLabel({KEYBOARD_EDIT}).index(1)") == title:
+                break
+    except Exception as e:
+        log(f"suggest pick failed: {type(e).__name__}", xbmc.LOGERROR)
+    xbmc.executebuiltin(f"SetFocus({KEYBOARD_DONE})")   # the row may empty now
+
+
 def list_percent(handle, value):
     value = min(int(value), 100)
     li = xbmcgui.ListItem(str(value), offscreen=True)
@@ -288,7 +333,9 @@ def list_percent(handle, value):
 
 def main(argv):
     handle = int(argv[1])
-    params = dict(urllib.parse.parse_qsl(argv[2].lstrip("?")))
+    # Typed text comes last, after &q=, and never counts as a parameter.
+    query, _, typed = argv[2].lstrip("?").partition("&q=")
+    params = dict(urllib.parse.parse_qsl(query))
     info = params.get("info", "")
     feeds = {"recent": list_recent, "hero": list_hero, "inprogress": list_inprogress}
     if info in feeds:
@@ -317,6 +364,14 @@ def main(argv):
         play_channel(params["id"])
     elif info == "open_album" and params.get("id", "").isascii() and params["id"].isdigit():
         open_window(handle, f"Music,musicdb://albums/{params['id']}/,return")
+    elif info == "suggest" and params.get("kind") in suggest.KINDS:
+        try:
+            list_suggestions(handle, suggest.KINDS[params["kind"]], typed)
+        except Exception as e:
+            log(f"suggest failed: {type(e).__name__}", xbmc.LOGERROR)
+            xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif info == "suggest_pick" and params.get("title"):
+        pick_suggestion(handle, params["title"])
     elif info == "open_window" and params.get("kind") in channels.KINDS:
         open_window(handle, WINDOW_CARD[params["kind"]][2])
     else:

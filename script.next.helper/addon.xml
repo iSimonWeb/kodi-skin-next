@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.20.0" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.21.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.20.0: the channels OSD opens on the playing channel.
+		<news>0.21.0: library titles matching what the keyboard has typed, for its suggestion row, and picking one types it in.
+0.20.0: the channels OSD opens on the playing channel.
 0.19.0: the backdrop follows the focused item in the recordings, timers and search windows, and focus left on a hidden miniplayer returns to their list.
 0.18.0: the guide window's group list switches groups as focus settles on one, as the channels window's does, and its backdrop follows the focused programme.
 0.17.0: the channels window's group list switches groups as focus settles on one, its add-on group lists every cached add-on channel, and its backdrop follows the channel, with the programme's picture as fanart.
@@ -43,6 +44,6 @@
 0.5.0: a hero feed for Home, the recent feed cut to five slides with fanart, and a Details action that opens Kodi's info dialog for a slide.
 0.4.1: the backdrop clears when focus moves from Home's rows to the new top bar.
 0.4.0: the location for Auto is a city searched by name, the weather add-on's, or None for default times; never typed coordinates.</news>
-		<description lang="en_GB">Colour service, feeds and actions for the Next skin. It picks a colour pair from the focused fanart for the Home backdrop, serves a mixed recently-added feed for Home rows and its hero, and a channel feed of PVR and picked add-ons for its Live TV and Radio rows, switches light and dark at sunrise and sunset for a city found by name with Open-Meteo's geocoding or the weather add-on's location, or at default times without one, publishes the sun panel and the clock for the skin settings, takes a custom accent from the keyboard, and reloads the skin during development.</description>
+		<description lang="en_GB">Colour service, feeds and actions for the Next skin. It picks a colour pair from the focused fanart for the Home backdrop, serves a mixed recently-added feed for Home rows and its hero, and a channel feed of PVR and picked add-ons for its Live TV and Radio rows, switches light and dark at sunrise and sunset for a city found by name with Open-Meteo's geocoding or the weather add-on's location, or at default times without one, publishes the sun panel and the clock for the skin settings, takes a custom accent from the keyboard, suggests library titles as the keyboard types, and reloads the skin during development.</description>
 	</extension>
 </addon>

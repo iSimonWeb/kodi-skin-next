@@ -16,8 +16,9 @@ sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
 sun panel current (resources/lib/sun_panel.py), lists the add-ons picked for
 Home's channel rows in the background (resources/lib/channels.py), publishes
 the video info dialog's resume point (InfoResume), has the channels and guide
-windows' group list switch groups as focus moves along it (GroupFollower), and
-runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
+windows' group list switch groups as focus moves along it (GroupFollower),
+keeps the library titles the keyboard suggests from (resources/lib/suggest.py),
+and runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
@@ -48,6 +49,7 @@ from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
 from resources.lib import recent  # noqa: E402
+from resources.lib.suggest import Titles  # noqa: E402
 from resources.lib.hero import clock  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
@@ -202,6 +204,18 @@ LIBRARY_EVENTS = {
 }
 
 
+def changes_titles(method, data):
+    """Whether a library event can change the titles the keyboard suggests:
+    anything but an OnUpdate for a watched flag (it carries playcount)."""
+    if not method.endswith(".OnUpdate"):
+        return True
+    try:
+        info = json.loads(data)
+    except ValueError:
+        return True
+    return not isinstance(info, dict) or info.get("added") or "playcount" not in info
+
+
 def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log(f"script.next.helper: {msg}", level)
 
@@ -347,6 +361,7 @@ class Monitor(xbmc.Monitor):
         self.auto = auto
         self.sun = sun
         self.library_changed = 0.0   # monotonic time of the last library event
+        self.titles_changed = False  # since the last bump, an event that can change titles
         self.lock = threading.Lock()  # onNotification runs on another thread
         self.actions = []
 
@@ -358,6 +373,8 @@ class Monitor(xbmc.Monitor):
         if method in LIBRARY_EVENTS:
             with self.lock:
                 self.library_changed = time.monotonic()
+                if changes_titles(method, data):
+                    self.titles_changed = True
         elif sender == ADDON_ID and method == "Other.run":
             try:
                 args = json.loads(data)
@@ -606,13 +623,18 @@ class InfoShowCast:
 
 
 def bump_recent(monitor):
+    """Bumps the recent stamp once library events go quiet; True when one of
+    them can have changed the titles the keyboard suggests."""
     with monitor.lock:
         changed = monitor.library_changed
         if not changed or time.monotonic() - changed < LIBRARY_QUIET_S:
-            return
+            return False
         monitor.library_changed = 0.0
+        titles = monitor.titles_changed
+        monitor.titles_changed = False
     xbmcgui.Window(HOME_WINDOW_ID).setProperty(PROP_RECENT, str(int(time.time() * 1000)))
     log("library changed, recent feeds reload")
+    return titles
 
 
 def main():
@@ -624,6 +646,7 @@ def main():
     sun = SunPanel()
     live = LiveTimes()
     channels = Refresher()
+    titles = Titles()
     monitor = Monitor(auto, sun)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
@@ -771,7 +794,12 @@ def main():
                     last_pub = time.monotonic()
 
         run_actions(monitor)
-        bump_recent(monitor)
+        if bump_recent(monitor):
+            titles.refresh()
+        try:
+            titles.tick()
+        except Exception as e:
+            log(f"titles failed: {e}", xbmc.LOGWARNING)
         since_save = time.monotonic() - last_save
         if (since_save >= SAVE_EVERY_S
                 or (store.dirty and wait != POLL_S and since_save >= IDLE_SAVE_MIN_S)):

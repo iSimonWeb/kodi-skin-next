@@ -6,6 +6,41 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-04
+
+### Added
+
+- A search or filter keyboard suggests titles from the library as you type
+  (Phase 5 step 5b, second half). The row is contextual: in the videos window it
+  offers movies and TV shows, in music album artists and albums, and over Home
+  all four. Other windows, the add-on browser among them, get no row, and the
+  helper isn't asked. Neither do keyboards that aren't a search or a filter,
+  such as renames, IP addresses, colours, setting values and passwords. We tell
+  them apart by comparing the heading with Kodi's own search and filter strings.
+  From the second character, a row of pills above the keys offers up to six
+  matching titles, each with a glyph for its kind. We match without regard to
+  case or accents, so "ame" finds Amélie, and fold letters that have no accent
+  to strip, such as ø, ł and đ. Titles that start with the text come first, then
+  titles with a word that starts with it, then the rest, shorter titles first.
+  Up from the number row reaches the row, and picking a title types it into the
+  field with the dialog left open and focus on OK, so one more press searches
+  for it.
+- The helper (0.21.0) keeps every title in a small file it rebuilds at start and
+  once library changes settle, when they can have changed a title (a scan, a
+  clean, an edit, an item added or removed, but not a watched flag), so a
+  keystroke reads that file instead of querying a library that may sit on a
+  remote MySQL server: on our test library of 153 titles the rebuild took
+  350 ms, and each keystroke's lookup about 0.3 s, almost all of it Kodi
+  starting the plugin. A rebuild that fails for any library keeps the previous
+  file and retries later, backing off. The typed text reaches the helper only on
+  the row's plugin path, and our code never logs or stores it, but with debug
+  logging on Kodi itself writes every plugin path to kodi.log, typed text
+  included, as it does for Estuary's autocompletion.
+- The autocompletion add-on still feeds the row when the helper is missing, as
+  it does in Estuary, now for searches and filters only.
+- Lite now makes the keyboard's step down, which makes room for the row,
+  instant, as Reduce motion already did.
+
 ## [0.42.0] - 2026-12-04
 
 ### Changed
