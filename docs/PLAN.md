@@ -722,8 +722,9 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    updates (9), Add-on settings (5) and the two repository filters (7, 8),
    shown only while Kodi enables them. Lists of add-ons default to the
    `NextAddonCard` grid with the library's grid/list toggle, under one
-   addonbrowser view key; folder levels (the root, My add-ons' types,
-   repositories) are always the icon-row list. (b) Add-on info on the video
+   addonbrowser view key, and Kodi counts the repositories level as add-ons
+   too; folder levels (the root, the type folders under My add-ons or a
+   repository) are always the icon-row list. (b) Add-on info on the video
    info layout: the icon in the poster slot, name and "version by creator",
    pills for the main action (Run, Install or Update), Enable or Disable and
    Configure, the rest under More (auto-update, dependencies, versions,

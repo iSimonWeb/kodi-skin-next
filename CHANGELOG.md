@@ -22,6 +22,27 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.47.0] - 2026-12-05
+
+### Changed
+
+- The add-on browser now sits on the library frame (Phase 5 step 7a), with
+  the rail, the header and our two views in place of Estuary's side menu
+  and wide list. Lists of add-ons (a type of add-on, recently updated,
+  search results and the list of repositories) open in the Grid as square
+  icon cards, and the rail's View row turns them into the List, one choice
+  for the whole browser. The folder levels (the root, My add-ons' types and
+  a repository's types) are always the List's icon rows, with Kodi's folder
+  icons. The rail's Add-ons row is lit here, and its Search row opens the
+  browser's own search, which asks for the words and lists what matches.
+- Kodi's own buttons became rows in the rail's three-dot menu: Check for
+  updates, Add-on settings (Kodi's settings for add-ons) and the two
+  repository filters, Hide foreign and Hide incompatible, which show only
+  where Kodi enables them, in repository listings. The library's actions
+  (update library, playlist, more add-ons) stay out of the menu here.
+  We dropped Estuary's last-updated footer and the deprecated or broken
+  banner over the info panel; the date was too long for a menu row.
+
 ## [0.46.0] - 2026-12-04
 
 ### Changed

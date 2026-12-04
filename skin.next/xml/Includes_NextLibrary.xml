@@ -8,7 +8,11 @@
      controls in some PVR windows: the timers windows take 8 for their hide
      disabled radio, so their rail's search row takes another (search), and
      the three-dot menu's PVR toggles are Kodi's radios where they apply
-     (group 5 and deleted 7 in recordings, hide_disabled 8 in timers). -->
+     (group 5 and deleted 7 in recordings, hide_disabled 8 in timers).
+     addons is true in the add-on browser, which hides the library's
+     actions, and whose Kodi buttons are rows of the three-dot menu
+     (check_updates 9, hide_foreign 7, hide_incompatible 8, addon_settings
+     5); its search row takes another id as the timers' does. -->
 <includes>
 	<!-- The frame over the views: header, the scrim while the rail is open,
 	     then the rail. library is video or music, for its actions. -->
@@ -20,6 +24,11 @@
 		<param name="group">9331</param>
 		<param name="deleted">9332</param>
 		<param name="hide_disabled">9333</param>
+		<param name="addons">false</param>
+		<param name="check_updates">9334</param>
+		<param name="hide_foreign">9335</param>
+		<param name="hide_incompatible">9336</param>
+		<param name="addon_settings">9337</param>
 		<definition>
 			<include>NextLibraryHeader</include>
 			<control type="image">
@@ -39,6 +48,11 @@
 				<param name="group" value="$PARAM[group]" />
 				<param name="deleted" value="$PARAM[deleted]" />
 				<param name="hide_disabled" value="$PARAM[hide_disabled]" />
+				<param name="addons" value="$PARAM[addons]" />
+				<param name="check_updates" value="$PARAM[check_updates]" />
+				<param name="hide_foreign" value="$PARAM[hide_foreign]" />
+				<param name="hide_incompatible" value="$PARAM[hide_incompatible]" />
+				<param name="addon_settings" value="$PARAM[addon_settings]" />
 			</include>
 		</definition>
 	</include>
@@ -146,14 +160,14 @@
 		<value condition="Window.IsActive(tvsearch)">$LOCALIZE[10704]</value>
 		<value condition="Window.IsActive(radiosearch)">$LOCALIZE[10709]</value>
 		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[Container.PluginName]</value>
-		<value condition="String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
+		<value condition="Window.IsActive(addonbrowser) | String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
 		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
 		<value condition="$EXP[NextRailMovies]">$LOCALIZE[342]</value>
 		<value condition="$EXP[NextRailTVShows]">$LOCALIZE[31861]</value>
 		<value>$VAR[BreadcrumbsVideoVar]</value>
 	</variable>
 	<!-- A crumb that only repeats Kodi's name for the section. -->
-	<expression name="NextLibraryCrumbSection">[Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
+	<expression name="NextLibraryCrumbSection">[Window.IsActive(addonbrowser) + String.IsEqual(Container.FolderPath,addons://)] | [Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
 	<!-- The crumb's values, as a condition, so an empty crumb leaves no gap. -->
 	<expression name="NextLibraryCrumbShown">$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | [$EXP[NextPVRRecordings] + [!String.IsEmpty(Control.GetLabel(30)) | String.Contains(Container.FolderPath,/deleted/)]] | [$EXP[NextPVRSearch] + !String.IsEmpty(Control.GetLabel(29))] | [Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextPVRLists] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]</expression>
 	<variable name="NextLibraryCrumb">
@@ -421,7 +435,9 @@
 					</include>
 					<!-- The view's actions. Search (8) and the filters (19, 199) are
 					     Kodi's own buttons; in the PVR windows search is an area,
-					     PVR's search window, and there it opens a new search. -->
+					     PVR's search window, and there it opens a new search. The
+					     add-on browser's search is its own folder, which asks
+					     for the words. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
@@ -433,6 +449,8 @@
 							<onclick condition="$PARAM[pvr] + !$EXP[NextPVRSearch] + !String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(RadioSearch)</onclick>
 							<onclick condition="$EXP[NextPVRSearch]">SetFocus(50,0,absolute)</onclick>
 							<onclick condition="$EXP[NextPVRSearch] + $EXP[NextPVRSearchTop]">Action(Select)</onclick>
+							<onclick condition="$PARAM[addons]">SetFocus($PARAM[view])</onclick>
+							<onclick condition="$PARAM[addons]">Container.Update(addons://search/)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="$PARAM[search]" />
@@ -584,6 +602,11 @@
 							<param name="group" value="$PARAM[group]" />
 							<param name="deleted" value="$PARAM[deleted]" />
 							<param name="hide_disabled" value="$PARAM[hide_disabled]" />
+							<param name="addons" value="$PARAM[addons]" />
+							<param name="check_updates" value="$PARAM[check_updates]" />
+							<param name="hide_foreign" value="$PARAM[hide_foreign]" />
+							<param name="hide_incompatible" value="$PARAM[hide_incompatible]" />
+							<param name="addon_settings" value="$PARAM[addon_settings]" />
 						</include>
 					</control>
 				</control>
@@ -972,7 +995,7 @@
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>!$PARAM[pvr] + !Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
+					<visible>!$PARAM[pvr] + !$PARAM[addons] + !Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="619">
 						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
@@ -988,7 +1011,7 @@
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
+					<visible>!$PARAM[addons] + Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="612">
 						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
@@ -1004,7 +1027,7 @@
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>Container.Content(addons)</visible>
+					<visible>!$PARAM[addons] + Container.Content(addons)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="621">
 						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
@@ -1065,6 +1088,54 @@
 					</control>
 					<include content="NextRailMenuRowFront">
 						<param name="id" value="624" />
+					</include>
+				</control>
+				<!-- The add-on browser's own: Kodi's buttons, add-on settings
+				     opening Kodi's settings for add-ons. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$PARAM[addons]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="$PARAM[check_updates]">
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
+						<onup>noop</onup>
+						<ondown>$PARAM[hide_foreign]</ondown>
+						<label>$LOCALIZE[24034]</label>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="$PARAM[check_updates]" />
+					</include>
+				</control>
+				<include content="NextRailMenuToggle">
+					<param name="view" value="$PARAM[view]" />
+					<param name="id" value="$PARAM[hide_foreign]" />
+					<param name="up" value="$PARAM[check_updates]" />
+					<param name="down" value="$PARAM[hide_incompatible]" />
+					<param name="label" value="$LOCALIZE[25001]" />
+					<param name="visible" value="$PARAM[addons] + Control.IsEnabled($PARAM[hide_foreign])" />
+				</include>
+				<include content="NextRailMenuToggle">
+					<param name="view" value="$PARAM[view]" />
+					<param name="id" value="$PARAM[hide_incompatible]" />
+					<param name="up" value="$PARAM[hide_foreign]" />
+					<param name="down" value="$PARAM[addon_settings]" />
+					<param name="label" value="$LOCALIZE[24999]" />
+					<param name="visible" value="$PARAM[addons] + Control.IsEnabled($PARAM[hide_incompatible])" />
+				</include>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$PARAM[addons]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="$PARAM[addon_settings]">
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
+						<onup>$PARAM[hide_incompatible]</onup>
+						<ondown>noop</ondown>
+						<label>$LOCALIZE[10140]</label>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="$PARAM[addon_settings]" />
 					</include>
 				</control>
 			</control>
