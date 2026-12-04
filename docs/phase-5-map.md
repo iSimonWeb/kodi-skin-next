@@ -51,7 +51,7 @@ verify)**, and so are all window ids quoted here.
   even when hidden, and its style is what every row gets.
 - **Home already routes to most Phase 5 windows.** Logo 9101 opens
   `shutdownmenu` (X/Home.xml:389); Live TV `TVChannels` (:433); Add-ons
-  `ActivateWindow(1100)`, the add-on launcher, not AddonBrowser (:439); search
+  `ActivateWindow(1100)`, the add-on launcher, not AddonBrowser (:495); search
   `1107` (:551); settings `Settings` (:557); the More list opens
   `RadioChannels` and `Weather` (or service settings when no weather add-on,
   X/Includes_Next.xml:938-972).
@@ -125,16 +125,111 @@ Risk: what is likely to break, or what we cannot see from XML.
 | File (window) | X state | Kodi-owned ids | E21 vs E22 |
 | --- | --- | --- | --- |
 | Custom_1100_AddonLauncher.xml (1100, Home's Add-ons) | stock (12) | none (skin window) | 0 |
-| AddonBrowser.xml (`addonbrowser`, 10040) | stock (0) | views `50,52,55`, side menu 9000 with 7/8 radios, 9 and 5 buttons, 201 label (:57-81) | 0 |
-| DialogAddonInfo.xml (`addoninformation`) | stock (7) | buttons in grouplist 9000, 13 auto-update radio, screenshots panel 50, 5000 (:15-255); `onload` focus 6 when not installed | 5 |
+| AddonBrowser.xml (`addonbrowser`, 10040) | stock (0) | views `50,52,55`, side menu 9000 with 7/8 radios, 9 and 5 buttons, 201 label (:57-85) | 0 |
+| DialogAddonInfo.xml (`addoninformation`) | stock (7) | grouplist 9000 (6-14), 13, panel 50, 5000 (:15-308); `onload` focus 6 | 5 |
 | DialogAddonSettings.xml | see §1.1 | | |
 
-- **Shares**: library views 5100/5200 already know `Container.Content(addons)`
-  (`NextAddonCard`, X/Includes_NextLibraryViews.xml:100; `NextListIconRow`,
-  :554), so AddonBrowser can take `NextLibraryFrame` with a third
-  `library` param and swap its side menu for the rail.
-- **Size/risk**: M, low-medium. The rail's actions per window and the 7/8
-  radios (Kodi's filters) need mapping.
+**How you get there.** Home's Add-ons opens 1100 (X/Home.xml:495), and so
+does the rail's Add-ons row 9007 (X/Includes_NextLibrary.xml:336). The rail's
+three-dot "more add-ons" opens `addons://more/<video|audio>/`
+(:1014, :1109); MyPrograms :50, MyPics :238, MyGames :102 open
+`addons://more/<type>/`; search 1107 :64 `addons://search/`; Settings
+`addonbrowser` bare (X/Settings.xml:122), which reopens the last path.
+
+**1100, the launcher** (Estuary's): fixedlist 9000 (:154-221) of video,
+music, games, programs, Android, pictures (each opens its media window on
+`addons://sources/<type>/`), My add-ons and Install (`addonbrowser` on
+`addons://user/`, `addons://all/`); one `AddonLauncherPanel` per category
+beside it (X/Includes.xml:676, :23-75); grouplist 700 (:224-310): 801 browser
+root, 802 `addons://outdated/`, 803 add-on system settings, 804 count.
+
+**10040, the levels** (Kodi 22, read live):
+
+| Path | Content | Items |
+| --- | --- | --- |
+| `addons://` (root) | empty | My add-ons, Recently updated, Install from repository, Install from zip, Search (5, no `..`) |
+| `addons://user/` | empty | `..`, All, then 14 type folders `addons://user/<type>` |
+| `addons://repos/` | addons | All repositories `addons://all/`, one row per repository |
+| `addons://all/`, a repository | empty | type folders, as user |
+| `addons://user/<type>`, `recently_updated/`, `outdated/`, `search/` | addons | add-ons; item path `addons://user/<id>`, Label2 the status ("Enabled") or creator - version |
+
+- WideList (55) everywhere, sort Name, `CanFilter` true, `CanFilterAdvanced`
+  false; 55 adds `ListThumbInfoPanel` and a deprecated/broken banner (:19-47);
+  footer `Window(AddonBrowser).Property(Updated)`, the last repo check (:95).
+- **Kodi ids**: 7 hide foreign, 8 hide incompatible (both radios Kodi enables
+  only in repository listings: live, true at `repos/` and `all/`, false
+  elsewhere, so `Control.IsEnabled` is their visibility, :68, :74); 9 check for
+  updates; 5 add-on settings (opens `systemsettings` addons? **(Kodi source,
+  verify)**); 201 the menu label 31021. No 2/3/4: sort and view live only in
+  the context menu. All four ids must survive, hidden, under a rail.
+- **Clash**: the rail's search defaults to id 8 (X/Includes_NextLibrary.xml:19),
+  which is Kodi's hide-incompatible radio here; pass `search` as timers do.
+
+**NextLibraryFrame's params** (X/Includes_NextLibrary.xml:15-22, header
+comment :1-11): `library` (video|music) feeds `UpdateLibrary` :982, playlist
+:991-998, node editor :1030; `view` is the focus target for Right/Back;
+`pvr` swaps search :432-433, adds the area rows :379-412 and gates the
+three-dot row :566; `search/group/deleted/hide_disabled` rename rows onto
+Kodi's ids. Callers: MyVideoNav.xml:13 (`library=video`), MyPVRRecordings.xml:25
+(`view=50`, `pvr`, `group=5`, `deleted=7`), MyPVRChannels.xml:39 and
+MyPVRGuide.xml:23 (`view=11`, `pvr`). AddonBrowser would need: no `library`
+(its rows must hide when empty), `search` off 8, the "Add-ons" row lit
+(`NextRailAddons` :621 already matches `addons://`), and rows for 9, 5 and
+the 7/8 radios in the three-dot menu, whose items now test
+`Window.IsActive(videos|music)` (:919-1041).
+- **Views**: 5100/5200 carry addons cards/rows, but `NextViewGrid` and
+  `NextViewToggles` (X/Includes_NextLibraryViews.xml:215-218) only match in
+  videos/music, so in 10040 neither view's layout is chosen (5100 grid shows
+  on `NextViewGrid`, 5200 list on its negation) and the view key has no
+  `addonbrowser` branch. Root and type levels have empty content: the icon
+  row (:554) covers them with Kodi's folder icons. `NextLibraryHeader`'s title
+  (`$VAR` :138-150) has no addonbrowser value.
+
+**DialogAddonInfo** (read on Next Helper and a dev add-on, Kodi 22): ids in
+9000 (:233-308), labels set by Kodi: 12 Run, 9 Configure (disabled
+without settings), 13 Auto-update radio, 10 Dependencies (disabled when none),
+7 Enable/Disable toggle, 8 Update (hidden when none), 14 Versions, 6
+Install/Uninstall toggle. 5000 is the description's panel as a button:
+it opens the changelog in 1102 (:15-27). Panel 50 is screenshots
+(:68-127, a no-preview trio when empty, :37-66); a static list shows type,
+origin, size, binary, status (:150-228). Default 9000, onload focus 6 when
+not installed and opened from the browser (:3-4); `infobackground` from
+fanart (:5) drives Estuary's background vars (X/Variables.xml:405-417).
+Disclaimer :352; name/version/creator in `InfoDialogTopBarInfo` :356.
+E21→E22 drift: the 5 lines are the panel's focus frame (texture
+`colors/white.png` border 4, no infill, :120), and radio 13's width 262→264
+plus a `hitrect` (:255, :265). No id changes.
+
+**Library pieces for add-on info**: DialogVideoInfo's layout (fanart, header
+stack, pills, More: X/DialogVideoInfo.xml:43-233, :411); `NextVideoInfoPill`
+(Kodi's buttons behind Home's pills, X/Includes_NextVideoInfo.xml:98) and
+`NextVideoInfoMenuRow`/`MenuBack` (:117, :265); `NextMusicInfoPool`
+(X/Includes_NextMusicInfo.xml:211) for absent fanart; `NextInfoPlotBox` and
+`NextAddonCard` (X/Includes_NextLibraryViews.xml:824, :100);
+`NextVideoInfoBlock` (X/Includes_NextVideoInfo.xml:337) for type/origin/status.
+
+**Helper-required button** (X/Home.xml:414-420): 3301 runs
+`EnableAddon(script.next.helper)` (or `InstallAddon`), not the add-on page
+PLAN asks for. `addonbrowser` on `addons://user/script.next.helper` lists
+nothing (tried, both path forms); the nearest is
+`addons://user/xbmc.python.script/` with the helper as a row.
+
+- **Size/risk**: M, low-medium.
+
+**Questions for step 7**
+1. Does 1100 survive as our tile page (like Settings), or does Home's Add-ons
+   go straight to 10040 on the library frame?
+2. Rail rows for 9 and 5, and the 7/8 radios: rail rows, three-dot menu, or
+   pills shown only in repository listings?
+3. Grid or list for add-ons in 10040 (and for the empty-content levels), and
+   one view key for addonbrowser or per level?
+4. `library` empty: guard the video/music rows by `$PARAM[library]`, or a new
+   `addons` param as `pvr` was?
+5. Add-on info as a modal on the video info layout (fanart often empty), and
+   which of 6-14 are pills vs More rows?
+6. Screenshots panel 50: keep a row, or drop when empty?
+7. Helper button: keep `EnableAddon` (does it confirm? **(Kodi source,
+   verify)**), or open the script folder and let the helper row be picked?
 
 ### 1.4 Search
 

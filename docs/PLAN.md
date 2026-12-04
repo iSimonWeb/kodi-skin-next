@@ -714,7 +714,27 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    asks to keep a skin set from outside. Font, Theme, Colours,
    stereoscopic strength and RSS leave view: Theme and Colours are
    Estuary leftovers, and the rest isn't worth a row.
-7. Add-on browser and add-on info.
+7. Add-on browser and add-on info, mapped in `docs/phase-5-map.md` §1.3.
+   Built in three pieces (agreed 2026-12-04): (a) the add-on browser
+   (10040) on the library frame, through a new `addons` param as `pvr` was:
+   the video and music rows hide, search moves off id 8 (Kodi's
+   hide-incompatible radio here), and the three-dot menu carries Check for
+   updates (9), Add-on settings (5) and the two repository filters (7, 8),
+   shown only while Kodi enables them. Lists of add-ons default to the
+   `NextAddonCard` grid with the library's grid/list toggle, under one
+   addonbrowser view key; folder levels (the root, My add-ons' types,
+   repositories) are always the icon-row list. (b) Add-on info on the video
+   info layout: the icon in the poster slot, name and "version by creator",
+   pills for the main action (Run, Install or Update), Enable or Disable and
+   Configure, the rest under More (auto-update, dependencies, versions,
+   uninstall, the changelog). Fanart when the add-on has one, else a colour
+   field from the icon; screenshots as a row only when there are any. (c)
+   The launcher (1100), kept as our page as Settings kept its tiles:
+   category pills on top, that category's add-ons as a grid, and Install,
+   Updates and My add-ons as shortcuts. The helper-required button keeps
+   `EnableAddon`: no add-on path opens one add-on's info directly, and
+   enabling in place is the shorter way back (step 1's "button to
+   re-enable" stands).
 8. Profiles and weather.
 9. Search: a results window in the skin's style, on the library views with
    a search bar on top, replacing the search menu that sends "Search in
