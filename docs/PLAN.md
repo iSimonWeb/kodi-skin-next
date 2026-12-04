@@ -677,7 +677,21 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    Test data is IPTV Simple Client, already set up on both Kodis. Built in
    four pieces: (a) the channels window, (b) the guide, (c) recordings,
    timers and PVR search, (d) PVR info and the channel OSD.
-5. Keyboard and number pad: restyled keys on Kodi's fixed grid.
+5. Keyboard and number pad, in two parts. (a) Restyled keys on Kodi's fixed
+   grid. (b) Comfort on a remote: a staggered QWERTY with big keys, a wide
+   space bar, Done, backspace and the cursor keys one press away, and
+   hand-written up/down links between the staggered rows (Kodi fixes only
+   which character each key id 100-179 carries, row*20+col+100; positions
+   and sizes are ours, and keys the layout leaves empty are hidden).
+   A suggestion row from the helper (library titles, past searches) comes
+   only if a spike shows the skin can read the edit text (312) live; picking
+   a suggestion would fill it in through JSON-RPC `Input.SendText` with
+   done=false. No swipe typing, and no long-press accents (Kodi has none:
+   accents stay on the layouts' base and shift layers). Kodi 22 on Android
+   and tvOS uses the platform keyboard by default
+   (`input.useapplicationkeyboard`), and the Android TV remote and a PC
+   keyboard type straight into fields, so our keyboard matters most on
+   Windows, Linux and Kodi 21.
 6. Settings: tiles for the sections, categories, dialog and add-on settings,
    system info, calibration.
 7. Add-on browser and add-on info.
