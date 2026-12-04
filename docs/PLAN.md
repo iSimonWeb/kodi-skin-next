@@ -683,26 +683,17 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    hand-written up/down links between the staggered rows (Kodi fixes only
    which character each key id 100-179 carries, row*20+col+100; positions
    and sizes are ours, and keys the layout leaves empty are hidden).
-   Accents and suggestions start with a spike on Kodi 22 that checks four
-   things: the helper can read the edit text (312) live; JSON-RPC
-   `Input.SendText` with done=false replaces it and keeps the dialog open;
-   a keymap scoped to `virtualkeyboard` with `mod="longpress"` on select
-   reaches the helper; and a skin button with id 500 or above (Kodi ignores
-   their clicks) runs its own onclick inside the dialog. What passes decides
-   the build: long-press accents through that keymap, written and removed by
-   an opt-in helper setting, never silently; else an accent key that cycles
-   the last letter typed (e, è, é, ê); and a suggestion row from the helper
-   (library titles, past searches). An accent picked from the popup is typed
-   by Kodi itself, so it lands at the cursor, mid-word too: the helper clicks
-   Symbols (304), the key that carries the letter in the active layout, then
-   Symbols again (`SendClick`), offering only the accents that layout has.
-   Replacing the whole text through `Input.SendText` would move the cursor
-   to the end, so it serves suggestions only. The spike also checks that a
-   longpress mapping doesn't make normal presses lag (Kodi may wait for the
-   release) and that the layer switch doesn't flicker; a lag rules long press
-   out for the accent key. Kodi's dialog has no long press of its
-   own, and its layouts keep accents on the base and shift layers. No swipe
-   typing. Kodi 22 on Android
+   A suggestion row from the helper (library titles, past searches) fills
+   Kodi's 9010 panel. The spike (2026-12-04, Kodi 22) showed what it rests
+   on: `Control.GetLabel(312).index(1)` reads the typed text live, and
+   `Input.SendText` with done=false replaces it with the dialog left open
+   (the cursor goes to the end, fine for a suggestion). We dropped accents:
+   in this dialog a keymap's long Enter runs only actions Kodi's keyboard
+   knows (voice, by default), so a RunScript there is swallowed, and a long
+   OK mapped on a remote stops short presses typing. Moving voice to a
+   button wouldn't free it, and an accent key didn't seem worth it alone.
+   Long Enter stays voice as Kodi ships it; accents stay on the layouts'
+   base, shift and symbol layers. No swipe typing. Kodi 22 on Android
    and tvOS uses the platform keyboard by default
    (`input.useapplicationkeyboard`), and the Android TV remote and a PC
    keyboard type straight into fields, so our keyboard matters most on
