@@ -49,6 +49,7 @@ from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
+from resources.lib import look  # noqa: E402
 from resources.lib import recent  # noqa: E402
 from resources.lib.suggest import Titles  # noqa: E402
 from resources.lib.hero import clock  # noqa: E402
@@ -644,6 +645,10 @@ def main():
         default.refresh_accent()   # variants written by an older version, or none yet
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
+    try:
+        look.sync_zoom()           # Interface's Skin door shows the zoom
+    except Exception as e:
+        log(f"zoom sync failed: {e}", xbmc.LOGWARNING)
     sun = SunPanel()
     live = LiveTimes()
     channels = Refresher()

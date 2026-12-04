@@ -888,6 +888,138 @@
 		</definition>
 	</include>
 
+	<!-- Interface's Skin category, while it is the category on show: the
+	     categories' template keeps the focused one's id in the property
+	     (NextSettingCategory). -->
+	<expression name="NextSkinDoor">Window.IsActive(interfacesettings) + String.IsEqual(Window.Property(Next.SkinDoor),-200)</expression>
+	<!-- The Skin door's card, where Kodi's skin rows would be: what our page
+	     holds and how it is set now, and the way in. The pill is a picture of
+	     the action, as focus stays on the category. -->
+	<include name="NextSkinDoorCard">
+		<control type="group">
+			<left>600</left>
+			<top>200</top>
+			<visible>$EXP[NextSkinDoor]</visible>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<control type="image">
+				<width>1176</width>
+				<height>648</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>64</left>
+				<top>64</top>
+				<width>112</width>
+				<height>112</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextLine]</colordiffuse>
+			</control>
+			<control type="label">
+				<left>64</left>
+				<top>64</top>
+				<width>112</width>
+				<height>112</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon56</font>
+				<textcolor>$VAR[NextAccent]</textcolor>
+				<label>&#xE6F0;</label>
+			</control>
+			<control type="label">
+				<left>64</left>
+				<top>208</top>
+				<width>1048</width>
+				<height>56</height>
+				<aligny>center</aligny>
+				<font>next_display40</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$LOCALIZE[20077]</label>
+			</control>
+			<control type="textbox">
+				<left>64</left>
+				<top>276</top>
+				<width>760</width>
+				<height>76</height>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$LOCALIZE[31900]</label>
+			</control>
+			<!-- How it is set now. -->
+			<control type="grouplist">
+				<left>64</left>
+				<top>384</top>
+				<width>1048</width>
+				<height>40</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="NextSkinDoorFact">
+					<param name="label" value="$LOCALIZE[31801]" />
+					<param name="value" value="$VAR[NextModeLabel]" />
+				</include>
+				<include content="NextSkinDoorFact">
+					<param name="label" value="$LOCALIZE[31802]" />
+					<param name="gap" value="48" />
+					<param name="value" value="$VAR[NextAccentName]" />
+				</include>
+				<include content="NextSkinDoorFact">
+					<param name="label" value="$LOCALIZE[31903]" />
+					<param name="gap" value="48" />
+					<param name="value" value="$VAR[NextZoomLabel]" />
+				</include>
+			</control>
+			<control type="grouplist">
+				<left>64</left>
+				<top>512</top>
+				<width>1048</width>
+				<height>72</height>
+				<orientation>horizontal</orientation>
+				<itemgap>24</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="button">
+					<include content="NextPreviewPill">
+						<param name="fill" value="$VAR[NextAccent]" />
+						<param name="text" value="$VAR[NextRoom]" />
+						<param name="label" value="$LOCALIZE[31901]" />
+					</include>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>72</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31902]</label>
+				</control>
+			</control>
+		</control>
+	</include>
+	<!-- A setting and its value, 12 px apart, gap px after the fact before. -->
+	<include name="NextSkinDoorFact">
+		<param name="gap">0</param>
+		<definition>
+			<control type="label">
+				<left>$PARAM[gap]</left>
+				<width>auto</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+			<control type="label">
+				<left>12</left>
+				<width>auto</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[value]</label>
+			</control>
+		</definition>
+	</include>
+
 	<!-- Master mode's tile: an open lock to enter it, a closed one to leave. -->
 	<variable name="NextPowerMasterGlyph">
 		<value condition="System.IsMaster">&#xE2FE;</value>
@@ -1758,6 +1890,8 @@
 		<value condition="Control.HasFocus(104)">$LOCALIZE[31815]</value>
 		<value condition="Control.HasFocus(106)">$LOCALIZE[31855]</value>
 		<value condition="Control.HasFocus(107)">$LOCALIZE[31856]</value>
+		<value condition="Control.HasFocus(108)">$LOCALIZE[31905]</value>
+		<value condition="Control.HasFocus(109)">$LOCALIZE[31906]</value>
 		<value>$LOCALIZE[31812]</value>
 	</variable>
 	<variable name="NextModeLabel">
@@ -1812,6 +1946,11 @@
 		<value condition="System.HasPVRAddon">$LOCALIZE[31857]</value>
 		<value>$LOCALIZE[31848]</value>
 	</variable>
+	<!-- Kodi's skin zoom, which the helper copies into Next.Zoom. -->
+	<variable name="NextZoomLabel">
+		<value condition="!String.IsEmpty(Skin.String(Next.Zoom))">$INFO[Skin.String(Next.Zoom),, %]</value>
+		<value>0 %</value>
+	</variable>
 	<variable name="NextClockFormatLabel">
 		<value condition="Skin.HasSetting(Next.Clock12)">$LOCALIZE[31810]</value>
 		<value>$LOCALIZE[31809]</value>
@@ -1821,7 +1960,7 @@
 	<include name="NextSettingsRow">
 		<definition>
 			<width>720</width>
-			<height>80</height>
+			<height>72</height>
 			<texturefocus />
 			<texturenofocus />
 			<textoffsetx>40</textoffsetx>
@@ -1838,7 +1977,7 @@
 			<control type="label">
 				<top>$PARAM[top]</top>
 				<width>688</width>
-				<height>80</height>
+				<height>72</height>
 				<align>right</align>
 				<aligny>center</aligny>
 				<font>next_body26</font>
@@ -1849,7 +1988,7 @@
 			<control type="label">
 				<top>$PARAM[top]</top>
 				<width>688</width>
-				<height>80</height>
+				<height>72</height>
 				<align>right</align>
 				<aligny>center</aligny>
 				<font>next_body26</font>
@@ -1866,7 +2005,7 @@
 				<left>624</left>
 				<top>$PARAM[top]</top>
 				<control type="image">
-					<top>22</top>
+					<top>18</top>
 					<width>64</width>
 					<height>36</height>
 					<texture border="18">next/disc36.png</texture>
@@ -1875,7 +2014,7 @@
 				</control>
 				<control type="image">
 					<left>32</left>
-					<top>26</top>
+					<top>22</top>
 					<width>28</width>
 					<height>28</height>
 					<texture>next/disc28.png</texture>
@@ -1883,7 +2022,7 @@
 					<visible>Skin.HasSetting($PARAM[setting])</visible>
 				</control>
 				<control type="image">
-					<top>22</top>
+					<top>18</top>
 					<width>64</width>
 					<height>36</height>
 					<texture border="18">next/disc36.png</texture>
@@ -1892,7 +2031,7 @@
 				</control>
 				<control type="image">
 					<left>4</left>
-					<top>26</top>
+					<top>22</top>
 					<width>28</width>
 					<height>28</height>
 					<texture>next/disc28.png</texture>

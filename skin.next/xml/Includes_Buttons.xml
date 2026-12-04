@@ -45,18 +45,242 @@
 			</control>
 		</definition>
 	</include>
+	<!-- A setting row, the look of every control Kodi clones into a settings
+	     list: screen text on nothing at rest, and when focused the accent's
+	     faint plate with the dialogs' bar at its left edge
+	     (tools/brand/build_setting_rows.sh), as NextDialogRowFocus draws it
+	     from two images. Disabled rows go dim. tone as DialogBackgroundCommons:
+	     Estuary's windows keep "Dark" until they are restyled. -->
 	<include name="DefaultSettingButton">
-		<param name="height">70</param>
-		<param name="textoffsetx">40</param>
+		<param name="height">72</param>
+		<param name="textoffsetx">32</param>
+		<param name="font">next_body26</param>
+		<param name="tone">Dark</param>
 		<definition>
 			<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
 			<top>0</top>
 			<height>$PARAM[height]</height>
 			<aligny>center</aligny>
-			<invalidcolor>invalid</invalidcolor>
-			<selectedcolor>$VAR[NextAccent]</selectedcolor>
-			<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
+			<font>$PARAM[font]</font>
+			<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+			<focusedcolor>$VAR[NextScreen$PARAM[tone]]</focusedcolor>
+			<disabledcolor>$VAR[NextDim$PARAM[tone]]</disabledcolor>
+			<invalidcolor>$VAR[NextDim$PARAM[tone]]</invalidcolor>
+			<selectedcolor>$VAR[NextAccent$PARAM[tone]]</selectedcolor>
+			<texturefocus border="24" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/setting_focus.png</texturefocus>
 			<texturenofocus />
+		</definition>
+	</include>
+	<!-- The templates Kodi clones into a settings list (button 7, radio 8,
+	     spin 9, separator 11, edit 12, slider 13, label 14, colour 15), for
+	     SettingsCategory, DialogSettings and DialogAddonSettings. Kodi sizes
+	     each clone to the list's width, and every template keeps its id. -->
+	<include name="NextSettingTemplates">
+		<param name="tone">Dialog</param>
+		<param name="font">next_body26</param>
+		<definition>
+			<control type="button" id="7">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+			</control>
+			<!-- The switch of the guide search, 64 x 36, 32 px in from the row's
+			     end: radio_x is the list's width less 96. -->
+			<control type="radiobutton" id="8">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<radioposx>$PARAM[radio_x]</radioposx>
+				<radiowidth>64</radiowidth>
+				<radioheight>36</radioheight>
+				<textureradioonfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/switch_on.png</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/switch_on.png</textureradioonnofocus>
+				<textureradioofffocus colordiffuse="$VAR[NextScreen$PARAM[tone]]">next/switch_off.png</textureradioofffocus>
+				<textureradiooffnofocus colordiffuse="$VAR[NextDim$PARAM[tone]]">next/switch_off.png</textureradiooffnofocus>
+				<textureradioondisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/switch_on.png</textureradioondisabled>
+				<textureradiooffdisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/switch_off.png</textureradiooffdisabled>
+			</control>
+			<!-- A spin's value between carets that point the way Left and Right
+			     step it. -->
+			<control type="spincontrolex" id="9">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<include content="NextSettingCarets">
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+			</control>
+			<!-- The divider between groups: a line with room under it for the
+			     next group's title (tools/brand/build_setting_rows.sh). -->
+			<control type="image" id="11">
+				<height>40</height>
+				<texture border="0,8,0,30" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/setting_divider.png</texture>
+			</control>
+			<control type="edit" id="12">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+			</control>
+			<!-- A slider: the track on line, and a nib in screen that takes the
+			     accent while it moves (OK, then Left and Right). -->
+			<control type="sliderex" id="13">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<sliderwidth>240</sliderwidth>
+				<sliderheight>24</sliderheight>
+				<texturesliderbar border="12,0,12,0" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/slider_track.png</texturesliderbar>
+				<texturesliderbardisabled border="12,0,12,0" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/slider_track.png</texturesliderbardisabled>
+				<textureslidernib colordiffuse="$VAR[NextScreen$PARAM[tone]]">next/disc24.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc24.png</textureslidernibfocus>
+				<textureslidernibdisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc24.png</textureslidernibdisabled>
+			</control>
+			<!-- A group's heading inside the list: dim, smaller, at the rows' text. -->
+			<control type="label" id="14">
+				<height>64</height>
+				<textoffsetx>32</textoffsetx>
+				<aligny>bottom</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextDim$PARAM[tone]]</textcolor>
+				<label></label>
+			</control>
+			<!-- A colour: its swatch as a 32 px dot 32 px in from the row's end,
+			     16 px after Kodi's hex (tools/brand/build_setting_rows.sh); colour_x
+			     is the list's width less 80. -->
+			<control type="colorbutton" id="15">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<colorposx>$PARAM[colour_x]</colorposx>
+				<colorposy>20</colorposy>
+				<colorwidth>48</colorwidth>
+				<colorheight>32</colorheight>
+				<texturecolormask>next/colour_swatch.png</texturecolormask>
+				<texturecolordisabledmask colordiffuse="$VAR[NextLine$PARAM[tone]]">next/colour_swatch.png</texturecolordisabledmask>
+			</control>
+		</definition>
+	</include>
+	<include name="NextSettingCarets">
+		<definition>
+			<spinwidth>24</spinwidth>
+			<spinheight>24</spinheight>
+			<reverse>no</reverse>
+			<texturedown colordiffuse="$VAR[NextDim$PARAM[tone]]">next/caret_left.png</texturedown>
+			<textureup colordiffuse="$VAR[NextDim$PARAM[tone]]">next/caret_right.png</textureup>
+			<texturedownfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/caret_left.png</texturedownfocus>
+			<textureupfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/caret_right.png</textureupfocus>
+			<texturedowndisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/caret_left.png</texturedowndisabled>
+			<textureupdisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/caret_right.png</textureupdisabled>
+		</definition>
+	</include>
+	<!-- A category in a settings window's list (template 10): the row's look
+	     in body medium. The windows fade list 3 to half while focus is
+	     elsewhere (NextSettingsOnCategory), so the category on show, which
+	     Kodi keeps drawn as focused, doesn't compete with the focused row. A
+	     conditional fade on the template itself left the clones unseen once
+	     it reversed, so it sits on the list.
+	     Kodi numbers the categories from -200 and the settings from -180, so
+	     Interface's first category, Skin, is -200. Each category's onfocus
+	     keeps the focused id in a property, and while that is -200 the Skin
+	     door is open (NextSkinDoor). As focus crosses into the settings Kodi
+	     runs the category's onfocus late, with the setting's id, which closes
+	     the door as it should; that lag is why only the door relies on it. -->
+	<expression name="NextSettingsOnCategory">String.IsEqual(System.CurrentControlId,-200) | String.StartsWith(System.CurrentControlId,-19) | String.StartsWith(System.CurrentControlId,-181) | String.StartsWith(System.CurrentControlId,-182) | String.StartsWith(System.CurrentControlId,-183) | String.StartsWith(System.CurrentControlId,-184) | String.StartsWith(System.CurrentControlId,-185) | String.StartsWith(System.CurrentControlId,-186) | String.StartsWith(System.CurrentControlId,-187) | String.StartsWith(System.CurrentControlId,-188) | String.StartsWith(System.CurrentControlId,-189)</expression>
+	<include name="NextSettingCategory">
+		<param name="tone">Dialog</param>
+		<param name="width">400</param>
+		<definition>
+			<control type="button" id="10">
+				<width>$PARAM[width]</width>
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="next_body_medium26" />
+				</include>
+				<onfocus>SetProperty(Next.SkinDoor,$INFO[System.CurrentControlId])</onfocus>
+				<onclick condition="$EXP[NextSkinDoor]">ActivateWindow(SkinSettings)</onclick>
+			</control>
+		</definition>
+	</include>
+	<!-- A caret over or under a category list that pages it, for the pointer
+	     (Kodi 22's game add-on settings): 24 px, centred on the column. -->
+	<include name="NextSettingCaret">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>192</left>
+				<top>$PARAM[top]</top>
+				<width>24</width>
+				<height>24</height>
+				<hitrect x="180" y="$PARAM[top]" w="48" h="24" />
+				<texturefocus colordiffuse="$VAR[NextAccentDialog]">$PARAM[texture]</texturefocus>
+				<texturenofocus colordiffuse="$VAR[NextDimDialog]">$PARAM[texture]</texturenofocus>
+				<onclick>SetFocus(3)</onclick>
+				<onclick>$PARAM[action]</onclick>
+				<visible>$PARAM[visible] + Control.IsVisible(3)</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The settings level (radio 20, which Kodi labels "Basic", "Expert" and
+	     so on): a pill on line with the gear glyph, the accent with room text
+	     when focused. The glyph is a label over the button, as a radio's
+	     textures can't be a font. -->
+	<include name="NextSettingLevel">
+		<param name="tone">Dialog</param>
+		<param name="width">400</param>
+		<definition>
+			<control type="radiobutton" id="20">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>64</height>
+				<textoffsetx>72</textoffsetx>
+				<aligny>center</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
+				<texturefocus border="32" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc64.png</texturefocus>
+				<texturenofocus border="32" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc64.png</texturenofocus>
+				<radiowidth>1</radiowidth>
+				<radioheight>1</radioheight>
+				<textureradioonfocus />
+				<textureradioonnofocus />
+				<textureradioofffocus />
+				<textureradiooffnofocus />
+				<onclick>SettingsLevelChange</onclick>
+				<onup>$PARAM[up]</onup>
+				<ondown>$PARAM[down]</ondown>
+				<onleft>$PARAM[left_nav]</onleft>
+				<onright>$PARAM[right_nav]</onright>
+			</control>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>72</width>
+				<height>64</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon26</font>
+				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<label>&#xE270;</label>
+				<visible>!Control.HasFocus(20)</visible>
+			</control>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>72</width>
+				<height>64</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon_fill26</font>
+				<textcolor>$VAR[NextRoom$PARAM[tone]]</textcolor>
+				<label>&#xE270;</label>
+				<visible>Control.HasFocus(20)</visible>
+			</control>
 		</definition>
 	</include>
 	<include name="DialogSettingButton">
@@ -72,16 +296,6 @@
 			<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
 			<texturenofocus colordiffuse="dialog_tint">colors/white.png</texturenofocus>
 		</definition>
-	</include>
-	<include name="DefaultSettingLabel">
-		<left>0</left>
-		<top>0</top>
-		<height>75</height>
-		<label></label>
-		<align>center</align>
-		<aligny>center</aligny>
-		<font>font25_title</font>
-		<textcolor>grey</textcolor>
 	</include>
 	<include name="SettingsItemCommon">
 		<texturenofocus border="40">buttons/dialogbutton-nofo.png</texturenofocus>

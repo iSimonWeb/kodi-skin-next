@@ -1341,3 +1341,40 @@ msgstr ""
 msgctxt "#31899"
 msgid "This station sends no RDS data."
 msgstr ""
+
+#: /xml/Includes_Next.xml
+#. Interface settings, Skin category: the card in place of Kodi's skin rows, saying what our skin settings page holds
+msgctxt "#31900"
+msgid "Mode, accent, motion, the clock, zoom and the choice of skin are all on Next's own settings page."
+msgstr ""
+
+#. Interface settings, Skin category: the pill on the card, a picture of what Right or OK does
+msgctxt "#31901"
+msgid "Open skin settings"
+msgstr ""
+
+#. Interface settings, Skin category: beside the pill, the keys that open the page
+msgctxt "#31902"
+msgid "Right or OK"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the Zoom row's label, Kodi's skin zoom
+msgctxt "#31903"
+msgid "Zoom"
+msgstr ""
+
+#. Skin settings: the last row's label, which lists the installed skins
+msgctxt "#31904"
+msgid "Change skin"
+msgstr ""
+
+#. Skin settings: the Zoom row's help
+msgctxt "#31905"
+msgid "Makes everything on screen larger or smaller: smaller brings back edges a TV cuts off. Left and Right change it."
+msgstr ""
+
+#. Skin settings: the Change skin row's help
+msgctxt "#31906"
+msgid "Pick another installed skin. Kodi asks whether to keep it, and goes back to Next if you don't answer."
+msgstr ""

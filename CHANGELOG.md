@@ -6,6 +6,53 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-04
+
+### Changed
+
+- Kodi's settings now sit on our own frame (Phase 5 step 6b). Each section
+  (Interface, Player and the rest) is a page like our skin settings: the
+  section's name and the clock on top, its categories in a column on the left
+  with the settings level under them, and the settings in rows on the right
+  with the focused one's help beneath. The rows are our dialog rows: screen
+  text, a faint accent plate with the accent bar when focused, our switch for
+  on and off, carets that point the way Left and Right step a value, a slim
+  slider whose nib takes the accent while it moves, a colour dot after Kodi's
+  hex, dim text for settings that can't be changed, and a line between groups
+  with room under it, so each group's title reads with its rows. The
+  categories fade to half while focus is in the rows, as Kodi keeps the
+  category on show drawn as focused. The level button is a pill with a gear.
+- Kodi's settings dialog (the player's audio and video settings and the
+  like) and every add-on's settings take the select dialog's
+  arrangement: rows on the left with the help under them, Kodi's buttons in a
+  column on the right, following the mode and going dark over the player.
+  Add-on settings keep their categories in front. Kodi 22's game add-on
+  settings get the carets that page long category lists and the playing
+  emulator's name and icon, and Kodi 22's controller settings their
+  controller picture.
+- Interface's Skin category is now a door to our skin settings: in place of
+  Kodi's skin rows a card says what our page holds and shows the mode, accent
+  and zoom, and Right or OK opens it. Back returns to Interface. Font, theme,
+  colours, stereoscopic strength and RSS leave view: theme and colours were
+  Estuary leftovers, and the rest wasn't worth a row.
+- System information, profile settings and the music playlist editor, still
+  Estuary's until later steps, share the settings rows' include, so their
+  buttons take the new focus plate and type now too, in the dark tones; we
+  checked each on Kodi 22 and all read fine.
+- The skin settings rows are 72 px rather than 80, so the two new rows and
+  the help still fit the screen.
+
+### Added
+
+- Zoom and Change skin on our skin settings page, through the helper (0.23.0),
+  as no builtin reaches either. Zoom steps Kodi's skin zoom with Left and
+  Right; Kodi 22 applies each step in place, without reloading the skin, so
+  focus stays on the row. Change skin lists the installed skins and sets the
+  one picked. We checked first whether Kodi still asks to keep a skin set
+  from outside its own settings: on Kodi 22 it does, both over JSON-RPC and
+  from the helper, with its timed "Keep skin?" that goes back to the old skin if nobody
+  answers, so the helper doesn't ask again.
+
 ## [0.44.0] - 2026-12-04
 
 ### Changed

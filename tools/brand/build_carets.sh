@@ -17,3 +17,12 @@ caret() {   # caret NAME Y_ENDS Y_TIP
 }
 caret caret_up 160 80
 caret caret_down 96 176
+# The settings spins step a value left and right, so they point sideways.
+caret_x() {   # caret_x NAME X_ENDS X_TIP
+  convert -size "${size}x${size}" xc:none -fill none -stroke white \
+    -strokewidth "$stroke" -draw "stroke-linecap round stroke-linejoin round \
+      polyline $(p "$2"),$(p 48) $(p "$3"),$(p 128) $(p "$2"),$(p 208)" \
+    "$out/$1.png"
+}
+caret_x caret_left 160 80
+caret_x caret_right 96 176

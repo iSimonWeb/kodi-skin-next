@@ -155,6 +155,17 @@ def focus_playing_channel():
             return
 
 
+def zoom(direction=""):
+    """The Zoom row: up or down steps Kodi's skin zoom; nothing refreshes the row."""
+    from resources.lib import look
+    look.zoom(direction)
+
+
+def choose_skin():
+    from resources.lib import look
+    look.choose_skin()
+
+
 ACTIONS = {
     "accent_input": input_accent,
     "browse_subtitle": browse_subtitle,
@@ -163,6 +174,7 @@ ACTIONS = {
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "refresh_accent": lambda: refresh_accent(),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
+    "skin": choose_skin,
     "toggle_light": lambda: xbmc.executebuiltin("Skin.ToggleSetting(Next.Light)"),
 }
 # Actions that take one argument: RunScript(script.next.helper,accent,teal).
@@ -172,6 +184,7 @@ ARG_ACTIONS = {
     "mode": set_mode,
     "sources": choose_sources,
     "stream": pick_stream,
+    "zoom": zoom,
 }
 
 
