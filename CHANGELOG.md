@@ -22,6 +22,27 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.46.0] - 2026-12-04
+
+### Changed
+
+- System info and video calibration now wear our settings frame (Phase 5
+  step 6c), the last of Kodi's settings windows still in Estuary's dress.
+  System info is laid out like a settings section: its title and the clock
+  on top, the pages (summary, storage, network and the rest) as rows in a
+  column on the left, and the focused page on the right in our type, its
+  lines level with the rows. Memory and CPU sit under the page, where the
+  sections keep their help, each as its usage line over a slim accent bar,
+  with the build, git version and build date beside them. The privacy
+  policy scrolls with our scrollbar, and the thank-you page shows its QR
+  code with the donate link in the accent.
+- Video calibration sits on flat room, without the glows, so the corners
+  and edges read clearly. The corner, subtitle, pixel ratio and reset marks
+  are dim at rest and take the accent when focused, and the title, the
+  resolution, the help and the current value are set in our type above the
+  ratio square, which Kodi centres on the screen. We checked on Kodi 22 that
+  the marks still move and that their values are kept after leaving.
+
 ## [0.45.0] - 2026-12-04
 
 ### Changed
@@ -66,8 +87,8 @@ All notable changes to this project are documented here. The format follows
   focus stays on the row. Change skin lists the installed skins and sets the
   one picked. We checked first whether Kodi still asks to keep a skin set
   from outside its own settings: on Kodi 22 it does, both over JSON-RPC and
-  from the helper, with its timed "Keep skin?" that goes back to the old skin if nobody
-  answers, so the helper doesn't ask again.
+  from the helper, with its timed "Keep skin?" that goes back to the old
+  skin if nobody answers, so the helper doesn't ask again.
 
 ## [0.44.0] - 2026-12-04
 
