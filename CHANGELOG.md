@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `tools/dev/k.sh` drives Kodi for visual checks in one short command:
+  `rpc`, `lbl` and `bool` read state as text, `nav right 3 down select`
+  moves focus and prints the window and the focused control, `shot` grabs
+  the screen, `reload` syncs and reloads, and `sheet` walks several states
+  and joins their grabs into one contact sheet. Between Nov 29 and Dec 4
+  engineers made about 6,400 tool calls. About 3,700 of them drove Kodi:
+  2,670 RPC and navigation commands and 1,007 screenshot reads. Every turn
+  re-read an average context of about 114k tokens, so this loop was about
+  half of engineer spend, while the image tokens were only about 6%. The
+  cost was the number of turns, and each engineer had also rebuilt the same
+  rpc and screenshot helpers in its scratchpad. A new `CLAUDE.md` sets the
+  rules for checks: use the helper, check state as text first, batch shots
+  into a sheet, and aim for about six image reads per piece.
+
 ## [0.45.0] - 2026-12-04
 
 ### Changed

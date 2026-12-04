@@ -48,6 +48,13 @@ removes deleted files) and `tools/dev/tail-log.sh` in a second terminal.
 fullscreen on the primary display). Kodi's own screenshots are unreliable
 here: Kodi 22's come out dim, and Kodi 21's can miss a window change.
 
+`tools/dev/k.sh` wraps the checks you repeat while looking at the skin:
+`nav right 3 select` sends remote input and prints the window and focused
+control, `lbl` and `bool` read info labels and booleans, `shot` grabs the
+screen into the gitignored `.scratch/shots/`, and `sheet OUT "home:" "menu:
+down 2"` walks through states and montages one captioned shot of each. `k.sh
+help` lists the rest.
+
 `python3 tools/dev/snapshot.py` saves the library as JSON, with its artwork,
 into the gitignored `prototype/data/`; reruns only fetch new artwork. Against
 Kodi 21 use `KODI_PORT=8081 python3 tools/dev/snapshot.py`.
