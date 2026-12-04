@@ -67,3 +67,8 @@ folder e24a
 plus e3d4
 warning e4e0
 bell e0ce
+backspace e0ae
+arrow-fat-up e52e
+arrow-fat-line-up e522
+hash e2a2
+text-aa e6ee

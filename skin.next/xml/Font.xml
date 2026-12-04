@@ -238,6 +238,18 @@
 			<filename>AtkinsonHyperlegibleNext-Regular.ttf</filename>
 			<size>56</size>
 		</font>
+		<!-- The keyboard's keys, fields and layout name: Noto Sans, as Kodi's layouts reach
+		     past Atkinson's Latin (Greek, Cyrillic, Hebrew, the symbol row's µ). -->
+		<font>
+			<name>next_keys40</name>
+			<filename>NotoSans-Regular.ttf</filename>
+			<size>40</size>
+		</font>
+		<font>
+			<name>next_keys26</name>
+			<filename>NotoSans-Regular.ttf</filename>
+			<size>26</size>
+		</font>
 		<font>
 			<name>next_body88</name>
 			<filename>AtkinsonHyperlegibleNext-Regular.ttf</filename>
@@ -568,6 +580,16 @@
 			<name>next_body56</name>
 			<filename>arial.ttf</filename>
 			<size>56</size>
+		</font>
+		<font>
+			<name>next_keys40</name>
+			<filename>arial.ttf</filename>
+			<size>40</size>
+		</font>
+		<font>
+			<name>next_keys26</name>
+			<filename>arial.ttf</filename>
+			<size>26</size>
 		</font>
 		<font>
 			<name>next_body88</name>

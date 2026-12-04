@@ -6,6 +6,38 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-04
+
+### Changed
+
+- The keyboard is ours (Phase 5 step 5a). It stands on the dialog frame
+  with Kodi's heading on the 40 px axis, the text in a pill under it and
+  OK at the end of that line, then cancel, voice, layout and IP address as
+  a column of pills down the side. Kodi's grid of keys stays as it is, so
+  every layout and all of its ids keep working, and we restyled the keys
+  rather than move them: a letter sits bare on the panel and takes a
+  rounded accent square under focus, while the control keys (symbols,
+  caps, shift, space, the cursor arrows and backspace) are squares on the
+  line colour with Phosphor glyphs, so they read as controls. Shift and
+  caps fill their glyph while they are on, and the symbols key shows the
+  letters glyph while symbols are up. A layout narrower than the widest
+  one is centred over the field.
+- The number pad matches it: Kodi's heading over the number as a pill,
+  the digits on the same keys, previous and next as control keys, and
+  backspace and done as pills beneath. It is wide enough for a heading
+  like "Enter the IP address" to fit without scrolling. Opened bare,
+  without a heading from Kodi, it shows "Numeric pad".
+- Keys, the text field and the layout name use Noto Sans, as Kodi's
+  layouts reach past Atkinson's Latin: Russian and Greek, and the µ on
+  the English symbols row, drew as empty boxes in Atkinson.
+- The icon fonts gain five Phosphor glyphs: backspace, shift and caps
+  lock (arrow-fat-up and arrow-fat-line-up), hash and text-aa, for the
+  symbols key and its way back to letters.
+- `tools/brand/build_key_glyphs.sh` draws the control keys' glyphs as
+  white images the skin tints, in Bold and, for a toggle that is on, in
+  Fill. `build_masks.sh` adds the key's mask, a rounded square inset in
+  its cell so keys set edge to edge keep their gap.
+
 ## [0.40.3] - 2026-12-03
 
 ### Fixed

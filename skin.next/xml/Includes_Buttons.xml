@@ -111,7 +111,6 @@
 		<param name="onclick"></param>
 		<param name="visible">true</param>
 		<param name="enable">true</param>
-		<!-- No caller passes tone yet: steps 3, 5 and 6 will, as they restyle. -->
 		<param name="tone">Dark</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
@@ -185,15 +184,59 @@
 			</control>
 		</definition>
 	</include>
-	<include name="KeyboardButton">
-		<width>120</width>
-		<height>120</height>
-		<textoffsety>27</textoffsety>
-		<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-		<texturenofocus />
+	<!-- A key of the keyboard and number pad that Kodi labels: the letter on
+	     the panel at rest, a rounded square in the accent under focus. The
+	     key's cell keeps a gap round the square (next/dialog_key.png), so
+	     rows set keys edge to edge. NextKeyStyle leaves the size to the
+	     caller; KeyboardButton is the keyboard's 100 px cell. -->
+	<include name="NextKeyStyle">
 		<align>center</align>
-		<aligny>top</aligny>
-		<font>font45</font>
+		<aligny>center</aligny>
+		<font>next_keys40</font>
+		<textcolor>$VAR[NextScreenDialog]</textcolor>
+		<focusedcolor>$VAR[NextRoomDialog]</focusedcolor>
+		<disabledcolor>$VAR[NextDimDialog]</disabledcolor>
+		<texturefocus border="30" colordiffuse="$VAR[NextAccentDialog]">next/dialog_key.png</texturefocus>
+		<texturenofocus />
+	</include>
+	<include name="KeyboardButton">
+		<width>100</width>
+		<height>100</height>
+		<include>NextKeyStyle</include>
+	</include>
+	<!-- A control key (shift, caps, symbols, space, the cursor arrows,
+	     backspace): a radio button, as Kodi toggles some of them, drawn as a
+	     key on line so it stands apart from the letters, with a Phosphor glyph
+	     (tools/brand/build_key_glyphs.sh). glyph_on is the state image of a
+	     toggle that is on, in on_color at rest. A radio button flips its own
+	     state on every press, so keys that don't toggle pass glyph again and
+	     the screen colour as on_color, and the space bar passes no glyph. -->
+	<include name="NextKeyControl">
+		<param name="width">100</param>
+		<param name="glyph"></param>
+		<param name="glyph_on"></param>
+		<param name="radioposx">30</param>
+		<param name="on_color">$VAR[NextAccentDialog]</param>
+		<definition>
+			<control type="radiobutton" id="$PARAM[id]">
+				<description>$PARAM[description]</description>
+				<width>$PARAM[width]</width>
+				<height>100</height>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
+				<label></label>
+				<texturefocus border="30" colordiffuse="$VAR[NextAccentDialog]">next/dialog_key.png</texturefocus>
+				<texturenofocus border="30" colordiffuse="$VAR[NextLineDialog]">next/dialog_key.png</texturenofocus>
+				<textureradioonfocus colordiffuse="$VAR[NextRoomDialog]">$PARAM[glyph_on]</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="$PARAM[on_color]">$PARAM[glyph_on]</textureradioonnofocus>
+				<textureradioofffocus colordiffuse="$VAR[NextRoomDialog]">$PARAM[glyph]</textureradioofffocus>
+				<textureradiooffnofocus colordiffuse="$VAR[NextScreenDialog]">$PARAM[glyph]</textureradiooffnofocus>
+				<radioposx>$PARAM[radioposx]</radioposx>
+				<radioposy>30</radioposy>
+				<radiowidth>40</radiowidth>
+				<radioheight>40</radioheight>
+			</control>
+		</definition>
 	</include>
 	<include name="PlaylistWindowButton">
 		<param name="width">100%</param>

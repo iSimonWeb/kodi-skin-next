@@ -66,6 +66,10 @@ white ring110 110 110 \
 white dialog_pill 112 100 \
   "qx=abs(i+0.5-56)-(56-8-36); qy=abs(j+0.5-50)-(50-14-36);
    d=hypot(max(qx,0),max(qy,0))+min(max(qx,qy),0)-36; min(max(0.5-d,0),1)"
+# A key of the keyboard and number pad: a 22 px rounded square inset 8 px in
+# a 100 px cell, so keys set edge to edge in a grouplist keep a 16 px gap;
+# stretched with border="30" for the wider space and pad keys.
+white dialog_key 100 100 "$(sdf d 100 100 8 22) min(max(0.5-d,0),1)"
 # The dialog's drop shadow: a 28 px panel corner pulled in 12 px, so the
 # shadow already fades under the panel's edge, then falling as (1-t)^3 to
 # nothing 64 px past it. Drawn 64 px around the panel and shifted down
