@@ -683,11 +683,18 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    hand-written up/down links between the staggered rows (Kodi fixes only
    which character each key id 100-179 carries, row*20+col+100; positions
    and sizes are ours, and keys the layout leaves empty are hidden).
-   A suggestion row from the helper (library titles, past searches) comes
-   only if a spike shows the skin can read the edit text (312) live; picking
-   a suggestion would fill it in through JSON-RPC `Input.SendText` with
-   done=false. No swipe typing, and no long-press accents (Kodi has none:
-   accents stay on the layouts' base and shift layers). Kodi 22 on Android
+   Accents and suggestions start with a spike on Kodi 22 that checks four
+   things: the helper can read the edit text (312) live; JSON-RPC
+   `Input.SendText` with done=false replaces it and keeps the dialog open;
+   a keymap scoped to `virtualkeyboard` with `mod="longpress"` on select
+   reaches the helper; and a skin button with id 500 or above (Kodi ignores
+   their clicks) runs its own onclick inside the dialog. What passes decides
+   the build: long-press accents through that keymap, written and removed by
+   an opt-in helper setting, never silently; else an accent key that cycles
+   the last letter typed (e, è, é, ê); and a suggestion row from the helper
+   (library titles, past searches). Kodi's dialog has no long press of its
+   own, and its layouts keep accents on the base and shift layers. No swipe
+   typing. Kodi 22 on Android
    and tvOS uses the platform keyboard by default
    (`input.useapplicationkeyboard`), and the Android TV remote and a PC
    keyboard type straight into fields, so our keyboard matters most on
