@@ -6,6 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-04
+
+### Changed
+
+- The keyboard is a staggered QWERTY for a remote (Phase 5 step 5b, first
+  half). Kodi still decides which character each key carries, but we place
+  the keys: each row is centred on the keys its layout uses, so English,
+  Russian, Greek and every symbols layer stagger like a real keyboard
+  instead of sitting on a left-aligned grid. Under the letters runs one row
+  of control keys, with symbols, caps and shift on the left, a wide space
+  bar between the two cursor arrows, and backspace at the end.
+- Moving around takes fewer presses. Up and down land on the key above or
+  below, worked out from the lengths of both rows, so a column holds even
+  when one row is longer than the next. Down goes down-left and up goes
+  up-right across a half-key stagger, so a move down and back up mostly
+  returns to the same key. Right from the end of any row goes to the OK
+  button, left from a row's first key wraps to its last, and up from the
+  top row wraps to the control keys, so backspace and the cursor arrows
+  are one press from the numbers.
+  A symbols layer with an empty last row drops straight onto the control
+  keys.
+- Kodi can't compute where a key lands, so every key lists its targets
+  under conditions on which keys the layout hides, and a small script
+  writes those lists. We lean on two of Kodi's rules: a move onto a hidden
+  control follows that control's own link, so a target past the end of a
+  shorter row slides back to its last key, and the first matching link
+  wins.
+
 ## [0.41.0] - 2026-12-04
 
 ### Changed
