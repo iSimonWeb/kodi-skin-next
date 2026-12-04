@@ -756,6 +756,13 @@ packaging, screenshots, icon and fanart, and releases from our own GitHub
 repository (a Kodi repository add-on so installs update themselves). The
 official repository comes later (§10).
 
+An icon sweep (noted 2026-12-05): the `Default*.png` images Kodi picks by
+name from `skin.next/media` (folders, add-on types, genres, sources) are
+still Estuary's. They become Phosphor glyphs drawn to PNG under the same
+names by a build script with a name-to-glyph table, as
+`tools/brand/build_channel_glyphs.sh` draws the channel stand-ins, in one
+pass over the whole skin rather than window by window.
+
 ### Side task: Home's visual polish
 
 Comes after Phase 5 and before media flags (decided 2026-12-03). It carries
