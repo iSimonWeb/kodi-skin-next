@@ -743,7 +743,11 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    install it). Its keyboard is the first over Home, so check there that
    the suggestion row offers every kind (kind=all, untested on screen).
 10. The other windows: Pictures, Programs, Favourites, Games, playlists, the
-    file manager and the event log, on the library frame.
+    file manager and the event log, on the library frame. With the file
+    manager go the file browser dialog (Install from zip, path pickers in
+    settings) and Add source (DialogMediaSource): step 2 gave them only the
+    dialog frame, and their lists and buttons are still Estuary's (noted
+    2026-12-05).
 11. A pass on Kodi 22 and 21.
 
 The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
