@@ -72,3 +72,10 @@ arrow-fat-up e52e
 arrow-fat-line-up e522
 hash e2a2
 text-aa e6ee
+scroll eb7a
+share-network e408
+game-controller e26e
+paint-brush e6f0
+users e4d6
+cpu e610
+linux-logo eb02

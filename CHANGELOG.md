@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-04
+
+### Changed
+
+- Kodi's Settings window is now our own page (Phase 5 step 6a), on the room and
+  accent glows of our skin settings, with the heading and clock in the same
+  place. Estuary's set stays: the four shortcuts (file manager, add-ons, system
+  information, event log) are a row of pills, and under them each settings
+  section is a tile with its glyph over its name, four to a row so the two
+  groups share their columns. The focused pill or tile fills with the accent.
+  Focus now starts on the first section rather than the file manager. Up and
+  Down keep the column and wrap from one group's edge to the other's, as
+  Estuary does only on Kodi 22: we wrote the links ourselves, so both versions
+  get them. Where the last row of sections stops short of a column, Up from
+  that shortcut lands on the row above. We added the glyphs the new tiles need
+  to our icon font.
+- The Games tile shows only when an enabled game add-on is installed. Kodi
+  turns games on by default, so Estuary showed the tile to everyone, and no skin
+  condition can see game add-ons.
+
+### Added
+
+- The helper (0.22.0) asks Kodi whether any enabled game add-on is installed,
+  at start, every half minute and as soon as the Settings window opens, and
+  tells the skin through a property on Home.
+
 ## [0.43.0] - 2026-12-04
 
 ### Added

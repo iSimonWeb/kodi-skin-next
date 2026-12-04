@@ -46,6 +46,7 @@ import xbmcvfs  # noqa: E402
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
+from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
 from resources.lib import recent  # noqa: E402
@@ -646,6 +647,7 @@ def main():
     sun = SunPanel()
     live = LiveTimes()
     channels = Refresher()
+    games = GameClients()
     titles = Titles()
     monitor = Monitor(auto, sun)
     store = Store()
@@ -697,6 +699,11 @@ def main():
                 channels.tick()
         except Exception as e:
             log(f"channels failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                games.tick()
+        except Exception as e:
+            log(f"game clients failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
         elif not xbmc.getCondVisibility(FOLLOWED):
