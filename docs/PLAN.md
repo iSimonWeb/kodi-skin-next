@@ -705,7 +705,8 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
 9. Search: a results window in the skin's style, on the library views with
    a search bar on top, replacing the search menu that sends "Search in
    library" to Global Search (an add-on we don't ship, so Kodi offers to
-   install it).
+   install it). Its keyboard is the first over Home, so check there that
+   the suggestion row offers every kind (kind=all, untested on screen).
 10. The other windows: Pictures, Programs, Favourites, Games, playlists, the
     file manager and the event log, on the library frame.
 11. A pass on Kodi 22 and 21.
