@@ -2,11 +2,11 @@
 """Colour service for the Next skin.
 
 Watches the focused item's art on Home (or the hero slide's), in the video and
-music libraries and in their info dialogs, and publishes a colour pair as
-window properties: from the fanart, else the poster, cover or thumb, else a
-channel's icon or logo, passing over art with no hue. With none left it
-publishes an empty pair, which the skin draws as a glow in the accent. It
-reads only textures Kodi has already cached and never downloads: while art
+music libraries, the add-on browser and their info dialogs, and publishes a
+colour pair as window properties: from the fanart, else the poster, cover or
+thumb, else a channel's icon or logo, passing over art with no hue. With none
+left it publishes an empty pair, which the skin draws as a glow in the accent.
+It reads only textures Kodi has already cached and never downloads: while art
 ahead of the chosen one is still uncached we retry briefly, and the backdrop
 shows an uncached fanart, so Kodi caches it.
 
@@ -116,9 +116,15 @@ ADDON_CHANNELS = 5300
 PROP_PVR_ADDONS = "Next.PVR.Addons"
 # DialogMusicInfo serves both music windows. Their ListItem is the dialog's
 # item, whatever has focus inside.
+# The add-on info dialog's item is its add-on, as ListItem too.
 INFO_DIALOGS = ("Window.IsActive(movieinformation) | Window.IsActive(musicinformation)"
-                " | Window.IsActive(songinformation)")
-FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {PVR_WINDOWS} | {PVR_LISTS} | {INFO_DIALOGS}"
+                " | Window.IsActive(songinformation) | Window.IsActive(addoninformation)")
+# The add-on browser follows its focused add-on, as a library does. Its folder
+# levels carry only Kodi's Default*.png glyphs, which item_art passes over, so
+# they take the accent's default glow.
+ADDON_BROWSER = "Window.IsActive(addonbrowser)"
+FOLLOWED = (f"Window.IsActive(home) | {LIBRARIES} | {ADDON_BROWSER}"
+            f" | {PVR_WINDOWS} | {PVR_LISTS} | {INFO_DIALOGS}")
 # The art we take colours from, best first: the fanart, which the backdrop
 # also shows, then the item's own picture, then a channel's icon or logo. Art
 # with no hue passes to the next.

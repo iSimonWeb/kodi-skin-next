@@ -22,6 +22,35 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.48.0] - 2026-12-05
+
+### Changed
+
+- Add-on info now sits on our info layout (Phase 5 step 7b), as music info
+  does: the add-on's fanart full-bleed when it has one, its icon as a square
+  card beside the name, "version by creator", a line with its type, origin,
+  size and status, then the summary and description. A deprecated or broken
+  add-on says so under that line, and the disclaimer closes the stack. The
+  pills carry the main action (Install while the add-on isn't installed,
+  Update when Kodi offers one, and Kodi's Run or Open), Enable or Disable,
+  and Configure when the add-on has settings. More holds the rest: the
+  auto-update switch, dependencies, versions, the changelog and uninstall,
+  each shown only when Kodi enables it. Screenshots become a row of
+  landscape cards under the pills, only when there are any, and a click
+  still opens Kodi's slideshow. Kodi's buttons stay in the window, hidden,
+  and our pills and rows click them; Kodi focuses one of them as the dialog
+  opens, which hands focus to the first pill, so a repository add-on opens
+  on Install as before. The auto-update row is Kodi's own radio button
+  dressed as a menu row, because a click sent from another control reaches
+  the window without toggling it.
+- Helper 0.24.0: the colour backdrop follows the add-on browser and add-on
+  info. The browser had kept the last fanart from Home behind it. Now the
+  focused add-on's fanart drives it, or failing that the colours of its
+  icon, and add-on info takes the same from its add-on, so an add-on with no
+  fanart sits in a colour field drawn from its icon. Folder levels, whose
+  art is only Kodi's default glyphs, keep the accent's default glow, as the
+  helper already passed over those glyphs.
+
 ## [0.47.0] - 2026-12-05
 
 ### Changed

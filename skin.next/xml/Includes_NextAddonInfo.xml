@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Add-on info (Phase 5 step 7b), on video info's layout: the pieces only
+     DialogAddonInfo uses. Kodi sets its buttons' labels and enables them
+     per add-on, so our pills and rows read them. -->
+<includes>
+	<!-- Kodi's 6 reads Install until the add-on is installed, then Uninstall. -->
+	<expression name="NextAddonInfoInstalled">!String.IsEqual(Control.GetLabel(6),$LOCALIZE[24038])</expression>
+	<expression name="NextAddonInfoHasFanart">!String.IsEmpty(ListItem.Art(fanart))</expression>
+	<expression name="NextAddonInfoHasShots">Integer.IsGreater(Container(50).NumItems,0)</expression>
+	<!-- Kodi's own glyphs stand small in the card, as the browser's cards
+	     show them. -->
+	<expression name="NextAddonInfoGlyph">String.IsEmpty(ListItem.Art(thumb)) | String.StartsWith(ListItem.Art(thumb),Default)</expression>
+	<expression name="NextAddonInfoLifecycle">String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24170]) | String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24171])</expression>
+	<expression name="NextAddonInfoHasMenu">Control.IsEnabled(13) | Control.IsEnabled(10) | Control.IsEnabled(14) | !String.IsEmpty(ListItem.AddonNews) | [$EXP[NextAddonInfoInstalled] + Control.IsEnabled(6)]</expression>
+	<!-- A radio button's label ends in (*) while it is on, ( ) while off. -->
+	<variable name="NextAddonInfoAutoUpdate">
+		<value condition="String.Contains(Control.GetLabel(13),*)">$LOCALIZE[16041]</value>
+		<value>$LOCALIZE[16039]</value>
+	</variable>
+	<variable name="NextAddonInfoPlot">
+		<value>$INFO[ListItem.AddonSummary,[B],[/B][CR]]$INFO[ListItem.AddonDescription]</value>
+	</variable>
+
+	<!-- Type, origin, size, a binary add-on, and Kodi's status with the
+	     version an update would bring. -->
+	<include name="NextAddonInfoMeta">
+		<control type="grouplist">
+			<left>25</left>
+			<top>20</top>
+			<width>1000</width>
+			<height>29</height>
+			<orientation>horizontal</orientation>
+			<itemgap>28</itemgap>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.AddonType]" /><param name="visible" value="!String.IsEmpty(ListItem.AddonType)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.AddonOrigin]" /><param name="visible" value="!String.IsEmpty(ListItem.AddonOrigin)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.AddonSize]" /><param name="visible" value="!String.IsEmpty(ListItem.AddonSize)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$LOCALIZE[31135]" /><param name="visible" value="String.IsEqual(ListItem.Property(Addon.IsBinary),true)" /></include>
+			<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Property(Addon.Status)]$INFO[ListItem.Property(Addon.ValidUpdateVersion), (,)]" /><param name="visible" value="!String.IsEmpty(ListItem.Property(Addon.Status))" /></include>
+		</control>
+	</include>
+
+	<!-- Auto-update is Kodi's radio button itself, which a click must toggle
+	     before Kodi reads it: SendClick reaches the window, not the button. -->
+	<include name="NextAddonInfoMenuToggle">
+		<definition>
+			<control type="group">
+				<width>560</width>
+				<height>80</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="radiobutton" id="$PARAM[id]">
+					<left>16</left>
+					<width>528</width>
+					<height>80</height>
+					<textoffsetx>40</textoffsetx>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<focusedcolor>$VAR[NextScreen]</focusedcolor>
+					<disabledcolor>$VAR[NextDim]</disabledcolor>
+					<texturefocus border="12" colordiffuse="$VAR[NextLine]">next/disc24.png</texturefocus>
+					<texturenofocus />
+					<textureradioonfocus />
+					<textureradioonnofocus />
+					<textureradioofffocus />
+					<textureradiooffnofocus />
+					<textureradioondisabled />
+					<textureradiooffdisabled />
+					<label>$PARAM[label]</label>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onleft>5009</onleft>
+					<onright>noop</onright>
+					<onback>5009</onback>
+				</control>
+				<include content="NextRailMenuRowFront">
+					<param name="id" value="$PARAM[id]" />
+					<param name="value" value="$PARAM[value]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- More's rows, as video info's: drawn once as the seat (row and toggle
+	     NextVideoInfoMenuBack), once as the controls. -->
+	<include name="NextAddonInfoMenuItems">
+		<definition>
+			<include content="$PARAM[toggle]">
+				<param name="id" value="13" />
+				<param name="onup" value="noop" />
+				<param name="ondown" value="5102" />
+				<param name="label" value="$LOCALIZE[21340]" />
+				<param name="value" value="$VAR[NextAddonInfoAutoUpdate]" />
+				<param name="visible" value="Control.IsEnabled(13)" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5102" />
+				<param name="onup" value="13" />
+				<param name="ondown" value="5103" />
+				<param name="label" value="$LOCALIZE[39024]" />
+				<param name="onclick" value="SendClick(10)" />
+				<param name="visible" value="Control.IsEnabled(10)" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5103" />
+				<param name="onup" value="5102" />
+				<param name="ondown" value="5104" />
+				<param name="label" value="$LOCALIZE[24069]" />
+				<param name="onclick" value="SendClick(14)" />
+				<param name="visible" value="Control.IsEnabled(14)" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5104" />
+				<param name="onup" value="5103" />
+				<param name="ondown" value="5105" />
+				<param name="label" value="$LOCALIZE[24036]" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$LOCALIZE[31141] $INFO[ListItem.AddonVersion],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.AddonNews],home)" />
+				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="visible" value="!String.IsEmpty(ListItem.AddonNews)" />
+			</include>
+			<include content="$PARAM[row]">
+				<param name="id" value="5105" />
+				<param name="onup" value="5104" />
+				<param name="ondown" value="noop" />
+				<param name="label" value="$INFO[Control.GetLabel(6)]" />
+				<param name="onclick" value="SendClick(6)" />
+				<param name="visible" value="$EXP[NextAddonInfoInstalled] + Control.IsEnabled(6)" />
+			</include>
+		</definition>
+	</include>
+	<!-- A screenshot: Home's landscape card, unlabelled. -->
+	<include name="NextAddonInfoShot">
+		<param name="focused">false</param>
+		<definition>
+			<include content="NextCard">
+				<param name="mask" value="landscape" />
+				<param name="width" value="384" />
+				<param name="height" value="216" />
+				<param name="ring_width" value="392" />
+				<param name="ring_height" value="224" />
+				<param name="inner_width" value="336" />
+				<param name="inner_height" value="168" />
+				<param name="logo_left" value="132" />
+				<param name="logo_top" value="48" />
+				<param name="logo_width" value="120" />
+				<param name="logo_height" value="120" />
+				<param name="bar_top" value="186" />
+				<param name="label_top" value="244" />
+				<param name="label_rest_top" value="230" />
+				<param name="label_drop" value="14" />
+				<param name="left" value="24" />
+				<param name="top" value="24" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="Control.HasFocus(50)" />
+				<param name="preview" value="false" />
+				<param name="aspect" value="scale" />
+				<param name="art" value="$INFO[ListItem.Icon]" />
+				<param name="has_art" value="!String.IsEmpty(ListItem.Icon)" />
+				<param name="fallback" value="DefaultNoPreview.png" />
+				<param name="title" value="" />
+				<param name="sub" value="" />
+				<param name="progress" value="ListItem.PercentPlayed" />
+				<param name="has_progress" value="false" />
+				<param name="accent" value="$VAR[NextAccent]" />
+				<param name="label_width" value="384" />
+				<param name="logo" value="false" />
+				<param name="labelled" value="false" />
+			</include>
+		</definition>
+	</include>
+</includes>
