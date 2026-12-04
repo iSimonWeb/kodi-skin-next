@@ -699,7 +699,21 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    keyboard type straight into fields, so our keyboard matters most on
    Windows, Linux and Kodi 21.
 6. Settings: tiles for the sections, categories, dialog and add-on settings,
-   system info, calibration.
+   system info, calibration. Built in three pieces (agreed 2026-12-04):
+   (a) the tile window, keeping Estuary's set (the four shortcuts and the
+   section tiles) restyled, with the Games tile shown only when a game
+   add-on is installed (Kodi enables games by default, and no skin
+   condition sees game add-ons, so the helper sets a flag); (b) the
+   settings frame: `DefaultSettingButton`'s templates, SettingsCategory,
+   DialogSettings and DialogAddonSettings; (c) system info and
+   calibration. In (b), Interface's Skin category becomes a door to our
+   own skin settings: its Kodi rows are hidden behind a card, and Right or
+   OK opens SkinSettings, so there is one page. That page gains Zoom
+   and a last "Change skin" entry, both through the helper (no builtin
+   opens the skin picker); a spike opens (b) to see whether Kodi still
+   asks to keep a skin set from outside. Font, Theme, Colours,
+   stereoscopic strength and RSS leave view: Theme and Colours are
+   Estuary leftovers, and the rest isn't worth a row.
 7. Add-on browser and add-on info.
 8. Profiles and weather.
 9. Search: a results window in the skin's style, on the library views with
