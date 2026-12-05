@@ -457,7 +457,8 @@
 					<itemgap>8</itemgap>
 					<onleft>9101</onleft>
 					<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
-					<onright condition="!$EXP[NextMiniPlayerShown]">9151</onright>
+					<onright condition="$EXP[NextWeatherChipShown]">9188</onright>
+					<onright condition="!$EXP[NextMiniPlayerShown] + !$EXP[NextWeatherChipShown]">9151</onright>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
@@ -540,7 +541,8 @@
 							<visible allowhiddenfocus="true">Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More))</visible>
 							<animation effect="fade" time="200">VisibleChange</animation>
 							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextMiniPlayerShown]">SetFocus(9190)</onfocus>
-							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + !$EXP[NextMiniPlayerShown]">SetFocus(9151)</onfocus>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextWeatherChipShown]">SetFocus(9188)</onfocus>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + !$EXP[NextMiniPlayerShown] + !$EXP[NextWeatherChipShown]">SetFocus(9151)</onfocus>
 							<onunfocus>ClearProperty(Next.More,home)</onunfocus>
 							<onup>9108</onup>
 							<ondown>9110</ondown>
@@ -584,8 +586,9 @@
 				<label>$VAR[NextBarSection]</label>
 				<include>NextBarCompactIn</include>
 			</control>
-			<!-- Pushed right: the miniplayer, search, settings and the clock; the
-			     miniplayer and the clock stay in the compact bar. -->
+			<!-- Pushed right: the miniplayer or the weather chip, search, settings
+			     and the clock; the miniplayer, the chip and the clock stay in the
+			     compact bar. -->
 			<control type="grouplist" id="9150">
 				<left>1000</left>
 				<top>66</top>
@@ -601,6 +604,49 @@
 				<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				<include>NextMiniPlayer</include>
+				<!-- The weather chip: the condition's icon and the temperature on a
+				     bar pill, which opens Weather. It slides into the compact bar as
+				     the miniplayer does; dimmed while Kodi fetches. -->
+				<control type="group" id="9187">
+					<width>148</width>
+					<height>60</height>
+					<visible>$EXP[NextWeatherChipShown]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+					<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="136,0" time="200" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="136,0" time="0" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<control type="button" id="9188">
+						<width>148</width>
+						<height>60</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<textoffsetx>24</textoffsetx>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<focusedcolor>$VAR[NextRoom]</focusedcolor>
+						<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+						<texturenofocus />
+						<label>$VAR[NextWeatherChipLabel]</label>
+						<onclick>ActivateWindow(Weather)</onclick>
+						<!-- A group in a grouplist leaves its button no navigation. -->
+						<onleft>9108</onleft>
+						<onright>9151</onright>
+						<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+						<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+						<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+					</control>
+					<control type="image">
+						<left>14</left>
+						<top>8</top>
+						<width>44</width>
+						<height>44</height>
+						<aspectratio>keep</aspectratio>
+						<texture background="true" fallback="resource://resource.images.weathericons.default/na.png">$INFO[Weather.ConditionsIcon]</texture>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+					</control>
+				</control>
 				<control type="button" id="9151">
 					<include content="NextBarIcon">
 						<param name="glyph" value="&#xE30C;" />

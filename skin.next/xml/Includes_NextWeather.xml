@@ -11,6 +11,12 @@
 	<variable name="NextWeatherUnit">
 		<value>$INFO[System.TemperatureUnits]</value>
 	</variable>
+	<!-- Home's chip: dashes for the number while Kodi fetches, as
+	     Weather.Temperature reads "Busy" then. -->
+	<variable name="NextWeatherChipLabel">
+		<value condition="$EXP[NextWeatherBusy]">--$VAR[NextWeatherUnit]</value>
+		<value>$INFO[Weather.Temperature]</value>
+	</variable>
 	<variable name="NextWeatherHeading">
 		<value condition="!String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Weather.Location)">$INFO[Weather.Location]</value>
 		<value>$LOCALIZE[8]</value>

@@ -22,6 +22,18 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.53.0] - 2026-12-05
+
+### Added
+
+- Home's bar shows the weather while nothing plays: a chip with the current
+  condition's icon and the temperature, in the miniplayer's seat, which
+  opens the weather window. The miniplayer takes the seat back while media
+  plays, and the chip stays in the compact bar as the miniplayer does. It
+  only appears with a weather add-on set, and reads dashes while Kodi
+  fetches. A new "Weather on Home" row in our skin settings turns it off;
+  it is on by default, so we store it inverted as `Next.WeatherChipOff`.
+
 ## [0.52.2] - 2026-12-05
 
 ### Fixed

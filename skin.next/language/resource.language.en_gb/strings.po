@@ -1399,3 +1399,13 @@ msgstr ""
 msgctxt "#31913"
 msgid "Updated"
 msgstr ""
+
+#. Skin settings: the row for Home's weather chip
+msgctxt "#31914"
+msgid "Weather on Home"
+msgstr ""
+
+#. Skin settings: the weather chip row's help
+msgctxt "#31915"
+msgid "Shows the weather in Home's bar while nothing plays, a button that opens the forecast."
+msgstr ""

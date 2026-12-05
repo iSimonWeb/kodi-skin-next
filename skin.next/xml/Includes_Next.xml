@@ -1350,6 +1350,10 @@
 	     content where the caller's grouplist can't place it; visible adds the
 	     caller's own condition. -->
 	<expression name="NextMiniPlayerShown">Player.HasMedia + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(fullscreengame) + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
+	<!-- Home's weather chip takes the miniplayer's seat while nothing plays,
+	     with a weather add-on set; the skin setting is stored inverted, so it
+	     starts on. -->
+	<expression name="NextWeatherChipShown">!$EXP[NextMiniPlayerShown] + !String.IsEmpty(Weather.Plugin) + !Skin.HasSetting(Next.WeatherChipOff)</expression>
 	<include name="NextMiniPlayer">
 		<param name="top">0</param>
 		<param name="visible">true</param>
@@ -2124,6 +2128,7 @@
 		<value condition="Control.HasFocus(102)">$LOCALIZE[31813]</value>
 		<value condition="Control.HasFocus(103)">$LOCALIZE[31814]</value>
 		<value condition="Control.HasFocus(104)">$LOCALIZE[31815]</value>
+		<value condition="Control.HasFocus(110)">$LOCALIZE[31915]</value>
 		<value condition="Control.HasFocus(106)">$LOCALIZE[31855]</value>
 		<value condition="Control.HasFocus(107)">$LOCALIZE[31856]</value>
 		<value condition="Control.HasFocus(108)">$LOCALIZE[31905]</value>
@@ -2234,7 +2239,8 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A toggle: an accent track with a room knob when on, line and dim when off. -->
+	<!-- A toggle: an accent track with a room knob when on, line and dim when off.
+	     on is the condition that reads the setting. -->
 	<include name="NextSettingsToggle">
 		<definition>
 			<control type="group">
@@ -2246,7 +2252,7 @@
 					<height>36</height>
 					<texture border="18">next/disc36.png</texture>
 					<colordiffuse>$VAR[NextAccent]</colordiffuse>
-					<visible>Skin.HasSetting($PARAM[setting])</visible>
+					<visible>$PARAM[on]</visible>
 				</control>
 				<control type="image">
 					<left>32</left>
@@ -2255,7 +2261,7 @@
 					<height>28</height>
 					<texture>next/disc28.png</texture>
 					<colordiffuse>$VAR[NextRoom]</colordiffuse>
-					<visible>Skin.HasSetting($PARAM[setting])</visible>
+					<visible>$PARAM[on]</visible>
 				</control>
 				<control type="image">
 					<top>18</top>
@@ -2263,7 +2269,7 @@
 					<height>36</height>
 					<texture border="18">next/disc36.png</texture>
 					<colordiffuse>$VAR[NextLine]</colordiffuse>
-					<visible>!Skin.HasSetting($PARAM[setting])</visible>
+					<visible>![$PARAM[on]]</visible>
 				</control>
 				<control type="image">
 					<left>4</left>
@@ -2272,7 +2278,7 @@
 					<height>28</height>
 					<texture>next/disc28.png</texture>
 					<colordiffuse>$VAR[NextDim]</colordiffuse>
-					<visible>!Skin.HasSetting($PARAM[setting])</visible>
+					<visible>![$PARAM[on]]</visible>
 				</control>
 			</control>
 		</definition>
