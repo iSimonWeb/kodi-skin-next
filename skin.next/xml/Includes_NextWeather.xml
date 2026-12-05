@@ -5,7 +5,7 @@
 <includes>
 	<!-- While Kodi fetches, the temperature or the place reads "Busy" (both
 	     versions); 22 also has a flag. -->
-	<expression name="NextWeatherBusy">String.StartsWith(Weather.Temperature,$LOCALIZE[503]) | String.StartsWith(Weather.Location,$LOCALIZE[503]) | [!String.StartsWith(System.BuildVersion,21) + Weather.IsUpdating]</expression>
+	<expression name="NextWeatherBusy">!String.IsEmpty(Weather.Plugin) + [String.StartsWith(Weather.Temperature,$LOCALIZE[503]) | String.StartsWith(Weather.Location,$LOCALIZE[503]) | [!String.StartsWith(System.BuildVersion,21) + Weather.IsUpdating]]</expression>
 	<!-- The add-on's properties carry bare numbers, so the unit comes from
 	     Kodi's setting; 22 still answers it. -->
 	<variable name="NextWeatherUnit">

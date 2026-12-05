@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.52.1] - 2026-12-05
+
+### Fixed
+
+- The weather window no longer flashes the busy spinner over its empty state:
+  Kodi briefly reads "Busy" on open even with no weather service set, so the
+  spinner now waits for a service.
+
 ## [0.52.0] - 2026-12-05
 
 ### Changed
