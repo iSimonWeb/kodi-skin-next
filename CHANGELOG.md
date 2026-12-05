@@ -22,6 +22,19 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.58.1] - 2026-12-05
+
+### Changed
+
+- The file manager shows which way a copy or move goes. An accent arrow
+  rides in the gutter beside the focused row and points at the other pane,
+  flipping with a short slide when focus crosses (a fade only with reduced
+  motion or Lite). The other pane fades back while it is the destination,
+  and its heading reads "To" before the path, cut shorter so a long path
+  stays clear of the count. Each list reaches over the gutter so its focused
+  row can draw the arrow there. The pane's defaults still draw a single pane
+  with no arrow, for the playlist editor.
+
 ## [0.58.0] - 2026-12-05
 
 ### Changed

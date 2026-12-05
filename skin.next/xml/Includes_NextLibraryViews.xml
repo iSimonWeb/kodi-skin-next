@@ -607,15 +607,40 @@
 	     pane; a marked row trades its icon for a check, and its labels take
 	     the accent through Kodi's selectedcolor (Defaults.xml).
 	     path_id and count_id are the labels Kodi fills for list_id. The rows
-	     run to the screen's bottom, whatever its height. -->
+	     run to the screen's bottom, whatever its height.
+	     Copying and moving go from the focused pane to the other: arrow is a
+	     glyph the focused row points with into the gutter, while
+	     arrow_visible holds, so the list reaches over it (list_left and
+	     list_width, relative to left) and the rows sit inset within.
+	     arrow_slide is where the arrow slides in from. While destination
+	     holds, the rows recede and the heading reads "To". -->
 	<include name="NextFileManagerPane">
 		<param name="onleft">noop</param>
 		<param name="onright">noop</param>
+		<param name="list_left">0</param>
+		<param name="list_width">794</param>
+		<param name="inset">0</param>
+		<param name="arrow" />
+		<param name="arrow_visible">false</param>
+		<param name="arrow_left">0</param>
+		<param name="arrow_slide">0</param>
+		<param name="destination">false</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
 				<top>168</top>
 				<width>794</width>
+				<control type="label">
+					<left>36</left>
+					<width>48</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>next_body_bold26</font>
+					<textcolor>$VAR[NextAccent]</textcolor>
+					<label>$LOCALIZE[31924]</label>
+					<visible>$PARAM[destination]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+				</control>
 				<control type="label" id="$PARAM[path_id]">
 					<left>36</left>
 					<width>470</width>
@@ -624,6 +649,22 @@
 					<font>next_body_medium26</font>
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<haspath>true</haspath>
+					<visible>!$PARAM[destination]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+					<animation effect="fade" start="100" end="55" time="200" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
+				</control>
+				<!-- The same path after "To", narrower so it stays clear of the count. -->
+				<control type="label">
+					<left>84</left>
+					<width>422</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<haspath>true</haspath>
+					<label>$INFO[Control.GetLabel($PARAM[path_id])]</label>
+					<visible>$PARAM[destination]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
 					<animation effect="fade" start="100" end="55" time="200" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
 				</control>
 				<control type="label" id="$PARAM[count_id]">
@@ -636,25 +677,50 @@
 					<textcolor>$VAR[NextDim]</textcolor>
 				</control>
 			</control>
-			<control type="list" id="$PARAM[list_id]">
+			<control type="group">
 				<left>$PARAM[left]</left>
 				<top>232</top>
-				<width>794</width>
 				<bottom>0</bottom>
-				<onleft>$PARAM[onleft]</onleft>
-				<onright>$PARAM[onright]</onright>
-				<include>NextRowScroll</include>
-				<itemlayout width="794" height="72">
-					<include content="NextFileManagerRow" />
-				</itemlayout>
-				<focusedlayout width="794" height="72">
-					<include content="NextListFocus">
-						<param name="width" value="794" />
-						<param name="list" value="$PARAM[list_id]" />
-						<param name="seat_visible" value="Control.HasFocus($PARAM[list_id])" />
-					</include>
-					<include content="NextFileManagerRow"><param name="focused" value="true" /></include>
-				</focusedlayout>
+				<control type="list" id="$PARAM[list_id]">
+					<left>$PARAM[list_left]</left>
+					<width>$PARAM[list_width]</width>
+					<bottom>0</bottom>
+					<onleft>$PARAM[onleft]</onleft>
+					<onright>$PARAM[onright]</onright>
+					<include>NextRowScroll</include>
+					<animation effect="fade" start="100" end="60" time="200" condition="$PARAM[destination]">Conditional</animation>
+					<itemlayout width="$PARAM[list_width]" height="72">
+						<control type="group">
+							<left>$PARAM[inset]</left>
+							<include content="NextFileManagerRow" />
+						</control>
+					</itemlayout>
+					<focusedlayout width="$PARAM[list_width]" height="72">
+						<control type="group">
+							<left>$PARAM[inset]</left>
+							<include content="NextListFocus">
+								<param name="width" value="794" />
+								<param name="list" value="$PARAM[list_id]" />
+								<param name="seat_visible" value="Control.HasFocus($PARAM[list_id])" />
+							</include>
+							<include content="NextFileManagerRow"><param name="focused" value="true" /></include>
+						</control>
+						<control type="label">
+							<left>$PARAM[arrow_left]</left>
+							<width>64</width>
+							<height>72</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>next_icon32</font>
+							<textcolor>$VAR[NextAccent]</textcolor>
+							<label>$PARAM[arrow]</label>
+							<visible>Control.HasFocus($PARAM[list_id]) + $PARAM[arrow_visible]</visible>
+							<animation effect="slide" start="$PARAM[arrow_slide],0" end="0,0" time="200" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Visible</animation>
+							<animation effect="fade" start="0" end="100" time="200">Visible</animation>
+							<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+						</control>
+					</focusedlayout>
+				</control>
 			</control>
 		</definition>
 	</include>

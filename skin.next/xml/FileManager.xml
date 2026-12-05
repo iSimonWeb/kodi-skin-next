@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The file manager: two panes under the library header, left (20) and
-     right (21), with Left and Right crossing between them. -->
+     right (21), with Left and Right crossing between them. Each list
+     reaches over the 64 px gutter between the panes, where its focused row
+     points at the other pane, the one a copy or move goes to. -->
 <window>
 	<defaultcontrol always="true">20</defaultcontrol>
 	<controls>
@@ -14,6 +16,12 @@
 				<param name="path_id" value="101" />
 				<param name="count_id" value="12" />
 				<param name="onright" value="21" />
+				<param name="list_width" value="858" />
+				<param name="arrow" value="&#xE064;" />
+				<param name="arrow_visible" value="true" />
+				<param name="arrow_left" value="794" />
+				<param name="arrow_slide" value="-16" />
+				<param name="destination" value="Control.HasFocus(21)" />
 			</include>
 			<include content="NextFileManagerPane">
 				<param name="left" value="1006" />
@@ -21,6 +29,13 @@
 				<param name="path_id" value="102" />
 				<param name="count_id" value="13" />
 				<param name="onleft" value="20" />
+				<param name="list_left" value="-64" />
+				<param name="list_width" value="858" />
+				<param name="inset" value="64" />
+				<param name="arrow" value="&#xE062;" />
+				<param name="arrow_visible" value="true" />
+				<param name="arrow_slide" value="16" />
+				<param name="destination" value="Control.HasFocus(20)" />
 			</include>
 		</control>
 	</controls>

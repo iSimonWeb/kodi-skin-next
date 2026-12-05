@@ -1457,3 +1457,9 @@ msgstr ""
 msgctxt "#31923"
 msgid "Forgets the searches the search keyboard offers before you type."
 msgstr ""
+
+#: /xml/Includes_NextLibraryViews.xml
+#. File manager: the marker before the path of the pane a copy or move goes to
+msgctxt "#31924"
+msgid "To"
+msgstr ""
