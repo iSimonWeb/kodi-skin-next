@@ -22,6 +22,19 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.58.0] - 2026-12-05
+
+### Changed
+
+- Add source wears the file browser's layout: the paths prompt over the
+  path rows on the left, each with a folder icon, and the empty row with
+  the add-source icon in dim text; under them the name prompt and the name
+  as a field. Browse, Add and Remove head the side column, OK and Cancel
+  sit at its foot level with the field. The field is a new shared include,
+  `NextDialogField`, lifted from the guide search's field, which now uses
+  it as well; the side buttons can take an accent label at rest, as OK
+  does here.
+
 ## [0.57.0] - 2026-12-05
 
 ### Changed

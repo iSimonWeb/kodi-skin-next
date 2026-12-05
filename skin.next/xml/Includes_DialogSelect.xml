@@ -90,8 +90,12 @@
 	</include>
 	<!-- The file browser's rows: the select's row with the item's icon before
 	     the label, our own Default icons tinted dim as the file manager draws
-	     them, anything else (an image's thumb) masked to a square. -->
+	     them, anything else (an image's thumb) masked to a square. The add
+	     source dialog passes its own icon and label colour. -->
 	<include name="NextFileBrowserRow">
+		<param name="icon">$INFO[ListItem.Icon]</param>
+		<param name="tinted">String.StartsWith(ListItem.Icon,Default)</param>
+		<param name="textcolor">$VAR[NextScreenDialog]</param>
 		<definition>
 			<include content="NextDialogRowFocus">
 				<param name="width" value="848" />
@@ -103,9 +107,9 @@
 				<width>40</width>
 				<height>40</height>
 				<aspectratio>keep</aspectratio>
-				<texture>$INFO[ListItem.Icon]</texture>
+				<texture>$PARAM[icon]</texture>
 				<colordiffuse>$VAR[NextDimDialog]</colordiffuse>
-				<visible>String.StartsWith(ListItem.Icon,Default)</visible>
+				<visible>$PARAM[tinted]</visible>
 			</control>
 			<control type="image">
 				<left>48</left>
@@ -113,8 +117,8 @@
 				<width>40</width>
 				<height>40</height>
 				<aspectratio>stretch</aspectratio>
-				<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Icon]</texture>
-				<visible>!String.StartsWith(ListItem.Icon,Default)</visible>
+				<texture background="true" diffuse="next/square_mask.png">$PARAM[icon]</texture>
+				<visible>![$PARAM[tinted]]</visible>
 			</control>
 			<control type="label">
 				<left>112</left>
@@ -122,7 +126,7 @@
 				<height>80</height>
 				<aligny>center</aligny>
 				<font>next_body26</font>
-				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<textcolor>$PARAM[textcolor]</textcolor>
 				<selectedcolor>$VAR[NextAccentDialog]</selectedcolor>
 				<scroll>$PARAM[focused]</scroll>
 				<label>$INFO[ListItem.Label]</label>
@@ -140,6 +144,17 @@
 			</control>
 		</definition>
 	</include>
+	<!-- The add source dialog's path rows: a folder before each path, and
+	     Kodi's empty path ("<None>", on Kodi 22 "Enter path...") dim behind
+	     the add-source icon. -->
+	<variable name="NextMediaSourceIcon">
+		<value condition="String.IsEmpty(ListItem.FolderPath)">DefaultAddSource.png</value>
+		<value>DefaultFolder.png</value>
+	</variable>
+	<variable name="NextMediaSourceText">
+		<value condition="String.IsEmpty(ListItem.FolderPath)">$VAR[NextDimDialog]</value>
+		<value>$VAR[NextScreenDialog]</value>
+	</variable>
 	<!-- One of the file browser's two views (450 list, 451 thumbs: Kodi only
 	     needs a container for each, so both are lists of the same rows). -->
 	<include name="NextFileBrowserList">

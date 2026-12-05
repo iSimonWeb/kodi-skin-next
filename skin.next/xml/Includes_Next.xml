@@ -749,7 +749,8 @@
 		</definition>
 	</include>
 	<!-- A button beside a dialog's list: 72 tall and as wide as its column,
-	     on line at rest and the accent with room text when focused. In a
+	     on line at rest and the accent with room text when focused; a
+	     dialog's main action passes rest_text Accent to stand out. In a
 	     group inside a grouplist, the grouplist links the groups and the
 	     button never reads that, so the caller sets nav true and passes up,
 	     down, left and right; a button the grouplist holds directly keeps
@@ -759,6 +760,7 @@
 		<param name="label"></param>
 		<param name="visible">true</param>
 		<param name="tone">Dialog</param>
+		<param name="rest_text">Screen</param>
 		<param name="nav">false</param>
 		<param name="up">noop</param>
 		<param name="down">noop</param>
@@ -773,7 +775,7 @@
 				<aligny>center</aligny>
 				<textoffsetx>24</textoffsetx>
 				<font>next_body_medium26</font>
-				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<textcolor>$VAR[Next$PARAM[rest_text]$PARAM[tone]]</textcolor>
 				<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
 				<disabledcolor>$VAR[NextDim$PARAM[tone]]</disabledcolor>
 				<texturefocus border="28" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc56.png</texturefocus>
@@ -797,6 +799,22 @@
 			<ondown>$PARAM[down]</ondown>
 			<onleft>$PARAM[left]</onleft>
 			<onright>$PARAM[right]</onright>
+		</definition>
+	</include>
+	<!-- A dialog's text field, inside the caller's edit control: a pill on
+	     line, the accent with room text while focused, as the side buttons. -->
+	<include name="NextDialogField">
+		<param name="textoffsetx">32</param>
+		<param name="font">next_body32</param>
+		<param name="tone">Dialog</param>
+		<definition>
+			<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
+			<aligny>center</aligny>
+			<font>$PARAM[font]</font>
+			<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+			<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
+			<texturefocus border="28" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc56.png</texturefocus>
+			<texturenofocus border="28" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc56.png</texturenofocus>
 		</definition>
 	</include>
 	<!-- A tile in the power and search menus: 224 by 200, sunk into the

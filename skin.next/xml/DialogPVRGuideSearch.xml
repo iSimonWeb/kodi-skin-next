@@ -24,20 +24,15 @@
 				<param name="close_top" value="40" />
 				<param name="close_right" value="40" />
 			</include>
-			<!-- The field: a pill on line, the accent while focused, with the
-			     search glyph in it. -->
+			<!-- The field (NextDialogField), with the search glyph in it. -->
 			<control type="edit" id="9">
 				<left>40</left>
 				<top>112</top>
 				<width>1380</width>
 				<height>80</height>
-				<textoffsetx>88</textoffsetx>
-				<aligny>center</aligny>
-				<font>next_body32</font>
-				<textcolor>$VAR[NextScreenDialog]</textcolor>
-				<focusedcolor>$VAR[NextRoomDialog]</focusedcolor>
-				<texturefocus border="28" colordiffuse="$VAR[NextAccentDialog]">next/disc56.png</texturefocus>
-				<texturenofocus border="28" colordiffuse="$VAR[NextLineDialog]">next/disc56.png</texturenofocus>
+				<include content="NextDialogField">
+					<param name="textoffsetx" value="88" />
+				</include>
 				<hinttext>$LOCALIZE[137]…</hinttext>
 				<onup>noop</onup>
 				<ondown>5000</ondown>
