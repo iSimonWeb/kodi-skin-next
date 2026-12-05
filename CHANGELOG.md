@@ -22,6 +22,21 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.50.0] - 2026-12-05
+
+### Changed
+
+- The profiles page, which Settings' Profiles tile opens, now sits on our
+  settings frame (Phase 5 step 8a): the heading and clock over the room and
+  its accent glows, with General and Profiles as the column on the left.
+  General holds the login rows, "Show login screen" as a switch and
+  "Automatic login" with its choice at the row's end. Profiles shows a square
+  card per profile, named beneath with its last login, the active profile in
+  the accent, and a profile without a picture takes Kodi's user icon inset on
+  the seat, dimmed in light mode. Kodi's own "Add profile..." item is a card
+  with a plus. We dropped Estuary's fanart, side panel, bars and profile card
+  from the page.
+
 ## [0.49.2] - 2026-12-05
 
 ### Fixed

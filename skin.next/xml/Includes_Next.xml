@@ -235,6 +235,7 @@
 		<param name="label_width">640</param>
 		<!-- A channel logo, which the helper marks: shown whole, inset on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
+		<param name="labelled">false</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -267,6 +268,7 @@
 				<param name="accent" value="$PARAM[accent]" />
 				<param name="label_width" value="$PARAM[label_width]" />
 				<param name="logo" value="$PARAM[logo]" />
+				<param name="labelled" value="$PARAM[labelled]" />
 			</include>
 		</definition>
 	</include>
@@ -493,13 +495,23 @@
 	<!-- An artist, album or song without art takes a note, as does a
 	     discography album outside the library, which Kodi gives its disc icon. -->
 	<expression name="NextCardMusicBare">[String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)] + [String.IsEmpty(ListItem.Art(thumb)) | String.IsEqual(ListItem.Art(thumb),DefaultAlbumCover.png)]</expression>
-	<expression name="NextCardGlyph">$EXP[NextCardMore] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph)) | $EXP[NextCardMusicBare]</expression>
+	<!-- Kodi ends the profiles panel with its own "Add profile..." item, which
+	     takes a plus. -->
+	<expression name="NextCardAddProfile">Window.IsActive(profiles) + String.IsEqual(ListItem.Label,$LOCALIZE[20058])</expression>
+	<expression name="NextCardGlyph">$EXP[NextCardMore] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph)) | $EXP[NextCardMusicBare] | $EXP[NextCardAddProfile]</expression>
 	<!-- A library's parent folder item takes an arrow up. -->
 	<variable name="NextCardGlyphText">
 		<value condition="$EXP[NextCardMore]">&#xE13A;</value>
+		<value condition="$EXP[NextCardAddProfile]">&#xE3D4;</value>
 		<value condition="ListItem.IsParentFolder">&#xE08E;</value>
 		<value condition="!String.IsEmpty(ListItem.Property(Next.Glyph))">$INFO[ListItem.Property(Next.Glyph)]</value>
 		<value condition="$EXP[NextCardMusicBare]">&#xE33C;</value>
+	</variable>
+	<!-- A profile card's line: its last login, or Kodi's "Never". -->
+	<variable name="NextProfileLastLogin">
+		<value condition="$EXP[NextCardAddProfile]"></value>
+		<value condition="!String.IsEmpty(ListItem.Label2)">$LOCALIZE[31029]: $INFO[ListItem.Label2]</value>
+		<value>$LOCALIZE[31029]: $LOCALIZE[13170]</value>
 	</variable>
 	<!-- A card's title and subtitle (prototype's titleOf and subtitleOf): an
 	     episode is its show over its number and title, or in a season's own
@@ -1932,7 +1944,9 @@
 		<value condition="Skin.HasSetting(Next.Light)">FFFFFFFF</value>
 		<value>$VAR[NextSeatDark]</value>
 	</variable>
+	<!-- A profile's default avatar is a white icon: dim on the light seat. -->
 	<variable name="NextCardLogoTint">
+		<value condition="Skin.HasSetting(Next.Light) + Window.IsActive(profiles)">$VAR[NextDim]</value>
 		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(ListItem.Property(Next.LogoLight))">$VAR[NextScreen]</value>
 		<value>FFFFFFFF</value>
 	</variable>
