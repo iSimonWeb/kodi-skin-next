@@ -614,14 +614,14 @@
 					<onclick>ActivateWindow(Settings)</onclick>
 				</control>
 				<!-- With more than one profile, the active one's avatar between the
-				     cog and the clock, on the icons' 60 px slot: a disc, or Kodi's
-				     default icon in dim on seat. -->
+				     cog and the clock: a disc, or Kodi's default icon in dim on seat,
+				     with the air a bar icon's glyph has on its left. -->
 				<control type="group">
-					<width>60</width>
+					<width>62</width>
 					<height>60</height>
 					<visible>Integer.IsGreater(System.ProfileCount,1)</visible>
 					<control type="image">
-						<left>6</left>
+						<left>14</left>
 						<top>6</top>
 						<width>48</width>
 						<height>48</height>
@@ -629,7 +629,7 @@
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
 					</control>
 					<control type="image">
-						<left>6</left>
+						<left>14</left>
 						<top>6</top>
 						<width>48</width>
 						<height>48</height>
@@ -638,7 +638,7 @@
 						<visible>!$EXP[NextProfileNoThumb]</visible>
 					</control>
 					<control type="image">
-						<left>14</left>
+						<left>22</left>
 						<top>14</top>
 						<width>32</width>
 						<height>32</height>

@@ -22,6 +22,13 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.51.2] - 2026-12-05
+
+### Fixed
+
+- Home's bar avatar keeps the same gap from the settings cog as the cog
+  keeps from search: it now has the air a bar icon's glyph has on its left.
+
 ## [0.51.1] - 2026-12-05
 
 ### Fixed
