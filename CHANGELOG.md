@@ -22,6 +22,34 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.54.0] - 2026-12-05
+
+### Changed
+
+- Search is now a results window in Home's idiom (Phase 5 step 9a) instead
+  of a menu that sent "Search in library" to Global Search, an add-on we
+  don't ship. Home's search button runs the helper (0.26.0), which opens
+  Kodi's keyboard, builds an xsp-filtered library path with a "contains"
+  rule for each kind and opens the window; cancel opens nothing. Skin XML
+  can't URL-encode typed text, which is why the helper builds the paths,
+  and the typed text is never logged. The window shows the query as one
+  chip with Home's search glyph (OK asks again, prefilled), then a row of
+  Home's cards per kind with hits: films and shows as posters, episodes and
+  music videos as landscape cards, artists, albums and songs as squares.
+  The items are Kodi's own, so info, the context menu and play work as on
+  Home. A row with more than fifteen hits ends in Kodi's own capped-row
+  item, read as "See all", which opens the library view on the same path.
+  Rows lift as Home's do, the backdrop follows the focused card as in the
+  library rooms, and no hits at all is an empty state at Home's heights
+  with a pill to search again. A clear chip beside the query, shown while
+  either chip has focus, empties the query and the rows. The keyboard's
+  suggestion row offers every kind over Home and over the results; we
+  checked on screen that it mixes films, shows, artists and albums.
+- Kodi keeps a list's place when its path changes, so after each new query
+  the helper waits for the rows to hold the new items, moves each back to
+  its first card, and hands focus to the first row (or the empty state's
+  pill) when it was left on a row that hid.
+
 ## [0.53.1] - 2026-12-05
 
 ### Fixed

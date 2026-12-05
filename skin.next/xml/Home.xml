@@ -677,7 +677,9 @@
 					<include content="NextBarIcon">
 						<param name="glyph" value="&#xE30C;" />
 					</include>
-					<onclick>ActivateWindow(1107)</onclick>
+					<!-- The helper asks for the query, then opens the results (1107). -->
+					<onclick condition="!$EXP[NextHelperOff]">RunScript(script.next.helper,search)</onclick>
+					<onclick condition="$EXP[NextHelperOff]">SetFocus(3300)</onclick>
 				</control>
 				<control type="button" id="9152">
 					<include content="NextBarIcon">

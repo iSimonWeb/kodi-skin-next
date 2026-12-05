@@ -127,7 +127,9 @@ INFO_DIALOGS = ("Window.IsActive(movieinformation) | Window.IsActive(musicinform
 # levels carry only Kodi's Default*.png glyphs, which item_art passes over, so
 # they take the accent's default glow.
 ADDON_BROWSER = "Window.IsActive(addonbrowser)"
-FOLLOWED = (f"Window.IsActive(home) | {LIBRARIES} | {ADDON_BROWSER}"
+# The search results (1107) follow their focused card, as Home's rows do.
+SEARCH_RESULTS = "Window.IsActive(1107)"
+FOLLOWED = (f"Window.IsActive(home) | {LIBRARIES} | {ADDON_BROWSER} | {SEARCH_RESULTS}"
             f" | {PVR_WINDOWS} | {PVR_LISTS} | {INFO_DIALOGS}")
 # The art we take colours from, best first: the fanart, which the backdrop
 # also shows, then the item's own picture, then a channel's icon or logo. Art

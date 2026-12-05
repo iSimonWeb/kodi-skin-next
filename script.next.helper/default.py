@@ -166,6 +166,13 @@ def choose_skin():
     look.choose_skin()
 
 
+def search():
+    """Home's search and the results window's query pill: the keyboard, then
+    the results (resources/lib/search.py)."""
+    from resources.lib import search as results
+    results.run()
+
+
 ACTIONS = {
     "accent_input": input_accent,
     "browse_subtitle": browse_subtitle,
@@ -174,6 +181,7 @@ ACTIONS = {
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "refresh_accent": lambda: refresh_accent(),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
+    "search": search,
     "skin": choose_skin,
     "toggle_light": lambda: xbmc.executebuiltin("Skin.ToggleSetting(Next.Light)"),
 }
