@@ -22,6 +22,20 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.51.1] - 2026-12-05
+
+### Fixed
+
+- On the profiles page, the active profile's name and last login no longer
+  turn accent: Kodi marks that profile as selected, and labels take the
+  accent as their selected colour by default. Its lines keep their colour
+  there, as on the login screen; cards elsewhere still show selection.
+
+### Changed
+
+- Home's bar avatar now sits between the settings cog and the clock, on the
+  same slot as the bar's icons, instead of after the clock.
+
 ## [0.51.0] - 2026-12-05
 
 ### Changed

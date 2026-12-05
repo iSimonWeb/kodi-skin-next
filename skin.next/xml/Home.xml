@@ -613,6 +613,41 @@
 					</include>
 					<onclick>ActivateWindow(Settings)</onclick>
 				</control>
+				<!-- With more than one profile, the active one's avatar between the
+				     cog and the clock, on the icons' 60 px slot: a disc, or Kodi's
+				     default icon in dim on seat. -->
+				<control type="group">
+					<width>60</width>
+					<height>60</height>
+					<visible>Integer.IsGreater(System.ProfileCount,1)</visible>
+					<control type="image">
+						<left>6</left>
+						<top>6</top>
+						<width>48</width>
+						<height>48</height>
+						<texture>next/disc48.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+					</control>
+					<control type="image">
+						<left>6</left>
+						<top>6</top>
+						<width>48</width>
+						<height>48</height>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture background="true" diffuse="next/cast_mask.png">$INFO[System.ProfileThumb]</texture>
+						<visible>!$EXP[NextProfileNoThumb]</visible>
+					</control>
+					<control type="image">
+						<left>14</left>
+						<top>14</top>
+						<width>32</width>
+						<height>32</height>
+						<aspectratio>keep</aspectratio>
+						<texture>DefaultUser.png</texture>
+						<colordiffuse>$VAR[NextDim]</colordiffuse>
+						<visible>$EXP[NextProfileNoThumb]</visible>
+					</control>
+				</control>
 				<!-- With the item gaps, the prototype's 32 px before the clock. -->
 				<control type="image">
 					<width>16</width>
@@ -626,40 +661,6 @@
 					<font>next_body_medium32</font>
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$VAR[NextClock]</label>
-				</control>
-				<!-- With more than one profile, the active one's avatar: a disc 24 px
-				     past the clock, or Kodi's default icon in dim on seat. -->
-				<control type="group">
-					<width>64</width>
-					<height>60</height>
-					<visible>Integer.IsGreater(System.ProfileCount,1)</visible>
-					<control type="image">
-						<left>16</left>
-						<top>6</top>
-						<width>48</width>
-						<height>48</height>
-						<texture>next/disc48.png</texture>
-						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-					</control>
-					<control type="image">
-						<left>16</left>
-						<top>6</top>
-						<width>48</width>
-						<height>48</height>
-						<aspectratio scalediffuse="false">scale</aspectratio>
-						<texture background="true" diffuse="next/cast_mask.png">$INFO[System.ProfileThumb]</texture>
-						<visible>!$EXP[NextProfileNoThumb]</visible>
-					</control>
-					<control type="image">
-						<left>24</left>
-						<top>14</top>
-						<width>32</width>
-						<height>32</height>
-						<aspectratio>keep</aspectratio>
-						<texture>DefaultUser.png</texture>
-						<colordiffuse>$VAR[NextDim]</colordiffuse>
-						<visible>$EXP[NextProfileNoThumb]</visible>
-					</control>
 				</control>
 			</control>
 		</control>

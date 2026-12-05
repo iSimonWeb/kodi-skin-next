@@ -450,6 +450,7 @@
 						<align>$PARAM[label_align]</align>
 						<font>next_body_medium26</font>
 						<textcolor>$VAR[NextDim]</textcolor>
+						<selectedcolor>$VAR[NextCardSelectedDim]</selectedcolor>
 						<label>$PARAM[title]</label>
 					</control>
 					<control type="label">
@@ -459,6 +460,7 @@
 						<align>$PARAM[label_align]</align>
 						<font>next_body_medium22</font>
 						<textcolor>$VAR[NextDim]</textcolor>
+						<selectedcolor>$VAR[NextCardSelectedDim]</selectedcolor>
 						<label>$PARAM[sub]</label>
 					</control>
 				</control>
@@ -480,6 +482,7 @@
 						<align>$PARAM[label_align]</align>
 						<font>next_body_medium26</font>
 						<textcolor>$VAR[NextScreen]</textcolor>
+						<selectedcolor>$VAR[NextCardSelectedScreen]</selectedcolor>
 						<scroll>true</scroll>
 						<label>$PARAM[title]</label>
 					</control>
@@ -490,6 +493,7 @@
 						<align>$PARAM[label_align]</align>
 						<font>next_body_medium22</font>
 						<textcolor>$VAR[NextDim]</textcolor>
+						<selectedcolor>$VAR[NextCardSelectedDim]</selectedcolor>
 						<label>$PARAM[sub]</label>
 					</control>
 				</control>
@@ -513,6 +517,17 @@
 		<value condition="ListItem.IsParentFolder">&#xE08E;</value>
 		<value condition="!String.IsEmpty(ListItem.Property(Next.Glyph))">$INFO[ListItem.Property(Next.Glyph)]</value>
 		<value condition="$EXP[NextCardMusicBare]">&#xE33C;</value>
+	</variable>
+	<!-- Kodi marks the active profile as selected in the profiles panel, which
+	     would paint its lines in the labels' default accent: there they keep
+	     their colour, as on the login screen. -->
+	<variable name="NextCardSelectedScreen">
+		<value condition="Window.IsActive(profiles)">$VAR[NextScreen]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<variable name="NextCardSelectedDim">
+		<value condition="Window.IsActive(profiles)">$VAR[NextDim]</value>
+		<value>$VAR[NextAccent]</value>
 	</variable>
 	<!-- The active profile has no picture of its own (Home's bar avatar). -->
 	<expression name="NextProfileNoThumb">String.IsEmpty(System.ProfileThumb) | String.StartsWith(System.ProfileThumb,Default)</expression>
