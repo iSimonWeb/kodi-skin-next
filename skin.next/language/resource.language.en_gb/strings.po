@@ -1367,3 +1367,9 @@ msgstr ""
 msgctxt "#31907"
 msgid "No add-ons of this kind yet"
 msgstr ""
+
+#: /xml/LoginScreen.xml
+#. Login screen: the heading over the profile cards
+msgctxt "#31908"
+msgid "Choose your profile"
+msgstr ""

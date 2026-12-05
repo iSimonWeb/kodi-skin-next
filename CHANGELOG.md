@@ -22,6 +22,27 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.51.0] - 2026-12-05
+
+### Changed
+
+- The login screen is now one of Home's rooms without the bar (Phase 5 step
+  8b), since nothing should open before a login: the room and its accent
+  glows, the logo pair and the clock where Home has them, and "Choose your
+  profile" over a centred row of square avatar cards. The focused card shows
+  its name and last login beneath, centred under it, and a profile without a
+  picture takes Kodi's user icon on the seat, dimmed in light mode. Power
+  Options is a pill under the row that opens the power menu. Fewer cards
+  than fit slide to the middle of the row. We dropped Estuary's background,
+  vendor logo, accent focus card and top bar from the page.
+
+### Added
+
+- With more than one profile, Home's bar shows the active profile's round
+  avatar beside the clock, in the full bar and the compact one, with Kodi's
+  user icon when the profile has no picture. It takes no focus and has no
+  setting.
+
 ## [0.50.0] - 2026-12-05
 
 ### Changed
