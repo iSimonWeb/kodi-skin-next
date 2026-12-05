@@ -1,218 +1,111 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Kodi's file browser (Install from zip, the settings' path pickers), laid
+     out as our select: the heading with the current path as a dim line under
+     it, the list on the left in the dialogs' rows, Kodi's buttons in a column
+     on the right, the focused image's preview under them and the item count
+     at the column's foot. -->
 <window>
 	<defaultcontrol always="true">450</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
 		<control type="group">
-			<centerleft>50%</centerleft>
 			<centertop>50%</centertop>
-			<width>1300</width>
-			<height>850</height>
+			<centerleft>50%</centerleft>
+			<width>1280</width>
+			<height>824</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="1300" />
-				<param name="height" value="850" />
+				<param name="width" value="1280" />
+				<param name="height" value="824" />
 				<param name="header_label" value="" />
 				<param name="header_id" value="411" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="header_scroll" value="true" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
 			</include>
+			<control type="label" id="412">
+				<description>Current path</description>
+				<left>40</left>
+				<top>88</top>
+				<width>1144</width>
+				<height>36</height>
+				<aligny>center</aligny>
+				<haspath>true</haspath>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+			</control>
+			<include content="NextFileBrowserList">
+				<param name="id" value="450" />
+			</include>
+			<include content="NextFileBrowserList">
+				<param name="id" value="451" />
+			</include>
+			<control type="scrollbar" id="60">
+				<left>912</left>
+				<top>144</top>
+				<width>6</width>
+				<height>640</height>
+				<onleft condition="Control.IsVisible(450)">450</onleft>
+				<onleft condition="Control.IsVisible(451)">451</onleft>
+				<onright>9000</onright>
+				<include>NextDialogScrollbarLook</include>
+			</control>
 			<control type="grouplist" id="9000">
-				<left>990</left>
-				<top>85</top>
-				<width>400</width>
-				<height>400</height>
-				<itemgap>dialogbuttons_itemgap</itemgap>
-				<orientation>vertical</orientation>
-				<onleft>450</onleft>
-				<onright>450</onright>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
-				<include content="DefaultDialogButton">
+				<left>944</left>
+				<top>144</top>
+				<width>296</width>
+				<height>336</height>
+				<itemgap>16</itemgap>
+				<onleft condition="Control.IsVisible(450)">450</onleft>
+				<onleft condition="Control.IsVisible(451)">451</onleft>
+				<onright condition="Control.IsVisible(450)">450</onright>
+				<onright condition="Control.IsVisible(451)">451</onright>
+				<include content="NextDialogSideButton">
 					<param name="id" value="413" />
+					<param name="width" value="296" />
 					<param name="label" value="$LOCALIZE[186]" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogSideButton">
 					<param name="id" value="414" />
+					<param name="width" value="296" />
 					<param name="label" value="$LOCALIZE[222]" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogSideButton">
 					<param name="id" value="415" />
+					<param name="width" value="296" />
 					<param name="label" value="$LOCALIZE[119]" />
 					<param name="visible" value="Control.IsEnabled(415)" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogSideButton">
 					<param name="id" value="416" />
+					<param name="width" value="296" />
 					<param name="label" value="$LOCALIZE[749]" />
 					<param name="visible" value="Control.IsEnabled(416)" />
 				</include>
 			</control>
+			<!-- The preview, for an image or thumb only: a Default icon is
+			     already in its row. -->
 			<control type="image">
-				<left>1010</left>
-				<top>420</top>
-				<width>260</width>
-				<height>380</height>
+				<left>944</left>
+				<top>496</top>
+				<width>296</width>
+				<height>236</height>
 				<aspectratio aligny="bottom">keep</aspectratio>
-				<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-				<bordersize>4</bordersize>
-				<texture border="4" background="true">$INFO[ListItem.Icon]</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>80</top>
-				<width>980</width>
-				<height>740</height>
-				<texture border="40">buttons/dialogbutton-nofo.png</texture>
-			</control>
-			<control type="panel" id="450">
-				<left>20</left>
-				<top>100</top>
-				<width>940</width>
-				<height>700</height>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>450</onup>
-				<ondown>450</ondown>
-				<pagecontrol>60</pagecontrol>
-				<scrolltime>200</scrolltime>
-				<itemlayout height="70" width="940">
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</itemlayout>
-				<focusedlayout height="70" width="940">
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<right>0</right>
-						<height>71</height>
-						<visible>Control.HasFocus(450)</visible>
-						<colordiffuse>$VAR[NextAccent]</colordiffuse>
-						<texture>lists/focus.png</texture>
-					</control>
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</focusedlayout>
-			</control>
-			<control type="panel" id="451">
-				<left>20</left>
-				<top>100</top>
-				<width>940</width>
-				<height>700</height>
-				<onleft>9000</onleft>
-				<onright>60</onright>
-				<onup>451</onup>
-				<ondown>451</ondown>
-				<pagecontrol>60</pagecontrol>
-				<scrolltime>200</scrolltime>
-				<itemlayout height="70" width="940">
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</itemlayout>
-				<focusedlayout height="70" width="940">
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<right>0</right>
-						<height>71</height>
-						<visible>Control.HasFocus(451)</visible>
-						<colordiffuse>$VAR[NextAccent]</colordiffuse>
-						<texture>lists/focus.png</texture>
-					</control>
-					<control type="image">
-						<left>10</left>
-						<top>10</top>
-						<width>50</width>
-						<height>50</height>
-						<texture>$INFO[ListItem.Icon]</texture>
-						<aspectratio>keep</aspectratio>
-					</control>
-					<control type="label">
-						<left>75</left>
-						<top>0</top>
-						<right>20</right>
-						<height>70</height>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</focusedlayout>
-			</control>
-			<control type="scrollbar" id="60">
-				<left>965</left>
-				<top>100</top>
-				<width>12</width>
-				<height>698</height>
-				<onleft>450</onleft>
-				<onright>9000</onright>
-				<orientation>vertical</orientation>
-			</control>
-			<control type="label" id="412">
-				<description>Path label</description>
-				<left>25</left>
-				<bottom>10</bottom>
-				<width>595</width>
-				<height>30</height>
-				<haspath>true</haspath>
-				<font>font12</font>
-				<aligny>bottom</aligny>
-				<textcolor>grey</textcolor>
+				<texture background="true">$INFO[ListItem.Icon]</texture>
+				<visible>!String.IsEmpty(ListItem.Icon) + !String.StartsWith(ListItem.Icon,Default)</visible>
 			</control>
 			<control type="label">
-				<left>0</left>
-				<bottom>10</bottom>
-				<width>1270</width>
-				<height>30</height>
+				<left>944</left>
+				<top>748</top>
+				<width>296</width>
+				<height>36</height>
 				<align>right</align>
-				<aligny>bottom</aligny>
-				<textcolor>grey</textcolor>
-				<font>font12</font>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
 				<label>$VAR[FileBrowserSelectLabel]</label>
 			</control>
 		</control>
-		<include content="UpDownArrows">
-			<param name="container_id" value="450" />
-			<param name="posx" value="830" />
-			<param name="up_posy" value="50" />
-			<param name="down_posy" value="980" />
-			<param name="visible" value="!System.HasActiveModalDialog" />
-		</include>
 	</controls>
 </window>

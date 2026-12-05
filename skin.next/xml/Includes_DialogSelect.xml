@@ -88,6 +88,88 @@
 			</focusedlayout>
 		</definition>
 	</include>
+	<!-- The file browser's rows: the select's row with the item's icon before
+	     the label, our own Default icons tinted dim as the file manager draws
+	     them, anything else (an image's thumb) masked to a square. -->
+	<include name="NextFileBrowserRow">
+		<definition>
+			<include content="NextDialogRowFocus">
+				<param name="width" value="848" />
+				<param name="visible" value="$PARAM[focused] + Control.HasFocus($PARAM[list])" />
+			</include>
+			<control type="image">
+				<left>48</left>
+				<top>20</top>
+				<width>40</width>
+				<height>40</height>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[ListItem.Icon]</texture>
+				<colordiffuse>$VAR[NextDimDialog]</colordiffuse>
+				<visible>String.StartsWith(ListItem.Icon,Default)</visible>
+			</control>
+			<control type="image">
+				<left>48</left>
+				<top>20</top>
+				<width>40</width>
+				<height>40</height>
+				<aspectratio>stretch</aspectratio>
+				<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Icon]</texture>
+				<visible>!String.StartsWith(ListItem.Icon,Default)</visible>
+			</control>
+			<control type="label">
+				<left>112</left>
+				<width>680</width>
+				<height>80</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<selectedcolor>$VAR[NextAccentDialog]</selectedcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<control type="label">
+				<left>808</left>
+				<width>32</width>
+				<height>80</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon26</font>
+				<textcolor>$VAR[NextAccentDialog]</textcolor>
+				<label>&#xE182;</label>
+				<visible>ListItem.IsSelected</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- One of the file browser's two views (450 list, 451 thumbs: Kodi only
+	     needs a container for each, so both are lists of the same rows). -->
+	<include name="NextFileBrowserList">
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<left>24</left>
+				<top>144</top>
+				<width>880</width>
+				<height>640</height>
+				<onup>$PARAM[id]</onup>
+				<ondown>$PARAM[id]</ondown>
+				<onleft>9000</onleft>
+				<onright>9000</onright>
+				<pagecontrol>60</pagecontrol>
+				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<itemlayout width="880" height="80">
+					<include content="NextFileBrowserRow">
+						<param name="list" value="$PARAM[id]" />
+						<param name="focused" value="false" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="880" height="80">
+					<include content="NextFileBrowserRow">
+						<param name="list" value="$PARAM[id]" />
+						<param name="focused" value="true" />
+					</include>
+				</focusedlayout>
+			</control>
+		</definition>
+	</include>
 	<!-- A detailed row: the item's art in a 96 px square when it has some (a
 	     PVR timer's mark in its place), the label, and two dim lines under it. -->
 	<include name="NextSelectDetailRow">

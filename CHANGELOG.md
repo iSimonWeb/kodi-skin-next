@@ -22,6 +22,19 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.57.0] - 2026-12-05
+
+### Changed
+
+- The file browser (Install from zip file, and the folder and file pickers
+  in settings) is laid out as our select dialog: the heading with the
+  current path as a dim line under it, the list on the left in the dialogs'
+  rows with a folder, drive or network icon, and OK, Cancel and New folder
+  as the side column's buttons, with the item count at its foot. Thumbnails
+  of picked files show under the buttons; folders and drives leave that
+  space empty. Both of Kodi's views use the same rows. All colours follow
+  the dialog tokens, since the browser can open over the player.
+
 ## [0.56.0] - 2026-12-05
 
 ### Changed
