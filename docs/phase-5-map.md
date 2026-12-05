@@ -277,25 +277,162 @@ nothing (tried, both path forms); the nearest is
 
 | File (window) | X state | Kodi-owned ids | E21 vs E22 |
 | --- | --- | --- | --- |
-| LoginScreen.xml (`loginscreen`) | stock (5) | 52 profile list, 20 power button | 0 |
-| SettingsProfile.xml (`profiles`) | stock (10) | 2 profile panel, 9000 category list, 4 login-screen radio, 5 button | 0 |
+| LoginScreen.xml (`loginscreen`) | stock (5) | fixedlist 52 profiles (:36-99), button 20 power (:111) | 0 |
+| SettingsProfile.xml (`profiles`, 10034) | stock (10) | panel 2 profiles (:34), radio 4 login screen, button 5 auto login (:166-175); 9000 is skin content | 0 |
+| Profile settings (`Profile settings`, 10130) and lock settings | no file of their own: **DialogSettings.xml**, already ours (step 6b; seen live for profile settings, lock settings **(Kodi source, verify)**) | DialogSettings' templates; Master's rows: Profile name, Profile picture, Lock preferences, heading "Edit profile" | see §1.1 |
 
-- **Shares**: LoginScreen is Home-like: room, glows, square cards for profile
-  avatars (`NextSquareCard`), the logo pair. It uses `TopBar` today; it should
-  get Home's bar without sections.
-- **Size/risk**: S, low; needs a second profile to test, on a cloned userdata.
+**How you get there.** Settings tile Profiles opens `Profiles`
+(X/Settings.xml:222); nothing on Home does. LoginScreen opens at start-up
+when radio 4 is on, and after Log off: the power menu's tile 9017
+(X/DialogButtonMenu.xml:346-365, shown on `System.HasLoginScreen |
+ProfileCount>1`, sublabel `System.ProfileName`); Master mode is 9018 (:366,
+on `System.HasLocks`), and the rail's menu has it too
+(X/Includes_NextLibrary.xml:965). Estuary's TopBar shows avatar/name when
+ProfileCount>1 (X/Includes.xml:1011-1032, skin bools `show_profileavatar`/
+`show_profilename`); our Home bar (X/Home.xml:424-620) shows neither.
+
+**SettingsProfile** (live, Kodi 22): list 9000 (:184-233) holds two static
+items, General (id 1) and Profiles (id 2); `Container(9000).HasFocus(n)`
+swaps grouplist 9001 (4 "Show login screen", 5 "Automatic login",
+label2 `System.ProfileAutoLogin` = "Last used profile", disabled while the
+login screen is on) for panel 2. Panel 2 lists one card per profile plus
+"Add profile..." (Label 20058, which the layout tests by string to hide the
+"Last login" lines 31029/Label2, :80-91). Select on a profile opens its
+settings, on Add a new one **(Kodi source, verify)**. Still Estuary:
+`DefaultBackground`, HomeFanart multiimage (:7-18), ContentPanel side
+column (X/Includes.xml:1409), separators, the 320x380 card with shadow
+(:45-155), TopBar and BottomBar (:235-238). 6b's work reaches only rows
+4/5 through `DefaultSettingButton` (X/Includes_Buttons.xml:54, `tone`
+Dark on Estuary's dark panel).
+
+**LoginScreen** (130 lines): DefaultBackground, vendor logo plus string
+31098 (:8-32), fixedlist 52 of 384x300 items with 200 px avatars through
+`profile-diffuse.png` (:48-98), Label2 under it (:100-110, last login),
+button 20 opening `ShutdownMenu` (:111-126), TopBar. `defaultcontrol
+always` 52. Selecting a locked profile asks for its code through
+DialogNumeric/DialogKeyboard (lock type) or the gamepad dialog
+**(Kodi source, verify)**; all on step 1-3's frames already.
+
+**Our pieces.** Settings frame (heading + clock, category column on the
+left, rows on the right): X/SettingsCategory.xml:14-124 and its copy in
+X/SettingsSystemInfo.xml:1-66, whose skin-content column 9000 of buttons
+(:55) is the exact shape of SettingsProfile's General/Profiles list.
+`NextSquareCard` (X/Includes_Next.xml:221) for avatars in panel 2 and 52;
+Home's room and glows (X/Settings.xml:11-27), the logo pair (X/Home.xml:557-572),
+clock `$VAR[NextClock]`; the power menu tiles for button 20.
+Home's bar is inline in Home.xml, not an include, so a bar on LoginScreen
+means extracting one or a bar-less page.
+
+**Live with two profiles** (`GUI.ActivateWindow(loginscreen)` opens it
+without logging off; `ActivateWindow(home)` leaves it): 52 lists Master
+user and Test, both icon `DefaultUser.png` and Label2 "Never logged on";
+Estuary's look as described, with the accent focus card, a plain grey
+"Power Options" button and TopBar's clock only.
+
+**Test data** (Kodi 22, ours to remove after step 8): profile "Test" (no
+lock, library shared read-only from Master, Master's settings copied);
+login screen off. Still missing: a profile with a thumbnail, and one with a
+lock (for the code dialogs).
+
+- **Size/risk**: S-M, low, bar the data we lack.
+
+**Questions for step 8**
+1. SettingsProfile on the settings frame with General/Profiles as the left
+   column and rows/cards on the right, or the cards as a grid page like 1100?
+2. Profile cards: `NextSquareCard` with avatar fallback (DefaultUser.png),
+   and how "Add profile..." looks (a card, or a pill)?
+3. LoginScreen: a Home-like page (room, logo pair, clock, centred row of
+   square cards, power as a pill), and does it need Home's bar extracted?
+4. Show the active profile anywhere on Home (bar avatar), given Estuary's
+   two skin bools are gone with its TopBar?
+5. (Answered 2026-12-05: we created "Test" on Kodi 22 by hand, and remove
+   it when step 8 is done.)
 
 ### 1.7 Weather
 
 | File (window) | X state | Kodi-owned ids | E21 vs E22 |
 | --- | --- | --- | --- |
-| MyWeather.xml (`weather`, 12600) | recoloured (21) | 20 refresh, 10000/20000/20001 hidden location buttons, 2000/567 | 37: 22 reads `Weather.Data(Current.*)` where 21 reads `Window(weather).Property(Current.*)`, plus a last-updated label |
+| MyWeather.xml (`weather`, 12600) | recoloured (21) | 20 refresh/next location (`Weather.LocationNext`, :94), `menucontrol` 10000 (opens `servicesettings,weather` on focus, :21); 20000/20001 hidden bounce buttons (:7-20) and grouplist 2000/group 567 are skin | 37 (below) |
+| Includes_Home.xml (all 421 lines) | Estuary's, pruned | none | MyWeather is its only caller: WeatherWidget, Daily/HourlyItems, WeatherMapItem (:19-421) |
 
-- **Shares**: Home's weather data includes (hourly/daily, X/Includes_Home.xml:
-  219-449) and the square/landscape cards. `ColoredBackgroundImages`
-  (X/Includes.xml:1211) is the fanart-code backdrop; the bias slot can replace it.
-- **Size/risk**: S-M, medium: the two versions read different info labels, so
-  every label needs a 21 and a 22 value (a `$VAR` per field).
+**How you get there.** Home's More list item Weather (X/Includes_Next.xml:1545-1550,
+`NextMoreList` used at X/Home.xml:550 and X/Includes_NextLibrary.xml:880):
+`ActivateWindow(Weather)` when `Weather.Plugin` is set, else
+`ReplaceWindow(servicesettings,weather)`. Inside, the menu key opens the
+same service settings; the add-on's own settings come from there
+(DialogAddonSettings, §1.1). Location search and choice live in the add-on.
+
+**What it shows** (X/MyWeather.xml): video/visualisation behind,
+`ColoredBackgroundImages` (X/Includes.xml:1166) and `WeatherFanartVar`
+(X/Variables.xml:415-418, needs skin string `WeatherFanart.path`, else
+HomeFanart); grouplist 2000 of the current-conditions band 567 (temp in
+font WeatherTemp, feels-like, conditions, five `WeatherIconMyWeather`
+icons, X/Includes.xml:564), daily list 15100 and hourly 15200 (WidgetListCommon),
+five map items 70010-70050; TopBar with location and provider; a dim and
+`NextBusySpinner` while busy (:207-223).
+
+**E21→E22 drift** (every data line): 21 reads `Window(weather).Property(X)`
+plus `Weather.Temperature/Conditions/Location`, 22 reads
+`Weather.Data(X)` (Current.Temperature, Current.FeelsLike, Current.Condition,
+Current.Location, WeatherProvider, Daily/Hourly.IsFetched, Today.Sunrise/
+Sunset); 22's `Current.Temperature` and `FeelsLike` carry the unit, so it
+drops `System.TemperatureUnits`; 22 adds `Weather.LastUpdated` (12014) and
+`Weather.IsUpdating`; 22 also routes outlook icons through
+`WeatherOutlookIconPrefix/PostfixVar` (E22 Variables.xml:902-940). Same
+drift in Includes_Home (31 property reads in E21, 0 in E22) and TopBar's
+weather (X/Includes.xml:1074-1084). Whether 22 still fills
+`Window(weather).Property` for old skins is **(Kodi source, verify)**:
+X runs 21's file on 22 today.
+
+**No add-on, live** (Kodi 22): opening `weather` directly (a favourite or
+keymap; Home's route avoids it) shows band 567 with a bare "°C" and
+"Feels like: °C", no lists, and no focus at all (default 15100 is hidden).
+The spinner does not stick: `Weather.Temperature` read "Busy°C" before the
+window first opened and "°C" after. X keeps 21's busy test
+`String.StartsWith(Weather.Temperature,$LOCALIZE[503])` (:71, :208); 22
+uses `Weather.IsUpdating`.
+
+**Helper (H).** No forecast code. resources/lib/location.py (181 lines)
+picks Auto mode's place: the weather add-on's place, None, or an Open-Meteo
+geocoding search, stored as `location_name/latitude/longitude`
+(SkinSettings row 105, X/SkinSettings.xml:147-158). auto_mode.py:33-80
+reads coordinates from three add-ons' private settings (`weather.openmeteo`,
+`weather.multi`, `weather.noaa`) via `weather.addon`/`weather.currentlocation`;
+sun_panel.py publishes `Window(Home).Property(Next.Sun.*)` and `Next.Clock`
+(SkinSettings.xml:57, :458-492). solar.py computes sunrise/sunset locally.
+
+**Our pieces.** Home's hero type and pills (`NextHeroMeta`/`NextHeroPill`,
+X/Includes_Next.xml:1780, :1795) for the current band; Home rows of
+`NextSquareCard`/`NextLandscapeCard` (X/Includes_Next.xml:221, :167) for
+daily/hourly; the tile-page shell (room, glows, heading + clock,
+X/Settings.xml:11-50, X/Custom_1100_AddonLauncher.xml) for the window;
+Settings' sun panel (X/SkinSettings.xml:440-495) as a sunrise/sunset block.
+
+**Test data**: Multi Weather (weather.multi 1.2.0, official repo) is
+installed and enabled on Kodi 22, but as Master user `weather.addon` reads
+empty and `Weather.IsFetched` false, so the filled window, 22's
+`Weather.Data` against the old window properties, and the icons are still
+unchecked. Missing: weather.multi set as Master's provider, then a fetch.
+
+- **Size/risk**: M, medium: two label sets, and maps/icons only seen with data.
+
+**Questions for step 8**
+1. One file with a `$VAR` per field (21/22 by `System.BuildVersion` or
+   `!String.IsEmpty(Weather.Data(...))`), or 22's names only, if 22 still
+   fills the window properties for 21's?
+2. Layout: a Home-like hero band (temperature, condition, place, last
+   updated) over daily and hourly card rows, or a tile page like 1100?
+3. Maps (70010-70050): keep, a row of landscape cards, or drop?
+4. Icons: Kodi's weathericons resource, our Phosphor glyphs (phase 6), or
+   22's `WeatherOutlookIcon.path` skin string?
+5. Location: keep 20 as "next location", pills per location
+   (`Weather.Data` location names), and does H's Location row stay separate
+   from the weather add-on's locations?
+6. Backdrop: our room and glows, or fanart codes (needs a pack and
+   `WeatherFanart.path`)?
+7. No add-on: keep Home's fallback to service settings, or a weather page
+   empty state with a pill to pick one (today: a focusless empty band)?
+8. Weather on Home (beside the clock, or a row): step 8 or never?
 
 ### 1.8 Screensaver
 
