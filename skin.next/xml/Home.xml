@@ -452,7 +452,7 @@
 					<left>270</left>
 					<width>1130</width>
 					<!-- Tall enough to hold the More list, which it would clip. -->
-					<height>720</height>
+					<height>760</height>
 					<orientation>horizontal</orientation>
 					<itemgap>8</itemgap>
 					<onleft>9101</onleft>
@@ -494,6 +494,10 @@
 							<param name="label" value="$LOCALIZE[24001]" />
 						</include>
 						<onclick>ActivateWindow(1100)</onclick>
+						<!-- When the miniplayer would reach More, Add-ons moves into the
+						     More list. A pill that has focus when playback starts stays
+						     until focus leaves, so focus isn't dropped on the hero. -->
+						<visible>!$EXP[NextAddonsInMore] | Control.HasFocus(9107)</visible>
 					</control>
 					<!-- Select opens the More list: Next.More marks it as asked for. -->
 					<control type="button" id="9108">
@@ -518,7 +522,7 @@
 							<height>592</height>
 							<texture border="28">next/disc56.png</texture>
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable)</visible>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
 							<animation effect="fade" time="200">VisibleChange</animation>
 						</control>
 						<control type="image">
@@ -528,7 +532,28 @@
 							<height>512</height>
 							<texture border="28">next/disc56.png</texture>
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable)</visible>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
+							<animation effect="fade" time="200">VisibleChange</animation>
+						</control>
+						<!-- One row more with Add-ons in the list. -->
+						<control type="image">
+							<left>-408</left>
+							<top>84</top>
+							<width>400</width>
+							<height>672</height>
+							<texture border="28">next/disc56.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
+							<animation effect="fade" time="200">VisibleChange</animation>
+						</control>
+						<control type="image">
+							<left>-408</left>
+							<top>84</top>
+							<width>400</width>
+							<height>592</height>
+							<texture border="28">next/disc56.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
 							<animation effect="fade" time="200">VisibleChange</animation>
 						</control>
 						<!-- Each entry moves focus back to More before it opens its window,
@@ -537,7 +562,7 @@
 							<left>-392</left>
 							<top>100</top>
 							<width>368</width>
-							<height>560</height>
+							<height>640</height>
 							<visible allowhiddenfocus="true">Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More))</visible>
 							<animation effect="fade" time="200">VisibleChange</animation>
 							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextMiniPlayerShown]">SetFocus(9190)</onfocus>
@@ -551,6 +576,7 @@
 							<onback>SetFocus(9108)</onback>
 							<include content="NextMoreList">
 								<param name="back" value="SetFocus(9108)" />
+								<param name="addons" value="$EXP[NextAddonsInMore]" />
 							</include>
 						</control>
 					</control>

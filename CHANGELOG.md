@@ -22,6 +22,17 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.53.1] - 2026-12-05
+
+### Fixed
+
+- Home's full bar no longer runs the miniplayer over the More pill when the
+  profile avatar is in the bar as well: while both show, Add-ons leaves the
+  top row and heads the More list instead, and comes back when playback
+  stops. An Add-ons pill that has focus when playback starts keeps its place
+  until focus moves on, so focus never drops to the hero. The library
+  rail's More list is unchanged, since the rail has its own Add-ons row.
+
 ## [0.53.0] - 2026-12-05
 
 ### Added

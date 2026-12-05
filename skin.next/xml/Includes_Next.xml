@@ -1350,6 +1350,9 @@
 	     content where the caller's grouplist can't place it; visible adds the
 	     caller's own condition. -->
 	<expression name="NextMiniPlayerShown">Player.HasMedia + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(fullscreengame) + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
+	<!-- Home's bar is full with the avatar and the miniplayer both in it, so
+	     Add-ons moves from the top row into the More list. -->
+	<expression name="NextAddonsInMore">Integer.IsGreater(System.ProfileCount,1) + $EXP[NextMiniPlayerShown]</expression>
 	<!-- Home's weather chip takes the miniplayer's seat while nothing plays,
 	     with a weather add-on set; the skin setting is stored inverted, so it
 	     starts on. -->
@@ -1556,8 +1559,10 @@
 	<!-- The More list's rows and entries (Home's More pill, the library rail's
 	     More row): the sections Home's bar has no room for. Each entry first
 	     runs back, which moves focus off the list, so returning finds it
-	     closed. -->
+	     closed. addons shows an Add-ons entry, for a bar that hides its pill
+	     (the rail has its own row). -->
 	<include name="NextMoreList">
+		<param name="addons">false</param>
 		<definition>
 			<itemlayout width="368" height="80">
 				<control type="label">
@@ -1596,6 +1601,12 @@
 				</control>
 			</focusedlayout>
 			<content>
+				<item>
+					<label>$LOCALIZE[24001]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ActivateWindow(1100)</onclick>
+					<visible>$PARAM[addons]</visible>
+				</item>
 				<item>
 					<label>$LOCALIZE[20389]</label>
 					<onclick>$PARAM[back]</onclick>
