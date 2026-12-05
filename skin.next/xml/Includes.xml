@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<include file="Defaults.xml" />
-	<include file="Includes_Home.xml" />
+	<include file="Includes_NextWeather.xml" />
 	<include file="Includes_Animations.xml" />
 	<include file="Includes_Games.xml" />
 	<include file="Includes_MediaMenu.xml" />
@@ -552,27 +552,6 @@
 			</control>
 			<control type="textbox">
 				<top>110</top>
-				<width>160</width>
-				<height>63</height>
-				<font>font27_narrow</font>
-				<align>center</align>
-				<aligny>center</aligny>
-				<label>$INFO[$PARAM[label]]</label>
-			</control>
-		</control>
-	</include>
-	<include name="WeatherIconMyWeather">
-		<control type="group">
-			<width>268</width>
-			<visible>!String.IsEmpty($PARAM[label])</visible>
-			<control type="image">
-				<left>50</left>
-				<width>60</width>
-				<height>60</height>
-				<texture colordiffuse="D0FFFFFF">$PARAM[texture]</texture>
-			</control>
-			<control type="textbox">
-				<top>68</top>
 				<width>160</width>
 				<height>63</height>
 				<font>font27_narrow</font>

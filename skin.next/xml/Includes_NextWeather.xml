@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The weather window's pieces (MyWeather.xml). Labels read 21's
+     Window(weather).Property names, which 22 still fills; only what 21
+     lacks takes a branch. -->
+<includes>
+	<!-- While Kodi fetches, the temperature or the place reads "Busy" (both
+	     versions); 22 also has a flag. -->
+	<expression name="NextWeatherBusy">String.StartsWith(Weather.Temperature,$LOCALIZE[503]) | String.StartsWith(Weather.Location,$LOCALIZE[503]) | [!String.StartsWith(System.BuildVersion,21) + Weather.IsUpdating]</expression>
+	<!-- The add-on's properties carry bare numbers, so the unit comes from
+	     Kodi's setting; 22 still answers it. -->
+	<variable name="NextWeatherUnit">
+		<value>$INFO[System.TemperatureUnits]</value>
+	</variable>
+	<variable name="NextWeatherHeading">
+		<value condition="!String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Weather.Location)">$INFO[Weather.Location]</value>
+		<value>$LOCALIZE[8]</value>
+	</variable>
+	<variable name="NextWeatherUpdated">
+		<value condition="!String.StartsWith(System.BuildVersion,21) + !String.IsEmpty(Weather.LastUpdated)">$LOCALIZE[31913] $INFO[Weather.LastUpdated]</value>
+	</variable>
+
+	<!-- The room's glows take the current condition's family. Kodi's codes
+	     are 0-47 and "na"; a code in no family, or none, keeps the accent. -->
+	<expression name="NextWeatherStorm">String.IsEqual(Weather.FanartCode,0) | String.IsEqual(Weather.FanartCode,1) | String.IsEqual(Weather.FanartCode,2) | String.IsEqual(Weather.FanartCode,3) | String.IsEqual(Weather.FanartCode,4) | String.IsEqual(Weather.FanartCode,37) | String.IsEqual(Weather.FanartCode,38) | String.IsEqual(Weather.FanartCode,39) | String.IsEqual(Weather.FanartCode,45) | String.IsEqual(Weather.FanartCode,47)</expression>
+	<expression name="NextWeatherRain">String.IsEqual(Weather.FanartCode,6) | String.IsEqual(Weather.FanartCode,8) | String.IsEqual(Weather.FanartCode,9) | String.IsEqual(Weather.FanartCode,10) | String.IsEqual(Weather.FanartCode,11) | String.IsEqual(Weather.FanartCode,12) | String.IsEqual(Weather.FanartCode,35) | String.IsEqual(Weather.FanartCode,40)</expression>
+	<expression name="NextWeatherSnow">String.IsEqual(Weather.FanartCode,5) | String.IsEqual(Weather.FanartCode,7) | String.IsEqual(Weather.FanartCode,13) | String.IsEqual(Weather.FanartCode,14) | String.IsEqual(Weather.FanartCode,15) | String.IsEqual(Weather.FanartCode,16) | String.IsEqual(Weather.FanartCode,17) | String.IsEqual(Weather.FanartCode,18) | String.IsEqual(Weather.FanartCode,25) | String.IsEqual(Weather.FanartCode,41) | String.IsEqual(Weather.FanartCode,42) | String.IsEqual(Weather.FanartCode,43) | String.IsEqual(Weather.FanartCode,46)</expression>
+	<expression name="NextWeatherFog">String.IsEqual(Weather.FanartCode,19) | String.IsEqual(Weather.FanartCode,20) | String.IsEqual(Weather.FanartCode,21) | String.IsEqual(Weather.FanartCode,22)</expression>
+	<expression name="NextWeatherCloud">String.IsEqual(Weather.FanartCode,23) | String.IsEqual(Weather.FanartCode,24) | String.IsEqual(Weather.FanartCode,26) | String.IsEqual(Weather.FanartCode,27) | String.IsEqual(Weather.FanartCode,28) | String.IsEqual(Weather.FanartCode,30) | String.IsEqual(Weather.FanartCode,44)</expression>
+	<expression name="NextWeatherNight">String.IsEqual(Weather.FanartCode,29) | String.IsEqual(Weather.FanartCode,31) | String.IsEqual(Weather.FanartCode,33)</expression>
+	<expression name="NextWeatherClear">String.IsEqual(Weather.FanartCode,32) | String.IsEqual(Weather.FanartCode,34) | String.IsEqual(Weather.FanartCode,36)</expression>
+	<!-- One colour per family and mode, at the accent glow's strength: light
+	     mode steps back and takes deeper hues, so they still show on room. -->
+	<variable name="NextWeatherGlow">
+		<value condition="Skin.HasSetting(Next.Light) + $EXP[NextWeatherClear]">30D98E04</value>
+		<value condition="Skin.HasSetting(Next.Light) + $EXP[NextWeatherCloud]">305E6E8C</value>
+		<value condition="Skin.HasSetting(Next.Light) + $EXP[NextWeatherRain]">301F6FB8</value>
+		<value condition="Skin.HasSetting(Next.Light) + $EXP[NextWeatherStorm]">306A4BC9</value>
+		<value condition="Skin.HasSetting(Next.Light) + $EXP[NextWeatherSnow]">306FAFC9</value>
+		<value condition="Skin.HasSetting(Next.Light) + $EXP[NextWeatherFog]">307C847E</value>
+		<value condition="Skin.HasSetting(Next.Light) + $EXP[NextWeatherNight]">303A47A8</value>
+		<value condition="$EXP[NextWeatherClear]">59F2B33D</value>
+		<value condition="$EXP[NextWeatherCloud]">598C9BB5</value>
+		<value condition="$EXP[NextWeatherRain]">593E8FD6</value>
+		<value condition="$EXP[NextWeatherStorm]">598D6BE8</value>
+		<value condition="$EXP[NextWeatherSnow]">59BFE6F5</value>
+		<value condition="$EXP[NextWeatherFog]">599FA6A0</value>
+		<value condition="$EXP[NextWeatherNight]">594B5BD6</value>
+		<value>$VAR[NextAccentGlow]</value>
+	</variable>
+
+	<!-- A fact in the hero: a 56 px pill on seat, its name dim before the
+	     value. Disabled, so focus passes over it. -->
+	<include name="NextWeatherPill">
+		<definition>
+			<control type="button">
+				<width>auto</width>
+				<height>56</height>
+				<textoffsetx>28</textoffsetx>
+				<aligny>center</aligny>
+				<font>next_body_medium22</font>
+				<disabledcolor>$VAR[NextScreen]</disabledcolor>
+				<texturenofocus border="28" colordiffuse="$VAR[NextSeat]">next/disc56.png</texturenofocus>
+				<texturefocus border="28" colordiffuse="$VAR[NextSeat]">next/disc56.png</texturefocus>
+				<label>[COLOR $VAR[NextDim]]$PARAM[name][/COLOR]  $INFO[$PARAM[value]]</label>
+				<enable>false</enable>
+				<visible>!String.IsEmpty($PARAM[value])</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The page's lift and the fade of what it lifts past; reduce motion
+	     lands at once. -->
+	<include name="NextWeatherLift">
+		<animation effect="slide" end="0,$PARAM[y]" time="300" tween="cubic" easing="out" condition="[$PARAM[when]] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+		<animation effect="slide" end="0,$PARAM[y]" time="0" condition="[$PARAM[when]] + Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+	</include>
+	<include name="NextWeatherFade">
+		<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[when]">Conditional</animation>
+	</include>
+
+	<!-- A row of cards under its title, Home's shape, filled from static items. -->
+	<include name="NextWeatherRow">
+		<param name="card">NextSquareCard</param>
+		<param name="item_width">298</param>
+		<param name="list_height">370</param>
+		<param name="height">418</param>
+		<param name="logo">true</param>
+		<param name="onup"></param>
+		<param name="ondown"></param>
+		<param name="onup_alt"></param>
+		<param name="ondown_alt"></param>
+		<param name="alt_when">false</param>
+		<param name="fade_when">false</param>
+		<param name="map_layer">false</param>
+		<definition>
+			<control type="group">
+				<height>$PARAM[height]</height>
+				<visible>$PARAM[visible]</visible>
+				<include content="NextWeatherFade">
+					<param name="when" value="$PARAM[fade_when]" />
+				</include>
+				<control type="label">
+					<left>120</left>
+					<width>1680</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>next_display40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="list" id="$PARAM[list_id]">
+					<left>96</left>
+					<top>48</top>
+					<width>1824</width>
+					<height>$PARAM[list_height]</height>
+					<orientation>horizontal</orientation>
+					<include>NextRowScroll</include>
+					<!-- The _alt targets replace them while alt_when holds. -->
+					<onup condition="![$PARAM[alt_when]]">$PARAM[onup]</onup>
+					<onup condition="$PARAM[alt_when]">$PARAM[onup_alt]</onup>
+					<ondown condition="![$PARAM[alt_when]]">$PARAM[ondown]</ondown>
+					<ondown condition="$PARAM[alt_when]">$PARAM[ondown_alt]</ondown>
+					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+						<include content="$PARAM[card]">
+							<param name="left" value="24" />
+							<param name="top" value="24" />
+							<param name="art" value="$INFO[ListItem.Icon]" />
+							<param name="fallback" value="resource://resource.images.weathericons.default/na.png" />
+							<param name="title" value="$INFO[ListItem.Label]" />
+							<param name="sub" value="$INFO[ListItem.Label2]" />
+							<param name="has_progress" value="false" />
+							<param name="logo" value="$PARAM[logo]" />
+							<param name="labelled" value="true" />
+							<param name="label_width" value="250" />
+						</include>
+						<include content="NextWeatherMapLayer" condition="$PARAM[map_layer]" />
+					</itemlayout>
+					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+						<include content="$PARAM[card]">
+							<param name="left" value="24" />
+							<param name="top" value="24" />
+							<param name="art" value="$INFO[ListItem.Icon]" />
+							<param name="fallback" value="resource://resource.images.weathericons.default/na.png" />
+							<param name="title" value="$INFO[ListItem.Label]" />
+							<param name="sub" value="$INFO[ListItem.Label2]" />
+							<param name="has_progress" value="false" />
+							<param name="logo" value="$PARAM[logo]" />
+							<param name="labelled" value="true" />
+							<param name="label_width" value="250" />
+							<param name="focused" value="true" />
+							<param name="has_focus" value="Control.HasFocus($PARAM[list_id])" />
+						</include>
+						<include content="NextWeatherMapLayer" condition="$PARAM[map_layer]">
+							<param name="focused" value="true" />
+						</include>
+					</focusedlayout>
+					<include>$PARAM[items]</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A map card's weather layer, over the card's art in the same mask, and
+	     zoomed with it when focused. -->
+	<include name="NextWeatherMapLayer">
+		<param name="focused">false</param>
+		<definition>
+			<control type="group">
+				<left>24</left>
+				<top>24</top>
+				<width>400</width>
+				<height>225</height>
+				<include content="NextCardFocusZoom" condition="$PARAM[focused]" />
+				<control type="image">
+					<width>400</width>
+					<height>225</height>
+					<texture background="true" diffuse="next/landscape_mask.png">$INFO[ListItem.Property(Layer)]</texture>
+					<colordiffuse>B0FFFFFF</colordiffuse>
+					<visible>!String.IsEmpty(ListItem.Property(Layer))</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The days: Daily.N where the add-on fills it, else the older Day0-6,
+	     and one blank card until anything arrives. -->
+	<include name="NextWeatherDailyItems">
+		<content>
+			<item>
+				<icon>resource://resource.images.weathericons.default/na.png</icon>
+				<onclick>noop</onclick>
+				<visible>!Weather.IsFetched</visible>
+			</item>
+			<include content="NextWeatherDayItem"><param name="n" value="0" /></include>
+			<include content="NextWeatherDayItem"><param name="n" value="1" /></include>
+			<include content="NextWeatherDayItem"><param name="n" value="2" /></include>
+			<include content="NextWeatherDayItem"><param name="n" value="3" /></include>
+			<include content="NextWeatherDayItem"><param name="n" value="4" /></include>
+			<include content="NextWeatherDayItem"><param name="n" value="5" /></include>
+			<include content="NextWeatherDayItem"><param name="n" value="6" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="1" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="2" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="3" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="4" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="5" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="6" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="7" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="8" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="9" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="10" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="11" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="12" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="13" /></include>
+			<include content="NextWeatherDailyItem"><param name="n" value="14" /></include>
+		</content>
+	</include>
+	<include name="NextWeatherDailyItem">
+		<item>
+			<label>$INFO[Window(weather).Property(Daily.$PARAM[n].ShortDay)]</label>
+			<label2>$INFO[Window(weather).Property(Daily.$PARAM[n].HighTemperature)]$INFO[Window(weather).Property(Daily.$PARAM[n].LowTemperature), / ]</label2>
+			<thumb>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Daily.$PARAM[n].OutlookIcon)]</thumb>
+			<onclick>noop</onclick>
+			<visible>!String.IsEmpty(Window(weather).Property(Daily.IsFetched)) + !String.IsEmpty(Window(weather).Property(Daily.$PARAM[n].Outlook))</visible>
+		</item>
+	</include>
+	<include name="NextWeatherDayItem">
+		<item>
+			<label>$INFO[Window(weather).Property(Day$PARAM[n].Title)]</label>
+			<label2>$INFO[Window(weather).Property(Day$PARAM[n].HighTemp)]$VAR[NextWeatherUnit] / $INFO[Window(weather).Property(Day$PARAM[n].LowTemp)]$VAR[NextWeatherUnit]</label2>
+			<thumb>$INFO[Window(weather).Property(Day$PARAM[n].OutlookIcon)]</thumb>
+			<onclick>noop</onclick>
+			<visible>String.IsEmpty(Window(weather).Property(Daily.IsFetched)) + !String.IsEmpty(Window(weather).Property(Day$PARAM[n].Outlook))</visible>
+		</item>
+	</include>
+	<include name="NextWeatherHourlyItems">
+		<content>
+			<include content="NextWeatherHourlyItem"><param name="n" value="1" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="2" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="3" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="4" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="5" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="6" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="7" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="8" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="9" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="10" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="11" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="12" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="13" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="14" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="15" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="16" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="17" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="18" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="19" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="20" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="21" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="22" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="23" /></include>
+			<include content="NextWeatherHourlyItem"><param name="n" value="24" /></include>
+		</content>
+	</include>
+	<include name="NextWeatherHourlyItem">
+		<item>
+			<label>$INFO[Window(weather).Property(Hourly.$PARAM[n].Time)]</label>
+			<label2>$INFO[Window(weather).Property(Hourly.$PARAM[n].Temperature)]</label2>
+			<thumb>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Hourly.$PARAM[n].OutlookIcon)]</thumb>
+			<onclick>noop</onclick>
+			<visible>!String.IsEmpty(Window(weather).Property(Hourly.$PARAM[n].Outlook))</visible>
+		</item>
+	</include>
+	<!-- The maps, only from a provider that fetches them: the area as the
+	     card's art, and the weather layer over it as Estuary drew it. The
+	     legend is left out: a strip that size can't be read on a card. -->
+	<include name="NextWeatherMapItems">
+		<content>
+			<include content="NextWeatherMapItem"><param name="n" value="1" /></include>
+			<include content="NextWeatherMapItem"><param name="n" value="2" /></include>
+			<include content="NextWeatherMapItem"><param name="n" value="3" /></include>
+			<include content="NextWeatherMapItem"><param name="n" value="4" /></include>
+			<include content="NextWeatherMapItem"><param name="n" value="5" /></include>
+		</content>
+	</include>
+	<include name="NextWeatherMapItem">
+		<item>
+			<label>$INFO[Window(weather).Property(Map.$PARAM[n].Heading)]</label>
+			<thumb>$INFO[Window(weather).Property(Map.$PARAM[n].Area)]</thumb>
+			<property name="Layer">$INFO[Window(weather).Property(Map.$PARAM[n].Layer)]</property>
+			<onclick>noop</onclick>
+			<visible>!String.IsEmpty(Window(weather).Property(Map.$PARAM[n].Area))</visible>
+		</item>
+	</include>
+</includes>

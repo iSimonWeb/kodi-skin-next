@@ -22,6 +22,36 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.52.0] - 2026-12-05
+
+### Changed
+
+- The weather window is now one of Home's rooms (Phase 5 step 8c): the
+  place as the heading beside the clock, then a hero of the condition's icon
+  and the temperature in large numerals, the condition, a line with feels
+  like, precipitation, the last update on Kodi 22 and the provider, and the
+  wind, humidity, sunrise and sunset as pills. Under it sit a row of square
+  day cards and a row of hours, with each card's day or time and its
+  temperatures beneath, and a row of landscape map cards when the provider
+  fetches maps. Moving to the hours lifts the page as Home does and fades
+  the hero. The room's glows take the colour of the current condition's
+  family (clear, cloud, rain, storm, snow, fog or night), one hue per family
+  for each mode, and keep the accent when Kodi has no code. We dropped
+  Estuary's fanart backdrop, its weather widgets and `Includes_Home.xml`,
+  which only this window used.
+- "Next location" is one pill, shown only when the weather add-on has more
+  than one place, and it keeps focus while Kodi fetches the next one: Kodi
+  clears the location count during the fetch, which used to leave the
+  window with nothing focused.
+
+### Fixed
+
+- Opening Weather lands focus on a visible control: the next location pill,
+  or the day row with a single place. It used to open on the hidden daily
+  list, so nothing had focus.
+- With no weather add-on set, the window explains that and offers a pill to
+  choose a weather service, instead of a bare unit and empty rows.
+
 ## [0.51.2] - 2026-12-05
 
 ### Fixed

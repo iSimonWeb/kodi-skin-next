@@ -1,225 +1,309 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Weather, as a room of Home's: the place as the heading, a hero of the
+     temperature, the condition and its facts, then a row of days and a row
+     of hours, and the maps when the provider has any. The glows take the
+     condition's family. Kodi owns button 20 and menucontrol 10000. Focus
+     goes to the page's first visible control, since a row can be hidden
+     when the window opens. -->
 <window>
-	<defaultcontrol always="true">15100</defaultcontrol>
+	<defaultcontrol always="true">2000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<menucontrol>10000</menucontrol>
 	<controls>
-		<control type="button" id="20000">
-			<include>HiddenObject</include>
-			<animation effect="fade" time="300" start="100" end="0">Focus</animation>
-			<onfocus>SetFocus(2000)</onfocus>
-			<onclick>noop</onclick>
-			<visible allowhiddenfocus="true">Control.HasFocus(20000)</visible>
-		</control>
-		<control type="button" id="20001">
-			<include>HiddenObject</include>
-			<animation effect="fade" time="300" start="100" end="0">Focus</animation>
-			<onfocus>SetFocus(2000)</onfocus>
-			<onclick>noop</onclick>
-			<visible allowhiddenfocus="true">Control.HasFocus(20001)</visible>
-		</control>
 		<control type="button" id="10000">
 			<include>HiddenObject</include>
 			<onfocus>ActivateWindow(servicesettings,weather)</onfocus>
 			<onclick>noop</onclick>
 		</control>
-		<control type="videowindow">
-			<depth>DepthBackground</depth>
+
+		<!-- The backdrop: room, and the bias glows in the condition's colour. -->
+		<control type="image">
 			<include>FullScreenDimensions</include>
-			<visible>Player.HasVideo</visible>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextRoom]</colordiffuse>
 		</control>
-		<control type="visualisation">
-			<include>FullScreenDimensions</include>
-			<visible>Player.HasAudio</visible>
-		</control>
-		<control type="group">
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="100" end="bg_alpha" time="0" condition="Player.HasMedia">Conditional</animation>
-			<animation effect="fade" start="0" end="100" time="300" condition="Window.Previous(fullscreenvideo) | Window.Previous(FullscreenGame) | Window.Previous(startup)">WindowOpen</animation>
-			<include>ColoredBackgroundImages</include>
-		</control>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
+		<control type="image">
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
-			<fadetime>400</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$VAR[WeatherFanartVar]</imagepath>
-			<visible>!Player.HasMedia</visible>
+			<texture>next/bias_glow_tr.png</texture>
+			<colordiffuse>$VAR[NextWeatherGlow]</colordiffuse>
 		</control>
-		<control type="grouplist" id="2000">
-			<orientation>vertical</orientation>
-			<top>0</top>
-			<height>100%</height>
-			<left>0</left>
-			<ondown>20001</ondown>
-			<usecontrolcoords>true</usecontrolcoords>
-			<animation type="Conditional" condition="Control.IsVisible(20000)" reversible="false">
-				<effect type="slide" end="0,20" time="60" tween="sine" />
-				<effect type="slide" end="0,-20" time="180" tween="sine" delay="80" />
-			</animation>
-			<animation type="Conditional" condition="Control.IsVisible(20001)" reversible="false">
-				<effect type="slide" end="0,-20" time="60" tween="sine" />
-				<effect type="slide" end="0,20" time="180" tween="sine" delay="80" />
-			</animation>
-			<scrolltime tween="cubic" easing="out">500</scrolltime>
-			<include>OpenClose_Right</include>
-			<itemgap>-160</itemgap>
-			<visible>!String.StartsWith(Weather.Temperature,$LOCALIZE[503])</visible>
-			<control type="group" id="567">
-				<description>Weather info</description>
-				<height>410</height>
-				<left>22</left>
-				<control type="image">
-					<left>2.5%</left>
-					<top>100</top>
-					<width>95%</width>
-					<height>220</height>
-					<texture border="21">dialogs/dialog-bg.png</texture>
-				</control>
-				<control type="label">
-					<top>310</top>
-					<left>10%</left>
-					<width>80%</width>
-					<align>center</align>
-					<height>44</height>
-					<shadowcolor>text_shadow</shadowcolor>
-					<label>$LOCALIZE[31154]</label>
-					<visible>Control.HasFocus(20)</visible>
-					<animation effect="fade" time="400">VisibleChange</animation>
-				</control>
-				<control type="button" id="20">
-					<left>2.5%</left>
-					<top>100</top>
-					<width>95%</width>
-					<height>220</height>
-					<align>center</align>
-					<aligny>center</aligny>
-					<textoffsetx>40</textoffsetx>
-					<textoffsety>0</textoffsety>
-					<texturefocus border="40" colordiffuse="$VAR[NextAccent]">buttons/button-fo.png</texturefocus>
-					<texturenofocus />
-					<onup>20000</onup>
-					<ondown>15100</ondown>
-					<font>font12</font>
-					<onclick>Weather.LocationNext</onclick>
-					<label></label>
-				</control>
-				<control type="label">
-					<right>100</right>
-					<top>194</top>
-					<aligny>center</aligny>
-					<height>24</height>
-					<width>300</width>
-					<align>right</align>
-					<font>WeatherTemp</font>
-					<label>$INFO[Weather.Temperature]</label>
-				</control>
-				<control type="label">
-					<right>400</right>
-					<top>164</top>
-					<align>right</align>
-					<label>[I]$LOCALIZE[402]: $INFO[Window(weather).Property(Current.FeelsLike)]$INFO[System.TemperatureUnits][/I][CR]$INFO[Weather.Conditions]</label>
-					<font>font14</font>
-					<width>630</width>
-				</control>
-				<control type="grouplist">
-					<top>154</top>
-					<left>90</left>
-					<right>800</right>
-					<align>justify</align>
-					<orientation>horizontal</orientation>
-					<include content="WeatherIconMyWeather">
-						<param name="label" value="Window(weather).Property(Current.Wind)" />
-						<param name="texture" value="icons/weather/wind.png" />
-						<param name="header" value="$LOCALIZE[404]" />
-					</include>
-					<include content="WeatherIconMyWeather">
-						<param name="label" value="Window(weather).Property(Current.Humidity)" />
-						<param name="texture" value="icons/weather/humidity.png" />
-						<param name="header" value="$LOCALIZE[406]" />
-					</include>
-					<include content="WeatherIconMyWeather">
-						<param name="label" value="Window(weather).Property(Current.Precipitation)" />
-						<param name="texture" value="icons/weather/rain.png" />
-						<param name="header" value="$LOCALIZE[33021]" />
-					</include>
-					<include content="WeatherIconMyWeather">
-						<param name="label" value="Window(weather).Property(Today.Sunrise)" />
-						<param name="texture" value="icons/weather/sunrise.png" />
-						<param name="header" value="$LOCALIZE[405]" />
-					</include>
-					<include content="WeatherIconMyWeather">
-						<param name="label" value="Window(weather).Property(Today.Sunset)" />
-						<param name="texture" value="icons/weather/sunset.png" />
-						<param name="header" value="$LOCALIZE[403]" />
-					</include>
-				</control>
-			</control>
-			<include content="WeatherWidget">
-				<param name="content_include" value="DailyItems" />
-				<param name="list_id" value="15100" />
-				<param name="widget_header" value="$LOCALIZE[31019]"/>
-				<param name="visible" value="!String.IsEmpty(Window(weather).Property(Daily.IsFetched))" />
-				<param name="width" value="258" />
-			</include>
-			<include content="WeatherWidget">
-				<param name="content_include" value="HourlyItems" />
-				<param name="list_id" value="15200" />
-				<param name="widget_header" value="$LOCALIZE[33036]"/>
-				<param name="visible" value="!String.IsEmpty(Window(weather).Property(Hourly.IsFetched))" />
-				<param name="width" value="258" />
-			</include>
-			<include content="WeatherMapItem">
-				<param name="item_id" value="1" />
-				<param name="onup_id" value="15200" />
-				<param name="ondown_id" value="70020" />
-			</include>
-			<include content="WeatherMapItem">
-				<param name="item_id" value="2" />
-				<param name="onup_id" value="70010" />
-				<param name="ondown_id" value="70030" />
-			</include>
-			<include content="WeatherMapItem">
-				<param name="item_id" value="3" />
-				<param name="onup_id" value="70020" />
-				<param name="ondown_id" value="70040" />
-			</include>
-			<include content="WeatherMapItem">
-				<param name="item_id" value="4" />
-				<param name="onup_id" value="70030" />
-				<param name="ondown_id" value="70050" />
-			</include>
-			<include content="WeatherMapItem">
-				<param name="item_id" value="5" />
-				<param name="onup_id" value="70040" />
-				<param name="ondown_id" value="20001" />
-			</include>
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<aspectratio>scale</aspectratio>
+			<texture>next/bias_glow_bl.png</texture>
+			<colordiffuse>$VAR[NextWeatherGlow]</colordiffuse>
 		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[8]$INFO[Window(Weather).Property(Location), / ]" />
-			<param name="sublabel" value="$INFO[Window(weather).Property(WeatherProvider)]" />
-		</include>
-		<include>BottomBar</include>
+
 		<control type="group">
-			<visible>String.StartsWith(Weather.Temperature,$LOCALIZE[503])</visible>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<control type="image">
-				<texture>colors/black.png</texture>
-				<include>FullScreenDimensions</include>
-				<animation effect="fade" start="100" end="70" time="0" condition="true">Conditional</animation>
-			</control>
+			<include>NextWindowOpenClose</include>
+			<!-- The page lifts as one, as Home's does: hours bring their row up,
+			     and the maps theirs, while what is left above fades. The
+			     grouplist only stacks, so a hidden row closes up; it is tall
+			     enough never to scroll itself. -->
 			<control type="group">
-				<depth>DepthMax</depth>
-				<centerleft>50%</centerleft>
-				<centertop>50%</centertop>
-				<width>80</width>
-				<height>80</height>
-				<include>NextBusySpinner</include>
+				<include content="NextWeatherLift">
+					<param name="y" value="-332" />
+					<param name="when" value="Control.HasFocus(15200)" />
+				</include>
+				<include content="NextWeatherLift">
+					<param name="y" value="-750" />
+					<param name="when" value="Control.HasFocus(15300) + Control.IsVisible(15200)" />
+				</include>
+				<include content="NextWeatherLift">
+					<param name="y" value="-332" />
+					<param name="when" value="Control.HasFocus(15300) + !Control.IsVisible(15200)" />
+				</include>
+				<control type="grouplist" id="2000">
+					<left>0</left>
+					<top>0</top>
+					<width>1920</width>
+					<height>2400</height>
+					<orientation>vertical</orientation>
+					<!-- Dimmed, not hidden, while it fetches, so focus stays put. -->
+					<animation effect="fade" start="100" end="30" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+
+					<!-- Heading and clock, sharing a baseline: the place, or Weather. -->
+					<control type="group">
+						<height>160</height>
+						<include content="NextWeatherFade">
+							<param name="when" value="Control.HasFocus(15200) | Control.HasFocus(15300)" />
+						</include>
+						<control type="label">
+							<left>120</left>
+							<top>72</top>
+							<width>1200</width>
+							<height>62</height>
+							<font>next_display_xb56</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$VAR[NextWeatherHeading]</label>
+						</control>
+						<control type="label">
+							<right>120</right>
+							<top>94</top>
+							<width>400</width>
+							<height>38</height>
+							<align>right</align>
+							<font>next_body_medium32</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$VAR[NextClock]</label>
+						</control>
+					</control>
+
+					<!-- The hero: icon and temperature, the condition, the meta line,
+					     then Next location and the facts as pills. -->
+					<control type="group">
+						<height>354</height>
+						<visible>!String.IsEmpty(Weather.Plugin)</visible>
+						<include content="NextWeatherFade">
+							<param name="when" value="Control.HasFocus(15200) | Control.HasFocus(15300)" />
+						</include>
+						<control type="grouplist">
+							<left>120</left>
+							<width>1200</width>
+							<height>150</height>
+							<orientation>horizontal</orientation>
+							<itemgap>24</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<control type="image">
+								<width>150</width>
+								<height>150</height>
+								<aspectratio>keep</aspectratio>
+								<texture background="true" fallback="resource://resource.images.weathericons.default/na.png">$INFO[Weather.ConditionsIcon]</texture>
+							</control>
+							<control type="label">
+								<width>auto</width>
+								<height>150</height>
+								<aligny>center</aligny>
+								<font>next_display_xb120</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$INFO[Window(weather).Property(Current.Temperature)]</label>
+							</control>
+							<!-- The unit hangs from the numerals' cap height. -->
+							<control type="label">
+								<top>24</top>
+								<width>auto</width>
+								<height>62</height>
+								<font>next_display56</font>
+								<textcolor>$VAR[NextDim]</textcolor>
+								<label>$VAR[NextWeatherUnit]</label>
+								<visible>!String.IsEmpty(Window(weather).Property(Current.Temperature))</visible>
+							</control>
+						</control>
+						<control type="label">
+							<left>120</left>
+							<top>150</top>
+							<width>1200</width>
+							<height>48</height>
+							<aligny>center</aligny>
+							<font>next_display40</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$INFO[Weather.Conditions]</label>
+						</control>
+						<control type="grouplist">
+							<left>120</left>
+							<top>214</top>
+							<width>1680</width>
+							<height>29</height>
+							<orientation>horizontal</orientation>
+							<itemgap>28</itemgap>
+							<control type="label">
+								<width>auto</width>
+								<height>29</height>
+								<aligny>center</aligny>
+								<font>next_body_medium22</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$LOCALIZE[402] $INFO[Window(weather).Property(Current.FeelsLike)]$VAR[NextWeatherUnit]</label>
+								<visible>!String.IsEmpty(Window(weather).Property(Current.FeelsLike))</visible>
+							</control>
+							<control type="label">
+								<width>auto</width>
+								<height>29</height>
+								<aligny>center</aligny>
+								<font>next_body_medium22</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$LOCALIZE[33021] $INFO[Window(weather).Property(Current.Precipitation)]</label>
+								<visible>!String.IsEmpty(Window(weather).Property(Current.Precipitation))</visible>
+							</control>
+							<control type="label">
+								<width>auto</width>
+								<height>29</height>
+								<aligny>center</aligny>
+								<font>next_body_medium22</font>
+								<textcolor>$VAR[NextDim]</textcolor>
+								<label>$VAR[NextWeatherUpdated]</label>
+							</control>
+							<control type="label">
+								<width>auto</width>
+								<height>29</height>
+								<aligny>center</aligny>
+								<font>next_body_medium22</font>
+								<textcolor>$VAR[NextDim]</textcolor>
+								<label>$INFO[Window(weather).Property(WeatherProvider)]</label>
+							</control>
+						</control>
+						<control type="grouplist">
+							<left>120</left>
+							<top>266</top>
+							<width>1680</width>
+							<height>56</height>
+							<orientation>horizontal</orientation>
+							<itemgap>12</itemgap>
+							<!-- The one action here, in the accent until it has focus. -->
+							<control type="button" id="20">
+								<width>auto</width>
+								<height>56</height>
+								<textoffsetx>28</textoffsetx>
+								<aligny>center</aligny>
+								<font>next_body_medium22</font>
+								<textcolor>$VAR[NextAccent]</textcolor>
+								<focusedcolor>$VAR[NextRoom]</focusedcolor>
+								<texturefocus border="28" colordiffuse="$VAR[NextAccent]">next/disc56.png</texturefocus>
+								<texturenofocus border="28" colordiffuse="$VAR[NextSeat]">next/disc56.png</texturenofocus>
+								<label>$LOCALIZE[31909]</label>
+								<onclick>Weather.LocationNext</onclick>
+								<ondown>15100</ondown>
+								<!-- Kodi clears Locations while it fetches the next place: the
+								     pill holds on to focus through it. -->
+								<visible>Integer.IsGreater(Window(weather).Property(Locations),1) | [Control.HasFocus(20) + String.IsEmpty(Window(weather).Property(Locations))]</visible>
+							</control>
+							<include content="NextWeatherPill">
+								<param name="name" value="$LOCALIZE[404]" />
+								<param name="value" value="Window(weather).Property(Current.Wind)" />
+							</include>
+							<include content="NextWeatherPill">
+								<param name="name" value="$LOCALIZE[406]" />
+								<param name="value" value="Window(weather).Property(Current.Humidity)" />
+							</include>
+							<include content="NextWeatherPill">
+								<param name="name" value="$LOCALIZE[31830]" />
+								<param name="value" value="Window(weather).Property(Today.Sunrise)" />
+							</include>
+							<include content="NextWeatherPill">
+								<param name="name" value="$LOCALIZE[31831]" />
+								<param name="value" value="Window(weather).Property(Today.Sunset)" />
+							</include>
+						</control>
+					</control>
+
+					<include content="NextWeatherRow">
+						<param name="list_id" value="15100" />
+						<param name="title" value="$LOCALIZE[31019]" />
+						<param name="items" value="NextWeatherDailyItems" />
+						<param name="onup" value="20" />
+						<param name="ondown" value="15200" />
+						<param name="ondown_alt" value="15300" />
+						<param name="alt_when" value="!Control.IsVisible(15200)" />
+						<param name="visible" value="!String.IsEmpty(Weather.Plugin)" />
+					</include>
+					<include content="NextWeatherRow">
+						<param name="list_id" value="15200" />
+						<param name="title" value="$LOCALIZE[33036]" />
+						<param name="items" value="NextWeatherHourlyItems" />
+						<param name="onup" value="15100" />
+						<param name="ondown" value="15300" />
+						<param name="visible" value="!String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Hourly.IsFetched))" />
+					</include>
+					<include content="NextWeatherRow">
+						<param name="list_id" value="15300" />
+						<param name="title" value="$LOCALIZE[33035]" />
+						<param name="items" value="NextWeatherMapItems" />
+						<param name="onup" value="15200" />
+						<param name="onup_alt" value="15100" />
+						<param name="alt_when" value="!Control.IsVisible(15200)" />
+						<param name="card" value="NextLandscapeCard" />
+						<param name="item_width" value="448" />
+						<param name="list_height" value="345" />
+						<param name="height" value="393" />
+						<param name="logo" value="false" />
+						<param name="map_layer" value="true" />
+						<param name="visible" value="!String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Map.IsFetched))" />
+					</include>
+
+					<!-- No weather add-on: what to do, and a pill to Kodi's choice. -->
+					<control type="group">
+						<height>400</height>
+						<visible>String.IsEmpty(Weather.Plugin)</visible>
+						<control type="label">
+							<left>120</left>
+							<top>110</top>
+							<width>1680</width>
+							<height>62</height>
+							<font>next_display_xb56</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$LOCALIZE[31910]</label>
+						</control>
+						<control type="label">
+							<left>120</left>
+							<top>186</top>
+							<width>1100</width>
+							<height>38</height>
+							<font>next_body32</font>
+							<textcolor>$VAR[NextDim]</textcolor>
+							<label>$LOCALIZE[31911]</label>
+						</control>
+						<control type="grouplist">
+							<left>120</left>
+							<top>264</top>
+							<width>1680</width>
+							<height>72</height>
+							<orientation>horizontal</orientation>
+							<control type="button" id="30">
+								<include content="NextHeroPill">
+									<param name="label" value="$LOCALIZE[31912]" />
+								</include>
+								<onclick>ActivateWindow(servicesettings,weather)</onclick>
+							</control>
+						</control>
+					</control>
+				</control>
 			</control>
+		</control>
+
+		<control type="group">
+			<visible>$EXP[NextWeatherBusy]</visible>
+			<animation effect="fade" time="300">VisibleChange</animation>
+			<include>NextBusySpinner</include>
 		</control>
 	</controls>
 </window>
