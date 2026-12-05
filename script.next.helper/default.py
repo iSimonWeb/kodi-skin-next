@@ -173,6 +173,21 @@ def search():
     results.run()
 
 
+def search_recent(index):
+    """1107's recent pill: that query's search (resources/lib/search.py)."""
+    from resources.lib import search as results
+    results.run_recent(index)
+
+
+def search_action(name):
+    """1107's other search pills: clear the recents, or search the add-ons or
+    YouTube for the query."""
+    def act():
+        from resources.lib import search as results
+        getattr(results, name)()
+    return act
+
+
 ACTIONS = {
     "accent_input": input_accent,
     "browse_subtitle": browse_subtitle,
@@ -182,6 +197,9 @@ ACTIONS = {
     "refresh_accent": lambda: refresh_accent(),
     "rescan": lambda: xbmc.executebuiltin("UpdateLocalAddons"),
     "search": search,
+    "search_addons": search_action("search_addons"),
+    "search_clear": search_action("clear_recents"),
+    "search_youtube": search_action("search_youtube"),
     "skin": choose_skin,
     "toggle_light": lambda: xbmc.executebuiltin("Skin.ToggleSetting(Next.Light)"),
 }
@@ -190,6 +208,7 @@ ARG_ACTIONS = {
     "accent": set_accent,
     "details": show_details,
     "mode": set_mode,
+    "search_recent": search_recent,
     "sources": choose_sources,
     "stream": pick_stream,
     "zoom": zoom,

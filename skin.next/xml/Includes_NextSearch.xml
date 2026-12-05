@@ -38,20 +38,25 @@
 
 	<!-- The lift, as Home's: a row slides out above the focused one only
 	     while two or more rows are visible from the next one down, so the
-	     last row sits under its predecessor. NextSearchAnyN is any of rows
-	     N to 7 visible, NextSearchTwoN two or more of them, and
-	     NextSearchBelowN focus on a row after row N. -->
-	<expression name="NextSearchAny7">Control.IsVisible(4710)</expression>
+	     last row sits under its predecessor. The add-on and recents pills
+	     count as an eighth row. NextSearchAnyN is any of rows N to 8
+	     visible, NextSearchTwoN two or more of them, and NextSearchBelowN
+	     focus on a row after row N. -->
+	<expression name="NextSearchPills">[Control.IsVisible(4820) | Control.IsVisible(4860)]</expression>
+	<expression name="NextSearchOnPills">[ControlGroup(4810).HasFocus() | ControlGroup(4850).HasFocus()]</expression>
+	<expression name="NextSearchAny7">[Control.IsVisible(4710) | $EXP[NextSearchPills]]</expression>
 	<expression name="NextSearchAny6">[Control.IsVisible(4610) | $EXP[NextSearchAny7]]</expression>
 	<expression name="NextSearchAny5">[Control.IsVisible(4510) | $EXP[NextSearchAny6]]</expression>
 	<expression name="NextSearchAny4">[Control.IsVisible(4410) | $EXP[NextSearchAny5]]</expression>
 	<expression name="NextSearchAny3">[Control.IsVisible(4310) | $EXP[NextSearchAny4]]</expression>
-	<expression name="NextSearchTwo6">[Control.IsVisible(4610) + $EXP[NextSearchAny7]]</expression>
+	<expression name="NextSearchTwo7">[Control.IsVisible(4710) + $EXP[NextSearchPills]]</expression>
+	<expression name="NextSearchTwo6">[[Control.IsVisible(4610) + $EXP[NextSearchAny7]] | $EXP[NextSearchTwo7]]</expression>
 	<expression name="NextSearchTwo5">[[Control.IsVisible(4510) + $EXP[NextSearchAny6]] | $EXP[NextSearchTwo6]]</expression>
 	<expression name="NextSearchTwo4">[[Control.IsVisible(4410) + $EXP[NextSearchAny5]] | $EXP[NextSearchTwo5]]</expression>
 	<expression name="NextSearchTwo3">[[Control.IsVisible(4310) + $EXP[NextSearchAny4]] | $EXP[NextSearchTwo4]]</expression>
 	<expression name="NextSearchTwo2">[[Control.IsVisible(4210) + $EXP[NextSearchAny3]] | $EXP[NextSearchTwo3]]</expression>
-	<expression name="NextSearchBelow5">[Control.HasFocus(4600) | Control.HasFocus(4700)]</expression>
+	<expression name="NextSearchBelow6">[Control.HasFocus(4700) | $EXP[NextSearchOnPills]]</expression>
+	<expression name="NextSearchBelow5">[Control.HasFocus(4600) | $EXP[NextSearchBelow6]]</expression>
 	<expression name="NextSearchBelow4">[Control.HasFocus(4500) | $EXP[NextSearchBelow5]]</expression>
 	<expression name="NextSearchBelow3">[Control.HasFocus(4400) | $EXP[NextSearchBelow4]]</expression>
 	<expression name="NextSearchBelow2">[Control.HasFocus(4300) | $EXP[NextSearchBelow3]]</expression>
@@ -61,13 +66,57 @@
 	<expression name="NextSearchAbove3">[Control.IsVisible(4310) + $EXP[NextSearchBelow3] + $EXP[NextSearchTwo4]]</expression>
 	<expression name="NextSearchAbove4">[Control.IsVisible(4410) + $EXP[NextSearchBelow4] + $EXP[NextSearchTwo5]]</expression>
 	<expression name="NextSearchAbove5">[Control.IsVisible(4510) + $EXP[NextSearchBelow5] + $EXP[NextSearchTwo6]]</expression>
-	<!-- The last two rows never lift out (their fades read these). -->
-	<expression name="NextSearchAbove6">false</expression>
+	<expression name="NextSearchAbove6">[Control.IsVisible(4610) + $EXP[NextSearchBelow6] + $EXP[NextSearchTwo7]]</expression>
+	<!-- The last row never lifts out (its fade reads this). -->
 	<expression name="NextSearchAbove7">false</expression>
 	<!-- The page has lifted: the query pill fades with the rows above. -->
-	<expression name="NextSearchLifted">$EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5]</expression>
+	<expression name="NextSearchLifted">$EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5] | $EXP[NextSearchAbove6]</expression>
 	<!-- No hits at all once every row has loaded, or no query. -->
 	<expression name="NextSearchEmpty">String.IsEmpty(Window(Home).Property(Next.Search.Query)) | [!Container(4101).IsUpdating + !Container(4201).IsUpdating + !Container(4301).IsUpdating + !Container(4401).IsUpdating + !Container(4501).IsUpdating + !Container(4601).IsUpdating + !Container(4701).IsUpdating + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510) + !Control.IsVisible(4610) + !Control.IsVisible(4710)]</expression>
+
+	<!-- Up from the recents row: the add-on pills, or the empty state's
+	     pills when there are no hits. -->
+	<include name="NextSearchRecentsUp">
+		<onup condition="Control.IsVisible(4910)">4900</onup>
+		<onup condition="!Control.IsVisible(4910)">4810</onup>
+	</include>
+	<!-- A recent search's pill: runs it (the helper reads the query by
+	     index, so its text never passes through a builtin). -->
+	<include name="NextSearchRecentPill">
+		<control type="button" id="485$PARAM[i]">
+			<include content="NextHeroPill">
+				<param name="label" value="$INFO[Window(Home).Property(Next.Search.Recent.$PARAM[i])]" />
+			</include>
+			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Recent.$PARAM[i]))</visible>
+			<onclick>RunScript(script.next.helper,search_recent,$PARAM[i])</onclick>
+			<include>NextSearchRecentsUp</include>
+			<ondown>noop</ondown>
+		</control>
+	</include>
+
+	<!-- The add-on pills, $PARAM[id]1 and $PARAM[id]2, shown with a query:
+	     the helper opens the search, as a builtin would split the query on
+	     its commas. -->
+	<include name="NextSearchAddonPills">
+		<control type="button" id="$PARAM[id]1">
+			<include content="NextHeroPill">
+				<param name="label" value="$LOCALIZE[31145]" />
+			</include>
+			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query))</visible>
+			<onclick>RunScript(script.next.helper,search_addons)</onclick>
+			<onup>$PARAM[onup]</onup>
+			<ondown>4850</ondown>
+		</control>
+		<control type="button" id="$PARAM[id]2">
+			<include content="NextHeroPill">
+				<param name="label" value="$LOCALIZE[31114]" />
+			</include>
+			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + System.HasAddon(plugin.video.youtube)</visible>
+			<onclick>RunScript(script.next.helper,search_youtube)</onclick>
+			<onup>$PARAM[onup]</onup>
+			<ondown>4850</ondown>
+		</control>
+	</include>
 
 	<include name="NextSearchSlide">
 		<animation effect="slide" end="0,-$PARAM[y]" time="300" tween="cubic" easing="out" condition="$EXP[NextSearchAbove$PARAM[n]] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>

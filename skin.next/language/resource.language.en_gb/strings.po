@@ -499,7 +499,7 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr ""
 
-#: /xml/Custom_1107_Search.xml
+#: /xml/Includes_NextSearch.xml
 msgctxt "#31114"
 msgid "Search YouTube"
 msgstr ""
@@ -645,7 +645,7 @@ msgctxt "#31143"
 msgid "You did not set up PVR yet. In order to use PVR, choose a PVR client addon and configure it. Please visit http://kodi.wiki/view/PVR to learn more."
 msgstr ""
 
-#: /xml/Custom_1107_Search.xml
+#: /xml/Includes_NextSearch.xml
 msgctxt "#31145"
 msgid "Search add-ons"
 msgstr ""
@@ -1444,4 +1444,10 @@ msgstr ""
 #. Search results, once the query is cleared: the line under the heading
 msgctxt "#31921"
 msgid "Find films, shows, episodes, music videos, artists, albums and songs by name."
+msgstr ""
+
+#: /xml/Custom_1107_Search.xml
+#. Search results: the heading of the row of recent searches
+msgctxt "#31922"
+msgid "Recent searches"
 msgstr ""

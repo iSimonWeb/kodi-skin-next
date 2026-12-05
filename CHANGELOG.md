@@ -22,6 +22,33 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.55.0] - 2026-12-05
+
+### Added
+
+- Search remembers (Phase 5 step 9b). The helper (0.27.0) keeps the last six
+  queries in its addon_data, newest first, with a repeat in another case
+  folded into the newer one; they are never logged. The results window ends
+  in a row of recent searches on Home's hero pills: selecting one runs it
+  again and moves focus to the first row, and a last pill, Clear, forgets
+  them. The row also sits under the empty states, the cleared query
+  included. Opened from search, the keyboard's suggestion row offers the same
+  queries before anything is typed, and picking one types it in, as a title
+  suggestion does.
+- Above the recents, with a query, pills search elsewhere: Kodi's add-on
+  search, and YouTube's when it is installed. We checked that
+  `addons://search/<query>` takes the query directly, but raw: an escape
+  stays literal and the term is the path's last segment, so the helper drops
+  slashes, question marks and hashes from it and opens the window through
+  JSON-RPC, as the builtin would split the query on its commas. YouTube's
+  search path takes the query encoded. With no hits, the add-on pills join
+  "Search again" in the empty state.
+- The pills count as one more row in the window's lift, so focus on them
+  slides the rows above out as Home's rows do, and focus on the last row of
+  hits now shows it over the pills rather than under its predecessor.
+- Title suggestions drop square brackets from what they show, as the query
+  pill does: Kodi reads them as markup.
+
 ## [0.54.0] - 2026-12-05
 
 ### Changed

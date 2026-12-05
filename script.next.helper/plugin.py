@@ -33,6 +33,9 @@ q comes last and is read raw: Kodi passes what was typed unescaped. Picking one
 runs info=suggest_pick, which types the title into the keyboard with
 Input.SendText, leaving it open, and moves focus to its OK button. The text is
 never logged.
+
+info=searches is the same row before anything is typed in our search's
+keyboard: the recent searches (resources/lib/search.py), picked the same way.
 """
 import sys
 import time
@@ -43,7 +46,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import channels, hero, inprogress, logos, recent, streams, suggest
+from resources.lib import channels, hero, inprogress, logos, recent, search, streams, suggest
 
 BASE = "plugin://script.next.helper/"
 
@@ -291,13 +294,22 @@ PICK_SENDS = 2
 PICK_RETRY_MS = 100
 # kind: the Phosphor glyph a suggestion's pill carries.
 SUGGEST_GLYPH = {"movie": "\ue792", "tvshow": "\ue754",     # film-strip, television
-                 "artist": "\ue340", "album": "\ue340"}     # music-notes
+                 "artist": "\ue340", "album": "\ue340",     # music-notes
+                 "recent": "\ue19a"}                        # clock
 
 
 def list_suggestions(handle, kinds, text):
+    _list_picks(handle, suggest.match(text, suggest.read_cache(), kinds))
+
+
+def list_searches(handle):
+    _list_picks(handle, [(query, "recent") for query in search.load_recents()])
+
+
+def _list_picks(handle, picks):
     items = []
-    for title, kind in suggest.match(text, suggest.read_cache(), kinds):
-        li = xbmcgui.ListItem(title, offscreen=True)
+    for title, kind in picks:
+        li = xbmcgui.ListItem(search.label(title), offscreen=True)
         li.setProperty("Next.Glyph", SUGGEST_GLYPH[kind])
         query = urllib.parse.urlencode({"info": "suggest_pick", "title": title})
         items.append((f"{BASE}?{query}", li, False))
@@ -369,6 +381,12 @@ def main(argv):
             list_suggestions(handle, suggest.KINDS[params["kind"]], typed)
         except Exception as e:
             log(f"suggest failed: {type(e).__name__}", xbmc.LOGERROR)
+            xbmcplugin.endOfDirectory(handle, succeeded=False)
+    elif info == "searches":
+        try:
+            list_searches(handle)
+        except Exception as e:
+            log(f"searches failed: {type(e).__name__}", xbmc.LOGERROR)
             xbmcplugin.endOfDirectory(handle, succeeded=False)
     elif info == "suggest_pick" and params.get("title"):
         pick_suggestion(handle, params["title"])

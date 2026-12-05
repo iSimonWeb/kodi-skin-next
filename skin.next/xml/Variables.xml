@@ -15,13 +15,16 @@
 	     setting values and passwords get none). The helper's library
 	     titles follow the window beneath: videos give films and shows,
 	     music its artists and albums, Home and its search results everything,
-	     anything else none.
+	     anything else none. Before anything is typed in our search's
+	     keyboard (the helper sets Next.Search.Asking), its recent searches.
 	     The autocompletion add-on stands in when the helper is missing. -->
 	<expression name="NextKbSearch">String.IsEqual(Control.GetLabel(311),$LOCALIZE[16017]) | String.IsEqual(Control.GetLabel(311),$LOCALIZE[137]) | String.IsEqual(Control.GetLabel(311),$LOCALIZE[19140]) | String.IsEqual(Control.GetLabel(311),$LOCALIZE[587]) | [String.IsEqual(Control.GetLabel(311),$LOCALIZE[16028]) + [Window.IsVisible(videos) | Window.IsVisible(music)] + !Window.IsVisible(addonsettings)] | [String.IsEqual(Control.GetLabel(311),$LOCALIZE[556]) + Window.IsVisible(mediafilter)]</expression>
 	<!-- AutoCompletionContentVar has a path: 9010 keeps the last keyboard's
 	     items when its content empties, so the row and its links check this. -->
-	<expression name="NextKbSuggest">[System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + [Window.IsVisible(videos) | Window.IsVisible(music) | Window.IsVisible(home) | Window.IsVisible(1107)]] | [!System.AddonIsEnabled(script.next.helper) + System.AddonIsEnabled(plugin.program.autocompletion) + !System.HasHiddenInput + $EXP[NextKbSearch]]</expression>
+	<expression name="NextKbRecents">System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + String.IsEmpty(Control.GetLabel(312).index(1)) + !String.IsEmpty(Window(Home).Property(Next.Search.Asking))</expression>
+	<expression name="NextKbSuggest">$EXP[NextKbRecents] | [System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + [Window.IsVisible(videos) | Window.IsVisible(music) | Window.IsVisible(home) | Window.IsVisible(1107)]] | [!System.AddonIsEnabled(script.next.helper) + System.AddonIsEnabled(plugin.program.autocompletion) + !System.HasHiddenInput + $EXP[NextKbSearch]]</expression>
 	<variable name="AutoCompletionContentVar">
+		<value condition="$EXP[NextKbRecents]">plugin://script.next.helper/?info=searches</value>
 		<value condition="System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + Window.IsVisible(videos)">plugin://script.next.helper/?info=suggest&amp;kind=video&amp;q=$INFO[Control.GetLabel(312).index(1)]</value>
 		<value condition="System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + Window.IsVisible(music)">plugin://script.next.helper/?info=suggest&amp;kind=music&amp;q=$INFO[Control.GetLabel(312).index(1)]</value>
 		<value condition="System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + [Window.IsVisible(home) | Window.IsVisible(1107)]">plugin://script.next.helper/?info=suggest&amp;kind=all&amp;q=$INFO[Control.GetLabel(312).index(1)]</value>
