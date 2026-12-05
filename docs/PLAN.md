@@ -736,7 +736,39 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    `EnableAddon`: no add-on path opens one add-on's info directly, and
    enabling in place is the shorter way back (step 1's "button to
    re-enable" stands).
-8. Profiles and weather.
+8. Profiles and weather, mapped in `docs/phase-5-map.md` §1.6 and §1.7.
+   Built in four pieces (agreed 2026-12-05): (a) SettingsProfile on the
+   settings frame: General and Profiles as the left column (the shape of
+   SettingsSystemInfo's 9000), the login rows or the profile cards on the
+   right, `NextSquareCard` with `DefaultUser.png` as the avatar fallback,
+   and Kodi's "Add profile..." item as a card with a plus, since it is an
+   item of Kodi's panel. (b) LoginScreen as a bar-less Home room: room and
+   glows, the logo pair, the clock, a centred row of square avatar cards
+   with the last login under the focused one, and Power as a pill to the
+   shutdown menu. It has no bar because nothing should open before a
+   login, so Home's bar stays inline in Home.xml. Home's bar shows the
+   active profile's round avatar beside the clock when `System.ProfileCount`
+   is more than one, with no setting. (c) The weather window as a Home-like
+   hero band (temperature, condition, place, feels-like, pills for wind,
+   humidity, sunrise and sunset, last updated on 22) over a daily row of
+   square cards and an hourly row, with the maps as a row of landscape cards
+   only when Kodi has fetched any. Labels read 21's `Window(weather).Property`
+   names, which 22 still fills, with `$VAR`s for the two temperatures' unit
+   and 22's `Weather.LastUpdated` and `Weather.IsUpdating`. Icons come from
+   Kodi's weathericons resource; Phosphor joins Phase 6's sweep. Button 20
+   stays one "Next location" pill, shown only when the add-on has more than
+   one location. The backdrop is our room with its glows tinted by the
+   current condition's family (clear, cloud, rain, storm, snow, fog, night)
+   instead of fanart. Focus falls back to whatever is visible, since today
+   it opens on the hidden 15100 and lands nowhere. With no weather add-on
+   the window is an empty state with a pill to pick one, and Home's More
+   entry keeps sending straight to the service settings. (d) A weather chip
+   in Home's bar (icon and temperature, a button that opens Weather) in the
+   mini player's place: the mini player wins while media plays, and the chip
+   shows otherwise when a weather add-on is set and a new skin setting,
+   on by default, allows it. Test data still missing, to add by hand: a
+   profile with a picture and one with a lock (a), a second weather
+   location (c), and a provider with maps (c, optional).
 9. Search: a results window in the skin's style, on the library views with
    a search bar on top, replacing the search menu that sends "Search in
    library" to Global Search (an add-on we don't ship, so Kodi offers to
