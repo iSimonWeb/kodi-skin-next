@@ -303,15 +303,21 @@
 		</control>
 	</include>
 	<expression name="NextListVideo">Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(videoversions) | Container.Content(videoextras) | Container.Content(videoassets)</expression>
+	<!-- seat_visible lets a list show no seat at all without focus, as the
+	     file manager's other pane does. -->
 	<include name="NextListFocus">
 		<param name="height">72</param>
 		<param name="bar_top">18</param>
+		<param name="width">1058</param>
+		<param name="list">5200</param>
+		<param name="seat_visible">true</param>
 		<definition>
 		<control type="image">
-			<width>1058</width>
+			<width>$PARAM[width]</width>
 			<height>$PARAM[height]</height>
 			<texture border="16">next/disc32.png</texture>
 			<colordiffuse>$VAR[NextInfoPanelSeat]</colordiffuse>
+			<visible>$PARAM[seat_visible]</visible>
 		</control>
 		<control type="image">
 			<left>12</left>
@@ -320,7 +326,7 @@
 			<height>36</height>
 			<texture border="3">next/disc6.png</texture>
 			<colordiffuse>$VAR[NextAccent]</colordiffuse>
-			<visible>Control.HasFocus(5200)</visible>
+			<visible>Control.HasFocus($PARAM[list])</visible>
 		</control>
 		</definition>
 	</include>
@@ -589,6 +595,121 @@
 			<include content="NextListColumn">
 				<param name="left" value="710" />
 				<param name="width" value="320" />
+				<param name="label" value="$INFO[ListItem.Label2]" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- A file manager pane (FileManager's two, and later the playlist
+	     editor's): its path as a heading, bright while the pane has focus,
+	     Kodi's count of it on the right, then rows in the List's style with
+	     the date and size in columns. The seat shows only in the focused
+	     pane; a marked row trades its icon for a check, and its labels take
+	     the accent through Kodi's selectedcolor (Defaults.xml).
+	     path_id and count_id are the labels Kodi fills for list_id. The rows
+	     run to the screen's bottom, whatever its height. -->
+	<include name="NextFileManagerPane">
+		<param name="onleft">noop</param>
+		<param name="onright">noop</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>168</top>
+				<width>794</width>
+				<control type="label" id="$PARAM[path_id]">
+					<left>36</left>
+					<width>470</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<haspath>true</haspath>
+					<animation effect="fade" start="100" end="55" time="200" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
+				</control>
+				<control type="label" id="$PARAM[count_id]">
+					<left>506</left>
+					<width>260</width>
+					<height>48</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+				</control>
+			</control>
+			<control type="list" id="$PARAM[list_id]">
+				<left>$PARAM[left]</left>
+				<top>232</top>
+				<width>794</width>
+				<bottom>0</bottom>
+				<onleft>$PARAM[onleft]</onleft>
+				<onright>$PARAM[onright]</onright>
+				<include>NextRowScroll</include>
+				<itemlayout width="794" height="72">
+					<include content="NextFileManagerRow" />
+				</itemlayout>
+				<focusedlayout width="794" height="72">
+					<include content="NextListFocus">
+						<param name="width" value="794" />
+						<param name="list" value="$PARAM[list_id]" />
+						<param name="seat_visible" value="Control.HasFocus($PARAM[list_id])" />
+					</include>
+					<include content="NextFileManagerRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+			</control>
+		</definition>
+	</include>
+	<include name="NextFileManagerRow">
+		<param name="focused">false</param>
+		<definition>
+			<control type="image">
+				<left>36</left>
+				<top>12</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[ListItem.Icon]</texture>
+				<colordiffuse>$VAR[NextDim]</colordiffuse>
+				<visible>String.StartsWith(ListItem.Icon,Default) + !ListItem.IsSelected</visible>
+			</control>
+			<control type="image">
+				<left>36</left>
+				<top>12</top>
+				<width>48</width>
+				<height>48</height>
+				<aspectratio>stretch</aspectratio>
+				<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Icon]</texture>
+				<visible>!String.StartsWith(ListItem.Icon,Default) + !ListItem.IsSelected</visible>
+			</control>
+			<control type="label">
+				<left>36</left>
+				<width>48</width>
+				<height>72</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon32</font>
+				<textcolor>$VAR[NextAccent]</textcolor>
+				<label>&#xE182;</label>
+				<visible>ListItem.IsSelected</visible>
+			</control>
+			<control type="label">
+				<left>112</left>
+				<width>316</width>
+				<height>72</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<include content="NextListColumn">
+				<param name="left" value="452" />
+				<param name="width" value="150" />
+				<param name="label" value="$INFO[ListItem.Date]" />
+				<param name="visible" value="!ListItem.IsParentFolder" />
+			</include>
+			<include content="NextListColumn">
+				<param name="left" value="626" />
+				<param name="width" value="140" />
 				<param name="label" value="$INFO[ListItem.Label2]" />
 			</include>
 		</definition>

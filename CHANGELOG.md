@@ -22,6 +22,20 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.56.0] - 2026-12-05
+
+### Changed
+
+- The file manager wears our library header and room instead of Estuary's
+  panels: two panes side by side on the library's axis, each headed by its
+  path, bright while the pane has focus, with Kodi's own count on the right,
+  which also gives the marked items' number and size. Rows follow the List
+  view, with date and size in dim columns; the focus pill shows only in the
+  focused pane, and a marked row trades its icon for an accent check. There
+  is no rail, since the window opens from Settings and the panes need the
+  width. The pane is an include of our own so the playlist editor can take
+  it next; Estuary's panel stays until then.
+
 ## [0.55.1] - 2026-12-05
 
 ### Changed

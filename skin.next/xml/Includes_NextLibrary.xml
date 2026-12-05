@@ -159,6 +159,7 @@
 		<value condition="Window.IsActive(radiotimers)">$LOCALIZE[10708]</value>
 		<value condition="Window.IsActive(tvsearch)">$LOCALIZE[10704]</value>
 		<value condition="Window.IsActive(radiosearch)">$LOCALIZE[10709]</value>
+		<value condition="Window.IsActive(filemanager)">$LOCALIZE[7]</value>
 		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[Container.PluginName]</value>
 		<value condition="Window.IsActive(addonbrowser) | String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
 		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
@@ -168,8 +169,9 @@
 	</variable>
 	<!-- A crumb that only repeats Kodi's name for the section. -->
 	<expression name="NextLibraryCrumbSection">[Window.IsActive(addonbrowser) + String.IsEqual(Container.FolderPath,addons://)] | [Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
-	<!-- The crumb's values, as a condition, so an empty crumb leaves no gap. -->
-	<expression name="NextLibraryCrumbShown">$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | [$EXP[NextPVRRecordings] + [!String.IsEmpty(Control.GetLabel(30)) | String.Contains(Container.FolderPath,/deleted/)]] | [$EXP[NextPVRSearch] + !String.IsEmpty(Control.GetLabel(29))] | [Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextPVRLists] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]</expression>
+	<!-- The crumb's values, as a condition, so an empty crumb leaves no gap.
+	     The file manager's panes carry their own paths and counts. -->
+	<expression name="NextLibraryCrumbShown">!Window.IsActive(filemanager) + [$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | [$EXP[NextPVRRecordings] + [!String.IsEmpty(Control.GetLabel(30)) | String.Contains(Container.FolderPath,/deleted/)]] | [$EXP[NextPVRSearch] + !String.IsEmpty(Control.GetLabel(29))] | [Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextPVRLists] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]]</expression>
 	<variable name="NextLibraryCrumb">
 		<value condition="$EXP[NextPVRGuide]">$INFO[Control.GetLabel(30)]</value>
 		<value condition="$EXP[NextPVRRecordings] + String.Contains(Container.FolderPath,/deleted/)">$LOCALIZE[19179]$INFO[Control.GetLabel(30), / ]</value>
@@ -193,7 +195,7 @@
 	     nothing, as Kodi's list holds its Add timer and search rows too. -->
 	<!-- The count hides while its list loads: in the PVR windows the list
 	     on show, as focus sits on the groups there. -->
-	<expression name="NextLibraryCountShown">[!$EXP[NextRailLiveTV] + !$EXP[NextPVRGuide] + !$EXP[NextPVRLists] + !Container.IsUpdating] | [$EXP[NextPVRRecordings] + !Container(50).IsUpdating + Integer.IsGreater(Container(50).NumItems,0)] | [$EXP[NextPVRGuide] + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(5300).IsUpdating]</expression>
+	<expression name="NextLibraryCountShown">!Window.IsActive(filemanager) + [[!$EXP[NextRailLiveTV] + !$EXP[NextPVRGuide] + !$EXP[NextPVRLists] + !Container.IsUpdating] | [$EXP[NextPVRRecordings] + !Container(50).IsUpdating + Integer.IsGreater(Container(50).NumItems,0)] | [$EXP[NextPVRGuide] + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(5300).IsUpdating]]</expression>
 	<variable name="NextLibraryCount">
 		<value condition="$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + Integer.IsEqual(Container(5300).NumItems,1)">$INFO[Container(5300).NumItems,, $LOCALIZE[31880]]</value>
 		<value condition="$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons))">$INFO[Container(5300).NumItems,, $LOCALIZE[31881]]</value>
