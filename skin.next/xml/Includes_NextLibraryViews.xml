@@ -714,7 +714,7 @@
 							<font>next_icon32</font>
 							<textcolor>$VAR[NextAccent]</textcolor>
 							<label>$PARAM[arrow]</label>
-							<visible>Control.HasFocus($PARAM[list_id]) + $PARAM[arrow_visible]</visible>
+							<visible>Control.HasFocus($PARAM[list_id]) + $PARAM[arrow_visible] + !ListItem.IsParentFolder</visible>
 							<animation effect="slide" start="$PARAM[arrow_slide],0" end="0,0" time="200" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Visible</animation>
 							<animation effect="fade" start="0" end="100" time="200">Visible</animation>
 							<animation effect="fade" start="100" end="0" time="120">Hidden</animation>

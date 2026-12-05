@@ -22,6 +22,13 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.58.2] - 2026-12-05
+
+### Fixed
+
+- The file manager's copy arrow no longer shows beside "..", which can't be
+  copied or moved.
+
 ## [0.58.1] - 2026-12-05
 
 ### Changed
