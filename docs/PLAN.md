@@ -777,6 +777,25 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    library" to Global Search (an add-on we don't ship, so Kodi offers to
    install it). Its keyboard is the first over Home, so check there that
    the suggestion row offers every kind (kind=all, untested on screen).
+   Built in two pieces (agreed 2026-12-05). (a) The results window keeps
+   id 1107, which Home's search already opens, as a window in Home's
+   idiom rather than a dialog: room and glows, the query as a pill on top
+   (OK reopens the keyboard), then one row per kind that has hits (Movies,
+   TV shows, Episodes, Music videos, Artists, Albums, Songs) on Home's
+   cards. Each row is an xsp-filtered `videodb://` or `musicdb://` path
+   with a "contains" rule, as Home's rows are, so the items are Kodi's own
+   (info, context menu, play). Skin XML can't URL-encode typed text, so
+   the helper opens the keyboard, builds the encoded paths into Home
+   window properties and opens 1107. A row with more hits than it shows
+   ends in a "See all" card, which opens the library window on the same
+   path, so long lists get the library views. No hits at all is an empty
+   state at Home's heights. Global Search goes. (b) Recent searches and
+   add-on search. The helper keeps the last few queries in its
+   addon_data (the suggestion row still keeps nothing); the keyboard's
+   suggestion row offers them before any typing, and 1107 shows them as a
+   row of pills under the results, ending in one that clears them. Above
+   that row, pills search the add-ons with the same query: Kodi's add-on
+   search, and YouTube when it's installed.
 10. The other windows: Pictures, Programs, Favourites, Games, playlists, the
     file manager and the event log, on the library frame. With the file
     manager go the file browser dialog (Install from zip, path pickers in
