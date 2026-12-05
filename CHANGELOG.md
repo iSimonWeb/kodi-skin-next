@@ -22,6 +22,29 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.59.0] - 2026-12-05
+
+### Changed
+
+- The music playlist editor takes the file manager's two panes under our
+  library header: the library on the left, headed by its folder, and the
+  playlist on the right. The copy arrow rides beside a focused song and
+  points at the playlist, which reads "To" and fades back meanwhile; the
+  playlist pane has no arrow, since songs there are moved or removed.
+  Songs reach the playlist through Queue or the context menu's Add, as in
+  Kodi. Open, Save and Clear are pills on the header line before the clock,
+  Up from either pane reaches them and Down returns to the pane left. Songs
+  drop the date column, so their names get the room, and show their
+  duration where files show their size. The playlist's count hides while
+  the playlist is empty, since Kodi leaves it stale after Clear.
+- Estuary's two-pane panel and its footer are gone, as the playlist editor
+  was their last user.
+
+### Fixed
+
+- In both two-pane windows, only the focused pane scrolls its row's name;
+  the other pane's remembered row used to keep scrolling.
+
 ## [0.58.2] - 2026-12-05
 
 ### Fixed
