@@ -22,6 +22,13 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.52.2] - 2026-12-05
+
+### Fixed
+
+- The weather window's empty state is centred on the screen at the heights
+  of Home's, instead of sitting under the heading on the left.
+
 ## [0.52.1] - 2026-12-05
 
 ### Fixed
