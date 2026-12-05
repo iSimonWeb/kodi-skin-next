@@ -380,9 +380,8 @@ drops `System.TemperatureUnits`; 22 adds `Weather.LastUpdated` (12014) and
 `Weather.IsUpdating`; 22 also routes outlook icons through
 `WeatherOutlookIconPrefix/PostfixVar` (E22 Variables.xml:902-940). Same
 drift in Includes_Home (31 property reads in E21, 0 in E22) and TopBar's
-weather (X/Includes.xml:1074-1084). Whether 22 still fills
-`Window(weather).Property` for old skins is **(Kodi source, verify)**:
-X runs 21's file on 22 today.
+weather (X/Includes.xml:1074-1084). 22 still fills
+`Window(weather).Property` (live, below), so X's 21 file works on 22.
 
 **No add-on, live** (Kodi 22): opening `weather` directly (a favourite or
 keymap; Home's route avoids it) shows band 567 with a bare "°C" and
@@ -408,21 +407,36 @@ daily/hourly; the tile-page shell (room, glows, heading + clock,
 X/Settings.xml:11-50, X/Custom_1100_AddonLauncher.xml) for the window;
 Settings' sun panel (X/SkinSettings.xml:440-495) as a sunrise/sunset block.
 
-**Test data**: Multi Weather (weather.multi 1.2.0, official repo) is
-installed and enabled on Kodi 22, but as Master user `weather.addon` reads
-empty and `Weather.IsFetched` false, so the filled window, 22's
-`Weather.Data` against the old window properties, and the icons are still
-unchecked. Missing: weather.multi set as Master's provider, then a fetch.
+**Filled, live** (Kodi 22, weather.multi 1.2.0, one location, provider
+"Yahoo"): band 567 (temp, feels-like, condition, wind, humidity,
+precipitation, sunrise, sunset), daily 15100 (9 items) and hourly 15200
+(22 items) all fill, with icons from `resource.images.weathericons.default`
+(`Weather.ConditionsIcon`, items' `<n>.png`). Maps: `Map.IsFetched` empty, so
+none show. Focus is lost on entry here too: no control has it, since
+15100 is hidden when the window opens and `defaultcontrol` never retries.
+**Both schemes are filled on 22**: every `Window(weather).Property(X)` we
+read matched `Weather.Data(X)`, except `Current.Temperature` and
+`Current.FeelsLike` ("1" against "1°C"). `Location` (both) is the
+add-on's "Rome, LZ, IT"; `Current.Location` and `Weather.Location` "Rome,
+Italy"; `Locations` 1; `Weather.LastUpdated` a date and time. So 21's names
+work on 22 today; only the unit and the 22-only labels (`LastUpdated`,
+`IsUpdating`) need a branch.
 
-- **Size/risk**: M, medium: two label sets, and maps/icons only seen with data.
+**Test data** (ours to remove after step 8): weather.multi installed and set
+as Master's provider with one location. Missing: a second location (for
+button 20's next location) and a provider with maps.
+
+- **Size/risk**: M, low-medium: 21's labels work on both; maps unseen.
 
 **Questions for step 8**
-1. One file with a `$VAR` per field (21/22 by `System.BuildVersion` or
-   `!String.IsEmpty(Weather.Data(...))`), or 22's names only, if 22 still
-   fills the window properties for 21's?
+1. 21's `Window(weather).Property` names everywhere (they fill on 22) plus
+   `$VAR`s for the two temperatures' unit and 22's LastUpdated, or 22's
+   names with a 21 fallback per field? (Will a later Kodi drop the old
+   properties? **(Kodi source, verify)**)
 2. Layout: a Home-like hero band (temperature, condition, place, last
    updated) over daily and hourly card rows, or a tile page like 1100?
-3. Maps (70010-70050): keep, a row of landscape cards, or drop?
+3. Maps (70010-70050): Multi Weather sends none here; keep, a row of
+   landscape cards, or drop? And where does focus land when 15100 is hidden?
 4. Icons: Kodi's weathericons resource, our Phosphor glyphs (phase 6), or
    22's `WeatherOutlookIcon.path` skin string?
 5. Location: keep 20 as "next location", pills per location
