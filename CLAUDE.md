@@ -3,6 +3,26 @@
 A Kodi skin (`skin.next/`) and its helper add-on (`script.next.helper/`).
 The dev loop is in README.md; `tools/dev/k.sh help` lists the helper below.
 
+## Visual style
+
+The full rules are PLAN.md §4 ("Bias light"); read §4.1-4.5 before
+designing a window. What gets missed most:
+
+- Colours only through the token variables (`$VAR[NextRoom]`, `NextSeat`,
+  `NextScreen`, `NextDim`, `NextLine`, `NextAccent`, `NextAccentGlow`), never
+  hex: they follow light and dark. The `*Dialog` variants are for anything
+  that can sit over the always-dark player.
+- Fonts by role and size: `next_display_*` (Bricolage) for headings and
+  titles, `next_body*` (Atkinson) for everything else, on PLAN §4.2's scale.
+- Reuse before drawing: the room and glows (`xml/Settings.xml` top), the
+  settings frame (`xml/SettingsCategory.xml`), the library frame
+  (`xml/Includes_NextLibrary.xml`), and in `xml/Includes_Next.xml`
+  `NextHeroPill`, `NextPosterCard`/`NextLandscapeCard`/`NextSquareCard`,
+  `NextBarIcon`, `NextBusySpinner`.
+- 120 px side margins on the 1920 canvas; no drop shadows outside dialogs;
+  sentence case; empty states centred at Home's heights (`xml/Home.xml` 3210).
+- Check light and dark both (skin bool `Next.Light`, from our SkinSettings).
+
 ## Visual checks
 
 Every turn re-reads the whole context, so a check costs turns, not pixels.
