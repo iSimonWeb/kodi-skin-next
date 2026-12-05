@@ -316,10 +316,13 @@
 	<!-- The card itself; use the shapes above. The zoom group holds the art and
 	     the ring, so they can't drift apart. The bar sits 24 px in from the sides
 	     and bottom, clear of the corners, as its own controls: a progress control
-	     can't take the mask. Lite mode drops the seat under loaded art. -->
+	     can't take the mask. Lite mode drops the seat under loaded art.
+	     focus_motion is when gaining focus animates; otherwise the card lands
+	     focused at once (NextAddonCard). -->
 	<include name="NextCard">
 		<param name="labelled">false</param>
 		<param name="aspect">stretch</param>
+		<param name="focus_motion">true</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -327,92 +330,103 @@
 				<control type="group">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
-					<include condition="$PARAM[focused] + !$PARAM[preview]">NextCardFocusZoom</include>
-					<include condition="$PARAM[preview]">NextCardHeldZoom</include>
-					<control type="image">
+					<include content="NextCardFocusJump" condition="$PARAM[focused] + !$PARAM[preview]">
+						<param name="motion" value="$PARAM[focus_motion]" />
+					</include>
+					<control type="group">
 						<width>$PARAM[width]</width>
 						<height>$PARAM[height]</height>
-						<texture>next/$PARAM[mask]_mask.png</texture>
-						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | $EXP[NextCardGlyph]</visible>
-					</control>
-					<!-- Stretched by default. The cast card scales, cropping a portrait
-					     to fill its disc: scalediffuse="false" fits the mask to the
-					     control, not to the cropped image, which shrank the shape. -->
-					<control type="image">
-						<width>$PARAM[width]</width>
-						<height>$PARAM[height]</height>
-						<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
-						<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-						<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
-					</control>
-					<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
-					     white one, which the helper marks, is inked in the text colour in light mode. -->
-					<control type="image">
-						<left>$PARAM[logo_left]</left>
-						<top>$PARAM[logo_top]</top>
-						<width>$PARAM[logo_width]</width>
-						<height>$PARAM[logo_height]</height>
-						<aspectratio>keep</aspectratio>
-						<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-						<colordiffuse>$VAR[NextCardLogoTint]</colordiffuse>
-						<visible>[$PARAM[has_art]] + [$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
-					</control>
-					<!-- No art: the title on the seat. -->
-					<control type="label">
-						<left>24</left>
-						<top>24</top>
-						<width>$PARAM[inner_width]</width>
-						<height>$PARAM[inner_height]</height>
-						<aligny>bottom</aligny>
-						<wrapmultiline>true</wrapmultiline>
-						<font>next_body26</font>
-						<textcolor>$VAR[NextDim]</textcolor>
-						<label>$PARAM[title]</label>
-						<visible>![$PARAM[has_art]] + !$EXP[NextCardGlyph]</visible>
-					</control>
-					<!-- A glyph on the seat: a chevron for the More item Kodi ends a
-					     capped row with, or the one the helper names for its own cards. -->
-					<control type="label">
-						<width>$PARAM[width]</width>
-						<height>$PARAM[height]</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<font>next_icon88</font>
-						<textcolor>$VAR[NextDim]</textcolor>
-						<label>$VAR[NextCardGlyphText]</label>
-						<visible>$EXP[NextCardGlyph]</visible>
-					</control>
-					<control type="image">
-						<left>24</left>
-						<top>$PARAM[bar_top]</top>
-						<width>$PARAM[inner_width]</width>
-						<height>6</height>
-						<texture border="3">next/disc6.png</texture>
-						<colordiffuse>$VAR[NextLine]</colordiffuse>
-						<visible>$PARAM[has_progress]</visible>
-					</control>
-					<control type="progress">
-						<left>24</left>
-						<top>$PARAM[bar_top]</top>
-						<width>$PARAM[inner_width]</width>
-						<height>6</height>
-						<!-- Kodi sizes the fill from the background's texture: an empty
-						     one drew it low. The track is the image above. -->
-						<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
-						<midtexture border="3" colordiffuse="$PARAM[accent]">next/disc6.png</midtexture>
-						<info>$PARAM[progress]</info>
-						<visible>$PARAM[has_progress]</visible>
-					</control>
-					<control type="image">
-						<left>-4</left>
-						<top>-4</top>
-						<width>$PARAM[ring_width]</width>
-						<height>$PARAM[ring_height]</height>
-						<texture>next/$PARAM[mask]_ring.png</texture>
-						<colordiffuse>$PARAM[accent]</colordiffuse>
-						<visible>$PARAM[focused] + [$PARAM[has_focus]]</visible>
-						<include condition="!$PARAM[preview]">NextFocusFade</include>
+						<include content="NextCardFocusZoom" condition="$PARAM[focused] + !$PARAM[preview]">
+							<param name="motion" value="$PARAM[focus_motion]" />
+						</include>
+						<include condition="$PARAM[preview]">NextCardHeldZoom</include>
+						<control type="image">
+							<width>$PARAM[width]</width>
+							<height>$PARAM[height]</height>
+							<texture>next/$PARAM[mask]_mask.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | $EXP[NextCardGlyph]</visible>
+						</control>
+						<!-- Stretched by default. The cast card scales, cropping a portrait
+						     to fill its disc: scalediffuse="false" fits the mask to the
+						     control, not to the cropped image, which shrank the shape. -->
+						<control type="image">
+							<width>$PARAM[width]</width>
+							<height>$PARAM[height]</height>
+							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
+							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
+						</control>
+						<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
+						     white one, which the helper marks, is inked in the text colour in light mode. -->
+						<control type="image">
+							<left>$PARAM[logo_left]</left>
+							<top>$PARAM[logo_top]</top>
+							<width>$PARAM[logo_width]</width>
+							<height>$PARAM[logo_height]</height>
+							<aspectratio>keep</aspectratio>
+							<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+							<colordiffuse>$VAR[NextCardLogoTint]</colordiffuse>
+							<visible>[$PARAM[has_art]] + [$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
+						</control>
+						<!-- No art: the title on the seat. -->
+						<control type="label">
+							<left>24</left>
+							<top>24</top>
+							<width>$PARAM[inner_width]</width>
+							<height>$PARAM[inner_height]</height>
+							<aligny>bottom</aligny>
+							<wrapmultiline>true</wrapmultiline>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextDim]</textcolor>
+							<label>$PARAM[title]</label>
+							<visible>![$PARAM[has_art]] + !$EXP[NextCardGlyph]</visible>
+						</control>
+						<!-- A glyph on the seat: a chevron for the More item Kodi ends a
+						     capped row with, or the one the helper names for its own cards. -->
+						<control type="label">
+							<width>$PARAM[width]</width>
+							<height>$PARAM[height]</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>next_icon88</font>
+							<textcolor>$VAR[NextDim]</textcolor>
+							<label>$VAR[NextCardGlyphText]</label>
+							<visible>$EXP[NextCardGlyph]</visible>
+						</control>
+						<control type="image">
+							<left>24</left>
+							<top>$PARAM[bar_top]</top>
+							<width>$PARAM[inner_width]</width>
+							<height>6</height>
+							<texture border="3">next/disc6.png</texture>
+							<colordiffuse>$VAR[NextLine]</colordiffuse>
+							<visible>$PARAM[has_progress]</visible>
+						</control>
+						<control type="progress">
+							<left>24</left>
+							<top>$PARAM[bar_top]</top>
+							<width>$PARAM[inner_width]</width>
+							<height>6</height>
+							<!-- Kodi sizes the fill from the background's texture: an empty
+							     one drew it low. The track is the image above. -->
+							<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+							<midtexture border="3" colordiffuse="$PARAM[accent]">next/disc6.png</midtexture>
+							<info>$PARAM[progress]</info>
+							<visible>$PARAM[has_progress]</visible>
+						</control>
+						<control type="image">
+							<left>-4</left>
+							<top>-4</top>
+							<width>$PARAM[ring_width]</width>
+							<height>$PARAM[ring_height]</height>
+							<texture>next/$PARAM[mask]_ring.png</texture>
+							<colordiffuse>$PARAM[accent]</colordiffuse>
+							<visible>$PARAM[focused] + [$PARAM[has_focus]]</visible>
+							<include content="NextCardFocusFade" condition="!$PARAM[preview]">
+								<param name="motion" value="$PARAM[focus_motion]" />
+							</include>
+						</control>
 					</control>
 				</control>
 				<!-- A labelled card's lines in dim, unless it is the one in focus;
@@ -446,9 +460,12 @@
 				<control type="group">
 					<top>$PARAM[label_top]</top>
 					<visible>$PARAM[focused] + [$PARAM[has_focus]] + ![$PARAM[labelled] + ListItem.IsParentFolder]</visible>
-					<include condition="!$PARAM[preview] + !$PARAM[labelled]">NextFocusFade</include>
+					<include content="NextCardFocusFade" condition="!$PARAM[preview] + !$PARAM[labelled]">
+						<param name="motion" value="$PARAM[focus_motion]" />
+					</include>
 					<include content="NextCardLabelDrop" condition="!$PARAM[preview] + $PARAM[labelled]">
 						<param name="drop" value="$PARAM[label_drop]" />
+						<param name="motion" value="$PARAM[focus_motion]" />
 					</include>
 					<control type="label">
 						<width>$PARAM[label_width]</width>
@@ -531,8 +548,9 @@
 	     focused one in step with the zoom, so they move rather than jump:
 	     the focused lines drop on focus and rise back as the card shrinks. -->
 	<include name="NextCardLabelDrop">
+		<param name="motion">true</param>
 		<definition>
-			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion) + [$PARAM[motion]]">
 				<effect type="slide" start="0,-$PARAM[drop]" end="0,0" time="240" tween="cubic" easing="out" />
 			</animation>
 			<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion)">
@@ -550,14 +568,32 @@
 			</animation>
 		</definition>
 	</include>
-	<!-- Focus a card: zoom 100 to 108, 240 ms, cubic out, about its centre. -->
+	<!-- Focus a card: zoom 100 to 108, 240 ms, cubic out, about its centre.
+	     NextCardFocusJump holds the same 108. -->
 	<include name="NextCardFocusZoom">
-		<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion)">
-			<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
-		</animation>
-		<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion)">
-			<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="auto" />
-		</animation>
+		<param name="motion">true</param>
+		<definition>
+			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion) + [$PARAM[motion]]">
+				<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
+			</animation>
+			<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+				<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="auto" />
+			</animation>
+		</definition>
+	</include>
+	<!-- The same focus without motion, on a group round the zooming one: the
+	     card jumps to NextCardFocusZoom's 108. Kodi replays Focus on a card
+	     whose list it rebinds, as the add-on browser does on every add-on
+	     event during an install, and the full zoom read as the card bouncing.
+	     The group has no Unfocus, and the jump is not reversible, so on
+	     unfocus Kodi resets it to 100 as the inner Unfocus starts from 108. -->
+	<include name="NextCardFocusJump">
+		<param name="motion">true</param>
+		<definition>
+			<animation type="Focus" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + ![$PARAM[motion]]">
+				<effect type="zoom" start="108" end="108" time="0" center="auto" />
+			</animation>
+		</definition>
 	</include>
 	<!-- A card shown focused outside a list (the settings preview). Not
 	     reversible: reversing a 108 to 108 zoom would hold it at 108. -->
@@ -569,6 +605,15 @@
 	<include name="NextFocusFade">
 		<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out">Focus</animation>
 		<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Unfocus</animation>
+	</include>
+	<!-- A card's ring and title: NextFocusFade, with the fade in only while
+	     focus_motion holds (NextCardFocusZoom). -->
+	<include name="NextCardFocusFade">
+		<param name="motion">true</param>
+		<definition>
+			<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out" condition="$PARAM[motion]">Focus</animation>
+			<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Unfocus</animation>
+		</definition>
 	</include>
 	<!-- A row's scroll: 300 ms, cubic out; with reduce motion, a jump. Kodi reads
 	     it when the window loads. -->

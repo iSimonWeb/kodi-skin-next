@@ -22,6 +22,21 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.49.2] - 2026-12-05
+
+### Fixed
+
+- While an add-on installed, its card in the add-on browser bounced on and
+  off its focused look. Kodi's browser rebinds its whole list on every add-on
+  event during an install, and the container replays Focus on whichever card
+  it lands on, so the card zoomed in again from 100 and its ring faded back
+  in. We found this in Kodi's source rather than by eye: install progress
+  only rewrites the card's second line, which leaves focus alone. Add-on
+  cards now animate focus only after input (`System.IdleTime(1)` false);
+  otherwise they skip the zoom and fade and jump to their focused look.
+  The jump sits on a group round the zooming one, so the next Unfocus
+  still shrinks the card from 108. Other cards keep their motion for now.
+
 ## [0.49.1] - 2026-12-05
 
 ### Fixed

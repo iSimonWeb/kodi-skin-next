@@ -96,7 +96,9 @@
 		</control>
 	</include>
 	<!-- Home's square card at the posters' width, an add-on's icon filling
-	     it; Kodi's own folder icons sit inset on the seat. -->
+	     it; Kodi's own folder icons sit inset on the seat. Focus animates only
+	     after input: the add-on browser rebinds its list on every add-on event
+	     while it installs, and Kodi replays the focused card's Focus each time. -->
 	<include name="NextAddonCard">
 		<param name="focused">false</param>
 		<param name="has_focus">Control.HasFocus(5100)</param>
@@ -121,6 +123,7 @@
 				<param name="top" value="24" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="focus_motion" value="!System.IdleTime(1)" />
 				<param name="preview" value="false" />
 				<param name="art" value="$INFO[ListItem.Icon]" />
 				<param name="has_art" value="!String.IsEmpty(ListItem.Icon)" />
