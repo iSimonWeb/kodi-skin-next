@@ -888,6 +888,156 @@
 		</definition>
 	</include>
 
+	<!-- A category pill on the add-on launcher (1100): dim text at rest; the
+	     category on show (the list's selected item) sits on a seat, and on
+	     the accent while the list has focus. -->
+	<include name="NextLauncherPill">
+		<param name="current">false</param>
+		<definition>
+			<control type="group">
+				<visible>$PARAM[current]</visible>
+				<control type="image">
+					<width>180</width>
+					<height>72</height>
+					<texture border="36">next/disc72.png</texture>
+					<colordiffuse>$VAR[NextSeat]</colordiffuse>
+				</control>
+				<control type="image">
+					<visible>Control.HasFocus(9000)</visible>
+					<width>180</width>
+					<height>72</height>
+					<texture border="36">next/disc72.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+				</control>
+			</control>
+			<control type="label">
+				<width>180</width>
+				<height>72</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>!$PARAM[current]</visible>
+			</control>
+			<control type="label">
+				<width>180</width>
+				<height>72</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>$PARAM[current] + !Control.HasFocus(9000)</visible>
+			</control>
+			<control type="label">
+				<width>180</width>
+				<height>72</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_bold26</font>
+				<textcolor>$VAR[NextRoom]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>$PARAM[current] + Control.HasFocus(9000)</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The launcher's Updates tab, with Kodi's count while it has one. -->
+	<variable name="NextLauncherUpdates">
+		<value condition="Integer.IsGreater(System.AddonUpdateCount,0)">$LOCALIZE[14303]  ·  $INFO[System.AddonUpdateCount]</value>
+		<value>$LOCALIZE[14303]</value>
+	</variable>
+	<!-- Down from the launcher's tabs: into the selected tab's grid, or
+	     its empty state's pill. Android apps and Updates have no repository
+	     path, so their empty states have no pill and Down stays put. -->
+	<include name="NextLauncherDown">
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),video) + Integer.IsGreater(Container(5101).NumItems,0)">5101</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),video) + !Integer.IsGreater(Container(5101).NumItems,0)">510190</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),music) + Integer.IsGreater(Container(5102).NumItems,0)">5102</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),music) + !Integer.IsGreater(Container(5102).NumItems,0)">510290</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),game) + Integer.IsGreater(Container(5103).NumItems,0)">5103</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),game) + !Integer.IsGreater(Container(5103).NumItems,0)">510390</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),programs) + Integer.IsGreater(Container(5104).NumItems,0)">5104</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),programs) + !Integer.IsGreater(Container(5104).NumItems,0)">510490</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),android) + Integer.IsGreater(Container(5105).NumItems,0)">5105</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),pictures) + Integer.IsGreater(Container(5106).NumItems,0)">5106</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),pictures) + !Integer.IsGreater(Container(5106).NumItems,0)">510690</ondown>
+		<ondown condition="String.IsEqual(Container(9000).ListItem.Property(cat),updates) + Integer.IsGreater(Container(5107).NumItems,0)">5107</ondown>
+	</include>
+	<include name="NextLauncherInfoClick">
+		<onclick>Action(Info)</onclick>
+	</include>
+	<!-- One tab's add-ons on the launcher, as the browser's add-on cards, six
+	     to a row on the header's axis, the last used first. A tab with none
+	     says so (empty), with a pill into that kind on the repositories when
+	     its pill names a path there (more). Shown while its pill is selected. -->
+	<include name="NextLauncherGrid">
+		<param name="empty">$LOCALIZE[31907]</param>
+		<param name="info">false</param>
+		<definition>
+			<control type="group">
+				<visible>String.IsEqual(Container(9000).ListItem.Property(cat),$PARAM[cat])</visible>
+				<control type="panel" id="$PARAM[id]">
+					<left>96</left>
+					<top>296</top>
+					<width>1608</width>
+					<bottom>0</bottom>
+					<orientation>vertical</orientation>
+					<onup>9000</onup>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<preloaditems>2</preloaditems>
+					<include>NextRowScroll</include>
+					<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0) | Container($PARAM[id]).IsUpdating</visible>
+					<itemlayout width="264" height="360">
+						<include content="NextAddonCard">
+							<param name="has_focus" value="Control.HasFocus($PARAM[id])" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="264" height="360">
+						<include content="NextAddonCard">
+							<param name="focused" value="true" />
+							<param name="has_focus" value="Control.HasFocus($PARAM[id])" />
+						</include>
+					</focusedlayout>
+					<content sortby="lastused" sortorder="descending" target="$PARAM[target]">$PARAM[path]</content>
+					<include condition="$PARAM[info]">NextLauncherInfoClick</include>
+				</control>
+				<control type="group">
+					<visible>!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating</visible>
+					<animation effect="fade" start="0" end="100" time="300" delay="300">Visible</animation>
+					<control type="label">
+						<left>120</left>
+						<top>470</top>
+						<width>1680</width>
+						<height>72</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_display_xb56</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$PARAM[empty]</label>
+					</control>
+					<control type="grouplist" id="$PARAM[id]90">
+						<left>120</left>
+						<top>582</top>
+						<width>1680</width>
+						<height>72</height>
+						<orientation>horizontal</orientation>
+						<align>center</align>
+						<onup>9000</onup>
+						<visible>!String.IsEmpty(Container(9000).ListItem.Property(more))</visible>
+						<control type="button" id="$PARAM[id]91">
+							<include content="NextHeroPill">
+								<param name="label" value="$LOCALIZE[24033]" />
+							</include>
+							<onclick>ActivateWindow(addonbrowser,$INFO[Container(9000).ListItem.Property(more)],return)</onclick>
+						</control>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 	<!-- Interface's Skin category, while it is the category on show: the
 	     categories' template keeps the focused one's id in the property
 	     (NextSettingCategory). -->
@@ -1112,7 +1262,8 @@
 	     window, a seat pill with a play or pause glyph, the cover and the title
 	     over the artist, show or channel. Select reopens the player: Kodi's
 	     FullScreen action picks the fullscreen video or the visualisation. It
-	     leads Home's right-hand group, stays in Home's compact bar, and sits in
+	     leads Home's right-hand group, stays in Home's compact bar, sits before
+	     the clock on the add-on launcher (1100), and sits in
 	     the header (TopBar) of the windows still on Estuary's frame; the
 	     library rail has its own (Includes_NextLibrary.xml). top shifts the
 	     content where the caller's grouplist can't place it; visible adds the
@@ -1150,6 +1301,8 @@
 					<ondown condition="Window.IsActive(home) + !$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<ondown condition="Window.IsActive(home) + $EXP[NextHomeEmpty]">3200</ondown>
 					<ondown condition="Window.IsActive(home) + $EXP[NextHelperOff]">3300</ondown>
+					<onleft condition="Window.IsActive(1100)">9103</onleft>
+					<ondown condition="Window.IsActive(1100)">9000</ondown>
 				</control>
 				<control type="group">
 					<top>$PARAM[top]</top>

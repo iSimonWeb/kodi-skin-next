@@ -22,6 +22,27 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.49.0] - 2026-12-05
+
+### Changed
+
+- The add-on launcher, which Home's Add-ons and the rail's Add-ons row open, is
+  now our own page (Phase 5 step 7c), built as the Settings page is: the heading
+  and clock over the room and its accent glows, without the hero's fanart.
+  Install and My add-ons sit beside the heading and open the add-on browser on
+  the repositories and the installed add-ons, and while something plays the
+  miniplayer sits before the clock, Right from them, as on Home. Below, the tabs
+  run as pills: Videos, Music, Programs and Pictures, Games only when the helper
+  finds a game add-on to play, Android apps only on Android, and Updates, with
+  Kodi's count while it has one. The selected tab's add-ons fill a grid of the
+  browser's add-on cards, the last used first. A category's card opens or runs
+  its add-on in its media window as Estuary's panels did, an update's card opens
+  add-on info so Update is one press away, and Info opens add-on info anywhere.
+  A category with no add-ons says so, with a pill into that kind on the
+  repositories, and Updates says when none are available. Coming back from an
+  add-on lands on the card it was opened from. We dropped Estuary's launcher
+  includes and variables, and the three strings only they used.
+
 ## [0.48.0] - 2026-12-05
 
 ### Changed

@@ -99,6 +99,7 @@
 	     it; Kodi's own folder icons sit inset on the seat. -->
 	<include name="NextAddonCard">
 		<param name="focused">false</param>
+		<param name="has_focus">Control.HasFocus(5100)</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -119,7 +120,7 @@
 				<param name="left" value="24" />
 				<param name="top" value="24" />
 				<param name="focused" value="$PARAM[focused]" />
-				<param name="has_focus" value="Control.HasFocus(5100)" />
+				<param name="has_focus" value="$PARAM[has_focus]" />
 				<param name="preview" value="false" />
 				<param name="art" value="$INFO[ListItem.Icon]" />
 				<param name="has_art" value="!String.IsEmpty(ListItem.Icon)" />

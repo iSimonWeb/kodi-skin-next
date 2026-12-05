@@ -509,11 +509,6 @@ msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
 
-#: /xml/Includes_Home.xml
-msgctxt "#31116"
-msgid "Remove this main menu item"
-msgstr ""
-
 #: /xml/MyVideoNav.xml
 msgctxt "#31117"
 msgid "Edit nodes"
@@ -650,11 +645,6 @@ msgctxt "#31143"
 msgid "You did not set up PVR yet. In order to use PVR, choose a PVR client addon and configure it. Please visit http://kodi.wiki/view/PVR to learn more."
 msgstr ""
 
-#: /xml/Home.xml
-msgctxt "#31144"
-msgid "Enter add-on browser"
-msgstr ""
-
 #: /xml/Custom_1107_SearchDialog.xml
 msgctxt "#31145"
 msgid "Search add-ons"
@@ -691,11 +681,6 @@ msgstr ""
 #: /xml/Home.xml
 msgctxt "#31152"
 msgid "Random music videos"
-msgstr ""
-
-#: /xml/Includes.xml
-msgctxt "#31153"
-msgid "You do not have any add-ons of this type installed. Enter the add-on browser to download add-ons created by our community."
 msgstr ""
 
 #: /xml/MyWeather.xml
@@ -1377,4 +1362,8 @@ msgstr ""
 #. Skin settings: the Change skin row's help
 msgctxt "#31906"
 msgid "Pick another installed skin. Kodi asks whether to keep it, and goes back to Next if you don't answer."
+msgstr ""
+
+msgctxt "#31907"
+msgid "No add-ons of this kind yet"
 msgstr ""

@@ -1,329 +1,218 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- The add-on launcher, Home's Add-ons and the rail's, as our own page: the
+     categories and Updates as pills, the selected one's add-ons as a grid of
+     the browser's cards, and the add-on browser's Install and My add-ons as
+     shortcuts at the row's end. A card opens or runs its add-on in its media
+     window, as Estuary's panels did; Info opens its info. -->
 <window id="1100">
-	<defaultcontrol always="true">9000</defaultcontrol>
+	<defaultcontrol>9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
+		<!-- The backdrop: room, and the bias glows in the accent, stepped back. -->
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextRoom]</colordiffuse>
+		</control>
+		<control type="image">
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
-			<fadetime>600</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$VAR[AddonsFanartVar]</imagepath>
-			<visible>!Player.HasMedia</visible>
+			<texture>next/bias_glow_tr.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
 		</control>
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<aspectratio>scale</aspectratio>
+			<texture>next/bias_glow_bl.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
+		</control>
+
 		<control type="group">
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
-			<control type="group" id="400">
-				<include>OpenClose_Right</include>
-				<include content="AddonLauncherPanel">
-					<param name="group_id" value="500" />
-					<param name="id" value="video" />
-					<param name="container_path" value="addons://sources/video/" />
-					<param name="container_target" value="videos" />
-					<param name="imagewidget_onclick" value="ActivateWindow(addonbrowser,addons://all/xbmc.addon.video,return)" />
-				</include>
-				<include content="AddonLauncherPanel">
-					<param name="group_id" value="501" />
-					<param name="id" value="music" />
-					<param name="container_path" value="addons://sources/audio/" />
-					<param name="container_target" value="music" />
-					<param name="imagewidget_onclick" value="ActivateWindow(addonbrowser,addons://all/xbmc.addon.audio,return)" />
-				</include>
-				<include content="AddonLauncherPanel">
-					<param name="group_id" value="509" />
-					<param name="id" value="game" />
-					<param name="container_path" value="addons://sources/game/" />
-					<param name="container_target" value="games" />
-					<param name="imagewidget_onclick" value="ActivateWindow(addonbrowser,addons://all/category.standalonegames,return)" />
-				</include>
-				<include content="AddonLauncherPanel">
-					<param name="group_id" value="502" />
-					<param name="id" value="addons" />
-					<param name="container_path" value="addons://sources/executable/" />
-					<param name="container_target" value="programs" />
-					<param name="imagewidget_onclick" value="ActivateWindow(addonbrowser,addons://all/xbmc.addon.executable,return)" />
-				</include>
-				<include content="AddonLauncherPanel" condition="System.Platform.Android">
-					<param name="group_id" value="506" />
-					<param name="id" value="android" />
-					<param name="container_path" value="androidapp://sources/apps/" />
-					<param name="container_target" value="programs" />
-				</include>
-				<include content="AddonLauncherPanel">
-					<param name="group_id" value="503" />
-					<param name="id" value="pictures" />
-					<param name="container_path" value="addons://sources/image/" />
-					<param name="container_target" value="pictures" />
-					<param name="imagewidget_onclick" value="ActivateWindow(addonbrowser,addons://all/xbmc.addon.image,return)" />
-				</include>
-				<include content="AddonLauncherPanel">
-					<param name="group_id" value="507" />
-					<param name="id" value="download" />
-					<param name="container_path" value="addons://all/" />
-					<param name="container_target" value="addonbrowser" />
-				</include>
-				<include content="AddonLauncherPanel">
-					<param name="group_id" value="508" />
-					<param name="id" value="manage" />
-					<param name="container_path" value="addons://user" />
-					<param name="container_target" value="addonbrowser" />
-				</include>
-			</control>
-			<control type="group">
-				<include>OpenClose_Left</include>
-				<include content="ContentPanel">
-					<param name="width" value="523" />
-				</include>
-				<control type="fixedlist" id="9000">
-					<left>1</left>
-					<top>300</top>
-					<width>462</width>
-					<height>855</height>
-					<pagecontrol>70</pagecontrol>
-					<movement>6</movement>
-					<focusposition>0</focusposition>
-					<onup>700</onup>
-					<ondown>700</ondown>
-					<onright>SetFocus($INFO[Container(9000).ListItem.Property(menu_id)])</onright>
-					<scrolltime tween="cubic" easing="out">500</scrolltime>
-					<focusedlayout height="95" width="462">
-						<control type="image">
-							<left>0</left>
-							<right>0</right>
-							<bottom>0</bottom>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture>lists/focus.png</texture>
-							<animation effect="fade" start="100" end="0" time="0" condition="!Control.HasFocus(9000)">Conditional</animation>
-						</control>
-						<control type="image">
-							<left>-3</left>
-							<top>0</top>
-							<width>95</width>
-							<bottom>0</bottom>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture>$INFO[ListItem.Art(thumb)]</texture>
-							<animation effect="fade" start="0" end="100" time="300" reversible="false">Focus</animation>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<width>95</width>
-							<bottom>0</bottom>
-							<texture colordiffuse="51FFFFFF">colors/black.png</texture>
-							<animation effect="fade" start="100" end="0" time="0" condition="!Control.HasFocus(9000)">Conditional</animation>
-						</control>
-						<control type="image">
-							<left>-3</left>
-							<top>0</top>
-							<width>95</width>
-							<bottom>0</bottom>
-							<texture>$INFO[ListItem.Art(thumb)]</texture>
-						</control>
-						<control type="label">
-							<left>104</left>
-							<bottom>0</bottom>
-							<right>10</right>
-							<aligny>center</aligny>
-							<font>font14</font>
-							<label>$INFO[ListItem.Label]</label>
-							<shadowcolor>text_shadow</shadowcolor>
-						</control>
-					</focusedlayout>
-					<itemlayout height="95" width="462">
-						<control type="label">
-							<left>104</left>
-							<bottom>0</bottom>
-							<right>10</right>
-							<aligny>center</aligny>
-							<font>font14</font>
-							<label>$INFO[ListItem.Label]</label>
-							<shadowcolor>text_shadow</shadowcolor>
-						</control>
-						<control type="image">
-							<left>-3</left>
-							<top>0</top>
-							<width>95</width>
-							<bottom>0</bottom>
-							<texture colordiffuse="44FFFFFF">$INFO[ListItem.Art(thumb)]</texture>
-						</control>
-					</itemlayout>
-					<content>
-						<item id="1">
-							<label>$LOCALIZE[1037]</label>
-							<onclick>ActivateWindow(videos,addons://sources/video/,return)</onclick>
-							<thumb>icons/sidemenu/videos.png</thumb>
-							<property name="id">video</property>
-							<property name="path">addons://sources/video/</property>
-							<property name="menu_id">$NUMBER[500]</property>
-						</item>
-						<item id="2">
-							<label>$LOCALIZE[1038]</label>
-							<onclick>ActivateWindow(music,addons://sources/audio/,return)</onclick>
-							<thumb>icons/sidemenu/music.png</thumb>
-							<property name="id">music</property>
-							<property name="path">addons://sources/audio/</property>
-							<property name="menu_id">$NUMBER[501]</property>
-						</item>
-						<item id="8">
-							<label>$LOCALIZE[35049]</label>
-							<visible>System.GetBool(gamesgeneral.enable)</visible>
-							<onclick>ActivateWindow(games,addons://sources/game/,return)</onclick>
-							<thumb>icons/sidemenu/games.png</thumb>
-							<property name="id">game</property>
-							<property name="path">addons://sources/game/</property>
-							<property name="menu_id">$NUMBER[509]</property>
-						</item>
-						<item id="3">
-							<label>$LOCALIZE[1043]</label>
-							<onclick>ActivateWindow(programs,addons://sources/executable/,return)</onclick>
-							<thumb>icons/sidemenu/programs.png</thumb>
-							<property name="id">addons</property>
-							<property name="path">addons://sources/executable/</property>
-							<property name="menu_id">$NUMBER[502]</property>
-						</item>
-						<item id="4">
-							<label>$LOCALIZE[20244]</label>
-							<onclick>ActivateWindow(programs,androidapp://sources/apps/,return)</onclick>
-							<thumb>icons/sidemenu/android.png</thumb>
-							<property name="id">android</property>
-							<property name="path">androidapp://sources/apps/</property>
-							<property name="menu_id">$NUMBER[506]</property>
-							<visible>System.Platform.Android</visible>
-						</item>
-						<item id="5">
-							<label>$LOCALIZE[1039]</label>
-							<onclick>ActivateWindow(pictures,addons://sources/image/,return)</onclick>
-							<thumb>icons/sidemenu/pictures.png</thumb>
-							<property name="id">pictures</property>
-							<property name="path">addons://sources/image/</property>
-							<property name="menu_id">$NUMBER[503]</property>
-						</item>
-						<item id="7">
-							<label>$LOCALIZE[24998]</label>
-							<onclick>ActivateWindow(addonbrowser,addons://user/,return)</onclick>
-							<thumb>icons/sidemenu/manage.png</thumb>
-							<property name="id">manage</property>
-							<property name="path">addons://user/</property>
-							<property name="menu_id">$NUMBER[508]</property>
-						</item>
-						<item id="6">
-							<label>$LOCALIZE[33003]</label>
-							<onclick>ActivateWindow(addonbrowser,addons://all/,return)</onclick>
-							<thumb>icons/sidemenu/download.png</thumb>
-							<property name="id">download</property>
-							<property name="path">addons://all/</property>
-							<property name="menu_id">$NUMBER[507]</property>
-						</item>
-					</content>
-				</control>
-			</control>
-			<control type="grouplist" id="700">
+			<include>NextWindowOpenClose</include>
+
+			<!-- The heading, and the shortcuts into the add-on browser after it,
+			     which leaves the row below to the tabs. -->
+			<control type="grouplist" id="9100">
+				<left>120</left>
+				<top>72</top>
+				<width>1300</width>
+				<height>80</height>
 				<orientation>horizontal</orientation>
-				<left>32</left>
-				<top>135</top>
-				<height>120</height>
-				<onup>SetFocus(9000,99,absolute)</onup>
-				<ondown>SetFocus(9000,0,absolute)</ondown>
-				<include>OpenClose_Left</include>
-				<onright>400</onright>
+				<itemgap>16</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
-				<control type="radiobutton" id="801">
-					<width>120</width>
-					<height>120</height>
-					<align>right</align>
-					<aligny>center</aligny>
-					<onclick>ActivateWindow(addonbrowser,root)</onclick>
-					<font>font12</font>
-					<label/>
-					<textoffsetx>40</textoffsetx>
-					<textwidth>230</textwidth>
-					<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-					<texturenofocus />
-					<radioposx>39</radioposx>
-					<radioposy>0</radioposy>
-					<radiowidth>40</radiowidth>
-					<radioheight>40</radioheight>
-					<textureradioonfocus>icons/submenu/add-ons.png</textureradioonfocus>
-					<textureradioonnofocus>icons/submenu/add-ons.png</textureradioonnofocus>
-					<textureradioofffocus>icons/submenu/add-ons.png</textureradioofffocus>
-					<textureradiooffnofocus>icons/submenu/add-ons.png</textureradiooffnofocus>
+				<onleft>noop</onleft>
+				<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
+				<onright condition="!$EXP[NextMiniPlayerShown]">noop</onright>
+				<ondown>9000</ondown>
+				<control type="label">
+					<width>auto</width>
+					<height>62</height>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$LOCALIZE[24001]</label>
 				</control>
-				<control type="radiobutton" id="802">
-					<top>5</top>
-					<width>157</width>
-					<height>110</height>
-					<align>right</align>
-					<aligny>center</aligny>
-					<onclick>ActivateWindow(addonbrowser,addons://outdated/,return)</onclick>
-					<font>font12</font>
-					<label/>
-					<textoffsetx>40</textoffsetx>
-					<textwidth>230</textwidth>
-					<texturefocus border="30" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texturefocus>
-					<texturenofocus />
-					<radioposx>35</radioposx>
-					<radioposy>0</radioposy>
-					<radiowidth>40</radiowidth>
-					<radioheight>40</radioheight>
-					<enable>Integer.IsGreater(Container(8000).NumItems,0)</enable>
-					<textureradioonfocus>icons/submenu/updatelibrary.png</textureradioonfocus>
-					<textureradioonnofocus>icons/submenu/updatelibrary.png</textureradioonnofocus>
-					<textureradioofffocus>icons/submenu/updatelibrary.png</textureradioofffocus>
-					<textureradiooffnofocus>icons/submenu/updatelibrary.png</textureradiooffnofocus>
-					<textureradioondisabled colordiffuse="disabled">icons/submenu/updatelibrary.png</textureradioondisabled>
-					<textureradiooffdisabled colordiffuse="disabled">icons/submenu/updatelibrary.png</textureradiooffdisabled>
+				<control type="group">
+					<width>24</width>
+					<height>72</height>
 				</control>
-				<control type="radiobutton" id="803">
-					<width>120</width>
-					<height>120</height>
-					<align>right</align>
-					<aligny>center</aligny>
-					<onclick>ActivateWindow(systemsettings,addons)</onclick>
-					<font>font12</font>
-					<label/>
-					<textoffsetx>40</textoffsetx>
-					<textwidth>230</textwidth>
-					<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-					<texturenofocus />
-					<radioposx>40</radioposx>
-					<radioposy>0</radioposy>
-					<radiowidth>40</radiowidth>
-					<radioheight>40</radioheight>
-					<textureradioonfocus>icons/settings.png</textureradioonfocus>
-					<textureradioonnofocus>icons/settings.png</textureradioonnofocus>
-					<textureradioofffocus>icons/settings.png</textureradioofffocus>
-					<textureradiooffnofocus>icons/settings.png</textureradiooffnofocus>
+				<control type="button" id="9101">
+					<top>8</top>
+					<include content="NextHeroPill">
+						<param name="label" value="$LOCALIZE[24038]" />
+					</include>
+					<onclick>ActivateWindow(addonbrowser,addons://repos/,return)</onclick>
 				</control>
-				<control type="label" id="804">
-					<left>-217</left>
-					<top>22</top>
-					<height>70</height>
-					<width>100</width>
-					<aligny>center</aligny>
-					<align>center</align>
-					<font>font32_title</font>
-					<label>$VAR[AddonCountLabel]</label>
-					<shadowcolor>text_shadow</shadowcolor>
+				<control type="button" id="9103">
+					<top>8</top>
+					<include content="NextHeroPill">
+						<param name="label" value="$LOCALIZE[24998]" />
+					</include>
+					<onclick>ActivateWindow(addonbrowser,addons://user/,return)</onclick>
 				</control>
 			</control>
-			<include content="TopBar">
-				<param name="breadcrumbs_label" value="$LOCALIZE[24001]" />
+			<!-- The miniplayer before the clock, as on Home, level with the
+			     shortcuts; the clock keeps Settings' baseline. -->
+			<control type="grouplist" id="9150">
+				<left>1000</left>
+				<top>86</top>
+				<width>800</width>
+				<height>60</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<onleft>9100</onleft>
+				<ondown>9000</ondown>
+				<include>NextMiniPlayer</include>
+				<!-- With the item gaps, Home's 32 px before the clock. -->
+				<control type="image">
+					<width>16</width>
+					<height>60</height>
+					<texture />
+				</control>
+				<control type="label">
+					<top>-3</top>
+					<width>auto</width>
+					<height>60</height>
+					<aligny>center</aligny>
+					<font>next_body_medium32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextClock]</label>
+				</control>
+			</control>
+
+			<!-- The categories, then the add-ons Kodi has updates for. Games shows
+			     only with a game add-on to play, which the helper looks for (Kodi
+			     turns games on by default); Android apps only on Android. -->
+			<control type="list" id="9000">
+				<left>120</left>
+				<top>200</top>
+				<width>1680</width>
+				<height>72</height>
+				<orientation>horizontal</orientation>
+				<onup>9100</onup>
+				<onright>noop</onright>
+				<onleft>noop</onleft>
+				<include>NextLauncherDown</include>
+				<include>NextRowScroll</include>
+				<itemlayout width="196" height="72">
+					<include content="NextLauncherPill" />
+				</itemlayout>
+				<focusedlayout width="196" height="72">
+					<include content="NextLauncherPill">
+						<param name="current" value="true" />
+					</include>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$LOCALIZE[3]</label>
+						<onclick>noop</onclick>
+						<property name="cat">video</property>
+						<property name="more">addons://all/xbmc.addon.video</property>
+					</item>
+					<item>
+						<label>$LOCALIZE[2]</label>
+						<onclick>noop</onclick>
+						<property name="cat">music</property>
+						<property name="more">addons://all/xbmc.addon.audio</property>
+					</item>
+					<item>
+						<label>$LOCALIZE[15016]</label>
+						<onclick>noop</onclick>
+						<property name="cat">game</property>
+						<property name="more">addons://all/category.standalonegames</property>
+						<visible>System.GetBool(gamesgeneral.enable) + !String.IsEmpty(Window(Home).Property(Next.Games.Client))</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[0]</label>
+						<onclick>noop</onclick>
+						<property name="cat">programs</property>
+						<property name="more">addons://all/xbmc.addon.executable</property>
+					</item>
+					<item>
+						<label>$LOCALIZE[20244]</label>
+						<onclick>noop</onclick>
+						<property name="cat">android</property>
+						<visible>System.Platform.Android</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[1]</label>
+						<onclick>noop</onclick>
+						<property name="cat">pictures</property>
+						<property name="more">addons://all/xbmc.addon.image</property>
+					</item>
+					<item>
+						<label>$VAR[NextLauncherUpdates]</label>
+						<onclick>noop</onclick>
+						<property name="cat">updates</property>
+					</item>
+				</content>
+			</control>
+
+			<include content="NextLauncherGrid">
+				<param name="id" value="5101" />
+				<param name="cat" value="video" />
+				<param name="path" value="addons://sources/video/" />
+				<param name="target" value="videos" />
 			</include>
-			<include>BottomBar</include>
-			<control type="group">
-				<left>-10000</left>
-				<include content="InfoList">
-					<param name="path" value="addons://outdated/" />
-					<param name="bottom" value="1" />
-					<param name="width" value="1" />
-					<param name="list_id" value="8000" />
-					<param name="item_label" value="" />
-				</include>
-			</control>
+			<include content="NextLauncherGrid">
+				<param name="id" value="5102" />
+				<param name="cat" value="music" />
+				<param name="path" value="addons://sources/audio/" />
+				<param name="target" value="music" />
+			</include>
+			<include content="NextLauncherGrid">
+				<param name="id" value="5103" />
+				<param name="cat" value="game" />
+				<param name="path" value="addons://sources/game/" />
+				<param name="target" value="games" />
+			</include>
+			<include content="NextLauncherGrid">
+				<param name="id" value="5104" />
+				<param name="cat" value="programs" />
+				<param name="path" value="addons://sources/executable/" />
+				<param name="target" value="programs" />
+			</include>
+			<include content="NextLauncherGrid" condition="System.Platform.Android">
+				<param name="id" value="5105" />
+				<param name="cat" value="android" />
+				<param name="path" value="androidapp://sources/apps/" />
+				<param name="target" value="programs" />
+			</include>
+			<include content="NextLauncherGrid">
+				<param name="id" value="5106" />
+				<param name="cat" value="pictures" />
+				<param name="path" value="addons://sources/image/" />
+				<param name="target" value="pictures" />
+			</include>
+			<include content="NextLauncherGrid">
+				<param name="id" value="5107" />
+				<param name="cat" value="updates" />
+				<param name="path" value="addons://outdated/" />
+				<param name="target" value="addonbrowser" />
+				<param name="empty" value="$LOCALIZE[21341]" />
+				<param name="info" value="true" />
+			</include>
 		</control>
 	</controls>
 </window>
