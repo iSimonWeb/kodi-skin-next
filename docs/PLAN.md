@@ -251,6 +251,9 @@ item's bias colours under its fanart, slightly transparent.
   4K, HDR and Atmos from Kodi's stream info), spaced apart rather than joined
   with separators.
 - Row titles in sentence case, with no eyebrow labels or all-caps.
+- **Empty states are centred on the screen**, as Home's is (`Home.xml`
+  3210): a display title, a dim line of what to do, and a centred row of
+  pills under it, at Home's heights, whatever the window's own heading.
 
 **Player OSD** (always dark):
 
