@@ -5,7 +5,7 @@ Skin XML can't URL-encode typed text, so we build each row's path here: an
 xsp-filtered library path with a "contains" rule, as Home's rows are, so the
 items stay Kodi's own. The paths go into Window(Home) properties, which 1107's
 rows read. The last few queries are kept in RECENTS_FILE, newest first, for
-1107's recents row and the keyboard's suggestion row (plugin info=searches).
+the keyboard's suggestion row (plugin info=searches).
 The typed text is never logged.
 """
 import json
@@ -30,10 +30,11 @@ PROP_LABEL = "Next.Search.Label"
 PROP_ASKING = "Next.Search.Asking"
 RECENTS_DIR = "special://profile/addon_data/script.next.helper/"
 RECENTS_FILE = RECENTS_DIR + "searches.json"
-RECENTS_KEPT = 6        # keep in step with the recent pills in Custom_1107_Search.xml
-# 1107's recents row reads Next.Search.Recent.1 to .RECENTS_KEPT, each a
-# query's display label (bracketless, as PROP_LABEL).
-PROP_RECENT = "Next.Search.Recent.{}"
+RECENTS_KEPT = 6
+# Set once the skin settings' Clear recent searches has run, and cleared by
+# the next search: that row reads the recents once, as it opens, so this
+# disables it straight after.
+PROP_CLEARED = "Next.Search.Cleared"
 ADDON_SEARCH = "addons://search/{}"
 # Kodi reads the add-on search's term as the path's last segment, raw (an
 # escape stays literal), so these would cut or break it.
@@ -46,10 +47,6 @@ ROW_IDS = range(41, 48)
 PAGE = 2001
 EMPTY_PILL = 4900
 EMPTY_STATE = 4910
-# The add-on pills' grouplist above the recents row, and its group: a hidden
-# group's controls keep reading as visible, so we check the group.
-ADDON_ROW = 4810
-ADDON_GROUP = 4820
 # Rows show while they load, so focus can land on one that then hides, or on
 # nothing at all, and a list keeps its place when its path changes. Once the
 # loaders and the shown rows (a hidden list never reloads, so reads as
@@ -120,37 +117,26 @@ def remember(query):
     except OSError as e:
         xbmc.log(f"script.next.helper: recent searches not saved: {type(e).__name__}",
                  xbmc.LOGWARNING)
-    return queries
 
 
-def publish_recents(win, queries):
-    for i in range(RECENTS_KEPT):
-        name = PROP_RECENT.format(i + 1)
-        if i < len(queries):
-            win.setProperty(name, label(queries[i]))
-        else:
-            win.clearProperty(name)
-
-
-def run(query=None):
+def run():
     """Ask for the query, prefilled with the last one when 1107 asks again;
-    cancel or an empty entry changes nothing. A recent pill passes its query
-    instead. From Home, opens 1107; in it, the new properties reload its rows
-    in place."""
+    cancel or an empty entry changes nothing. From Home, opens 1107; in it,
+    the new properties reload its rows in place."""
     win = xbmcgui.Window(HOME_WINDOW_ID)
     again = xbmc.getCondVisibility(f"Window.IsActive({RESULTS})")
-    if query is None:
-        prefill = win.getProperty(PROP_QUERY) if again else ""
-        win.setProperty(PROP_ASKING, "true")
-        try:
-            query = xbmcgui.Dialog().input(xbmc.getLocalizedString(HEADING), prefill,
-                                           xbmcgui.INPUT_ALPHANUM)
-        finally:
-            win.clearProperty(PROP_ASKING)
+    prefill = win.getProperty(PROP_QUERY) if again else ""
+    win.setProperty(PROP_ASKING, "true")
+    try:
+        query = xbmcgui.Dialog().input(xbmc.getLocalizedString(HEADING), prefill,
+                                       xbmcgui.INPUT_ALPHANUM)
+    finally:
+        win.clearProperty(PROP_ASKING)
     query = " ".join(query.split())
     if not query:
         return
-    publish_recents(win, remember(query))
+    remember(query)
+    win.clearProperty(PROP_CLEARED)
     paths = [row_path(base, kind, field, query) for _, base, kind, field in ROWS]
     for (name, *_), path in zip(ROWS, paths):
         win.setProperty(f"Next.Search.{name}", path)
@@ -161,38 +147,14 @@ def run(query=None):
     settle_focus(paths)
 
 
-def run_recent(index):
-    """A recent pill: its query's search, then focus on the first row, as
-    the pill now holds another query."""
-    queries = load_recents()
-    if not (index.isdecimal() and 0 < int(index) <= len(queries)):
-        return
-    run(queries[int(index) - 1])
-    focus_first()
-
-
 def clear_recents():
-    """The recents row's last pill: the list goes, and focus moves up to the
-    add-on pills, or to the top of the page."""
+    """The skin settings' Clear recent searches: the list goes."""
     for path in (RECENTS_FILE, RECENTS_FILE + ".tmp"):
         try:
             xbmcvfs.delete(path)
         except OSError:
             pass
-    publish_recents(xbmcgui.Window(HOME_WINDOW_ID), [])
-    if xbmc.getCondVisibility(f"Control.IsVisible({ADDON_GROUP})"):
-        xbmc.executebuiltin(f"SetFocus({ADDON_ROW})")
-    else:
-        focus_first()
-
-
-def focus_first():
-    """The first row with hits, or the empty state's pill."""
-    for n in ROW_IDS:
-        if xbmc.getCondVisibility(f"Control.IsVisible({n}10)"):
-            xbmc.executebuiltin(f"SetFocus({n}00)")
-            return
-    xbmc.executebuiltin(f"SetFocus({EMPTY_PILL})")
+    xbmcgui.Window(HOME_WINDOW_ID).setProperty(PROP_CLEARED, "true")
 
 
 def search_addons():

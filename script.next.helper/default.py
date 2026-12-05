@@ -173,15 +173,9 @@ def search():
     results.run()
 
 
-def search_recent(index):
-    """1107's recent pill: that query's search (resources/lib/search.py)."""
-    from resources.lib import search as results
-    results.run_recent(index)
-
-
 def search_action(name):
-    """1107's other search pills: clear the recents, or search the add-ons or
-    YouTube for the query."""
+    """1107's other search pills, which search the add-ons or YouTube for the
+    query, and the skin settings' Clear recent searches."""
     def act():
         from resources.lib import search as results
         getattr(results, name)()
@@ -208,7 +202,6 @@ ARG_ACTIONS = {
     "accent": set_accent,
     "details": show_details,
     "mode": set_mode,
-    "search_recent": search_recent,
     "sources": choose_sources,
     "stream": pick_stream,
     "zoom": zoom,

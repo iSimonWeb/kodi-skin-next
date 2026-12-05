@@ -38,12 +38,12 @@
 
 	<!-- The lift, as Home's: a row slides out above the focused one only
 	     while two or more rows are visible from the next one down, so the
-	     last row sits under its predecessor. The add-on and recents pills
-	     count as an eighth row. NextSearchAnyN is any of rows N to 8
-	     visible, NextSearchTwoN two or more of them, and NextSearchBelowN
-	     focus on a row after row N. -->
-	<expression name="NextSearchPills">[Control.IsVisible(4820) | Control.IsVisible(4860)]</expression>
-	<expression name="NextSearchOnPills">[ControlGroup(4810).HasFocus() | ControlGroup(4850).HasFocus()]</expression>
+	     last row sits under its predecessor. The add-on pills count as an
+	     eighth row. NextSearchAnyN is any of rows N to 8 visible,
+	     NextSearchTwoN two or more of them, and NextSearchBelowN focus on
+	     a row after row N. -->
+	<expression name="NextSearchPills">Control.IsVisible(4820)</expression>
+	<expression name="NextSearchOnPills">ControlGroup(4810).HasFocus()</expression>
 	<expression name="NextSearchAny7">[Control.IsVisible(4710) | $EXP[NextSearchPills]]</expression>
 	<expression name="NextSearchAny6">[Control.IsVisible(4610) | $EXP[NextSearchAny7]]</expression>
 	<expression name="NextSearchAny5">[Control.IsVisible(4510) | $EXP[NextSearchAny6]]</expression>
@@ -74,26 +74,6 @@
 	<!-- No hits at all once every row has loaded, or no query. -->
 	<expression name="NextSearchEmpty">String.IsEmpty(Window(Home).Property(Next.Search.Query)) | [!Container(4101).IsUpdating + !Container(4201).IsUpdating + !Container(4301).IsUpdating + !Container(4401).IsUpdating + !Container(4501).IsUpdating + !Container(4601).IsUpdating + !Container(4701).IsUpdating + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510) + !Control.IsVisible(4610) + !Control.IsVisible(4710)]</expression>
 
-	<!-- Up from the recents row: the add-on pills, or the empty state's
-	     pills when there are no hits. -->
-	<include name="NextSearchRecentsUp">
-		<onup condition="Control.IsVisible(4910)">4900</onup>
-		<onup condition="!Control.IsVisible(4910)">4810</onup>
-	</include>
-	<!-- A recent search's pill: runs it (the helper reads the query by
-	     index, so its text never passes through a builtin). -->
-	<include name="NextSearchRecentPill">
-		<control type="button" id="485$PARAM[i]">
-			<include content="NextHeroPill">
-				<param name="label" value="$INFO[Window(Home).Property(Next.Search.Recent.$PARAM[i])]" />
-			</include>
-			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Recent.$PARAM[i]))</visible>
-			<onclick>RunScript(script.next.helper,search_recent,$PARAM[i])</onclick>
-			<include>NextSearchRecentsUp</include>
-			<ondown>noop</ondown>
-		</control>
-	</include>
-
 	<!-- The add-on pills, $PARAM[id]1 and $PARAM[id]2, shown with a query:
 	     the helper opens the search, as a builtin would split the query on
 	     its commas. -->
@@ -105,7 +85,7 @@
 			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query))</visible>
 			<onclick>RunScript(script.next.helper,search_addons)</onclick>
 			<onup>$PARAM[onup]</onup>
-			<ondown>4850</ondown>
+			<ondown>noop</ondown>
 		</control>
 		<control type="button" id="$PARAM[id]2">
 			<include content="NextHeroPill">
@@ -114,7 +94,7 @@
 			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + System.HasAddon(plugin.video.youtube)</visible>
 			<onclick>RunScript(script.next.helper,search_youtube)</onclick>
 			<onup>$PARAM[onup]</onup>
-			<ondown>4850</ondown>
+			<ondown>noop</ondown>
 		</control>
 	</include>
 

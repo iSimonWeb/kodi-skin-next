@@ -22,6 +22,28 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.55.1] - 2026-12-05
+
+### Changed
+
+- Recent searches live only above the search keyboard now. The results
+  window no longer ends in a row of them, so its last row is the add-on
+  pills again, and the lift counts those pills as its eighth row as before.
+  The helper (0.27.1) drops the per-query properties and the recent pill's
+  action that only that row read.
+- The skin settings page gains Clear recent searches as its last row. It
+  reads the helper's list as the page opens, and shows None and can't take
+  focus while there is nothing to clear; the helper marks the list cleared
+  until the next search, so the row disables as soon as it runs, and focus
+  moves up to Change skin. A twelfth row no longer fit with the help under
+  the list, so the focused row's help moved to the right column, under the
+  preview, which moved up to the list's top; the swatches and the sun panel
+  sit under the help. On 16:9 and the other 1080-high canvases the list
+  shows eleven rows and scrolls a row at a time past them, the rows it
+  lifts past the top fading out, so it can keep growing; the taller 4:3,
+  3:2 and 16:10 canvases fit all twelve and don't scroll. The skin now
+  requires helper 0.27.1.
+
 ## [0.55.0] - 2026-12-05
 
 ### Added

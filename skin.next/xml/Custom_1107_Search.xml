@@ -318,7 +318,7 @@
 								</include>
 								<onclick>RunScript(script.next.helper,search)</onclick>
 								<onup>9001</onup>
-								<ondown>4850</ondown>
+								<ondown>noop</ondown>
 							</control>
 							<include content="NextSearchAddonPills">
 								<param name="id" value="490" />
@@ -340,53 +340,10 @@
 							<itemgap>16</itemgap>
 							<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + ![$EXP[NextSearchEmpty]]</visible>
 							<onup>4700</onup>
-							<ondown>4850</ondown>
 							<include content="NextSearchAddonPills">
 								<param name="id" value="481" />
 								<param name="onup" value="4700" />
 							</include>
-						</control>
-					</control>
-
-					<!-- The recent searches, newest first, each running again;
-					     the last pill forgets them. Under the results or the
-					     empty state, cleared query included. -->
-					<control type="group" id="4860">
-						<height>136</height>
-						<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Recent.1))</visible>
-						<control type="label">
-							<left>120</left>
-							<width>1680</width>
-							<height>48</height>
-							<aligny>center</aligny>
-							<font>next_display40</font>
-							<textcolor>$VAR[NextScreen]</textcolor>
-							<label>$LOCALIZE[31922]</label>
-						</control>
-						<control type="grouplist" id="4850">
-							<left>120</left>
-							<top>64</top>
-							<width>1680</width>
-							<height>72</height>
-							<orientation>horizontal</orientation>
-							<itemgap>16</itemgap>
-							<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Recent.1))</visible>
-							<include>NextSearchRecentsUp</include>
-							<include content="NextSearchRecentPill"><param name="i" value="1" /></include>
-							<include content="NextSearchRecentPill"><param name="i" value="2" /></include>
-							<include content="NextSearchRecentPill"><param name="i" value="3" /></include>
-							<include content="NextSearchRecentPill"><param name="i" value="4" /></include>
-							<include content="NextSearchRecentPill"><param name="i" value="5" /></include>
-							<include content="NextSearchRecentPill"><param name="i" value="6" /></include>
-							<control type="button" id="4859">
-								<include content="NextHeroPill">
-									<param name="label" value="$LOCALIZE[192]" />
-									<param name="textcolor" value="$VAR[NextDim]" />
-								</include>
-								<onclick>RunScript(script.next.helper,search_clear)</onclick>
-								<include>NextSearchRecentsUp</include>
-								<ondown>noop</ondown>
-							</control>
 						</control>
 					</control>
 				</control>

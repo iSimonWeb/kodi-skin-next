@@ -2144,7 +2144,23 @@
 		<value condition="Control.HasFocus(107)">$LOCALIZE[31856]</value>
 		<value condition="Control.HasFocus(108)">$LOCALIZE[31905]</value>
 		<value condition="Control.HasFocus(109)">$LOCALIZE[31906]</value>
+		<value condition="Control.HasFocus(111)">$LOCALIZE[31923]</value>
 		<value>$LOCALIZE[31812]</value>
+	</variable>
+	<!-- The list scrolls a row per focused row past the eleventh, on the
+	     1080-high canvases only: the taller ones (4:3, 3:2, 16:10) fit
+	     every row. -->
+	<expression name="NextSettingsShort">!String.IsEqual(Skin.AspectRatio,4:3) + !String.IsEqual(Skin.AspectRatio,3:2) + !String.IsEqual(Skin.AspectRatio,16:10)</expression>
+	<expression name="NextSettingsScroll1">Control.HasFocus(111) + $EXP[NextSettingsShort]</expression>
+	<include name="NextSettingsScrolledPast">
+		<visible>!$EXP[NextSettingsScroll1]</visible>
+		<animation effect="fade" time="200">VisibleChange</animation>
+	</include>
+	<!-- Recent searches to clear: the helper's list, as read when the page
+	     opened, unless Clear recent searches has run since. -->
+	<expression name="NextSettingsHasRecents">Integer.IsGreater(Container(303).NumItems,0) + String.IsEmpty(Window(Home).Property(Next.Search.Cleared))</expression>
+	<variable name="NextClearRecentsLabel">
+		<value condition="!$EXP[NextSettingsHasRecents]">$LOCALIZE[31848]</value>
 	</variable>
 	<variable name="NextModeLabel">
 		<value condition="String.IsEqual(Skin.String(Next.Mode),auto)">$LOCALIZE[31808]</value>
@@ -2220,6 +2236,7 @@
 			<font>next_body32</font>
 			<textcolor>$VAR[NextScreen]</textcolor>
 			<focusedcolor>$VAR[NextScreen]</focusedcolor>
+			<disabledcolor>$VAR[NextDim]</disabledcolor>
 			<label>$PARAM[label]</label>
 		</definition>
 	</include>
