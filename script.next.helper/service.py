@@ -100,6 +100,10 @@ PROP_STARTED = "Next.Helper.Started"
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
 SEARCH = 9151
 LIBRARY_VIEW = 5100
+# The add-on launcher has no backdrop, so it stays out of FOLLOWED; focus
+# stranded there goes to My add-ons, the shortcut left of the miniplayer.
+LAUNCHER = "Window.IsActive(1100)"
+MY_ADDONS = 9103
 LIBRARIES = "Window.IsActive(videos) | Window.IsActive(music)"
 # The TV and radio channels windows: their groups column is Kodi's group list
 # (11), their channels Kodi's view (50), or in the add-on group our list of the
@@ -719,6 +723,8 @@ def main():
             wait = IDLE_S
         elif not xbmc.getCondVisibility(FOLLOWED):
             wait = AWAY_S
+            if xbmc.getCondVisibility(f"{LAUNCHER} + {MINI_STRANDED}"):
+                xbmc.executebuiltin(f"SetFocus({MY_ADDONS})")
         else:
             wait = POLL_S
             now = time.monotonic()

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.24.0" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.25.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.24.0: the backdrop follows the focused add-on in the add-on browser and the add-on in its info dialog, from its fanart or else its icon.
+		<news>0.25.0: focus left on a hidden miniplayer in the add-on launcher returns to its My add-ons shortcut.
+0.24.0: the backdrop follows the focused add-on in the add-on browser and the add-on in its info dialog, from its fanart or else its icon.
 0.23.0: Zoom and Change skin for the skin settings page: steps Kodi's skin zoom, and lists the installed skins to switch to.
 0.22.0: tells the skin when a game client is installed, so the Settings window shows Games only then.
 0.21.0: library titles matching what the keyboard has typed, for its suggestion row, and picking one types it in.

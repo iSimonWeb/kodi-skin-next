@@ -22,6 +22,16 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.49.1] - 2026-12-05
+
+### Fixed
+
+- When playback stopped while the miniplayer had focus on the add-on launcher,
+  Kodi left focus on the hidden button. The helper (0.25.0) now hands it to
+  the My add-ons shortcut beside it, as it already hands Home's to search and
+  a library's to its view. The launcher stays out of the windows the backdrop
+  follows, since it is meant to have none.
+
 ## [0.49.0] - 2026-12-05
 
 ### Changed
