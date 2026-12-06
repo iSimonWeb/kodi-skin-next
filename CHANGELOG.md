@@ -22,6 +22,23 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.64.0] - 2026-12-06
+
+### Changed
+
+- Games moves onto our library frame, under the header "Games", with the
+  rail's More row lit. Game add-ons open in the Grid as the add-on
+  browser's cards, and game files in square cards whose art fills them, as
+  in Favourites, with Kodi's glyphs whole. The List is the toggle under one
+  key, and the root stays in the List. The panel is the library's own: for
+  a standalone game such as 2048 it shows the add-on's description. The
+  three-dot menu carries Get more, which opens the game add-ons, and
+  add-on settings inside a plugin. We couldn't see game files or add-on
+  settings, as the test install has no ROM source and no game plugin.
+- The helper (0.28.1) counts Games as a library window, so the backdrop
+  follows the focused game.
+- Estuary's BreadcrumbsGameVar, unused now, is removed.
+
 ## [0.63.1] - 2026-12-06
 
 ### Fixed

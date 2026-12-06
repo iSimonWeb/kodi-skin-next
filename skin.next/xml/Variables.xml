@@ -492,9 +492,6 @@
 		<value condition="PVR.IsPlayingRadio">$LOCALIZE[19021] / $LOCALIZE[19019] / $INFO[VideoPlayer.ChannelGroup]</value>
 		<value>$LOCALIZE[19019] / $INFO[VideoPlayer.ChannelGroup]</value>
 	</variable>
-	<variable name="BreadcrumbsGameVar">
-		<value>$LOCALIZE[15016]</value>
-	</variable>
 	<variable name="RepeatButtonColordiffuseVar">
 		<value condition="Control.HasFocus(704)">$VAR[NextAccent]</value>
 		<value>FFFFFFFF</value>

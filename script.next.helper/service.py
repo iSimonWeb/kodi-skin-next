@@ -106,10 +106,11 @@ LIBRARY_VIEW = 5100
 # stranded there goes to My add-ons, the shortcut left of the miniplayer.
 LAUNCHER = "Window.IsActive(1100)"
 MY_ADDONS = 9103
-# Pictures, Programs and Favourites are on the library frame too, so their
-# backdrop follows the focused photo, add-on or favourite.
+# Pictures, Programs, Games and Favourites are on the library frame too, so
+# their backdrop follows the focused photo, add-on, game or favourite.
 LIBRARIES = ("Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(pictures)"
-             " | Window.IsActive(programs) | Window.IsActive(favouritesbrowser)")
+             " | Window.IsActive(programs) | Window.IsActive(games)"
+             " | Window.IsActive(favouritesbrowser)")
 # The TV and radio channels windows: their groups column is Kodi's group list
 # (11), their channels Kodi's view (50), or in the add-on group our list of the
 # add-ons' channels (5300) while the skin sets Next.PVR.Addons on the window.
