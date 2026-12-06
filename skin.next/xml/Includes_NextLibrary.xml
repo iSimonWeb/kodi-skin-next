@@ -173,7 +173,7 @@
 		<value condition="Window.IsActive(radiosearch)">$LOCALIZE[10709]</value>
 		<value condition="Window.IsActive(filemanager)">$LOCALIZE[7]</value>
 		<value condition="Window.IsActive(musicplaylisteditor)">$LOCALIZE[10503]</value>
-		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[Container.PluginName]</value>
+		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[System.AddonTitle(Container.PluginName)]</value>
 		<value condition="Window.IsActive(pictures)">$LOCALIZE[1213]</value>
 		<value condition="Window.IsActive(programs)">$LOCALIZE[10001]</value>
 		<value condition="Window.IsActive(addonbrowser) | String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
@@ -195,7 +195,9 @@
 	     own paths and counts. -->
 	<expression name="NextLibraryPaneWindow">Window.IsActive(filemanager) | Window.IsActive(musicplaylisteditor)</expression>
 	<!-- The crumb's values, as a condition, so an empty crumb leaves no gap. -->
-	<expression name="NextLibraryCrumbShown">!$EXP[NextLibraryPaneWindow] + [$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | [$EXP[NextPVRRecordings] + [!String.IsEmpty(Control.GetLabel(30)) | String.Contains(Container.FolderPath,/deleted/)]] | [$EXP[NextPVRSearch] + !String.IsEmpty(Control.GetLabel(29))] | [Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextPVRLists] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]]</expression>
+	<!-- A plugin's crumb that only repeats the add-on's name, now the title. -->
+	<expression name="NextLibraryCrumbAddon">String.StartsWith(Container.FolderPath,plugin://) + [String.IsEqual(Container.PluginCategory,System.AddonTitle(Container.PluginName)) | [String.IsEmpty(Container.PluginCategory) + String.IsEqual(Container.FolderName,System.AddonTitle(Container.PluginName))]]</expression>
+	<expression name="NextLibraryCrumbShown">!$EXP[NextLibraryPaneWindow] + !$EXP[NextLibraryCrumbAddon] + [$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | [$EXP[NextPVRRecordings] + [!String.IsEmpty(Control.GetLabel(30)) | String.Contains(Container.FolderPath,/deleted/)]] | [$EXP[NextPVRSearch] + !String.IsEmpty(Control.GetLabel(29))] | [Window.IsActive(videos) + Container.Content() + !String.IsEmpty(Container.PluginCategory)] | [![Window.IsActive(videos) + Container.Content()] + !$EXP[NextPVRLists] + !$EXP[NextLibraryCrumbSection] + [!String.IsEmpty(Container.ShowTitle) | !String.IsEmpty(Container.PluginCategory) | !String.IsEmpty(Container.FolderName)]]]</expression>
 	<variable name="NextLibraryCrumb">
 		<value condition="$EXP[NextPVRGuide]">$INFO[Control.GetLabel(30)]</value>
 		<value condition="$EXP[NextPVRRecordings] + String.Contains(Container.FolderPath,/deleted/)">$LOCALIZE[19179]$INFO[Control.GetLabel(30), / ]</value>

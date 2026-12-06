@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.61.1] - 2026-12-06
+
+### Fixed
+
+- Inside a plugin the header's title is the add-on's name ("YouTube"), not
+  its id ("plugin.video.youtube"), and the crumb beside it hides when it
+  only repeats that name, as at the add-on's root.
+
 ## [0.61.0] - 2026-12-06
 
 ### Changed
