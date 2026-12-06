@@ -175,6 +175,7 @@
 		<value condition="Window.IsActive(musicplaylisteditor)">$LOCALIZE[10503]</value>
 		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[Container.PluginName]</value>
 		<value condition="Window.IsActive(pictures)">$LOCALIZE[1213]</value>
+		<value condition="Window.IsActive(programs)">$LOCALIZE[10001]</value>
 		<value condition="Window.IsActive(addonbrowser) | String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
 		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
 		<value condition="$EXP[NextRailMovies]">$LOCALIZE[342]</value>
@@ -189,7 +190,7 @@
 		<value>$LOCALIZE[2]</value>
 	</variable>
 	<!-- A crumb that only repeats Kodi's name for the section. -->
-	<expression name="NextLibraryCrumbSection">[Window.IsActive(addonbrowser) + String.IsEqual(Container.FolderPath,addons://)] | [Window.IsActive(pictures) + String.IsEmpty(Container.FolderPath)] | [Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
+	<expression name="NextLibraryCrumbSection">[Window.IsActive(addonbrowser) + String.IsEqual(Container.FolderPath,addons://)] | [Window.IsActive(pictures) + String.IsEmpty(Container.FolderPath)] | [Window.IsActive(programs) + [String.IsEmpty(Container.FolderPath) | String.StartsWith(Container.FolderPath,addons://)]] | [Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
 	<!-- The file manager and the playlist editor, whose panes carry their
 	     own paths and counts. -->
 	<expression name="NextLibraryPaneWindow">Window.IsActive(filemanager) | Window.IsActive(musicplaylisteditor)</expression>
@@ -670,13 +671,17 @@
 		</definition>
 	</include>
 
-	<!-- Which section the folder is in: its glyph fills and its label lights. -->
-	<expression name="NextRailAddons">String.StartsWith(Container.FolderPath,addons://) | String.StartsWith(Container.FolderPath,plugin://)</expression>
+	<!-- Which section the folder is in: its glyph fills and its label lights.
+	     Programs lists its add-ons from addons:// as its own window, so
+	     those folders aren't Add-ons there. -->
+	<expression name="NextRailAddons">[String.StartsWith(Container.FolderPath,addons://) + !Window.IsActive(programs)] | String.StartsWith(Container.FolderPath,plugin://)</expression>
 	<expression name="NextRailMovies">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(movies) | Container.Content(sets) | String.StartsWith(Container.FolderPath,videodb://movies/) | String.StartsWith(Container.FolderPath,library://video/movies/)]</expression>
 	<expression name="NextRailTVShows">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | String.StartsWith(Container.FolderPath,videodb://tvshows/) | String.StartsWith(Container.FolderPath,library://video/tvshows/)]</expression>
 	<expression name="NextRailMusic">Window.IsActive(music) + !$EXP[NextRailAddons]</expression>
 	<!-- The windows reached from the More list. -->
-	<expression name="NextRailMoreWindow">Window.IsActive(pictures) + !$EXP[NextRailAddons]</expression>
+	<expression name="NextRailMoreWindow">$EXP[NextRailLibraryless] + !$EXP[NextRailAddons]</expression>
+	<!-- The windows with no library to update or queue from. -->
+	<expression name="NextRailLibraryless">Window.IsActive(pictures) | Window.IsActive(programs)</expression>
 	<expression name="NextRailLiveTV">Window.IsActive(tvchannels) | Window.IsActive(radiochannels)</expression>
 	<!-- The search window's top level, whose first row is New or Edit search. -->
 	<expression name="NextPVRSearchTop">!String.Contains(Container.FolderPath,savedsearches)</expression>
@@ -1069,7 +1074,7 @@
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>!$PARAM[pvr] + !$PARAM[addons] + !$PARAM[pictures] + !Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
+					<visible>!$PARAM[pvr] + !$PARAM[addons] + !$EXP[NextRailLibraryless] + !Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="619">
 						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
@@ -1085,7 +1090,7 @@
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>!$PARAM[addons] + !$PARAM[pictures] + Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
+					<visible>!$PARAM[addons] + !$EXP[NextRailLibraryless] + Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="612">
 						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
@@ -1254,6 +1259,7 @@
 	<variable name="NextRailMoreAddons">
 		<value condition="Window.IsActive(music)">audio</value>
 		<value condition="Window.IsActive(pictures)">image</value>
+		<value condition="Window.IsActive(programs)">executable</value>
 		<value>video</value>
 	</variable>
 	<include name="NextRailMenuRowBack">

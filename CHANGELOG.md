@@ -22,6 +22,21 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.61.0] - 2026-12-06
+
+### Changed
+
+- Programs moves onto our library frame, under the header "Programs", with
+  the rail's More row lit, as in Pictures. Program add-ons open in the Grid
+  as the add-on browser's cards, with the List as the toggle under one key.
+  The root and plugin listings stay in the List. Inside a plugin's listing
+  the rail lights Add-ons instead. The three-dot menu keeps only Add-on
+  settings, inside a plugin's listing, and Get more, which opens the
+  program add-ons in the add-on browser. Like Pictures, Programs leaves out
+  Update library and the playlist row.
+- The helper (0.27.3) counts Programs as a library window, so the
+  backdrop's glows follow focus there too.
+
 ## [0.60.0] - 2026-12-06
 
 ### Changed
