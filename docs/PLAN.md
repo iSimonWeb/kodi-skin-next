@@ -819,7 +819,9 @@ name from `skin.next/media` (folders, add-on types, genres, sources) are
 still Estuary's. They become Phosphor glyphs drawn to PNG under the same
 names by a build script with a name-to-glyph table, as
 `tools/brand/build_channel_glyphs.sh` draws the channel stand-ins, in one
-pass over the whole skin rather than window by window.
+pass over the whole skin rather than window by window. The glyphs are drawn
+white: cards ink Kodi's `Default*` icons in `NextDim` on a light seat
+(`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
 
 ### Side task: Home's visual polish
 

@@ -2005,6 +2005,8 @@
 	<variable name="NextCardLogoTint">
 		<value condition="Skin.HasSetting(Next.Light) + [Window.IsActive(profiles) | Window.IsActive(loginscreen)]">$VAR[NextDim]</value>
 		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(ListItem.Property(Next.LogoLight))">$VAR[NextScreen]</value>
+		<!-- Kodi's Default* icons are white glyphs: dimmed on a light seat. -->
+		<value condition="Skin.HasSetting(Next.Light) + String.StartsWith(ListItem.Icon,Default)">$VAR[NextDim]</value>
 		<value>FFFFFFFF</value>
 	</variable>
 	<variable name="NextScreen">

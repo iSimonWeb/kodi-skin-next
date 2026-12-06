@@ -22,6 +22,17 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.61.2] - 2026-12-06
+
+### Fixed
+
+- In light mode, add-on cards whose add-on has only Kodi's default icon
+  (Programs, the add-on browser) were blank white: the icon is a white
+  glyph on a white seat. Cards now ink Kodi's `Default*` icons in the dim
+  text colour on a light seat, as they already did for the white logos the
+  helper marks. The planned Phosphor icon sweep draws its glyphs white and
+  relies on the same tint.
+
 ## [0.61.1] - 2026-12-06
 
 ### Fixed
