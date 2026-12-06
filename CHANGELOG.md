@@ -22,6 +22,29 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.60.0] - 2026-12-06
+
+### Changed
+
+- Pictures moves onto our library frame, under the header "Pictures", with
+  the rail's More row lit. Photos and their folders open in a grid of
+  landscape cards, with the List as the toggle under one key. The sources
+  root stays in the List, because Kodi's default icons for sources, Picture
+  add-ons and Add pictures read badly as landscape cards. Photos fill their
+  cards. A folder's thumb is Kodi's 2x2 mosaic, which leaves a blank band
+  through the middle when cropped, so we show it whole on the seat.
+- The panel beside a photo shows the photo in its own shape, with only four
+  lines under it: date taken, resolution, camera, and exposure (aperture,
+  time, ISO, focal length), each hidden when the file has no value. This
+  replaces Estuary's panel of 35 EXIF fields. Kodi's own formats come
+  through unchanged.
+- The three-dot menu carries Kodi's Pictures buttons: View slideshow and
+  Recursive slideshow, shown only where Kodi enables them, and Randomise as
+  a toggle. Add-on settings and Get more reuse the existing rows. Update
+  library and the playlist row don't show here.
+- The helper (0.27.2) counts Pictures as a library window, so the backdrop's
+  glows follow the focused photo rather than keeping the last film's fanart.
+
 ## [0.59.0] - 2026-12-05
 
 ### Changed

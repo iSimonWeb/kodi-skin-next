@@ -27,6 +27,15 @@
 				<preloaditems>2</preloaditems>
 				<include>NextRowScroll</include>
 				<visible>$EXP[NextViewGrid]</visible>
+				<!-- Photos and picture folders as landscape cards. -->
+				<itemlayout width="448" height="345" condition="$EXP[NextGridPictures]">
+					<include content="NextPictureCard" />
+				</itemlayout>
+				<focusedlayout width="448" height="345" condition="$EXP[NextGridPictures]">
+					<include content="NextPictureCard">
+						<param name="focused" value="true" />
+					</include>
+				</focusedlayout>
 				<!-- Add-ons as square icon cards, on the posters' columns. -->
 				<itemlayout width="264" height="360" condition="Container.Content(addons)">
 					<include content="NextAddonCard" />
@@ -181,6 +190,49 @@
 			</include>
 		</definition>
 	</include>
+	<!-- Home's landscape card, a photo cropped to fill it. A folder's thumb
+	     is Kodi's square mosaic of four of its photos, kept whole on the
+	     seat. -->
+	<include name="NextPictureCard">
+		<param name="focused">false</param>
+		<definition>
+			<include content="NextCard">
+				<param name="labelled" value="true" />
+				<param name="aspect" value="scale" />
+				<param name="mask" value="landscape" />
+				<param name="width" value="400" />
+				<param name="height" value="225" />
+				<param name="ring_width" value="408" />
+				<param name="ring_height" value="233" />
+				<param name="inner_width" value="352" />
+				<param name="inner_height" value="177" />
+				<param name="logo_left" value="0" />
+				<param name="logo_top" value="0" />
+				<param name="logo_width" value="400" />
+				<param name="logo_height" value="225" />
+				<param name="bar_top" value="201" />
+				<param name="label_top" value="253" />
+				<param name="label_rest_top" value="239" />
+				<param name="label_drop" value="14" />
+				<param name="left" value="24" />
+				<param name="top" value="24" />
+				<param name="focused" value="$PARAM[focused]" />
+				<param name="has_focus" value="Control.HasFocus(5100)" />
+				<param name="preview" value="false" />
+				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
+				<param name="has_art" value="!String.IsEmpty(ListItem.Art(thumb))" />
+				<param name="fallback" value="" />
+				<param name="title" value="$INFO[ListItem.Label]" />
+				<param name="sub" value="" />
+				<param name="progress" value="ListItem.PercentPlayed" />
+				<param name="has_progress" value="false" />
+				<param name="accent" value="$VAR[NextAccent]" />
+				<param name="label_width" value="424" />
+				<param name="logo" value="ListItem.IsFolder" />
+			</include>
+		</definition>
+	</include>
+	<expression name="NextGridPictures">Window.IsActive(pictures) + Container.Content(images)</expression>
 	<expression name="NextGridMusic">Container.Content(artists) | Container.Content(albums) | Container.Content(songs)</expression>
 	<!-- An album's or song's artist; an artist's genre. -->
 	<variable name="NextMusicCardSub">
@@ -211,17 +263,19 @@
 	     episodes included; songs, mixed episode lists (all seasons, a
 	     flattened show, recently added, custom nodes) and everything else in
 	     the List; the add-on browser's lists of add-ons open in the Grid
-	     too, under one key, and its folder levels stay in the List. The
-	     rail's View row stores
-	     the other one under NextViewKey, per window and content type. A
+	     too, under one key, and its folder levels stay in the List; so do
+	     Pictures' photos, folders and add-ons, under one key, but not its
+	     root. The rail's View row stores the other one under NextViewKey,
+	     per window and content type. A
 	     source's folders take the content type of its scraper, yet hold files:
 	     they stay in the List, as files do (NextFileListing). -->
 	<expression name="NextFileListing">!String.StartsWith(Container.FolderPath,videodb://) + !String.StartsWith(Container.FolderPath,library://) + !String.StartsWith(Container.FolderPath,plugin://) + !String.StartsWith(Container.FolderPath,addons://) + !String.StartsWith(Container.FolderPath,special://) + !String.StartsWith(Container.FolderPath,upnp://) + !String.Contains(Container.FolderPath,.xsp)</expression>
 	<expression name="NextEpisodesSeason">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://) + !String.IsEmpty(Container.ShowTitle) + !String.Contains(Container.FolderPath,/-1/) + !String.Contains(Container.FolderPath,/-2/)</expression>
-	<expression name="NextViewToggles">[Window.IsActive(videos) + !$EXP[NextFileListing] + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(addons)]] | [Window.IsActive(music) + [Container.Content(artists) | Container.Content(albums) | Container.Content(songs) | Container.Content(addons)]] | [Window.IsActive(addonbrowser) + Container.Content(addons)]</expression>
-	<expression name="NextViewGrid">[Window.IsActive(videos) + !$EXP[NextFileListing] + [[Container.Content(movies) + !String.IsEqual(Skin.String(Next.View.videos.movies),list)] | [Container.Content(sets) + !String.IsEqual(Skin.String(Next.View.videos.sets),list)] | [Container.Content(tvshows) + !String.IsEqual(Skin.String(Next.View.videos.tvshows),list)] | [Container.Content(seasons) + !String.IsEqual(Skin.String(Next.View.videos.seasons),list)] | [$EXP[NextEpisodesSeason] + !String.IsEqual(Skin.String(Next.View.videos.episodes),list)] | [Container.Content(episodes) + !$EXP[NextEpisodesSeason] + String.IsEqual(Skin.String(Next.View.videos.episodes.mixed),grid)] | [Container.Content(musicvideos) + !String.IsEqual(Skin.String(Next.View.videos.musicvideos),list)] | [Container.Content(videos) + !String.IsEqual(Skin.String(Next.View.videos.videos),list)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.videos.addons),list)]]] | [Window.IsActive(music) + [[Container.Content(artists) + !String.IsEqual(Skin.String(Next.View.music.artists),list)] | [Container.Content(albums) + !String.IsEqual(Skin.String(Next.View.music.albums),list)] | [Container.Content(songs) + String.IsEqual(Skin.String(Next.View.music.songs),grid)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.music.addons),list)]]] | [Window.IsActive(addonbrowser) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.addonbrowser),list)]</expression>
+	<expression name="NextViewToggles">[Window.IsActive(videos) + !$EXP[NextFileListing] + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(addons)]] | [Window.IsActive(music) + [Container.Content(artists) | Container.Content(albums) | Container.Content(songs) | Container.Content(addons)]] | [Window.IsActive(addonbrowser) + Container.Content(addons)] | [Window.IsActive(pictures) + [Container.Content(images) | Container.Content(addons)]]</expression>
+	<expression name="NextViewGrid">[Window.IsActive(videos) + !$EXP[NextFileListing] + [[Container.Content(movies) + !String.IsEqual(Skin.String(Next.View.videos.movies),list)] | [Container.Content(sets) + !String.IsEqual(Skin.String(Next.View.videos.sets),list)] | [Container.Content(tvshows) + !String.IsEqual(Skin.String(Next.View.videos.tvshows),list)] | [Container.Content(seasons) + !String.IsEqual(Skin.String(Next.View.videos.seasons),list)] | [$EXP[NextEpisodesSeason] + !String.IsEqual(Skin.String(Next.View.videos.episodes),list)] | [Container.Content(episodes) + !$EXP[NextEpisodesSeason] + String.IsEqual(Skin.String(Next.View.videos.episodes.mixed),grid)] | [Container.Content(musicvideos) + !String.IsEqual(Skin.String(Next.View.videos.musicvideos),list)] | [Container.Content(videos) + !String.IsEqual(Skin.String(Next.View.videos.videos),list)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.videos.addons),list)]]] | [Window.IsActive(music) + [[Container.Content(artists) + !String.IsEqual(Skin.String(Next.View.music.artists),list)] | [Container.Content(albums) + !String.IsEqual(Skin.String(Next.View.music.albums),list)] | [Container.Content(songs) + String.IsEqual(Skin.String(Next.View.music.songs),grid)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.music.addons),list)]]] | [Window.IsActive(addonbrowser) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.addonbrowser),list)] | [Window.IsActive(pictures) + [Container.Content(images) | Container.Content(addons)] + !String.IsEqual(Skin.String(Next.View.pictures),list)]</expression>
 	<variable name="NextViewKey">
 		<value condition="Window.IsActive(addonbrowser)">Next.View.addonbrowser</value>
+		<value condition="Window.IsActive(pictures)">Next.View.pictures</value>
 		<value condition="Window.IsActive(music)">Next.View.music.$INFO[Container.Content]</value>
 		<value condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">Next.View.videos.episodes.mixed</value>
 		<value>Next.View.videos.$INFO[Container.Content]</value>
@@ -286,6 +340,13 @@
 				<focusedlayout width="1058" height="72" condition="Container.Content(albums) | Container.Content(artists)">
 					<include>NextListFocus</include>
 					<include content="NextListAlbumRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+				<itemlayout width="1058" height="72" condition="$EXP[NextGridPictures]">
+					<include content="NextListIconRow"><param name="aspect" value="scale" /></include>
+				</itemlayout>
+				<focusedlayout width="1058" height="72" condition="$EXP[NextGridPictures]">
+					<include>NextListFocus</include>
+					<include content="NextListIconRow"><param name="aspect" value="scale" /><param name="focused" value="true" /></include>
 				</focusedlayout>
 				<itemlayout width="1058" height="72">
 					<include content="NextListIconRow" />
@@ -566,6 +627,7 @@
 	     ink; an add-on's keeps its colours inside a rounded square. -->
 	<include name="NextListIconRow">
 		<param name="focused">false</param>
+		<param name="aspect">stretch</param>
 		<definition>
 			<control type="image">
 				<left>36</left>
@@ -582,7 +644,7 @@
 				<top>12</top>
 				<width>48</width>
 				<height>48</height>
-				<aspectratio>stretch</aspectratio>
+				<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 				<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Icon]</texture>
 				<visible>!String.StartsWith(ListItem.Icon,Default)</visible>
 			</control>
@@ -1029,6 +1091,114 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Pictures' panel for a photo, where the info panel stands (it leaves
+	     an image bare): the photo kept to its shape at the top of its box,
+	     then its date taken, resolution, camera and exposure under captions,
+	     each hidden when the photo's tags lack it. -->
+	<include name="NextPicturePanel">
+		<control type="group">
+			<left>1286</left>
+			<top>176</top>
+			<bottom>176</bottom>
+			<width>516</width>
+			<visible>Container.Content(images) + !String.IsEmpty(ListItem.Label) + !ListItem.IsFolder + !ListItem.IsParentFolder</visible>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<control type="image">
+				<width>516</width>
+				<height>344</height>
+				<aspectratio align="left" aligny="top">keep</aspectratio>
+				<fadetime>160</fadetime>
+				<texture background="true" diffuse="next/landscape_mask.png">$INFO[ListItem.Art(thumb)]</texture>
+			</control>
+			<control type="grouplist">
+				<top>376</top>
+				<bottom>0</bottom>
+				<width>516</width>
+				<orientation>vertical</orientation>
+				<itemgap>20</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="NextPictureLine">
+					<param name="caption" value="$LOCALIZE[577]" />
+					<param name="info" value="ListItem.PictureDatetime" />
+				</include>
+				<include content="NextPictureLine">
+					<param name="caption" value="$LOCALIZE[169]" />
+					<param name="info" value="ListItem.PictureResolution" />
+				</include>
+				<control type="group">
+					<width>516</width>
+					<height>66</height>
+					<visible>!String.IsEmpty(ListItem.PictureCamMake) | !String.IsEmpty(ListItem.PictureCamModel)</visible>
+					<include content="NextPictureCaption"><param name="label" value="$LOCALIZE[31925]" /></include>
+					<control type="label">
+						<top>30</top>
+						<width>516</width>
+						<height>36</height>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$INFO[ListItem.PictureCamMake]$INFO[ListItem.PictureCamModel, ,]</label>
+					</control>
+				</control>
+				<control type="group">
+					<width>516</width>
+					<height>100</height>
+					<visible>!String.IsEmpty(ListItem.PictureAperture) | !String.IsEmpty(ListItem.PictureExpTime) | !String.IsEmpty(ListItem.PictureISO) | !String.IsEmpty(ListItem.PictureFocalLen)</visible>
+					<include content="NextPictureCaption"><param name="label" value="$LOCALIZE[21829]" /></include>
+					<control type="textbox">
+						<top>30</top>
+						<width>516</width>
+						<height>70</height>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$INFO[ListItem.PictureAperture,f/,]$VAR[NextPictureExpTime]$VAR[NextPictureISO]$VAR[NextPictureFocalLen]</label>
+					</control>
+				</control>
+			</control>
+		</control>
+	</include>
+	<include name="NextPictureLine">
+		<definition>
+			<control type="group">
+				<width>516</width>
+				<height>66</height>
+				<visible>!String.IsEmpty($PARAM[info])</visible>
+				<include content="NextPictureCaption"><param name="label" value="$PARAM[caption]" /></include>
+				<control type="label">
+					<top>30</top>
+					<width>516</width>
+					<height>36</height>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[$PARAM[info]]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextPictureCaption">
+		<definition>
+			<control type="label">
+				<width>516</width>
+				<height>28</height>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- The exposure's parts, a dot between those the photo has. -->
+	<variable name="NextPictureExpTime">
+		<value condition="!String.IsEmpty(ListItem.PictureAperture)">$INFO[ListItem.PictureExpTime,  ·  ,]</value>
+		<value>$INFO[ListItem.PictureExpTime]</value>
+	</variable>
+	<variable name="NextPictureISO">
+		<value condition="!String.IsEmpty(ListItem.PictureAperture) | !String.IsEmpty(ListItem.PictureExpTime)">$INFO[ListItem.PictureISO,  ·  ISO ,]</value>
+		<value>$INFO[ListItem.PictureISO,ISO ,]</value>
+	</variable>
+	<variable name="NextPictureFocalLen">
+		<value condition="!String.IsEmpty(ListItem.PictureAperture) | !String.IsEmpty(ListItem.PictureExpTime) | !String.IsEmpty(ListItem.PictureISO)">$INFO[ListItem.PictureFocalLen,  ·  ,]</value>
+		<value>$INFO[ListItem.PictureFocalLen]</value>
+	</variable>
+
 	<!-- The panel's plot, which fades out over its last line and a half
 	     when it runs past them, so it never stops abruptly; a plot that fits
 	     shows in full. Kodi can't fade text, so a cut plot hides the flow's

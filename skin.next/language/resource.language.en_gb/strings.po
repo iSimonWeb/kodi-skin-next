@@ -1463,3 +1463,9 @@ msgstr ""
 msgctxt "#31924"
 msgid "To"
 msgstr ""
+
+#: /xml/MyPics.xml
+#. Pictures: the info panel's caption over a photo's camera make and model
+msgctxt "#31925"
+msgid "Camera"
+msgstr ""
