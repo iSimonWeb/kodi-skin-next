@@ -964,7 +964,12 @@
 				<orientation>vertical</orientation>
 				<align>right</align>
 				<itemgap>0</itemgap>
-				<visible allowhiddenfocus="true">ControlGroup(9300).HasFocus</visible>
+				<!-- Shown, though clear, while its row has focus: Kodi doesn't
+				     update a hidden list's rows, so they'd keep the visibility
+				     of the folder the window opened on, and Select would find
+				     no row to focus. A mouse over the clear rows opens it. -->
+				<visible allowhiddenfocus="true">ControlGroup(9300).HasFocus | Control.HasFocus(9016)</visible>
+				<animation effect="fade" start="100" end="0" time="200" condition="!ControlGroup(9300).HasFocus">Conditional</animation>
 				<include>NextRailFade</include>
 				<control type="group">
 					<width>560</width>

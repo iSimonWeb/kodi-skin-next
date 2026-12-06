@@ -22,6 +22,18 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.63.1] - 2026-12-06
+
+### Fixed
+
+- The rail's three-dot menu could leave focus nowhere. Kodi doesn't update
+  the rows of a hidden list, so the menu kept the rows of the folder the
+  window opened on: opening Programs at its root, entering the add-ons and
+  choosing Actions found no row to focus. The menu is now present, fully
+  clear, while its Actions row has focus, so its rows follow the folder, and
+  it fades in on opening. With a mouse, hovering where its rows sit while
+  Actions has focus opens it; we accept that over the lost focus.
+
 ## [0.63.0] - 2026-12-06
 
 ### Added
