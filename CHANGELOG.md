@@ -22,6 +22,27 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.62.0] - 2026-12-06
+
+### Changed
+
+- Favourites moves onto our library frame, under the header "Favourites",
+  with the rail's More row lit. Favourites open in a grid of square cards,
+  with the List as the toggle. We first showed each art whole inside its
+  square. Favourites mix posters, wide fanart, logos and Kodi's glyphs, and
+  showing them whole left ragged gaps, so the art now fills its square,
+  cropped in proportion. Kodi's own glyphs stay whole on the seat. We also
+  weighed rows grouped by type, each with its natural card, but those rows
+  would be the helper's items and lose Kodi's move, rename and thumbnail
+  actions, so one grid stays.
+- A panel beside the grid shows the favourite's title above its art, as
+  the library's info panel finds nothing in a favourite to show.
+- With no favourites, the window shows "No favourites yet" and how to add
+  one, centred at Home's heights, without Kodi's lone ".." item. The
+  three-dot menu is hidden here, as Kodi offers no actions for it.
+- The helper (0.27.4) counts Favourites as a library window, so the
+  backdrop follows the focused favourite.
+
 ## [0.61.2] - 2026-12-06
 
 ### Fixed

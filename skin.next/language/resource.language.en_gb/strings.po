@@ -1469,3 +1469,15 @@ msgstr ""
 msgctxt "#31925"
 msgid "Camera"
 msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites, with none yet: the heading
+msgctxt "#31926"
+msgid "No favourites yet"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites, with none yet: the line under the heading
+msgctxt "#31927"
+msgid "Choose Add to favourites from any item's context menu."
+msgstr ""

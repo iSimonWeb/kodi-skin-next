@@ -36,6 +36,20 @@
 						<param name="focused" value="true" />
 					</include>
 				</focusedlayout>
+				<!-- Favourites as the add-on cards, their art of any shape cropped to fill. -->
+				<itemlayout width="264" height="360" condition="Window.IsActive(favouritesbrowser)">
+					<include content="NextAddonCard">
+						<param name="aspect" value="scale" />
+						<param name="fallback" value="DefaultFavourites.png" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="264" height="360" condition="Window.IsActive(favouritesbrowser)">
+					<include content="NextAddonCard">
+						<param name="focused" value="true" />
+						<param name="aspect" value="scale" />
+						<param name="fallback" value="DefaultFavourites.png" />
+					</include>
+				</focusedlayout>
 				<!-- Add-ons as square icon cards, on the posters' columns. -->
 				<itemlayout width="264" height="360" condition="Container.Content(addons)">
 					<include content="NextAddonCard" />
@@ -105,15 +119,20 @@
 		</control>
 	</include>
 	<!-- Home's square card at the posters' width, an add-on's icon filling
-	     it; Kodi's own folder icons sit inset on the seat. Focus animates only
-	     after input: the add-on browser rebinds its list on every add-on event
-	     while it installs, and Kodi replays the focused card's Focus each time. -->
+	     it, or cropped to fill with aspect scale, as favourites' art of
+	     every shape; Kodi's own folder icons sit inset on the seat. Focus
+	     animates only after input: the add-on browser rebinds its list on
+	     every add-on event while it installs, and Kodi replays the focused
+	     card's Focus each time. -->
 	<include name="NextAddonCard">
 		<param name="focused">false</param>
 		<param name="has_focus">Control.HasFocus(5100)</param>
+		<param name="aspect">stretch</param>
+		<param name="fallback">DefaultAddon.png</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
+				<param name="aspect" value="$PARAM[aspect]" />
 				<param name="width" value="216" />
 				<param name="height" value="216" />
 				<param name="ring_width" value="224" />
@@ -136,7 +155,7 @@
 				<param name="preview" value="false" />
 				<param name="art" value="$INFO[ListItem.Icon]" />
 				<param name="has_art" value="!String.IsEmpty(ListItem.Icon)" />
-				<param name="fallback" value="DefaultAddon.png" />
+				<param name="fallback" value="$PARAM[fallback]" />
 				<param name="title" value="$INFO[ListItem.Label]" />
 				<param name="sub" value="$INFO[ListItem.Label2]" />
 				<param name="progress" value="ListItem.PercentPlayed" />
@@ -265,18 +284,20 @@
 	     the List; the add-on browser's lists of add-ons open in the Grid
 	     too, under one key, and its folder levels stay in the List; so do
 	     Pictures' photos, folders and add-ons, and Programs' add-ons, each
-	     window under one key, but not their roots. The rail's View row
-	     stores the other one under NextViewKey, per window and content
-	     type. A source's folders take the content type of its scraper, yet
-	     hold files: they stay in the List, as files do (NextFileListing). -->
+	     window under one key, but not their roots, and Favourites under
+	     one key. The rail's View row stores the other one under
+	     NextViewKey, per window and content type. A source's folders take
+	     the content type of its scraper, yet hold files: they stay in the
+	     List, as files do (NextFileListing). -->
 	<expression name="NextFileListing">!String.StartsWith(Container.FolderPath,videodb://) + !String.StartsWith(Container.FolderPath,library://) + !String.StartsWith(Container.FolderPath,plugin://) + !String.StartsWith(Container.FolderPath,addons://) + !String.StartsWith(Container.FolderPath,special://) + !String.StartsWith(Container.FolderPath,upnp://) + !String.Contains(Container.FolderPath,.xsp)</expression>
 	<expression name="NextEpisodesSeason">Container.Content(episodes) + String.StartsWith(Container.FolderPath,videodb://) + !String.IsEmpty(Container.ShowTitle) + !String.Contains(Container.FolderPath,/-1/) + !String.Contains(Container.FolderPath,/-2/)</expression>
-	<expression name="NextViewToggles">[Window.IsActive(videos) + !$EXP[NextFileListing] + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(addons)]] | [Window.IsActive(music) + [Container.Content(artists) | Container.Content(albums) | Container.Content(songs) | Container.Content(addons)]] | [Window.IsActive(addonbrowser) + Container.Content(addons)] | [Window.IsActive(pictures) + [Container.Content(images) | Container.Content(addons)]] | [Window.IsActive(programs) + Container.Content(addons)]</expression>
-	<expression name="NextViewGrid">[Window.IsActive(videos) + !$EXP[NextFileListing] + [[Container.Content(movies) + !String.IsEqual(Skin.String(Next.View.videos.movies),list)] | [Container.Content(sets) + !String.IsEqual(Skin.String(Next.View.videos.sets),list)] | [Container.Content(tvshows) + !String.IsEqual(Skin.String(Next.View.videos.tvshows),list)] | [Container.Content(seasons) + !String.IsEqual(Skin.String(Next.View.videos.seasons),list)] | [$EXP[NextEpisodesSeason] + !String.IsEqual(Skin.String(Next.View.videos.episodes),list)] | [Container.Content(episodes) + !$EXP[NextEpisodesSeason] + String.IsEqual(Skin.String(Next.View.videos.episodes.mixed),grid)] | [Container.Content(musicvideos) + !String.IsEqual(Skin.String(Next.View.videos.musicvideos),list)] | [Container.Content(videos) + !String.IsEqual(Skin.String(Next.View.videos.videos),list)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.videos.addons),list)]]] | [Window.IsActive(music) + [[Container.Content(artists) + !String.IsEqual(Skin.String(Next.View.music.artists),list)] | [Container.Content(albums) + !String.IsEqual(Skin.String(Next.View.music.albums),list)] | [Container.Content(songs) + String.IsEqual(Skin.String(Next.View.music.songs),grid)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.music.addons),list)]]] | [Window.IsActive(addonbrowser) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.addonbrowser),list)] | [Window.IsActive(pictures) + [Container.Content(images) | Container.Content(addons)] + !String.IsEqual(Skin.String(Next.View.pictures),list)] | [Window.IsActive(programs) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.programs),list)]</expression>
+	<expression name="NextViewToggles">[Window.IsActive(videos) + !$EXP[NextFileListing] + [Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(musicvideos) | Container.Content(videos) | Container.Content(addons)]] | [Window.IsActive(music) + [Container.Content(artists) | Container.Content(albums) | Container.Content(songs) | Container.Content(addons)]] | [Window.IsActive(addonbrowser) + Container.Content(addons)] | [Window.IsActive(pictures) + [Container.Content(images) | Container.Content(addons)]] | [Window.IsActive(programs) + Container.Content(addons)] | Window.IsActive(favouritesbrowser)</expression>
+	<expression name="NextViewGrid">[Window.IsActive(videos) + !$EXP[NextFileListing] + [[Container.Content(movies) + !String.IsEqual(Skin.String(Next.View.videos.movies),list)] | [Container.Content(sets) + !String.IsEqual(Skin.String(Next.View.videos.sets),list)] | [Container.Content(tvshows) + !String.IsEqual(Skin.String(Next.View.videos.tvshows),list)] | [Container.Content(seasons) + !String.IsEqual(Skin.String(Next.View.videos.seasons),list)] | [$EXP[NextEpisodesSeason] + !String.IsEqual(Skin.String(Next.View.videos.episodes),list)] | [Container.Content(episodes) + !$EXP[NextEpisodesSeason] + String.IsEqual(Skin.String(Next.View.videos.episodes.mixed),grid)] | [Container.Content(musicvideos) + !String.IsEqual(Skin.String(Next.View.videos.musicvideos),list)] | [Container.Content(videos) + !String.IsEqual(Skin.String(Next.View.videos.videos),list)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.videos.addons),list)]]] | [Window.IsActive(music) + [[Container.Content(artists) + !String.IsEqual(Skin.String(Next.View.music.artists),list)] | [Container.Content(albums) + !String.IsEqual(Skin.String(Next.View.music.albums),list)] | [Container.Content(songs) + String.IsEqual(Skin.String(Next.View.music.songs),grid)] | [Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.music.addons),list)]]] | [Window.IsActive(addonbrowser) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.addonbrowser),list)] | [Window.IsActive(pictures) + [Container.Content(images) | Container.Content(addons)] + !String.IsEqual(Skin.String(Next.View.pictures),list)] | [Window.IsActive(programs) + Container.Content(addons) + !String.IsEqual(Skin.String(Next.View.programs),list)] | [Window.IsActive(favouritesbrowser) + !String.IsEqual(Skin.String(Next.View.favourites),list)]</expression>
 	<variable name="NextViewKey">
 		<value condition="Window.IsActive(addonbrowser)">Next.View.addonbrowser</value>
 		<value condition="Window.IsActive(pictures)">Next.View.pictures</value>
 		<value condition="Window.IsActive(programs)">Next.View.programs</value>
+		<value condition="Window.IsActive(favouritesbrowser)">Next.View.favourites</value>
 		<value condition="Window.IsActive(music)">Next.View.music.$INFO[Container.Content]</value>
 		<value condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">Next.View.videos.episodes.mixed</value>
 		<value>Next.View.videos.$INFO[Container.Content]</value>
@@ -341,6 +362,13 @@
 				<focusedlayout width="1058" height="72" condition="Container.Content(albums) | Container.Content(artists)">
 					<include>NextListFocus</include>
 					<include content="NextListAlbumRow"><param name="focused" value="true" /></include>
+				</focusedlayout>
+				<itemlayout width="1058" height="72" condition="Window.IsActive(favouritesbrowser)">
+					<include content="NextListIconRow"><param name="aspect" value="scale" /></include>
+				</itemlayout>
+				<focusedlayout width="1058" height="72" condition="Window.IsActive(favouritesbrowser)">
+					<include>NextListFocus</include>
+					<include content="NextListIconRow"><param name="aspect" value="scale" /><param name="focused" value="true" /></include>
 				</focusedlayout>
 				<itemlayout width="1058" height="72" condition="$EXP[NextGridPictures]">
 					<include content="NextListIconRow"><param name="aspect" value="scale" /></include>
