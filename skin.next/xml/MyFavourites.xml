@@ -22,7 +22,9 @@
 			</control>
 			<!-- The library's info panel finds nothing in a favourite, so this
 			     panel stands in its place: the title, then the art kept to its
-			     shape at the top of its box, or Kodi's glyph on a seat. -->
+			     shape at the top of its box, or Kodi's glyph on a seat, then
+			     what the helper finds of the favourite's target (favourites.py):
+			     a heading, meta tokens and a plot, in the info panel's styles. -->
 			<control type="group">
 				<left>1286</left>
 				<top>176</top>
@@ -45,7 +47,7 @@
 					</control>
 					<control type="image">
 						<width>516</width>
-						<height>400</height>
+						<height>280</height>
 						<aspectratio align="left" aligny="top">keep</aspectratio>
 						<fadetime>160</fadetime>
 						<texture background="true" diffuse="next/landscape_mask.png">$INFO[ListItem.Icon]</texture>
@@ -70,6 +72,49 @@
 							<texture>$INFO[ListItem.Icon]</texture>
 							<colordiffuse>$VAR[NextCardLogoTint]</colordiffuse>
 						</control>
+					</control>
+					<!-- Fades in once the helper has them, and goes at once. -->
+					<control type="grouplist">
+						<width>516</width>
+						<height>252</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>$EXP[NextFavDetails]</visible>
+						<animation effect="fade" start="0" end="100" time="200">Visible</animation>
+						<control type="label">
+							<width>516</width>
+							<height>34</height>
+							<font>next_body_medium26</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$INFO[Window(Home).Property(Next.Fav.Heading)]</label>
+							<visible>!String.IsEmpty(Window(Home).Property(Next.Fav.Heading))</visible>
+						</control>
+						<control type="grouplist">
+							<top>6</top>
+							<width>516</width>
+							<height>29</height>
+							<orientation>horizontal</orientation>
+							<itemgap>28</itemgap>
+							<visible>!String.IsEmpty(Window(Home).Property(Next.Fav.Meta1))</visible>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta1)]" /><param name="visible" value="true" /></include>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta2)]" /><param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Meta2))" /></include>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta3)]" /><param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Meta3))" /></include>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta4)]" /><param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Meta4))" /></include>
+						</control>
+						<!-- Four lines at most, cut with the info panel's fade. -->
+						<include content="NextInfoPlotBox">
+							<param name="id" value="5195" />
+							<param name="top" value="20" />
+							<param name="width" value="516" />
+							<param name="full" value="136" />
+							<param name="rise" value="-136" />
+							<param name="less1" value="102" />
+							<param name="head" value="85" />
+							<param name="label" value="$INFO[Window(Home).Property(Next.Fav.Plot)]" />
+							<param name="ink" value="$VAR[NextFavPlotInk]" />
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Plot))" />
+						</include>
 					</control>
 				</control>
 			</control>

@@ -194,6 +194,15 @@
 	<expression name="NextLibraryCrumbSection">Window.IsActive(favouritesbrowser) | [Window.IsActive(addonbrowser) + String.IsEqual(Container.FolderPath,addons://)] | [Window.IsActive(pictures) + String.IsEmpty(Container.FolderPath)] | [Window.IsActive(programs) + [String.IsEmpty(Container.FolderPath) | String.StartsWith(Container.FolderPath,addons://)]] | [Window.IsActive(music) + String.IsEqual(Container.FolderName,$LOCALIZE[2])] | [Window.IsActive(videos) + [String.IsEqual(Container.FolderName,$LOCALIZE[20343]) | String.IsEqual(Container.FolderName,$LOCALIZE[20342]) | String.IsEqual(Container.FolderName,$LOCALIZE[342])]]</expression>
 	<!-- Favourites with none yet; Kodi's ".." doesn't count. -->
 	<expression name="NextFavouritesNone">Window.IsActive(favouritesbrowser) + Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
+	<!-- The helper's details are the focused favourite's: it publishes the
+	     path they belong to last, so stale ones never show. Read from the
+	     views themselves, as a dialog over the window has its own ListItem. -->
+	<expression name="NextFavDetails">!String.IsEmpty(Window(Home).Property(Next.Fav.Path)) + [[Control.IsVisible(5100) + String.IsEqual(Window(Home).Property(Next.Fav.Path),Container(5100).ListItem.FolderPath)] | [Control.IsVisible(5200) + String.IsEqual(Window(Home).Property(Next.Fav.Path),Container(5200).ListItem.FolderPath)]]</expression>
+	<!-- The panel's plot, hidden while it is cut, as NextInfoPlotInk. -->
+	<variable name="NextFavPlotInk">
+		<value condition="$EXP[NextInfoPlotFades] + Control.IsVisible(5195) + Container(5195).HasNext">00FFFFFF</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
 	<!-- The file manager and the playlist editor, whose panes carry their
 	     own paths and counts. -->
 	<expression name="NextLibraryPaneWindow">Window.IsActive(filemanager) | Window.IsActive(musicplaylisteditor)</expression>

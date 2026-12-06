@@ -22,6 +22,30 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.63.0] - 2026-12-06
+
+### Added
+
+- The Favourites panel shows details by what the favourite opens. Kodi's
+  favourite items are bare (a label, art and an action such as
+  `PlayMedia("smb://...mkv")`), so the helper (0.28.0) decodes the focused
+  favourite's action and looks its target up in the library. A movie shows
+  year, runtime, genre, rating and plot. A TV show shows its years, seasons,
+  episodes, genre and plot. An episode shows its show, season and episode,
+  and plot. An album or song shows artist, year and genre. An add-on shows
+  its summary and description. A window shows what it opens ("Opens
+  Weather"). Anything else keeps its title and art. Only the first genre
+  shows, as the meta row is too narrow for a list.
+- Lookups run on a worker thread, one at a time, and read only the library
+  database, never the file on a share, so a slow or unreachable source
+  can't stall the helper's loop. Results are cached per favourite while the
+  window stays open. The skin shows details only while their path matches
+  the focused favourite, so a previous favourite's details never flash, and
+  they stay put under the context menu. A season favourite keeps title and
+  art rather than borrowing the whole show's details.
+- The panel's art box has a fixed height, so the panel doesn't jump when
+  details arrive.
+
 ## [0.62.0] - 2026-12-06
 
 ### Changed

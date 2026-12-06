@@ -1481,3 +1481,33 @@ msgstr ""
 msgctxt "#31927"
 msgid "Choose Add to favourites from any item's context menu."
 msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's line for a favourite that opens a window. %s is the window's name
+msgctxt "#31928"
+msgid "Opens %s"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's season count for a TV show, two or more. %s is the count
+msgctxt "#31929"
+msgid "%s seasons"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's season count for a TV show with one season
+msgctxt "#31930"
+msgid "1 season"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's episode count for a TV show, two or more. %s is the count
+msgctxt "#31931"
+msgid "%s episodes"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's episode count for a TV show with one episode
+msgctxt "#31932"
+msgid "1 episode"
+msgstr ""

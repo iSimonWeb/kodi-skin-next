@@ -18,6 +18,7 @@ Home's channel rows in the background (resources/lib/channels.py), publishes
 the video info dialog's resume point (InfoResume), has the channels and guide
 windows' group list switch groups as focus moves along it (GroupFollower),
 keeps the library titles the keyboard suggests from (resources/lib/suggest.py),
+publishes the focused favourite's details (resources/lib/favourites.py),
 and runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
@@ -52,6 +53,7 @@ from resources.lib import logo_verdict  # noqa: E402
 from resources.lib import look  # noqa: E402
 from resources.lib import recent  # noqa: E402
 from resources.lib.suggest import Titles  # noqa: E402
+from resources.lib.favourites import FavouriteDetails  # noqa: E402
 from resources.lib.hero import clock  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
@@ -684,6 +686,7 @@ def main():
     info_logo = InfoLogo()
     info_resume = InfoResume()
     info_show_cast = InfoShowCast()
+    favourite_details = FavouriteDetails()
     groups = GroupFollower()
     off_stranded_at = None  # when focus was first seen on the hidden message's button
     # The feeds Home asked for while we were off failed, or went stale, and only
@@ -779,6 +782,10 @@ def main():
                 info_show_cast.tick(win, now)
             except Exception as e:
                 log(f"info show cast failed: {e}", xbmc.LOGWARNING)
+            try:
+                favourite_details.tick(win)
+            except Exception as e:
+                log(f"favourite details failed: {e}", xbmc.LOGWARNING)
             try:
                 groups.tick(now)
             except Exception as e:
