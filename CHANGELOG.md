@@ -22,6 +22,15 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.5] - 2026-12-10
+
+### Fixed
+
+- Skin settings' hidden preview lists and the PVR add-on check no longer log
+  "Cannot add 'More...' item". Their one-item content now says
+  `browse="never"`, so Kodi stops trying to append a browse row it has no
+  window for.
+
 ## [0.67.4] - 2026-12-10
 
 ### Fixed

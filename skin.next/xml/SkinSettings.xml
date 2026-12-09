@@ -37,7 +37,7 @@
 			<height>1</height>
 			<itemlayout width="1" height="1" />
 			<focusedlayout width="1" height="1" />
-			<content limit="1" sortby="lastplayed" sortorder="descending">special://skin/playlists/inprogress_movies.xsp</content>
+			<content limit="1" browse="never" sortby="lastplayed" sortorder="descending">special://skin/playlists/inprogress_movies.xsp</content>
 		</control>
 		<control type="list" id="301">
 			<left>-2000</left>
@@ -45,7 +45,7 @@
 			<height>1</height>
 			<itemlayout width="1" height="1" />
 			<focusedlayout width="1" height="1" />
-			<content limit="1">videodb://recentlyaddedmovies/</content>
+			<content limit="1" browse="never">videodb://recentlyaddedmovies/</content>
 		</control>
 		<!-- The sun bar's fill: the helper's progress, as one item that far played. -->
 		<control type="list" id="302">

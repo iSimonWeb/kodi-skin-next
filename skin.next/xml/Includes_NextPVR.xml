@@ -133,7 +133,7 @@
 			<height>1</height>
 			<itemlayout width="1" height="1" />
 			<focusedlayout width="1" height="1" />
-			<content limit="1">$VAR[NextPVRAddonsPath]</content>
+			<content limit="1" browse="never">$VAR[NextPVRAddonsPath]</content>
 		</control>
 	</include>
 	<!-- A group's name: the one on show in the screen's colour and medium
