@@ -1,119 +1,205 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Smart playlist editor, on the dialogs' frame: Kodi's options as the
+     dialogs' rows down the left, label at the left and Kodi's value at the
+     right, then the rules as rows with remove at their right; the column
+     scrolls if it ever runs past the frame. OK and cancel stand in the side
+     column. Kodi's trailing "New rule..." row adds a rule, so we draw no
+     add button 13. Kodi owns heading 2, rules 10, name 12, remove 14, match
+     16, limit 17, order by 18, order 19, OK 20, cancel 21, type 22, group
+     by 23 and mixed groups 24, and labels each value itself. The grouplist
+     links its rows by id and Kodi follows a disabled row's links, so the
+     rules prompt carries an id to pass the move on. -->
 <window>
 	<defaultcontrol always="true">22</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
 		<control type="group">
-			<top>150</top>
+			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
-			<width>1700</width>
+			<width>1280</width>
+			<height>912</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="1700" />
-				<param name="height" value="790" />
+				<param name="width" value="1280" />
+				<param name="height" value="912" />
 				<param name="header_label" value="" />
 				<param name="header_id" value="2" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
 			</include>
-			<control type="grouplist" id="500">
+			<control type="grouplist" id="9001">
+				<left>40</left>
+				<top>112</top>
+				<width>864</width>
+				<height>760</height>
 				<orientation>vertical</orientation>
-				<left>10</left>
-				<top>95</top>
-				<onright>10</onright>
-				<onleft>9001</onleft>
-				<itemgap>-20</itemgap>
+				<itemgap>0</itemgap>
+				<scrolltime tween="cubic" easing="out">220</scrolltime>
+				<pagecontrol>61</pagecontrol>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onleft>noop</onleft>
+				<onright>9000</onright>
 				<control type="button" id="22">
-					<description>Set Playlist type</description>
-					<width>700</width>
-					<include>SettingsItemCommon</include>
+					<description>Playlist type</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 					<label>$LOCALIZE[467]</label>
 				</control>
 				<control type="button" id="12">
-					<description>Name Button</description>
+					<description>Name</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 					<label>$LOCALIZE[21433]</label>
-					<width>700</width>
-					<include>SettingsItemCommon</include>
-				</control>
-				<control type="label" id="1101">
-					<description>Name Label</description>
-					<width>700</width>
-					<label>$LOCALIZE[31042]</label>
-					<include>SettingsLabelCommon</include>
 				</control>
 				<control type="button" id="16">
-					<width>700</width>
+					<description>Items must match</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 					<label>$LOCALIZE[21424]</label>
-					<include>SettingsItemCommon</include>
 				</control>
 				<control type="button" id="17">
-					<width>700</width>
+					<description>Limit to</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 					<label>$LOCALIZE[21427]</label>
-					<include>SettingsItemCommon</include>
 				</control>
 				<control type="button" id="18">
+					<description>Order by</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 					<label>$LOCALIZE[21429]</label>
-					<width>700</width>
-					<include>SettingsItemCommon</include>
 				</control>
 				<control type="button" id="19">
-					<width>700</width>
-					<include>SettingsItemCommon</include>
+					<description>Order direction</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 					<label>$LOCALIZE[31032]</label>
 				</control>
 				<control type="button" id="23">
-					<width>700</width>
+					<description>Group by</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 					<label>$LOCALIZE[21458]</label>
-					<include>SettingsItemCommon</include>
 				</control>
 				<control type="radiobutton" id="24">
-					<width>700</width>
-					<include>SettingsItemCommon</include>
-					<label>$LOCALIZE[467]: $LOCALIZE[21459]</label>
+					<description>Mixed groups</description>
+					<include content="NextGuideSearchRadio"><param name="width" value="864" /><param name="radio_x" value="784" /></include>
+					<label>$LOCALIZE[21458]: $LOCALIZE[21459]</label>
+				</control>
+				<control type="label" id="9101">
+					<description>Rules prompt</description>
+					<width>864</width>
+					<height>56</height>
+					<textoffsetx>24</textoffsetx>
+					<aligny>bottom</aligny>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$LOCALIZE[31944]</label>
+				</control>
+				<!-- The rules, with remove at their right: right from a rule
+				     reaches remove with that rule still selected. -->
+				<control type="group" id="9102">
+					<width>864</width>
+					<height>192</height>
+					<control type="list" id="10">
+						<description>Rules</description>
+						<width>600</width>
+						<height>192</height>
+						<onup>9101</onup>
+						<ondown>noop</ondown>
+						<onleft>noop</onleft>
+						<onright>9103</onright>
+						<scrolltime tween="cubic" easing="out">220</scrolltime>
+						<itemlayout width="600" height="64">
+							<control type="label">
+								<left>24</left>
+								<width>552</width>
+								<height>64</height>
+								<aligny>center</aligny>
+								<font>next_body26</font>
+								<textcolor>$VAR[NextScreenDialog]</textcolor>
+								<label>$INFO[ListItem.Label]</label>
+							</control>
+						</itemlayout>
+						<focusedlayout width="600" height="64">
+							<!-- Kodi selects the rule that remove would take. -->
+							<control type="image">
+								<width>600</width>
+								<height>64</height>
+								<texture border="12">next/disc24.png</texture>
+								<colordiffuse>$VAR[NextLineDialog]</colordiffuse>
+								<visible>!Control.HasFocus(10) + ListItem.IsSelected</visible>
+							</control>
+							<control type="image">
+								<width>600</width>
+								<height>64</height>
+								<texture border="12">next/disc24.png</texture>
+								<colordiffuse>$VAR[NextAccentDialog]</colordiffuse>
+								<visible>Control.HasFocus(10)</visible>
+							</control>
+							<control type="label">
+								<left>24</left>
+								<width>552</width>
+								<height>64</height>
+								<aligny>center</aligny>
+								<font>next_body26</font>
+								<textcolor>$VAR[NextScreenDialog]</textcolor>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>!Control.HasFocus(10)</visible>
+							</control>
+							<control type="label">
+								<left>24</left>
+								<width>552</width>
+								<height>64</height>
+								<aligny>center</aligny>
+								<font>next_body26</font>
+								<textcolor>$VAR[NextRoomDialog]</textcolor>
+								<scroll>true</scroll>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>Control.HasFocus(10)</visible>
+							</control>
+						</focusedlayout>
+					</control>
+					<control type="grouplist" id="9103">
+						<left>624</left>
+						<width>240</width>
+						<height>192</height>
+						<itemgap>16</itemgap>
+						<onup>9101</onup>
+						<ondown>noop</ondown>
+						<onleft>10</onleft>
+						<onright>9000</onright>
+						<include content="NextDialogSideButton">
+							<param name="id" value="14" />
+							<param name="width" value="240" />
+							<param name="label" value="$LOCALIZE[1210]" />
+						</include>
+					</control>
 				</control>
 			</control>
-			<control type="image">
-				<left>720</left>
-				<top>95</top>
-				<width>640</width>
-				<height>530</height>
-				<texture border="40">buttons/dialogbutton-nofo.png</texture>
+			<control type="scrollbar" id="61">
+				<left>912</left>
+				<top>112</top>
+				<width>6</width>
+				<height>760</height>
+				<onleft>9001</onleft>
+				<onright>9000</onright>
+				<include>NextDialogScrollbarLook</include>
 			</control>
-			<control type="list" id="10">
-				<description>Rules List Control</description>
-				<left>740</left>
-				<top>115</top>
-				<width>600</width>
-				<height>480</height>
-				<onleft>500</onleft>
+			<control type="grouplist" id="9000">
+				<left>944</left>
+				<top>112</top>
+				<width>296</width>
+				<height>160</height>
+				<itemgap>16</itemgap>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onleft>9001</onleft>
 				<onright>9001</onright>
-				<orientation>vertical</orientation>
-				<include content="DefaultSimpleListLayout">
-					<param name="width" value="600" />
-					<param name="list_id" value="10" />
-				</include>
-			</control>
-			<control type="textbox">
-				<left>740</left>
-				<top>620</top>
-				<width>610</width>
-				<height>348</height>
-				<aligny>top</aligny>
-				<label>$LOCALIZE[31043]</label>
-				<textcolor>grey</textcolor>
-				<font>font12</font>
-			</control>
-			<control type="grouplist" id="9001">
-				<orientation>vertical</orientation>
-				<left>1380</left>
-				<width>1300</width>
-				<itemgap>dialogbuttons_itemgap</itemgap>
-				<top>100</top>
-				<onleft>10</onleft>
-				<onright>500</onright>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogSideButton">
 					<param name="id" value="20" />
+					<param name="width" value="296" />
+					<param name="rest_text" value="Accent" />
 					<param name="label" value="$LOCALIZE[186]" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogSideButton">
 					<param name="id" value="21" />
+					<param name="width" value="296" />
 					<param name="label" value="$LOCALIZE[222]" />
 				</include>
 			</control>

@@ -1,75 +1,120 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- A smart playlist's rule, on the dialogs' frame: the field and the
+     operator as the dialogs' rows, then the value as a field with browse
+     beside it, and OK and cancel at the top of the side column. Left from
+     them goes to browse, or on to the value when Kodi disables browse.
+     Kodi owns field 15, operator 16, value 17, OK 18, cancel 19 and browse
+     20, and labels the field and the operator itself. -->
 <window>
-	<defaultcontrol always="true">9001</defaultcontrol>
+	<defaultcontrol always="true">15</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
 		<control type="group">
+			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
-			<width>960</width>
-			<top>330</top>
+			<width>1280</width>
+			<height>464</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="960" />
-				<param name="height" value="500" />
+				<param name="width" value="1280" />
+				<param name="height" value="464" />
 				<param name="header_label" value="$LOCALIZE[21421]" />
 				<param name="header_id" value="2" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
 			</include>
 			<control type="label">
-				<description>Rule match label</description>
-				<left>20</left>
-				<top>65</top>
-				<width>720</width>
-				<include>SettingsLabelCommon</include>
+				<description>Match prompt</description>
+				<left>64</left>
+				<top>104</top>
+				<width>840</width>
+				<height>36</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
 				<label>$LOCALIZE[21422]</label>
 			</control>
 			<control type="grouplist" id="9001">
-				<left>30</left>
-				<top>100</top>
+				<left>40</left>
+				<top>152</top>
+				<width>864</width>
+				<height>128</height>
 				<orientation>vertical</orientation>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
+				<itemgap>0</itemgap>
+				<onup>noop</onup>
+				<ondown>17</ondown>
+				<onleft>noop</onleft>
+				<onright>9000</onright>
 				<control type="button" id="15">
-					<description>Rule Field</description>
-					<include>SettingsItemCommon</include>
-					<width>900</width>
+					<description>Rule field</description>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 				</control>
 				<control type="button" id="16">
 					<description>Rule operator</description>
-					<width>900</width>
-					<include>SettingsItemCommon</include>
-				</control>
-				<control type="grouplist" id="9002">
-					<left>30</left>
-					<top>200</top>
-					<orientation>horizontal</orientation>
-					<control type="edit" id="17">
-						<description>Value Button</description>
-						<width>600</width>
-						<include>SettingsItemCommon</include>
-						<hinttext>$LOCALIZE[31103]</hinttext>
-					</control>
-					<control type="button" id="20">
-						<description>Browse Button</description>
-						<width>300</width>
-						<include>SettingsItemCommon</include>
-						<align>center</align>
-						<label>$LOCALIZE[1024]</label>
-					</control>
+					<include content="NextGuideSearchRow"><param name="width" value="864" /></include>
 				</control>
 			</control>
+			<control type="label">
+				<description>Value prompt</description>
+				<left>64</left>
+				<top>304</top>
+				<width>840</width>
+				<height>36</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$LOCALIZE[21420]</label>
+			</control>
+			<control type="edit" id="17">
+				<description>Value</description>
+				<left>40</left>
+				<top>352</top>
+				<width>624</width>
+				<height>72</height>
+				<include content="NextDialogField">
+					<param name="font" value="next_body26" />
+					<param name="textoffsetx" value="24" />
+				</include>
+				<hinttext>$LOCALIZE[31103]</hinttext>
+				<onup>9001</onup>
+				<ondown>noop</ondown>
+				<onleft>noop</onleft>
+				<onright>20</onright>
+			</control>
+			<control type="group">
+				<left>680</left>
+				<top>352</top>
+				<include content="NextDialogSideButton">
+					<param name="id" value="20" />
+					<param name="width" value="224" />
+					<param name="nav" value="true" />
+					<param name="up" value="9001" />
+					<param name="down" value="noop" />
+					<param name="left" value="17" />
+					<param name="right" value="9000" />
+					<param name="label" value="$LOCALIZE[1024]" />
+				</include>
+			</control>
 			<control type="grouplist" id="9000">
-				<orientation>horizontal</orientation>
-				<left>0</left>
-				<top>410</top>
-				<width>960</width>
-				<align>center</align>
-				<onup>9002</onup>
-				<ondown>15</ondown>
-				<include content="DefaultDialogButton">
+				<left>944</left>
+				<top>152</top>
+				<width>296</width>
+				<height>160</height>
+				<itemgap>16</itemgap>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onleft>20</onleft>
+				<onright>noop</onright>
+				<include content="NextDialogSideButton">
 					<param name="id" value="18" />
+					<param name="width" value="296" />
+					<param name="rest_text" value="Accent" />
 					<param name="label" value="$LOCALIZE[186]" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="NextDialogSideButton">
 					<param name="id" value="19" />
+					<param name="width" value="296" />
 					<param name="label" value="$LOCALIZE[222]" />
 				</include>
 			</control>

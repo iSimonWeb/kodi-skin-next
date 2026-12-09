@@ -22,6 +22,30 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.0] - 2026-12-09
+
+### Changed
+
+- The smart playlist editor sits on our dialog frame. Its options run down
+  the left as the dialogs' rows, each label on the left and Kodi's value
+  on the right: type, name, match, limit, order by, order, group by and
+  mixed groups, whose row now reads "Group by: mixed" where Estuary had
+  "Type: mixed". Under a dim "Rules" prompt the rules are rows of their
+  own, ending in Kodi's "New rule..." row, which adds one, so we draw no
+  add button. Remove stands beside the rules: Right from a rule reaches it
+  with that rule still selected, and the rule it would take keeps a plate
+  while focus is away. OK and Cancel stand in the side column. We dropped
+  Estuary's icon and its explanatory text, and the two strings that
+  carried it.
+- The rule dialog sits on the same frame: the field and the operator as
+  rows under Kodi's "Match items where", the value as a field with Browse
+  beside it, and OK and Cancel at the top of the side column, as in the
+  editor and the select. Left from them goes to Browse.
+- We found that a grouplist links its rows by id and Kodi follows a
+  disabled row's links to pass a move on, so a label without an id in the
+  middle of the column stopped Down at the disabled group rows; the rules
+  prompt now carries an id.
+
 ## [0.66.1] - 2026-12-09
 
 ### Fixed
