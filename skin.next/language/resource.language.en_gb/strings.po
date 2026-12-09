@@ -1513,7 +1513,7 @@ msgstr ""
 #: /xml/MyPlaylist.xml
 #. A playlist with nothing queued: the line under the heading
 msgctxt "#31934"
-msgid "Queue any item from your library using its context menu."
+msgid "Choose Queue item from any item's context menu."
 msgstr ""
 
 #: /xml/Includes_NextLibrary.xml

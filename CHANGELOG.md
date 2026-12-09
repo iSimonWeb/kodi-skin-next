@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.3] - 2026-12-10
+
+### Fixed
+
+- An empty playlist's hint is back to "Choose Queue item from any item's
+  context menu." (0.66.1 reworded it). Favourites' empty state already
+  names Kodi's context menu entry as it is, so the two now speak alike.
+
 ## [0.67.2] - 2026-12-09
 
 ### Fixed
