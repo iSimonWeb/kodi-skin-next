@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.66.1] - 2026-12-09
+
+### Fixed
+
+- An empty playlist's hint reads "Queue any item from your library using
+  its context menu." It no longer quotes Kodi's "Queue item" label, which
+  a translation of ours could not follow and a later Kodi could rename.
+
 ## [0.66.0] - 2026-12-09
 
 ### Changed
