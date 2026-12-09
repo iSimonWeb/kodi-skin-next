@@ -22,6 +22,15 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.4] - 2026-12-10
+
+### Fixed
+
+- The helper (0.28.4) counts the music playlist editor and the file manager
+  as library windows, so their backdrop follows the focused item in either
+  pane. Before, both kept the last window's fanart: opened straight from the
+  video playlist, the editor sat over the queued film's backdrop.
+
 ## [0.67.3] - 2026-12-10
 
 ### Fixed
