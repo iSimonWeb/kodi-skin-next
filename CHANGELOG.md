@@ -22,6 +22,18 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.1] - 2026-12-09
+
+### Fixed
+
+- An empty field's hint in our dialogs, such as "Enter text here..." in the
+  smart playlist rule, draws in the dim text colour instead of the full one,
+  so it no longer reads as typed text. We found that Kodi draws an edit's
+  hint with the field's own text colour and ignores its disabled and
+  invalid colours for it, so the field's text colour turns dim while the
+  field is empty, which is the only time the hint shows. Kodi hides the
+  hint while the field has focus, so the focused colour is unchanged.
+
 ## [0.67.0] - 2026-12-09
 
 ### Changed

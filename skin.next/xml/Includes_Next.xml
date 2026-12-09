@@ -802,7 +802,8 @@
 		</definition>
 	</include>
 	<!-- A dialog's text field, inside the caller's edit control: a pill on
-	     line, the accent with room text while focused, as the side buttons. -->
+	     line, the accent with room text while focused, as the side buttons.
+	     A new caller adds its field to NextDialogFieldText, below. -->
 	<include name="NextDialogField">
 		<param name="textoffsetx">32</param>
 		<param name="font">next_body32</param>
@@ -811,12 +812,22 @@
 			<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
 			<aligny>center</aligny>
 			<font>$PARAM[font]</font>
-			<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+			<textcolor>$VAR[NextDialogFieldText]</textcolor>
 			<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
 			<texturefocus border="28" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc56.png</texturefocus>
 			<texturenofocus border="28" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc56.png</texturenofocus>
 		</definition>
 	</include>
+	<!-- Kodi draws an edit's hint with its textcolor and has no colour of its
+	     own for it, so a field's text is dim while the field is empty: the hint
+	     shows only then. Each field is listed by its window and id. Focused,
+	     Kodi hides the hint, and focusedcolor stays as is. -->
+	<variable name="NextDialogFieldText">
+		<value condition="Window.IsActive(smartplaylistrule) + String.IsEmpty(Control.GetLabel(17).index(1))">$VAR[NextDimDialog]</value>
+		<value condition="Window.IsActive(mediasource) + String.IsEmpty(Control.GetLabel(12).index(1))">$VAR[NextDimDialog]</value>
+		<value condition="Window.IsActive(pvrguidesearch) + String.IsEmpty(Control.GetLabel(9).index(1))">$VAR[NextDimDialog]</value>
+		<value>$VAR[NextScreenDialog]</value>
+	</variable>
 	<!-- A tile in the power and search menus: 224 by 200, sunk into the
 	     panel in the room colour, its glyph over its label; on focus it is
 	     lit with the accent, the glyph filled and the label bold. The
