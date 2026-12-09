@@ -22,6 +22,25 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.2] - 2026-12-09
+
+### Fixed
+
+- Home's rows no longer replay their focus zoom while the remote sits idle.
+  When a watched flag changes, the helper moves Home's feed stamp two
+  seconds later, Kodi reloads the rows with new items, and the focused card
+  zoomed in again from 100 with its title fading back. Home's cards now take
+  the add-on cards' rule: focus animates only after input
+  (`System.IdleTime(1)` false), and otherwise they land in their focused
+  look. The library grid's cards take the same rule as a precaution: a
+  finished scan rebinds the grid, though we could not catch a replay there.
+  We captured the screen in bursts during each trigger, and moving focus
+  still animates. One glitch remains on Home: the library event first draws
+  the focused card back at 100, ring still on, for about two seconds, until
+  the stamp reload brings it back to 108. We think Kodi drops the rows'
+  layouts while keeping their items, so no Focus animation fires that could
+  hold the zoom.
+
 ## [0.67.1] - 2026-12-09
 
 ### Fixed

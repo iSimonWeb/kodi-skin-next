@@ -110,7 +110,7 @@
 	     preview draws a focused card outside a list, held at its zoom. A list's
 	     selected card is drawn focused even while the list isn't, so has_focus
 	     takes the list's focus condition, and only then do the ring and the
-	     label show. -->
+	     label show. focus_motion passes through to NextCard. -->
 	<include name="NextPosterCard">
 		<param name="left">0</param>
 		<param name="top">0</param>
@@ -128,6 +128,7 @@
 		<param name="label_width">640</param>
 		<param name="logo">false</param>
 		<param name="labelled">false</param>
+		<param name="focus_motion">true</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -150,6 +151,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="focus_motion" value="$PARAM[focus_motion]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="has_art" value="$PARAM[has_art]" />
@@ -182,6 +184,7 @@
 		<!-- A channel logo, which the helper marks: shown whole, centred on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<param name="labelled">false</param>
+		<param name="focus_motion">true</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -204,6 +207,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="focus_motion" value="$PARAM[focus_motion]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="has_art" value="$PARAM[has_art]" />
@@ -236,6 +240,7 @@
 		<!-- A channel logo, which the helper marks: shown whole, inset on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<param name="labelled">false</param>
+		<param name="focus_motion">true</param>
 		<param name="label_align">left</param>
 		<definition>
 			<include content="NextCard">
@@ -258,6 +263,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="focus_motion" value="$PARAM[focus_motion]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
 				<param name="has_art" value="$PARAM[has_art]" />
@@ -1696,7 +1702,9 @@
 	     the shape's sizes: item_width is the card's width plus the 48 px gap,
 	     list_height its height plus 120, height its height plus 168. A row
 	     whose loader (NextHomeRowLoader) has no items hides, and navigation
-	     passes over it: a hidden list never reloads, so it can't decide. -->
+	     passes over it: a hidden list never reloads, so it can't decide.
+	     Focus animates only after input: the helper moves the rows' stamp
+	     after library changes, and Kodi replays Focus on the rebound card. -->
 	<include name="NextHomeRow">
 		<param name="visible">true</param>
 		<param name="sortby"></param>
@@ -1754,6 +1762,7 @@
 							<param name="fallback" value="$PARAM[fallback]" />
 							<param name="focused" value="true" />
 							<param name="has_focus" value="Control.HasFocus($PARAM[list_id])" />
+							<param name="focus_motion" value="!System.IdleTime(1)" />
 						</include>
 					</focusedlayout>
 					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="15">$PARAM[content]</content>

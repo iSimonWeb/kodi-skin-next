@@ -11,7 +11,9 @@
 	     cards for the zoom and ring. Every card is labelled, the focused one
 	     in full colour and the rest in dim and closer to their cards, in the
 	     120 px each row keeps under its cards. Rows run to the screen's
-	     bottom, whichever its height. -->
+	     bottom, whichever its height. Cards animate focus only after input, as
+	     Home's do: a finished library scan rebinds the panel, and a rebound
+	     card could replay Focus. -->
 	<include name="NextGridView">
 		<control type="group">
 			<visible>Control.IsVisible(5100)</visible>
@@ -98,6 +100,7 @@
 						<param name="art" value="$VAR[NextGridPosterArt]" />
 						<param name="focused" value="true" />
 						<param name="has_focus" value="Control.HasFocus(5100)" />
+						<param name="focus_motion" value="!System.IdleTime(1)" />
 						<param name="labelled" value="true" />
 						<param name="label_width" value="240" />
 					</include>
@@ -120,6 +123,7 @@
 						<param name="logo" value="false" />
 						<param name="focused" value="true" />
 						<param name="has_focus" value="Control.HasFocus(5100)" />
+						<param name="focus_motion" value="!System.IdleTime(1)" />
 						<param name="labelled" value="true" />
 						<param name="label_width" value="424" />
 					</include>
@@ -208,6 +212,7 @@
 				<param name="top" value="24" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="focus_motion" value="!System.IdleTime(1)" />
 				<param name="preview" value="false" />
 				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
 				<param name="has_art" value="!String.IsEmpty(ListItem.Art(thumb))" />
@@ -251,6 +256,7 @@
 				<param name="top" value="24" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="Control.HasFocus(5100)" />
+				<param name="focus_motion" value="!System.IdleTime(1)" />
 				<param name="preview" value="false" />
 				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
 				<param name="has_art" value="!String.IsEmpty(ListItem.Art(thumb))" />
