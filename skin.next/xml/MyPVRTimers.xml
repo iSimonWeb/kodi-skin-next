@@ -26,6 +26,7 @@
 				<param name="view" value="50" />
 				<param name="pvr" value="true" />
 				<param name="search" value="9024" />
+				<param name="rail_default" value="9024" />
 				<param name="hide_disabled" value="8" />
 			</include>
 		</control>

@@ -17,7 +17,12 @@
      too (slideshow 6, recursive_slideshow 7, and the randomise radio 9).
      playlist is true in the music and video playlists, whose Kodi buttons
      are rows of the three-dot menu as well (the shuffle radio 20, repeat
-     26, save 21, clear 22). -->
+     26, save 21, clear 22). eventlog is true in the event log, whose
+     buttons are rows there too (level 21, the show higher levels radio 22,
+     clear_events 20), with sort_order clicking Kodi's order button (4) and
+     logging opening the logging settings. rail_default is the row the
+     rail opens on: Search, so a caller that moves search passes it too, or
+     Filter in the event log, which has no search. -->
 <includes>
 	<!-- The frame over the views: header, the scrim while the rail is open,
 	     then the rail. library is video or music, for its actions. -->
@@ -26,6 +31,7 @@
 		<param name="view">5100</param>
 		<param name="pvr">false</param>
 		<param name="search">8</param>
+		<param name="rail_default">8</param>
 		<param name="group">9331</param>
 		<param name="deleted">9332</param>
 		<param name="hide_disabled">9333</param>
@@ -43,6 +49,12 @@
 		<param name="repeat">9342</param>
 		<param name="save">9343</param>
 		<param name="clear">9344</param>
+		<param name="eventlog">false</param>
+		<param name="sort_order">9345</param>
+		<param name="level">9346</param>
+		<param name="higher">9347</param>
+		<param name="clear_events">9348</param>
+		<param name="logging">9349</param>
 		<definition>
 			<include>NextLibraryHeader</include>
 			<control type="image">
@@ -59,6 +71,7 @@
 				<param name="view" value="$PARAM[view]" />
 				<param name="pvr" value="$PARAM[pvr]" />
 				<param name="search" value="$PARAM[search]" />
+				<param name="rail_default" value="$PARAM[rail_default]" />
 				<param name="group" value="$PARAM[group]" />
 				<param name="deleted" value="$PARAM[deleted]" />
 				<param name="hide_disabled" value="$PARAM[hide_disabled]" />
@@ -76,6 +89,12 @@
 				<param name="repeat" value="$PARAM[repeat]" />
 				<param name="save" value="$PARAM[save]" />
 				<param name="clear" value="$PARAM[clear]" />
+				<param name="eventlog" value="$PARAM[eventlog]" />
+				<param name="sort_order" value="$PARAM[sort_order]" />
+				<param name="level" value="$PARAM[level]" />
+				<param name="higher" value="$PARAM[higher]" />
+				<param name="clear_events" value="$PARAM[clear_events]" />
+				<param name="logging" value="$PARAM[logging]" />
 			</include>
 		</definition>
 	</include>
@@ -199,6 +218,7 @@
 		<value condition="Window.IsActive(musicplaylisteditor)">$LOCALIZE[10503]</value>
 		<value condition="Window.IsActive(musicplaylist)">$LOCALIZE[31066]</value>
 		<value condition="Window.IsActive(videoplaylist)">$LOCALIZE[31065]</value>
+		<value condition="Window.IsActive(eventlog)">$LOCALIZE[31067]</value>
 		<value condition="String.StartsWith(Container.FolderPath,plugin://) + !String.IsEmpty(Container.PluginName)">$INFO[System.AddonTitle(Container.PluginName)]</value>
 		<value condition="Window.IsActive(pictures)">$LOCALIZE[1213]</value>
 		<value condition="Window.IsActive(programs)">$LOCALIZE[10001]</value>
@@ -223,6 +243,8 @@
 	     after Clear. -->
 	<expression name="NextPlaylistWindow">Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist)</expression>
 	<expression name="NextPlaylistNone">$EXP[NextPlaylistWindow] + Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
+	<!-- The event log with no events at its level, as after Clear. -->
+	<expression name="NextEventLogNone">Window.IsActive(eventlog) + Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
 	<!-- Favourites with none yet; Kodi's ".." doesn't count. -->
 	<expression name="NextFavouritesNone">Window.IsActive(favouritesbrowser) + Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</expression>
 	<!-- The helper's details are the focused favourite's: it publishes the
@@ -264,8 +286,9 @@
 	     nothing, as Kodi's list holds its Add timer and search rows too. -->
 	<!-- The count hides while its list loads: in the PVR windows the list
 	     on show, as focus sits on the groups there. Favourites with none
-	     yet leave it to their empty state, as does an empty playlist. -->
-	<expression name="NextLibraryCountShown">!$EXP[NextLibraryPaneWindow] + !$EXP[NextFavouritesNone] + !$EXP[NextPlaylistNone] + [[!$EXP[NextRailLiveTV] + !$EXP[NextPVRGuide] + !$EXP[NextPVRLists] + !Container.IsUpdating] | [$EXP[NextPVRRecordings] + !Container(50).IsUpdating + Integer.IsGreater(Container(50).NumItems,0)] | [$EXP[NextPVRGuide] + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(5300).IsUpdating]]</expression>
+	     yet leave it to their empty state, as do an empty playlist and
+	     event log. -->
+	<expression name="NextLibraryCountShown">!$EXP[NextLibraryPaneWindow] + !$EXP[NextFavouritesNone] + !$EXP[NextPlaylistNone] + !$EXP[NextEventLogNone] + [[!$EXP[NextRailLiveTV] + !$EXP[NextPVRGuide] + !$EXP[NextPVRLists] + !Container.IsUpdating] | [$EXP[NextPVRRecordings] + !Container(50).IsUpdating + Integer.IsGreater(Container(50).NumItems,0)] | [$EXP[NextPVRGuide] + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(50).IsUpdating] | [$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + !Container(5300).IsUpdating]]</expression>
 	<variable name="NextLibraryCount">
 		<value condition="$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons)) + Integer.IsEqual(Container(5300).NumItems,1)">$INFO[Container(5300).NumItems,, $LOCALIZE[31880]]</value>
 		<value condition="$EXP[NextRailLiveTV] + !String.IsEmpty(Window.Property(Next.PVR.Addons))">$INFO[Container(5300).NumItems,, $LOCALIZE[31881]]</value>
@@ -275,6 +298,8 @@
 		<value condition="$EXP[NextPVRGuide]">$INFO[Container(50).NumItems,, $LOCALIZE[31881]]</value>
 		<value condition="$EXP[NextPVRRecordings] + Integer.IsEqual(Container(50).NumItems,1)">$INFO[Container(50).NumItems,, $LOCALIZE[31892]]</value>
 		<value condition="$EXP[NextPVRRecordings]">$INFO[Container(50).NumItems,, $LOCALIZE[31893]]</value>
+		<value condition="Window.IsActive(eventlog) + Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31940]]</value>
+		<value condition="Window.IsActive(eventlog)">$INFO[Container.NumItems,, $LOCALIZE[31941]]</value>
 		<value condition="Integer.IsEqual(Container.NumItems,1)">$INFO[Container.NumItems,, $LOCALIZE[31864]]</value>
 		<value>$INFO[Container.NumItems,, $LOCALIZE[31865]]</value>
 	</variable>
@@ -289,7 +314,7 @@
 		<definition>
 			<control type="group" id="9000">
 				<depth>DepthSideBlade</depth>
-				<defaultcontrol always="false">$PARAM[search]</defaultcontrol>
+				<defaultcontrol always="false">$PARAM[rail_default]</defaultcontrol>
 				<control type="image">
 					<left>-40</left>
 					<width>480</width>
@@ -510,10 +535,11 @@
 					     Kodi's own buttons; in the PVR windows search is an area,
 					     PVR's search window, and there it opens a new search. The
 					     add-on browser's search is its own folder, which asks
-					     for the words. -->
+					     for the words. The event log has nothing to search. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
+						<visible>!$PARAM[eventlog]</visible>
 						<control type="button" id="$PARAM[search]">
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9022</onup>
@@ -551,11 +577,13 @@
 						</include>
 					</control>
 					<!-- Sort and order, which the guide leaves out: its grid has
-					     nothing to sort, and the rail has no room for them there. -->
+					     nothing to sort, and the rail has no room for them there.
+					     The event log sorts only by date, its order a row of its
+					     three-dot menu. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
-						<visible>Control.IsEnabled(3) + !$EXP[NextPVRGuide]</visible>
+						<visible>Control.IsEnabled(3) + !$EXP[NextPVRGuide] + !$PARAM[eventlog]</visible>
 						<control type="button" id="9012">
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9023</onup>
@@ -572,7 +600,7 @@
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
-						<visible>Control.IsEnabled(4) + !$EXP[NextPVRGuide]</visible>
+						<visible>Control.IsEnabled(4) + !$EXP[NextPVRGuide] + !$PARAM[eventlog]</visible>
 						<control type="button" id="9013">
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9012</onup>
@@ -690,6 +718,12 @@
 							<param name="repeat" value="$PARAM[repeat]" />
 							<param name="save" value="$PARAM[save]" />
 							<param name="clear" value="$PARAM[clear]" />
+							<param name="eventlog" value="$PARAM[eventlog]" />
+							<param name="sort_order" value="$PARAM[sort_order]" />
+							<param name="level" value="$PARAM[level]" />
+							<param name="higher" value="$PARAM[higher]" />
+							<param name="clear_events" value="$PARAM[clear_events]" />
+							<param name="logging" value="$PARAM[logging]" />
 						</include>
 					</control>
 				</control>
@@ -980,9 +1014,9 @@
 	     open rail, in the player menu's style, its foot level with its row so
 	     it grows upward as rows apply. Kodi's own buttons stay in the window:
 	     the watched filter (10), party mode (16) and unlock (11), and in the
-	     PVR windows, the add-on browser, Pictures and the playlists their
-	     own buttons and radios (see NextLibraryFrame). Left and Back return
-	     to its row, Right to the view. -->
+	     PVR windows, the add-on browser, Pictures, the playlists and the
+	     event log their own buttons and radios (see NextLibraryFrame). Left
+	     and Back return to its row, Right to the view. -->
 	<include name="NextRailMenu">
 		<definition>
 			<control type="image">
@@ -1099,6 +1133,119 @@
 					</control>
 					<include content="NextRailMenuRowFront">
 						<param name="id" value="$PARAM[clear]" />
+					</include>
+				</control>
+				<!-- The event log's own: the order, Kodi's Level button and
+				     Show higher levels radio, Clear, and the logging settings.
+				     Order and Clear only while events show. Kodi writes "Level:
+				     Basic" into its button, so its label stays clear and ours
+				     reads the level from it. Clear hands focus back to the
+				     list, as the rail would hide the empty state. -->
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$PARAM[eventlog] + !$EXP[NextEventLogNone]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="$PARAM[sort_order]">
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
+						<onup>noop</onup>
+						<ondown>$PARAM[level]</ondown>
+						<label>$LOCALIZE[31935]</label>
+						<onclick>SendClick(4)</onclick>
+					</control>
+					<control type="label">
+						<right>56</right>
+						<width>240</width>
+						<height>80</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>next_body32</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$VAR[NextRailEventOrder]</label>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="$PARAM[sort_order]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$PARAM[eventlog]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="$PARAM[level]">
+						<textcolor>00FFFFFF</textcolor>
+						<focusedcolor>00FFFFFF</focusedcolor>
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
+						<onup condition="!$EXP[NextEventLogNone]">$PARAM[sort_order]</onup>
+						<onup condition="$EXP[NextEventLogNone]">noop</onup>
+						<ondown>$PARAM[higher]</ondown>
+					</control>
+					<control type="label">
+						<left>56</left>
+						<width>300</width>
+						<height>80</height>
+						<aligny>center</aligny>
+						<font>next_body32</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$LOCALIZE[31942]</label>
+					</control>
+					<!-- The level where Kodi writes the radio's state. -->
+					<control type="label">
+						<right>56</right>
+						<width>240</width>
+						<height>80</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>next_body32</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$VAR[NextRailEventLevel]</label>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="$PARAM[level]" />
+					</include>
+				</control>
+				<include content="NextRailMenuToggle">
+					<param name="view" value="$PARAM[view]" />
+					<param name="id" value="$PARAM[higher]" />
+					<param name="up" value="$PARAM[level]" />
+					<param name="down" value="$PARAM[clear_events]" />
+					<param name="down_when" value="!$EXP[NextEventLogNone]" />
+					<param name="down2" value="$PARAM[logging]" />
+					<param name="down2_when" value="$EXP[NextEventLogNone]" />
+					<param name="label" value="$LOCALIZE[14120]" />
+					<param name="visible" value="$PARAM[eventlog]" />
+				</include>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$PARAM[eventlog] + !$EXP[NextEventLogNone]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="$PARAM[clear_events]">
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
+						<onup>$PARAM[higher]</onup>
+						<ondown>$PARAM[logging]</ondown>
+						<label>$LOCALIZE[192]</label>
+						<onclick>SetFocus($PARAM[view])</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="$PARAM[clear_events]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>560</width>
+					<height>80</height>
+					<visible>$PARAM[eventlog]</visible>
+					<include>NextRailMenuRowBack</include>
+					<control type="button" id="$PARAM[logging]">
+						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
+						<onup condition="!$EXP[NextEventLogNone]">$PARAM[clear_events]</onup>
+						<onup condition="$EXP[NextEventLogNone]">$PARAM[higher]</onup>
+						<ondown>noop</ondown>
+						<label>$LOCALIZE[31943]</label>
+						<onclick>ActivateWindow(systemsettings,logging)</onclick>
+					</control>
+					<include content="NextRailMenuRowFront">
+						<param name="id" value="$PARAM[logging]" />
 					</include>
 				</control>
 				<!-- Pictures' own: Kodi's slideshow buttons, each where Kodi
@@ -1221,7 +1368,7 @@
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>!$PARAM[pvr] + !$PARAM[addons] + !$PARAM[playlist] + !$EXP[NextRailLibraryless] + !Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
+					<visible>!$PARAM[pvr] + !$PARAM[addons] + !$PARAM[playlist] + !$PARAM[eventlog] + !$EXP[NextRailLibraryless] + !Container.Content(addons) + String.IsEmpty(Container.PluginName)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="619">
 						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
@@ -1237,7 +1384,7 @@
 				<control type="group">
 					<width>560</width>
 					<height>80</height>
-					<visible>!$PARAM[addons] + !$PARAM[playlist] + !$EXP[NextRailLibraryless] + Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
+					<visible>!$PARAM[addons] + !$PARAM[playlist] + !$PARAM[eventlog] + !$EXP[NextRailLibraryless] + Integer.IsGreater(Playlist.Length($PARAM[library]),0)</visible>
 					<include>NextRailMenuRowBack</include>
 					<control type="button" id="612">
 						<include content="NextRailMenuButton"><param name="view" value="$PARAM[view]" /></include>
@@ -1369,14 +1516,17 @@
 	</include>
 	<!-- A PVR toggle: Kodi's radio, without its switch, so Kodi writes its
 	     state as On or Off where the other rows put their value. Up can
-	     take one of three rows, each under its condition, where the row
-	     above it may be hidden. -->
+	     take one of three rows, and down one of two, each under its
+	     condition, where the row beside it may be hidden. -->
 	<include name="NextRailMenuToggle">
 		<param name="up_when">true</param>
 		<param name="up2">noop</param>
 		<param name="up2_when">false</param>
 		<param name="up3">noop</param>
 		<param name="up3_when">false</param>
+		<param name="down_when">true</param>
+		<param name="down2">noop</param>
+		<param name="down2_when">false</param>
 		<definition>
 			<control type="group">
 				<width>560</width>
@@ -1388,7 +1538,8 @@
 					<onup condition="$PARAM[up_when]">$PARAM[up]</onup>
 					<onup condition="$PARAM[up2_when]">$PARAM[up2]</onup>
 					<onup condition="$PARAM[up3_when]">$PARAM[up3]</onup>
-					<ondown>$PARAM[down]</ondown>
+					<ondown condition="$PARAM[down_when]">$PARAM[down]</ondown>
+					<ondown condition="$PARAM[down2_when]">$PARAM[down2]</ondown>
 					<label>$PARAM[label]</label>
 					<radiowidth>0</radiowidth>
 					<radioheight>0</radioheight>
@@ -1410,6 +1561,18 @@
 		<value condition="String.IsEqual(Control.GetLabel(26),$LOCALIZE[597])">$LOCALIZE[593]</value>
 		<value condition="String.IsEqual(Control.GetLabel(26),$LOCALIZE[596])">$LOCALIZE[592]</value>
 		<value>$LOCALIZE[591]</value>
+	</variable>
+	<!-- The event log's order, and the level Kodi writes into its Level
+	     button (21). -->
+	<variable name="NextRailEventOrder">
+		<value condition="Container.SortDirection(ascending)">$LOCALIZE[31937]</value>
+		<value>$LOCALIZE[31936]</value>
+	</variable>
+	<variable name="NextRailEventLevel">
+		<value condition="String.EndsWith(Control.GetLabel(21),$LOCALIZE[14118])">$LOCALIZE[14118]</value>
+		<value condition="String.EndsWith(Control.GetLabel(21),$LOCALIZE[14117])">$LOCALIZE[14117]</value>
+		<value condition="String.EndsWith(Control.GetLabel(21),$LOCALIZE[14116])">$LOCALIZE[14116]</value>
+		<value>$LOCALIZE[14115]</value>
 	</variable>
 	<variable name="NextRailPartyMode">
 		<value condition="MusicPartyMode.Enabled">$LOCALIZE[16041]</value>

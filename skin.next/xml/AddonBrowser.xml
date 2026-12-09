@@ -20,6 +20,7 @@
 			<include content="NextLibraryFrame">
 				<param name="addons" value="true" />
 				<param name="search" value="9024" />
+				<param name="rail_default" value="9024" />
 				<param name="check_updates" value="9" />
 				<param name="hide_foreign" value="7" />
 				<param name="hide_incompatible" value="8" />

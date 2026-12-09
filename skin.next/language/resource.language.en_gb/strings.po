@@ -1523,3 +1523,57 @@ msgstr ""
 msgctxt "#31934"
 msgid "Choose Queue item from any item's context menu."
 msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's three-dot menu: the row that flips the order of events
+msgctxt "#31935"
+msgid "Sort order"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's sort order row: its value with the newest event at the top
+msgctxt "#31936"
+msgid "Newest first"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's sort order row: its value with the oldest event at the top
+msgctxt "#31937"
+msgid "Oldest first"
+msgstr ""
+
+#: /xml/EventLog.xml
+#. The event log with no events: the heading
+msgctxt "#31938"
+msgid "No events"
+msgstr ""
+
+#: /xml/EventLog.xml
+#. The event log with no events: the line under the heading
+msgctxt "#31939"
+msgid "Add-on installs, connections and errors show here as they happen."
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's header: the count for one event
+msgctxt "#31940"
+msgid "event"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's header: the count for several events
+msgctxt "#31941"
+msgid "events"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's three-dot menu: the row that picks the lowest level shown
+msgctxt "#31942"
+msgid "Level"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's three-dot menu: the row that opens the logging settings
+msgctxt "#31943"
+msgid "Logging settings"
+msgstr ""

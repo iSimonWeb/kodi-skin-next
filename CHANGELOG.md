@@ -22,6 +22,35 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.66.0] - 2026-12-09
+
+### Changed
+
+- The event log moves onto our library frame, under the header "Event
+  log" with its count of events. Each event is a row of the List: its
+  icon, its title over a line of its description, and its time on the
+  right, with a warning glyph in the accent before the time for warnings
+  and errors. The panel beside it shows the focused event whole: a larger
+  icon, the title in Bricolage, the level of a warning or error with the
+  time, and the full description. We dropped Estuary's fixed list, side
+  menu, scrollbar and icon panel.
+- Kodi's event log buttons are rows in the rail's three-dot menu: Sort
+  order with Newest first or Oldest first on the right, Level with Kodi's
+  level on the right, Show higher levels, Clear, and Logging settings.
+  Kodi writes "Level: Basic" into its button, so we keep its label clear
+  and read the level from it, as we do for the playlists' Repeat. Sort
+  order clicks Kodi's order button, so the rail's own Order row and the
+  Search row, which has nothing to search here, stay out of the rail, and
+  the rail opens on Filter instead. The library rows stay out of the menu.
+- With no events at the level shown, as after Clear, the event log says
+  "No events" and what shows up there, centred at Home's empty-state
+  heights. Clear hands focus back to the list, so the rail closes and the
+  empty state shows.
+- The helper (0.28.3) counts the event log as a library window, so the
+  backdrop follows the focused event as on the other library pages: an
+  event's icon gives the colours, and nothing stale is left behind from
+  the window before.
+
 ## [0.65.0] - 2026-12-09
 
 ### Changed

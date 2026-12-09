@@ -725,6 +725,174 @@
 		</definition>
 	</include>
 
+	<!-- The event log's rows: the event's icon as an icon row's, its title
+	     over a line of its description, and its time on the right, a
+	     warning glyph in the accent before it for warnings and errors. -->
+	<include name="NextEventRow">
+		<param name="focused">false</param>
+		<definition>
+			<include content="NextEventIcon">
+				<param name="left" value="36" />
+				<param name="top" value="20" />
+				<param name="size" value="48" />
+			</include>
+			<control type="label">
+				<left>112</left>
+				<top>8</top>
+				<width>550</width>
+				<height>42</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<control type="label">
+				<left>112</left>
+				<top>48</top>
+				<width>550</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[ListItem.Property(Event.Description)]</label>
+			</control>
+			<control type="label">
+				<left>686</left>
+				<width>32</width>
+				<height>88</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon_fill26</font>
+				<textcolor>$VAR[NextAccent]</textcolor>
+				<label>&#xE4E0;</label>
+				<visible>$EXP[NextEventWarn]</visible>
+			</control>
+			<include content="NextListColumn">
+				<param name="left" value="730" />
+				<param name="width" value="300" />
+				<param name="height" value="88" />
+				<param name="label" value="$INFO[ListItem.Label2]" />
+			</include>
+		</definition>
+	</include>
+	<!-- An event's icon: Kodi's own in the dim ink, an add-on's in its
+	     colours inside a rounded square. -->
+	<include name="NextEventIcon">
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[ListItem.Icon]</texture>
+				<colordiffuse>$VAR[NextDim]</colordiffuse>
+				<visible>String.StartsWith(ListItem.Icon,Default)</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Icon]</texture>
+				<visible>!String.StartsWith(ListItem.Icon,Default)</visible>
+			</control>
+		</definition>
+	</include>
+	<expression name="NextEventWarn">String.IsEqual(ListItem.Property(Event.Level),warning) | String.IsEqual(ListItem.Property(Event.Level),error)</expression>
+	<!-- The event log's panel, where the info panel stands: the icon, the
+	     title in Bricolage, the level of a warning or error and the time,
+	     then the whole description. -->
+	<include name="NextEventPanel">
+		<control type="group">
+			<left>1286</left>
+			<top>176</top>
+			<bottom>176</bottom>
+			<width>516</width>
+			<visible>!String.IsEmpty(ListItem.Label) + !$EXP[NextEventLogNone]</visible>
+			<animation effect="fade" time="200">VisibleChange</animation>
+			<control type="grouplist">
+				<top>0</top>
+				<bottom>0</bottom>
+				<width>516</width>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="group">
+					<width>516</width>
+					<height>144</height>
+					<include content="NextEventIcon">
+						<param name="left" value="0" />
+						<param name="top" value="0" />
+						<param name="size" value="144" />
+					</include>
+				</control>
+				<control type="textbox">
+					<top>32</top>
+					<width>516</width>
+					<height max="150">auto</height>
+					<font>next_display_xb40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="grouplist">
+					<top>20</top>
+					<width>516</width>
+					<height>34</height>
+					<orientation>horizontal</orientation>
+					<itemgap>10</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="label">
+						<width>auto</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>next_icon_fill26</font>
+						<textcolor>$VAR[NextAccent]</textcolor>
+						<label>&#xE4E0;</label>
+						<visible>$EXP[NextEventWarn]</visible>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextAccent]</textcolor>
+						<label>$VAR[NextEventLevel]</label>
+						<visible>$EXP[NextEventWarn]</visible>
+					</control>
+					<!-- The time, set apart from a level before it. -->
+					<control type="label">
+						<width>auto</width>
+						<height>34</height>
+						<aligny>center</aligny>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$VAR[NextEventTime]</label>
+					</control>
+				</control>
+				<control type="textbox">
+					<top>28</top>
+					<width>516</width>
+					<height>300</height>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+					<label>$INFO[ListItem.Property(Event.Description)]</label>
+				</control>
+			</control>
+		</control>
+	</include>
+	<variable name="NextEventTime">
+		<value condition="$EXP[NextEventWarn]">$INFO[ListItem.Label2,  ]</value>
+		<value>$INFO[ListItem.Label2]</value>
+	</variable>
+	<variable name="NextEventLevel">
+		<value condition="String.IsEqual(ListItem.Property(Event.Level),error)">$LOCALIZE[14118]</value>
+		<value>$LOCALIZE[14117]</value>
+	</variable>
+
 	<!-- A file manager pane (FileManager's two, and the playlist editor's):
 	     its path as a heading, bright while the pane has focus,
 	     Kodi's count of it on the right, then rows in the List's style with
