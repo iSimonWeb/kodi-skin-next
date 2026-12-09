@@ -22,6 +22,35 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.65.0] - 2026-12-09
+
+### Changed
+
+- The music and video playlists move onto our library frame, under the
+  headers "Music playlist" and "Video playlist", with the queue's count and
+  running time beside them. The rail lights Music for the music playlist,
+  and for the video playlist TV shows when its first item is an episode,
+  else Movies: Kodi calls the video queue's content files whatever it
+  holds, so the first item is the only steady sign we found. The queue is
+  the List alone, beside the library's panel: songs in the song rows,
+  videos in the mixed episode rows, a show over its episode or a film over
+  its year. Kodi marks the item playing as selected, so its row takes the
+  accent, and a song's number gives way to a play glyph. We dropped
+  Estuary's wide list, now-playing view and side menu.
+- Kodi's playlist buttons are rows in the rail's three-dot menu, on their
+  own ids: Shuffle and Repeat with their state on the right, Save and
+  Clear. Kodi writes "Repeat: Off" into its button, so we keep its label
+  clear and read the mode from it. The update library and go to playlist
+  rows stay out of it. The playlists' rows and Pictures' name only the
+  rows that show as their neighbours, so up and down never pass through a
+  hidden row.
+- Cleared in place, the playlist says "Nothing queued" and how to queue
+  something, centred at Home's empty-state heights. Kodi then focuses a
+  view button the window no longer has, so a hidden one hands focus back
+  to the list and the remote keeps working.
+- The helper (0.28.2) counts the playlists as library windows, so the
+  backdrop and the panel's logo follow the focused item.
+
 ## [0.64.0] - 2026-12-06
 
 ### Changed

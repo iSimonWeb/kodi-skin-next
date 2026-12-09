@@ -1511,3 +1511,15 @@ msgstr ""
 msgctxt "#31932"
 msgid "1 episode"
 msgstr ""
+
+#: /xml/MyPlaylist.xml
+#. A playlist with nothing queued: the heading
+msgctxt "#31933"
+msgid "Nothing queued"
+msgstr ""
+
+#: /xml/MyPlaylist.xml
+#. A playlist with nothing queued: the line under the heading
+msgctxt "#31934"
+msgid "Choose Queue item from any item's context menu."
+msgstr ""

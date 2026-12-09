@@ -1,92 +1,68 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- The music and video playlists on the library frame, as Pictures and
+     Programs. The queue is the List alone, songs in the song rows and
+     videos in the mixed episode rows, beside the library's panel. Kodi
+     marks the item playing as selected, so its row takes the accent
+     (selectedcolor, Defaults.xml), and a song's number gives way to a play
+     glyph. Kodi's buttons are rows in the rail's three-dot
+     menu: the shuffle radio (20), repeat (26), save (21) and clear (22).
+     Cleared in place, a hint at Home's empty-state heights says how to
+     queue something. -->
 <window>
-	<defaultcontrol always="true">55</defaultcontrol>
+	<defaultcontrol always="true">5200</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
+	<views>5200</views>
 	<menucontrol>9000</menucontrol>
-	<views>55,503</views>
 	<controls>
-		<include>DefaultBackground</include>
+		<include>NextLibraryBackground</include>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
-			<include>View_55_WideList</include>
-			<include condition="Window.IsActive(musicplaylist)">View_503_NowPlaying</include>
-			<include>CommonScrollbars</include>
-			<control type="group">
-				<include>OpenClose_Left</include>
-				<include>Visible_Left</include>
-				<include>ListThumbInfoPanel</include>
+			<!-- Kodi focuses its view-as button (2) once the queue empties:
+			     ours hands focus back to the list. Cleared, the list holds
+			     only a ".." row that Container.NumItems leaves out, so it
+			     fades out but keeps focus, and Left still opens the rail. -->
+			<control type="button" id="2">
+				<include>HiddenObject</include>
+				<onfocus>SetFocus(5200)</onfocus>
 			</control>
-			<include content="TopBar" condition="Window.IsActive(videoplaylist)">
-				<param name="breadcrumbs_label" value="$LOCALIZE[31065]" />
-				<param name="sublabel">$LOCALIZE[31073] - $INFO[Container.TotalTime,,  ∙  ]$INFO[Container.CurrentItem,,/]$INFO[Container.NumItems]</param>
-			</include>
-			<include content="TopBar" condition="Window.IsActive(musicplaylist)">
-				<param name="breadcrumbs_label" value="$LOCALIZE[31066]" />
-				<param name="sublabel">$LOCALIZE[31074] - $INFO[Container.TotalTime]</param>
-			</include>
-			<include content="BottomBar">
-				<param name="info_visible" value="true" />
-			</include>
 			<control type="group">
-				<visible>!Container.Content(songs)</visible>
-				<depth>DepthBars</depth>
-				<bottom>0</bottom>
-				<height>70</height>
-				<animation effect="fade" start="0" end="100" time="300" delay="300">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-				<include condition="!Skin.HasSetting(hide_mediaflags)">MediaFlags</include>
+				<animation effect="fade" start="0" end="0" time="0" condition="$EXP[NextPlaylistNone]">Conditional</animation>
+				<include>NextListView</include>
 			</control>
-			<include>MediaMenuMouseOverlay</include>
 			<control type="group">
-				<include>MediaMenuCommon</include>
-				<control type="grouplist" id="9000">
-					<top>50</top>
-					<include>MediaMenuListCommon</include>
-					<control type="label" id="203">
-						<description>Actions</description>
-						<include>MediaMenuLabelCommon</include>
-						<label>$LOCALIZE[31020]</label>
-					</control>
-					<control type="radiobutton" id="20">
-						<height>80</height>
-						<align>left</align>
-						<aligny>center</aligny>
-						<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-						<texturenofocus />
-						<radioposx>280</radioposx>
-						<textoffsetx>20</textoffsetx>
-						<label>$LOCALIZE[191]</label>
-					</control>
-					<control type="button" id="26">
-						<height>80</height>
-						<align>left</align>
-						<aligny>center</aligny>
-						<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-						<texturenofocus />
-						<textoffsetx>20</textoffsetx>
-						<label></label>
-					</control>
-					<control type="button" id="21">
-						<height>80</height>
-						<align>left</align>
-						<aligny>center</aligny>
-						<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-						<texturenofocus />
-						<textoffsetx>20</textoffsetx>
-						<label>$LOCALIZE[190]</label>
-					</control>
-					<control type="button" id="22">
-						<height>80</height>
-						<align>left</align>
-						<aligny>center</aligny>
-						<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-						<texturenofocus />
-						<textoffsetx>20</textoffsetx>
-						<label>$LOCALIZE[192]</label>
-					</control>
-					<include>MediaMenuNowPlaying</include>
+				<visible>$EXP[NextPlaylistNone]</visible>
+				<animation effect="fade" start="0" end="100" time="300" delay="300">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<control type="label">
+					<left>120</left>
+					<top>470</top>
+					<width>1680</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$LOCALIZE[31933]</label>
+				</control>
+				<control type="textbox">
+					<left>460</left>
+					<top>558</top>
+					<width>1000</width>
+					<height>84</height>
+					<align>center</align>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31934]</label>
 				</control>
 			</control>
+			<include content="NextLibraryFrame">
+				<param name="view" value="5200" />
+				<param name="playlist" value="true" />
+				<param name="shuffle" value="20" />
+				<param name="repeat" value="26" />
+				<param name="save" value="21" />
+				<param name="clear" value="22" />
+			</include>
 		</control>
 	</controls>
 </window>

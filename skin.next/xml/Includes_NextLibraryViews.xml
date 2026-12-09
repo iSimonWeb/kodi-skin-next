@@ -346,10 +346,13 @@
 				<preloaditems>2</preloaditems>
 				<include>NextRowScroll</include>
 				<visible>!$EXP[NextViewGrid]</visible>
-				<itemlayout width="1058" height="88" condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">
+				<!-- The video playlist, whose content Kodi calls files, as a
+				     mixed list: an episode's show over its number and title, a
+				     film's title over its year. -->
+				<itemlayout width="1058" height="88" condition="Window.IsActive(videoplaylist) | [Container.Content(episodes) + !$EXP[NextEpisodesSeason]]">
 					<include content="NextListMixedEpisodeRow" />
 				</itemlayout>
-				<focusedlayout width="1058" height="88" condition="Container.Content(episodes) + !$EXP[NextEpisodesSeason]">
+				<focusedlayout width="1058" height="88" condition="Window.IsActive(videoplaylist) | [Container.Content(episodes) + !$EXP[NextEpisodesSeason]]">
 					<include content="NextListFocus"><param name="height" value="88" /><param name="bar_top" value="26" /></include>
 					<include content="NextListMixedEpisodeRow"><param name="focused" value="true" /></include>
 				</focusedlayout>
@@ -590,7 +593,9 @@
 		<value condition="$EXP[NextInfoShowCount]">$INFO[ListItem.Property(WatchedEpisodes)]$INFO[ListItem.Property(TotalEpisodes),/]</value>
 		<value condition="$EXP[NextInfoSetCount]">$INFO[ListItem.Property(Watched)]$INFO[ListItem.Property(Total),/]</value>
 	</variable>
-	<!-- Songs: the track number in Bricolage, the title, artist and length. -->
+	<!-- Songs: the track number in Bricolage, the title, artist and length.
+	     In the music playlist the song playing has a play glyph in its
+	     number's place. -->
 	<include name="NextListSongRow">
 		<param name="focused">false</param>
 		<definition>
@@ -602,6 +607,17 @@
 				<font>next_display32</font>
 				<textcolor>$VAR[NextDim]</textcolor>
 				<label>$INFO[ListItem.TrackNumber]</label>
+				<visible>!$EXP[NextPlaylistWindow] | !ListItem.IsPlaying</visible>
+			</control>
+			<control type="label">
+				<left>36</left>
+				<width>56</width>
+				<height>72</height>
+				<aligny>center</aligny>
+				<font>next_icon_fill26</font>
+				<textcolor>$VAR[NextAccent]</textcolor>
+				<label>&#xE3D0;</label>
+				<visible>$EXP[NextPlaylistWindow] + ListItem.IsPlaying</visible>
 			</control>
 			<include content="NextListTitle">
 				<param name="left" value="100" />
