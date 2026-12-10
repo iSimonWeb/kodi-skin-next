@@ -2008,6 +2008,96 @@
 			<label>$PARAM[label]</label>
 		</definition>
 	</include>
+	<!-- A menu hung from the pill that opens it (PLAN §4.4), in two parts as
+	     Kodi's <nested /> reaches only one level down: NextMenuRow, the row,
+	     holds NextMenuAnchor, which holds the menu. Ghost copies of the pills
+	     ($PARAM[pills], ghost true, ids $PARAM[ids]x) lay out as the real row
+	     does, so the 1 px anchor after them sits $PARAM[gap] px past the last
+	     pill whatever the labels' widths. placement beside: the menu starts at
+	     the anchor; a probe (the pills, the gap and $PARAM[panel_width])
+	     scrolls when that would pass the row's right edge, and then the pills
+	     drop their last (more false), the anchor lands on its left edge and
+	     the menu slides by $PARAM[flip_x] to hang left of it. placement below:
+	     no probe, the menu places itself under the anchor. The row clips to
+	     $PARAM[height], so that must take in the menu. Pass placement and
+	     probe_id alike to both parts. -->
+	<include name="NextMenuRow">
+		<param name="placement">beside</param>
+		<param name="gap">16</param>
+		<param name="probe_id">5195</param>
+		<definition>
+			<include content="NextMenuProbe_$PARAM[placement]">
+				<param name="id" value="$PARAM[probe_id]" />
+				<param name="ids" value="$PARAM[probe_ids]" />
+				<param name="pills" value="$PARAM[pills]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="gap" value="$PARAM[gap]" />
+				<param name="panel_width" value="$PARAM[panel_width]" />
+			</include>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<orientation>horizontal</orientation>
+				<itemgap>$PARAM[gap]</itemgap>
+				<include content="$PARAM[pills]">
+					<param name="ids" value="$PARAM[ids]" />
+					<param name="ghost" value="true" />
+					<param name="more" value="!Container($PARAM[probe_id]).HasNext" />
+				</include>
+				<nested />
+			</control>
+		</definition>
+	</include>
+	<include name="NextMenuAnchor">
+		<param name="placement">beside</param>
+		<param name="probe_id">5195</param>
+		<definition>
+			<control type="group">
+				<width>1</width>
+				<height>$PARAM[height]</height>
+				<include content="NextMenuFlip_$PARAM[placement]">
+					<param name="probe_id" value="$PARAM[probe_id]" />
+					<param name="x" value="$PARAM[flip_x]" />
+				</include>
+				<nested />
+			</control>
+		</definition>
+	</include>
+	<include name="NextMenuProbe_beside">
+		<definition>
+			<control type="grouplist" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>1</height>
+				<orientation>horizontal</orientation>
+				<itemgap>$PARAM[gap]</itemgap>
+				<include content="$PARAM[pills]">
+					<param name="ids" value="$PARAM[ids]" />
+					<param name="ghost" value="true" />
+				</include>
+				<control type="group">
+					<width>$PARAM[panel_width]</width>
+					<height>1</height>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextMenuProbe_below">
+		<definition />
+	</include>
+	<include name="NextMenuFlip_beside">
+		<definition>
+			<animation effect="slide" end="$PARAM[x],0" time="0" condition="Container($PARAM[probe_id]).HasNext">Conditional</animation>
+		</definition>
+	</include>
+	<include name="NextMenuFlip_below">
+		<definition />
+	</include>
 	<!-- One slideshow dot: 16 x 6 on line, 10 px apart, and the current one
 	     64 wide with the accent filling it over the slide's 9 s, a zoom of its
 	     width from the left. A dot sits at its own index's place before the

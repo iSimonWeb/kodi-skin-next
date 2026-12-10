@@ -9,8 +9,6 @@
 	     seasons has focus: the header makes way, as Home's hero does for its rows. -->
 	<expression name="NextVideoInfoPosterRow">Control.HasFocus(5300) | [Control.HasFocus(50) + [$EXP[NextVideoInfoSet] | Control.IsVisible(5310)]]</expression>
 	<expression name="NextVideoInfoMenuOpen">ControlGroup(5100).HasFocus</expression>
-	<!-- The More panel opens left of More, as it won't fit on its right. -->
-	<expression name="NextVideoInfoMoreLeft">Container(5195).HasNext</expression>
 	<expression name="NextVideoInfoDetailsShown">!String.IsEmpty(Window(Home).Property(Next.InfoDetails)) + Control.IsVisible(5004) + !$EXP[NextVideoInfoMenuOpen]</expression>
 
 	<!-- Resume from the helper's clock while it is this item's, else plainly. -->
@@ -212,12 +210,8 @@
 		</definition>
 	</include>
 
-	<!-- The More panel, beside More: ghost copies of the pills ($PARAM[pills],
-	     ids $PARAM[ids]x) lay out as the real row does, so the 1 px anchor after
-	     them sits 16 px right of More whatever is shown, as on Home's More list.
-	     When the panel would pass the right margin, the probe below says so,
-	     More's ghost goes, and the anchor lands on More's left edge; the panel
-	     then hangs 16 px left of it. The seat and the buttons centre on the
+	<!-- The More panel, beside More (NextMenuRow): 16 px right of it, or
+	     left of it when it won't fit. The seat and the buttons centre on the
 	     pill row (y 622), the seat a grouplist of its own under the buttons'
 	     so its foot can overlap the rows without hiding a highlight. -->
 	<include name="NextVideoInfoMorePanel">
@@ -226,40 +220,18 @@
 		<param name="default">5101</param>
 		<param name="toggle">NextVideoInfoMenuRow</param>
 		<definition>
-			<!-- The probe: the pills, a gap and the panel's width. It scrolls
-			     (HasNext) only when that runs past the margin. -->
-			<control type="grouplist" id="5195">
-				<left>120</left>
-				<top>164</top>
-				<width>1680</width>
-				<height>1</height>
-				<orientation>horizontal</orientation>
-				<itemgap>16</itemgap>
-				<include content="$PARAM[pills]">
-					<param name="ids" value="$PARAM[probe_ids]" />
-					<param name="ghost" value="true" />
-				</include>
-				<control type="group">
-					<width>560</width>
-					<height>1</height>
-				</control>
-			</control>
-			<control type="grouplist">
-				<left>120</left>
-				<top>164</top>
-				<width>1680</width>
-				<height>916</height>
-				<orientation>horizontal</orientation>
-				<itemgap>16</itemgap>
-				<include content="$PARAM[pills]">
-					<param name="ids" value="$PARAM[ids]" />
-					<param name="ghost" value="true" />
-					<param name="more" value="!$EXP[NextVideoInfoMoreLeft]" />
-				</include>
-				<control type="group">
-					<width>1</width>
-					<height>916</height>
-					<animation effect="slide" end="-576,0" time="0" condition="$EXP[NextVideoInfoMoreLeft]">Conditional</animation>
+			<include content="NextMenuRow">
+				<param name="pills" value="$PARAM[pills]" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="probe_ids" value="$PARAM[probe_ids]" />
+				<param name="left" value="120" />
+				<param name="top" value="164" />
+				<param name="width" value="1680" />
+				<param name="height" value="916" />
+				<param name="panel_width" value="560" />
+				<include content="NextMenuAnchor">
+					<param name="height" value="916" />
+					<param name="flip_x" value="-576" />
 					<control type="grouplist">
 						<width>560</width>
 						<height>916</height>
@@ -309,8 +281,8 @@
 							<param name="toggle" value="$PARAM[toggle]" />
 						</include>
 					</control>
-				</control>
-			</control>
+				</include>
+			</include>
 		</definition>
 	</include>
 

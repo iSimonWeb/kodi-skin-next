@@ -26,6 +26,13 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+### Changed
+
+- A menu hung from its pill is one shared pair of includes, `NextMenuRow`
+  and `NextMenuAnchor`, placed beside the pill (flipping to its left when
+  it won't fit) or below it. The info screens' More and Home's More use
+  it, and the settings rows' option lists will; nothing changes on screen.
+
 ## [0.68.4] - 2026-12-10
 
 ### Fixed
