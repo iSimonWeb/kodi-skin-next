@@ -827,6 +827,72 @@ pass over the whole skin rather than window by window. The glyphs are drawn
 white: cards ink Kodi's `Default*` icons in `NextDim` on a light seat
 (`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
 
+#### Polish backlog (noted 2026-12-10)
+
+Gathered while using the skin through Phases 2 to 5, with what step 11's
+pass left over. Fixes come first, then Home and the rail together with the
+side task "Home's visual polish" below, then the rest. Each item is checked
+on both versions, in light and dark.
+
+Fixes:
+
+- Radio playback: the seek bar dances, and both the current time and the
+  elapsed time show the clock. Radio takes Live TV's player OSD (back to
+  live and the rest) instead.
+- Keys: Esc in a library window goes Home; today it goes back one screen.
+  Space on an entry that isn't a video plays it and brings up the
+  miniplayer.
+- Focus lost after Esc closes a dialog (reported UI-wide, never reproduced
+  in the first investigation). The lead: windows off the library frame with
+  pills in the top bar (the add-on browser, the playlists, the playlist
+  editor, the file manager), with a dialog opened from a pill. Notes and
+  cases in `.scratch/esc-focus.md`.
+- Home's More list: with something playing and More open, Back opens the
+  visualisation instead of closing the list.
+- Dialogs: the label of a square button item (Search YouTube in the search
+  dialog) wraps onto two lines only when focused. Toast notifications draw
+  a dark container in light mode too.
+- Settings' main page: its tiles fade oddly when they lose focus.
+- Context menus on the info screens open far from their button; they open
+  beside it, as the cards' and More's do.
+- The game OSD is still Estuary's: its main menu (play, exit and the rest)
+  takes the power menu's style, and the rest goes with the player's OSD.
+- The picture info dialog is still Estuary's: its white filename header is
+  unreadable in light mode.
+- The guide's first time label clips at the left edge once the ruler
+  scrolls.
+
+Home and the rail:
+
+- Radio becomes the fifth item of Home's bar and of the rail, and Add-ons
+  the first item of More. In the rail the fifth item shows the page opened
+  from More while it is open, with Radio moving into More. The rail opens
+  on the open view's entry, or on the row focus last left it on; this
+  replaces today's Search or Filter default (0.67.7).
+- Home's bar collapses pills into More by itself when the left pills would
+  run into the right side, in place of the settings that pick which pills
+  show.
+- The pill around Kodi's logo, on Home and in the rail, grows a little
+  taller at the same width, keeping fully round ends.
+- Skeleton loading, part of the first design but never built: rows that
+  take a moment to fill, such as Continue watching, show skeleton cards
+  meanwhile.
+
+The rest:
+
+- Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
+  have, and Noto replaces Arial as the fallback fontset.
+- Some add-ons' backdrops fit the screen's width without filling its
+  height.
+- Settings gets a search.
+- Settings whose value steps with arrows open as dropdowns rather than a
+  context menu, in Kodi's settings and in our skin settings.
+- Weather: the pills beside Next location in the hero look focusable but
+  aren't, so they become plain text, placed again; the day and hour rows
+  are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
+  short-loop backdrop shows the weather of the focused day or hour (the
+  clips and their licences come first).
+
 ### Side task: Home's visual polish
 
 Comes after Phase 5 and before media flags (decided 2026-12-03). It carries
