@@ -1599,3 +1599,15 @@ msgstr ""
 msgctxt "#31948"
 msgid "New game plays it from the start."
 msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The miniplayer's second line on a channel with no programme, before its number ("Channel 15")
+msgctxt "#31949"
+msgid "Channel"
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The miniplayer's title for a game Kodi gives no name
+msgctxt "#31950"
+msgid "Game"
+msgstr ""

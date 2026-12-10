@@ -923,7 +923,9 @@ Fixes:
   number. A channel without a logo gets the fallback icon as its cover.
   In the same pass, a game playing leaves the miniplayer's texts blank:
   it shows the game's title (and its platform or the game client below),
-  with the game's art or a fallback as its cover.
+  with the game's art or a fallback as its cover. Done in 0.70.7; on Kodi
+  22 a game started from a file fills no Game.* label, so its file name
+  stands in.
 - With Manage… open over the movies list, the info panel's clearlogo goes
   and comes back once the main menu returns (seen on 21 and 22).
 - Menus Kodi still centres (opened from a dialog, the player or a remote

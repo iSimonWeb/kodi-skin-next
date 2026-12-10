@@ -12,6 +12,21 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.7] - 2026-12-11
+
+### Fixed
+
+- The miniplayer on a TV or radio channel with no programme name now shows
+  the channel's name as its title, with "Channel" and its number below it,
+  or the name alone and centred when the channel has none. Channels whose
+  logo is a bare name rather than a path, which Kodi can never load, get the
+  radio or broadcast tile in place of an empty slot: on our test lists that
+  was about half the radio channels and 25 TV channels. A game playing
+  behind a window shows its title over its platform or game client, with a
+  game-controller tile when it has no art. On Kodi 22 a game started from a
+  file carries no game metadata, so its file name stands in as the title,
+  and a standalone game client shows "Game".
+
 ## [0.70.6] - 2026-12-10
 
 ### Fixed

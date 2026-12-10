@@ -1563,7 +1563,9 @@
 		</definition>
 	</include>
 	<!-- The title over the artist, show or channel; with reduce motion they
-	     truncate instead of scrolling. -->
+	     truncate instead of scrolling. A channel with no programme shows its
+	     name over its number, and a game its title over its platform or
+	     game client. -->
 	<include name="NextMiniPlayerLines">
 		<control type="group">
 			<visible>!Skin.HasSetting(Next.ReduceMotion)</visible>
@@ -1587,7 +1589,9 @@
 			<font>next_body_medium22</font>
 			<textcolor>$VAR[NextMiniPlayerTitleColor]</textcolor>
 			<scroll>$PARAM[scroll]</scroll>
-			<label>$INFO[Player.Title]</label>
+			<label>$VAR[NextMiniPlayerTitle]</label>
+			<!-- Alone, the title centres in the pill. -->
+			<animation effect="slide" end="0,11" time="0" condition="$EXP[NextMiniPlayerOneLine]">Conditional</animation>
 		</control>
 		<control type="label">
 			<top>30</top>
@@ -1604,17 +1608,24 @@
 	     Live TV and radio show the channel's icon instead. -->
 	<expression name="NextMiniPlayerChannel">[VideoPlayer.Content(livetv) | PVR.IsPlayingRadio]</expression>
 	<expression name="NextMiniPlayerHasCover">!$EXP[NextMiniPlayerChannel] + [[Player.HasAudio + !String.IsEmpty(Player.Art(thumb))] | [Player.HasVideo + [!String.IsEmpty(Player.Art(poster)) | !String.IsEmpty(Player.Art(tvshow.poster)) | !String.IsEmpty(Player.Art(thumb))]]]</expression>
-	<expression name="NextMiniPlayerHasIcon">$EXP[NextMiniPlayerChannel] + !String.IsEmpty(Player.Icon) + !String.StartsWith(Player.Icon,Default)</expression>
+	<!-- Kodi wraps a channel's icon as image://pvrchannel_*@<path>/: a path
+	     with no scheme, drive or root (%3a, @%2f) never loads, so the channel
+	     keeps the glyph tile. -->
+	<expression name="NextMiniPlayerHasIcon">$EXP[NextMiniPlayerChannel] + !String.IsEmpty(Player.Icon) + !String.StartsWith(Player.Icon,Default) + [String.Contains(Player.Icon,%3a) | String.Contains(Player.Icon,@%2f)]</expression>
+	<expression name="NextMiniPlayerChannelOnly">$EXP[NextMiniPlayerChannel] + String.IsEmpty(Player.Title)</expression>
+	<!-- When NextMiniPlayerSub comes out empty for a game or a bare channel. -->
+	<expression name="NextMiniPlayerOneLine">[Player.HasGame + String.IsEmpty(Game.Platform) + String.IsEmpty(Game.GameClient)] | [!Player.HasGame + $EXP[NextMiniPlayerChannelOnly] + [[PVR.IsPlayingRadio + String.IsEmpty(MusicPlayer.ChannelNumberLabel)] | [!PVR.IsPlayingRadio + String.IsEmpty(VideoPlayer.ChannelNumberLabel)]]]</expression>
 	<variable name="NextMiniPlayerArt">
 		<value condition="Player.HasAudio">$INFO[Player.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
-	<!-- The placeholder's glyph: radio, broadcast for live TV, film-strip for
-	     films, television for episodes, video for any other video, and
-	     music-note for the rest. -->
+	<!-- The placeholder's glyph: game-controller for games, radio, broadcast
+	     for live TV, film-strip for films, television for episodes, video for
+	     any other video, and music-note for the rest. -->
 	<variable name="NextMiniPlayerKind">
+		<value condition="Player.HasGame">&#xE26E;</value>
 		<value condition="PVR.IsPlayingRadio">&#xE77E;</value>
 		<value condition="VideoPlayer.Content(livetv)">&#xE0F2;</value>
 		<value condition="VideoPlayer.Content(movies)">&#xE792;</value>
@@ -1622,7 +1633,22 @@
 		<value condition="Player.HasVideo">&#xE740;</value>
 		<value>&#xE33C;</value>
 	</variable>
+	<!-- Kodi 22 leaves Game.* empty for a game started from a file, where
+	     Player.Title holds the file name, and leaves both empty for a
+	     standalone game client. -->
+	<variable name="NextMiniPlayerTitle">
+		<value condition="Player.HasGame + !String.IsEmpty(Game.Title)">$INFO[Game.Title]</value>
+		<value condition="Player.HasGame + !String.IsEmpty(Player.Title)">$INFO[Player.Title]</value>
+		<value condition="Player.HasGame">$LOCALIZE[31950]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly] + PVR.IsPlayingRadio">$INFO[MusicPlayer.ChannelName]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly]">$INFO[VideoPlayer.ChannelName]</value>
+		<value>$INFO[Player.Title]</value>
+	</variable>
 	<variable name="NextMiniPlayerSub">
+		<value condition="Player.HasGame + !String.IsEmpty(Game.Platform)">$INFO[Game.Platform]</value>
+		<value condition="Player.HasGame">$INFO[Game.GameClient]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly] + PVR.IsPlayingRadio">$INFO[MusicPlayer.ChannelNumberLabel,$LOCALIZE[31949] ,]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly]">$INFO[VideoPlayer.ChannelNumberLabel,$LOCALIZE[31949] ,]</value>
 		<value condition="PVR.IsPlayingRadio">$INFO[MusicPlayer.ChannelName]</value>
 		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.ChannelName]</value>
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TvShowTitle]</value>
