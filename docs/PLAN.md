@@ -859,11 +859,18 @@ Fixes:
 - Settings' main page: its tiles fade oddly when they lose focus.
 - Context menus on the info screens open far from their button; they open
   beside it, as the cards' and More's do.
-- Kodi's context menu (cards, list rows) follows §4.4's menu rule as far as
-  Kodi lets it: Kodi centres it on the focused control and only clamps it to
-  the screen, so near an edge it covers the card. First read Kodi's
-  placement code for 21 and 22 and report what the skin can steer, then
-  apply what it allows.
+- Kodi's context menu (cards, list rows) follows §4.4's menu rule. Kodi
+  centres it on the whole container and only clamps it to the screen, and
+  once it is open the skin can no longer read the card. So the helper's
+  keymap sends the context-menu keys (C, Menu, the remote's Menu and Title,
+  long-press OK) to a helper script that records the window, container and
+  position in Home properties and then opens the menu (about 20 ms later
+  than a plain key, on a PC). The menu places itself beside the card from a
+  table of offsets per container, flipping left near the right edge; it
+  clears the properties as it closes, so a route we don't catch (remote
+  apps through JSON-RPC) gets today's centred menu. The same properties keep
+  the card lit (zoom, ring, title) while its menu is open. Still to check:
+  mouse right-click, touch long-press, a user's own keymap for those keys.
 - The beside-the-anchor placement lives in one shared include, used by the
   info screens' and Home's More and later by the settings rows' dropdowns.
 - The game OSD is still Estuary's: its main menu (play, exit and the rest)
