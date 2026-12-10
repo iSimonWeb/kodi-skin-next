@@ -33,6 +33,17 @@ All notable changes to this project are documented here. The format follows
   it won't fit) or below it. The info screens' More and Home's More use
   it, and the settings rows' option lists will; nothing changes on screen.
 
+## [0.68.5] - 2026-12-10
+
+### Fixed
+
+- The PVR info screen's More menu opens beside its pill, as the other info
+  screens' do since 0.68.4, flipping to More's left when the row runs long,
+  with More lit while it is open. The pill row's ghost copies read each
+  Kodi button's live label, since Kodi renames Record by what it will do,
+  so the menu stays on its pill. We couldn't try a renamed Record or a flip
+  here: the test guide holds only past programmes.
+
 ## [0.68.4] - 2026-12-10
 
 ### Fixed

@@ -119,8 +119,6 @@
 						</include>
 					</control>
 				</control>
-				<!-- The pills, in Kodi's order: watch now, then record and remind,
-				     then more like it. -->
 				<control type="grouplist" id="5000">
 					<left>120</left>
 					<top>650</top>
@@ -130,105 +128,19 @@
 					<itemgap>16</itemgap>
 					<onup>noop</onup>
 					<ondown>noop</ondown>
-					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
-					<include content="NextPVRInfoPill">
-						<param name="id" value="5" />
-						<param name="label" value="$LOCALIZE[19165]" />
-						<param name="visible" value="$EXP[NextPVRInfoGuide]" />
-					</include>
-					<include content="NextPVRInfoPill">
-						<param name="id" value="10" />
-						<param name="label" value="$LOCALIZE[19190]" />
-						<param name="visible" value="$EXP[NextPVRInfoGuide]" />
-					</include>
-					<include content="NextPVRInfoPill">
-						<param name="id" value="8" />
-						<param name="label" value="$LOCALIZE[19687]" />
-						<param name="visible" value="true" />
-					</include>
-					<include content="NextPVRInfoPill">
-						<param name="id" value="6" />
-						<param name="label" value="$LOCALIZE[264]" />
-						<param name="visible" value="$EXP[NextPVRInfoGuide]" />
-					</include>
-					<include content="NextPVRInfoPill">
-						<param name="id" value="9" />
-						<param name="label" value="$LOCALIZE[19061]" />
-						<param name="visible" value="$EXP[NextPVRInfoGuide]" />
-					</include>
-					<include content="NextPVRInfoPill">
-						<param name="id" value="11" />
-						<param name="label" value="$LOCALIZE[826]" />
-						<param name="visible" value="$EXP[NextPVRInfoGuide]" />
-					</include>
-					<include content="NextPVRInfoPill">
-						<param name="id" value="4" />
-						<param name="label" value="$LOCALIZE[19003]" />
-						<param name="visible" value="true" />
-					</include>
-					<include content="NextVideoInfoPill">
-						<param name="id" value="5009" />
-						<param name="label" value="$LOCALIZE[31871]" />
-						<param name="onclick" value="SetFocus(5100)" />
-						<param name="visible" value="$EXP[NextPVRInfoHasMenu]" />
-					</include>
+					<include content="NextPVRInfoPills" />
 				</control>
 				<include>NextPVRInfoFacts</include>
 
-				<!-- More, as the video info's: the rail menu's rows on a seat panel
-				     at the right, drawn once as the seat and once as the buttons. -->
-				<control type="group">
-					<right>120</right>
-					<top>96</top>
-					<width>560</width>
-					<height>960</height>
-					<visible>$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<control type="grouplist">
-						<width>560</width>
-						<height>960</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-						<include content="NextPVRInfoMenuItems">
-							<param name="row" value="NextVideoInfoMenuBack" />
-						</include>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<top>-40</top>
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-					</control>
-				</control>
-				<control type="grouplist" id="5100">
-					<right>120</right>
-					<top>112</top>
-					<width>560</width>
-					<height>944</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<defaultcontrol always="true">5101</defaultcontrol>
-					<visible allowhiddenfocus="true">$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<include content="NextPVRInfoMenuItems">
-						<param name="row" value="NextVideoInfoMenuRow" />
-					</include>
-				</control>
+				<!-- More: the rail menu's rows on a seat panel beside its pill,
+				     centred on the pill row (y 686). -->
+				<include content="NextVideoInfoMorePanel">
+					<param name="pills" value="NextPVRInfoPills" />
+					<param name="items" value="NextPVRInfoMenuItems" />
+					<param name="top" value="292" />
+					<param name="height" value="788" />
+					<param name="list_height" value="756" />
+				</include>
 			</control>
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>

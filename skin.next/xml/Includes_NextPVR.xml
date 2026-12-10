@@ -1873,15 +1873,102 @@
 	</include>
 
 	<!-- Kodi's buttons as the info screen's pills: Kodi hides those that
-	     don't apply and names Record by what it will do. -->
+	     don't apply and names Record by what it will do. A ghost copy
+	     (NextVideoInfoPill's) takes id $PARAM[ids]$PARAM[id], and the label
+	     and visibility of Kodi's own button. -->
 	<include name="NextPVRInfoPill">
+		<param name="ids"></param>
+		<param name="ghost">false</param>
 		<definition>
-			<control type="button" id="$PARAM[id]">
-				<include content="NextHeroPill">
+			<control type="button" id="$PARAM[ids]$PARAM[id]">
+				<include content="NextPVRInfoPillLook_$PARAM[ghost]">
+					<param name="id" value="$PARAM[id]" />
 					<param name="label" value="$PARAM[label]" />
 				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
 				<visible>$PARAM[visible]</visible>
 			</control>
+		</definition>
+	</include>
+	<include name="NextPVRInfoPillLook_false">
+		<definition>
+			<include content="NextHeroPill">
+				<param name="label" value="$PARAM[label]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextPVRInfoPillLook_true">
+		<definition>
+			<include content="NextHeroPill">
+				<param name="label" value="$INFO[Control.GetLabel($PARAM[id])]" />
+			</include>
+			<visible>Control.IsVisible($PARAM[id])</visible>
+		</definition>
+	</include>
+	<!-- The pills, in Kodi's order: watch now, then record and remind, then
+	     more like it, then More. ids is empty for the real row, so Kodi's
+	     buttons keep their ids, and More is $PARAM[ids]5009. -->
+	<include name="NextPVRInfoPills">
+		<param name="ids"></param>
+		<param name="ghost">false</param>
+		<param name="more">true</param>
+		<definition>
+			<include content="NextPVRInfoPill">
+				<param name="id" value="5" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="label" value="$LOCALIZE[19165]" />
+				<param name="visible" value="$EXP[NextPVRInfoGuide]" />
+			</include>
+			<include content="NextPVRInfoPill">
+				<param name="id" value="10" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="label" value="$LOCALIZE[19190]" />
+				<param name="visible" value="$EXP[NextPVRInfoGuide]" />
+			</include>
+			<include content="NextPVRInfoPill">
+				<param name="id" value="8" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="label" value="$LOCALIZE[19687]" />
+				<param name="visible" value="true" />
+			</include>
+			<include content="NextPVRInfoPill">
+				<param name="id" value="6" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="label" value="$LOCALIZE[264]" />
+				<param name="visible" value="$EXP[NextPVRInfoGuide]" />
+			</include>
+			<include content="NextPVRInfoPill">
+				<param name="id" value="9" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="label" value="$LOCALIZE[19061]" />
+				<param name="visible" value="$EXP[NextPVRInfoGuide]" />
+			</include>
+			<include content="NextPVRInfoPill">
+				<param name="id" value="11" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="label" value="$LOCALIZE[826]" />
+				<param name="visible" value="$EXP[NextPVRInfoGuide]" />
+			</include>
+			<include content="NextPVRInfoPill">
+				<param name="id" value="4" />
+				<param name="ids" value="$PARAM[ids]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="label" value="$LOCALIZE[19003]" />
+				<param name="visible" value="true" />
+			</include>
+			<include content="NextVideoInfoMorePill">
+				<param name="id" value="$PARAM[ids]5009" />
+				<param name="onclick" value="SetFocus(5100)" />
+				<param name="visible" value="$EXP[NextPVRInfoHasMenu] + $PARAM[more]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+			</include>
 		</definition>
 	</include>
 	<!-- More: the plot in full, Kodi 22's same director, and the fanart. -->

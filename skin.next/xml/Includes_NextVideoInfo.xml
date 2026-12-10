@@ -212,29 +212,33 @@
 
 	<!-- The More panel, beside More (NextMenuRow): 16 px right of it, or
 	     left of it when it won't fit. The seat and the buttons centre on the
-	     pill row (y 622), the seat a grouplist of its own under the buttons'
-	     so its foot can overlap the rows without hiding a highlight. -->
+	     pill row ($PARAM[top] + half $PARAM[height]; list_height is height
+	     less 32), the seat a grouplist of its own under the buttons' so its
+	     foot can overlap the rows without hiding a highlight. -->
 	<include name="NextVideoInfoMorePanel">
 		<param name="ids">550</param>
 		<param name="probe_ids">560</param>
 		<param name="default">5101</param>
 		<param name="toggle">NextVideoInfoMenuRow</param>
+		<param name="top">164</param>
+		<param name="height">916</param>
+		<param name="list_height">884</param>
 		<definition>
 			<include content="NextMenuRow">
 				<param name="pills" value="$PARAM[pills]" />
 				<param name="ids" value="$PARAM[ids]" />
 				<param name="probe_ids" value="$PARAM[probe_ids]" />
 				<param name="left" value="120" />
-				<param name="top" value="164" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="width" value="1680" />
-				<param name="height" value="916" />
+				<param name="height" value="$PARAM[height]" />
 				<param name="panel_width" value="560" />
 				<include content="NextMenuAnchor">
-					<param name="height" value="916" />
+					<param name="height" value="$PARAM[height]" />
 					<param name="flip_x" value="-576" />
 					<control type="grouplist">
 						<width>560</width>
-						<height>916</height>
+						<height>$PARAM[height]</height>
 						<orientation>vertical</orientation>
 						<align>center</align>
 						<itemgap>0</itemgap>
@@ -269,7 +273,7 @@
 					<control type="grouplist" id="5100">
 						<top>16</top>
 						<width>560</width>
-						<height>884</height>
+						<height>$PARAM[list_height]</height>
 						<orientation>vertical</orientation>
 						<align>center</align>
 						<itemgap>0</itemgap>
