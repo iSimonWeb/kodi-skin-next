@@ -26,6 +26,20 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.68.0] - 2026-12-10
+
+### Added
+
+- Space plays the focused item in the music and radio windows. Kodi maps
+  Space to Pause everywhere, which does nothing when idle, so on a song or a
+  channel it felt dead. The helper now writes a keymap that sends PlayPause
+  from Space in Music, the music playlist and the radio channels, guide,
+  recordings and search, so Space starts the focused item (queuing the rest
+  of a song list) and pauses it once it plays. Video, picture and Home
+  windows keep Kodi's default. The helper writes the file only while Next is
+  the active skin and removes it when another skin is active or the helper
+  stops. Helper 0.29.0.
+
 ## [0.67.10] - 2026-12-10
 
 ### Fixed

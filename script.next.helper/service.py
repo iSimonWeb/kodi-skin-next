@@ -50,6 +50,7 @@ from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
+from resources.lib import keymap  # noqa: E402
 from resources.lib import look  # noqa: E402
 from resources.lib import recent  # noqa: E402
 from resources.lib.suggest import Titles  # noqa: E402
@@ -732,6 +733,13 @@ def main():
                 games.tick()
         except Exception as e:
             log(f"game clients failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                keymap.install()
+            else:
+                keymap.remove()
+        except Exception as e:
+            log(f"keymap failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
         elif not xbmc.getCondVisibility(FOLLOWED):
@@ -849,6 +857,10 @@ def main():
         if monitor.waitForAbort(wait):
             break
 
+    try:
+        keymap.remove()   # the helper is off, or being removed
+    except Exception as e:
+        log(f"keymap removal failed: {e}", xbmc.LOGWARNING)
     channels.stop()
     store.save()
 
