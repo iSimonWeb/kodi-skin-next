@@ -192,6 +192,7 @@ PROP_RUNNING = "Next.Helper.Running"
 LOGO_HOLD_S = 0.6     # with no verdict by then, the logo shows as it is
 LOGO_RETRY_S = 0.2    # between looks for a logo Kodi is still downloading
 LOGO_RETRIES = 50
+LOGO_GONE_S = 0.5     # an item's art must read empty this long to drop its logo
 # Whose item the logo is: an info dialog's while it is the topmost modal
 # dialog, else a library's focused item while no modal dialog covers it. Under
 # anything else, such as a context menu, we leave the logo as it stands.
@@ -468,6 +469,8 @@ class InfoLogo:
         self.size = ""
         self.tries = 0
         self.next_try = 0.0
+        self.key = None
+        self.gone_at = None
 
     def tick(self, win, now):
         if xbmc.getCondVisibility(INFO_ON_TOP):
@@ -475,10 +478,28 @@ class InfoLogo:
         elif xbmc.getCondVisibility(LIBRARY_ON_TOP):
             item = "Container.ListItem"
         else:
+            self.gone_at = None
             return
+        label = xbmc.getInfoLabel(f"{item}.Label")
+        # In Kodi's hop from a context menu to its submenu (Manage...) no modal
+        # dialog is up, yet the focused item reads empty: an item without a
+        # label is no item, so we leave the logo standing.
+        if not label:
+            self.gone_at = None
+            return
+        key = (label, xbmc.getInfoLabel(f"{item}.DBID"))
         show = f"String.IsEqual({item}.DBType,episode) | String.IsEqual({item}.DBType,season)"
         kind = "tvshow.clearlogo" if xbmc.getCondVisibility(show) else "clearlogo"
         url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        # And on the hop back the same item reads without its art for a moment:
+        # its logo stands unless the art stays gone.
+        if not url and self.url and key == self.key:
+            if self.gone_at is None:
+                self.gone_at = now
+            if now - self.gone_at < LOGO_GONE_S:
+                return
+        self.gone_at = None
+        self.key = key
         if url != self.url:
             self.url, self.seen_at, self.decided = url, now, False
             self.tries, self.next_try = 0, 0.0

@@ -927,7 +927,8 @@ Fixes:
   22 a game started from a file fills no Game.* label, so its file name
   stands in.
 - With Manage… open over the movies list, the info panel's clearlogo goes
-  and comes back once the main menu returns (seen on 21 and 22).
+  and comes back once the main menu returns (seen on 21 and 22). Done in
+  0.70.8 (helper 0.30.3).
 - Menus Kodi still centres (opened from a dialog, the player or a remote
   app) land up and to the left of centre, by about our safe margins. The
   lead is the transparent margin on the menu's background (999), which

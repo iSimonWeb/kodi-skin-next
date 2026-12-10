@@ -12,6 +12,19 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.8] - 2026-12-11
+
+### Fixed
+
+- With Manage… open from a movie in the library, the info panel's
+  clearlogo no longer disappears until the menus close. When Kodi moves
+  from a context menu to its submenu and back, no dialog covers the library
+  for a moment, and the focused item reads empty, or without its art, for a
+  tick. Helper 0.30.2 took that as a new item and withdrew the logo, and
+  kept it withdrawn while the menus were open. Helper 0.30.3 ignores an item
+  with no label, and keeps a logo until its item has read without art for
+  half a second.
+
 ## [0.70.7] - 2026-12-11
 
 ### Fixed
