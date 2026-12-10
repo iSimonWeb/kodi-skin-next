@@ -371,7 +371,9 @@
 						</control>
 					</control>
 					<include content="NextRailGap"><param name="height" value="12" /></include>
-					<!-- Home's sections. -->
+					<!-- Home's sections. The rail and its More list switch areas with
+					     ReplaceWindow, so Kodi's history holds only Home and Esc (Kodi's
+					     PreviousMenu) leads there rather than to the area before. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
@@ -379,8 +381,8 @@
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9010</onup>
 							<ondown>9004</ondown>
-							<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
+							<onclick condition="Library.HasContent(movies)">ReplaceWindow(Videos,videodb://movies/titles/,return)</onclick>
+							<onclick condition="!Library.HasContent(movies)">ReplaceWindow(Videos,sources://video/,return)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="9003" />
@@ -396,8 +398,8 @@
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9003</onup>
 							<ondown>9005</ondown>
-							<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
+							<onclick condition="Library.HasContent(tvshows)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+							<onclick condition="!Library.HasContent(tvshows)">ReplaceWindow(Videos,sources://video/,return)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="9004" />
@@ -413,7 +415,7 @@
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9004</onup>
 							<ondown>9006</ondown>
-							<onclick>ActivateWindow(Music,root,return)</onclick>
+							<onclick>ReplaceWindow(Music,root,return)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="9005" />
@@ -429,7 +431,7 @@
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9005</onup>
 							<ondown>9007</ondown>
-							<onclick>ActivateWindow(TVChannels)</onclick>
+							<onclick>ReplaceWindow(TVChannels)</onclick>
 						</control>
 						<include content="NextRailRowFront">
 							<param name="id" value="9006" />
@@ -547,8 +549,8 @@
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9022</onup>
 							<ondown>9023</ondown>
-							<onclick condition="$PARAM[pvr] + !$EXP[NextPVRSearch] + String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(TVSearch)</onclick>
-							<onclick condition="$PARAM[pvr] + !$EXP[NextPVRSearch] + !String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(RadioSearch)</onclick>
+							<onclick condition="$PARAM[pvr] + !$EXP[NextPVRSearch] + String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(TVSearch)</onclick>
+							<onclick condition="$PARAM[pvr] + !$EXP[NextPVRSearch] + !String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(RadioSearch)</onclick>
 							<onclick condition="$EXP[NextPVRSearch]">SetFocus(50,0,absolute)</onclick>
 							<onclick condition="$EXP[NextPVRSearch] + $EXP[NextPVRSearchTop]">Action(Select)</onclick>
 							<onclick condition="$PARAM[addons]">SetFocus($PARAM[view])</onclick>
@@ -747,8 +749,8 @@
 					<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 					<onup>$PARAM[up]</onup>
 					<ondown>$PARAM[down]</ondown>
-					<onclick condition="String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(TV$PARAM[area])</onclick>
-					<onclick condition="!String.IsEmpty(Window.Property(IsRadio))">ActivateWindow(Radio$PARAM[area])</onclick>
+					<onclick condition="String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(TV$PARAM[area])</onclick>
+					<onclick condition="!String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(Radio$PARAM[area])</onclick>
 				</control>
 				<include content="NextRailRowFront">
 					<param name="id" value="$PARAM[id]" />
@@ -1394,7 +1396,7 @@
 						<onup>619</onup>
 						<ondown>621</ondown>
 						<label>$LOCALIZE[31056]</label>
-						<onclick>ActivateWindow($PARAM[library]playlist)</onclick>
+						<onclick>ReplaceWindow($PARAM[library]playlist)</onclick>
 					</control>
 					<include content="NextRailMenuRowFront">
 						<param name="id" value="612" />
@@ -1410,7 +1412,7 @@
 						<onup>612</onup>
 						<ondown>622</ondown>
 						<label>$LOCALIZE[21452]</label>
-						<onclick>ActivateWindow(addonbrowser,addons://more/$VAR[NextRailMoreAddons]/,return)</onclick>
+						<onclick>ReplaceWindow(addonbrowser,addons://more/$VAR[NextRailMoreAddons]/,return)</onclick>
 					</control>
 					<include content="NextRailMenuRowFront">
 						<param name="id" value="621" />

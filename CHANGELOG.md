@@ -26,6 +26,18 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.10] - 2026-12-10
+
+### Fixed
+
+- Esc in a library window goes Home. Kodi maps Esc to its previous-window
+  action, and the rail's rows, the More list and the add-on launcher opened
+  each area on top of the one before, so after Movies, Music and TV, Esc
+  walked back through all three. They now replace the open window instead,
+  so Kodi's history holds only Home, and Back at an area's top level goes
+  Home as well. Tools opened from a library, such as the node editor and
+  the event log, still return to it.
+
 ## [0.67.9] - 2026-12-10
 
 ### Fixed

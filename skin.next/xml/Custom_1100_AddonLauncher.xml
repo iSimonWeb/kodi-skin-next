@@ -60,14 +60,14 @@
 					<include content="NextHeroPill">
 						<param name="label" value="$LOCALIZE[24038]" />
 					</include>
-					<onclick>ActivateWindow(addonbrowser,addons://repos/,return)</onclick>
+					<onclick>ReplaceWindow(addonbrowser,addons://repos/,return)</onclick>
 				</control>
 				<control type="button" id="9103">
 					<top>8</top>
 					<include content="NextHeroPill">
 						<param name="label" value="$LOCALIZE[24998]" />
 					</include>
-					<onclick>ActivateWindow(addonbrowser,addons://user/,return)</onclick>
+					<onclick>ReplaceWindow(addonbrowser,addons://user/,return)</onclick>
 				</control>
 			</control>
 			<!-- The miniplayer before the clock, as on Home, level with the
