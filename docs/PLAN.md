@@ -889,6 +889,10 @@ Fixes:
   channel name alone as its second row: the single line centres
   vertically, or a "Channel NN" line goes below it when the channel has a
   number. A channel without a logo gets the fallback icon as its cover.
+- Menus Kodi still centres (opened from a dialog, the player or a remote
+  app) land up and to the left of centre, by about our safe margins. The
+  lead is the transparent margin on the menu's background (999), which
+  Kodi measures to centre and clamp it: measure first, then fix.
 - The library rail: once expanded, its focused entry replays the entrance
   (fade in from the left) the first time it loses focus.
 
