@@ -166,7 +166,6 @@
 								<font>font13</font>
 								<align>right</align>
 								<aligny>center</aligny>
-								<textcolor>grey</textcolor>
 							</control>
 						</focusedlayout>
 						<focusedlayout condition="Control.IsVisible(2200)" width="688" height="80">
@@ -199,7 +198,6 @@
 								<font>font13</font>
 								<align>right</align>
 								<aligny>center</aligny>
-								<textcolor>grey</textcolor>
 							</control>
 						</focusedlayout>
 						<content>

@@ -22,6 +22,13 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.8] - 2026-12-10
+
+### Fixed
+
+- The game menu's focused row shows its button hint ("Select + X") in the
+  row's own colour. It was grey on the accent fill, unreadable in dark mode.
+
 ## [0.67.7] - 2026-12-10
 
 ### Fixed
