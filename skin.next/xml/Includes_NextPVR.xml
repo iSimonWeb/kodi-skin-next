@@ -1715,7 +1715,8 @@
 	</variable>
 	<variable name="NextPVRInfoTitle">
 		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
-		<value>$INFO[ListItem.Label]</value>
+		<value condition="!String.IsEmpty(ListItem.Label)">$INFO[ListItem.Label]</value>
+		<value>$LOCALIZE[19055]</value>
 	</variable>
 	<variable name="NextPVRInfoEpisode">
 		<value condition="Integer.IsGreater(ListItem.Episode,0)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode,E,  ]$INFO[ListItem.EpisodeName]</value>

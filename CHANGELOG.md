@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.6] - 2026-12-10
+
+### Fixed
+
+- Guide info on an hour without programmes is headed "No information
+  available", as the guide grid already labels it, instead of an empty title
+  over the channel's details.
+
 ## [0.67.5] - 2026-12-10
 
 ### Fixed
