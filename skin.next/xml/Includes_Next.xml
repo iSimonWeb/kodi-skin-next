@@ -875,9 +875,10 @@
 		<value condition="Window.IsActive(pvrguidesearch) + String.IsEmpty(Control.GetLabel(9).index(1))">$VAR[NextDimDialog]</value>
 		<value>$VAR[NextScreenDialog]</value>
 	</variable>
-	<!-- A tile in the power and search menus: 224 by 200, sunk into the
+	<!-- A tile in the power and game menus: 224 by 200, sunk into the
 	     panel in the room colour, its glyph over its label; on focus it is
-	     lit with the accent, the glyph filled and the label bold. The
+	     lit with the accent and the glyph filled. The label keeps its weight:
+	     a bold one is wider and wrapped where the resting one didn't. The
 	     caller's button takes NextMenuTileButton and its actions;
 	     NextMenuTileFront draws over it. sublabel is a dim line under the
 	     label (the shutdown timer's time left). focus is the condition for the
@@ -939,7 +940,7 @@
 				<align>center</align>
 				<aligny>$PARAM[label_aligny]</aligny>
 				<wrapmultiline>true</wrapmultiline>
-				<font>next_body_bold26</font>
+				<font>next_body_medium26</font>
 				<textcolor>$VAR[NextRoomDialog]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[focus]</visible>

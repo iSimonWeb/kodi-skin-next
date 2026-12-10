@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.69.2] - 2026-12-10
+
+### Fixed
+
+- A focused tile in the power menu keeps its label's weight. It used to
+  switch to bold, which is wider in the same 192 px box, so a label that
+  sat on one line at rest, such as the game menu's "Pause / Resume",
+  wrapped onto two once focused. The accent fill and the filled glyph
+  still mark focus. We had put the wrap down to Home's old search menu
+  and dropped it from the backlog when that menu went; it was this tile.
+
 ## [0.69.1] - 2026-12-10
 
 ### Fixed

@@ -856,8 +856,8 @@ Fixes:
 - Home's More list: with something playing and More open, Back opens the
   visualisation instead of closing the list.
 - Toast notifications draw a dark container in light mode too. (A focused
-  label wrapping in a square button came from Home's old search menu, gone
-  since our search window, so it is dropped.)
+  label wrapping in a square button turned out to be the power menu's
+  tile, shared with the game menu: fixed in 0.69.2.)
 - Settings' main page: its tiles fade oddly when they lose focus.
 - Context menus on the info screens open far from their button; they open
   beside it, as the cards' and More's do.
