@@ -20,6 +20,7 @@
 			<include>NextPicturePanel</include>
 			<include content="NextLibraryFrame">
 				<param name="pictures" value="true" />
+				<param name="rail_default" value="19" />
 				<param name="slideshow" value="6" />
 				<param name="recursive_slideshow" value="7" />
 				<param name="randomise" value="9" />

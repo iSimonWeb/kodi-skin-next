@@ -58,6 +58,7 @@
 			<include content="NextLibraryFrame">
 				<param name="view" value="5200" />
 				<param name="playlist" value="true" />
+				<param name="rail_default" value="19" />
 				<param name="shuffle" value="20" />
 				<param name="repeat" value="26" />
 				<param name="save" value="21" />

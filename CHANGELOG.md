@@ -22,6 +22,15 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.7] - 2026-12-10
+
+### Fixed
+
+- The rail's Search row shows only where it searches: Kodi's video and music
+  windows, the PVR windows and the add-on browser. In Pictures, Programs,
+  Games, Favourites and the playlists it did nothing, so it is hidden there
+  as in the event log, and the rail opens on Filter instead.
+
 ## [0.67.6] - 2026-12-10
 
 ### Fixed

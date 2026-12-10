@@ -144,7 +144,9 @@
 					<label>$LOCALIZE[31927]</label>
 				</control>
 			</control>
-			<include>NextLibraryFrame</include>
+			<include content="NextLibraryFrame">
+				<param name="rail_default" value="19" />
+			</include>
 		</control>
 	</controls>
 </window>

@@ -22,7 +22,8 @@
      clear_events 20), with sort_order clicking Kodi's order button (4) and
      logging opening the logging settings. rail_default is the row the
      rail opens on: Search, so a caller that moves search passes it too, or
-     Filter in the event log, which has no search. -->
+     Filter where the window has no search (Pictures, Programs, Games,
+     Favourites, the playlists, the event log). -->
 <includes>
 	<!-- The frame over the views: header, the scrim while the rail is open,
 	     then the rail. library is video or music, for its actions. -->
@@ -535,11 +536,13 @@
 					     Kodi's own buttons; in the PVR windows search is an area,
 					     PVR's search window, and there it opens a new search. The
 					     add-on browser's search is its own folder, which asks
-					     for the words. The event log has nothing to search. -->
+					     for the words. Only Kodi's video and music windows own 8,
+					     so elsewhere (Pictures, Programs, Games, Favourites, the
+					     playlists, the event log) the row is hidden. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
-						<visible>!$PARAM[eventlog]</visible>
+						<visible>$PARAM[pvr] | $PARAM[addons] | Window.IsActive(videos) | Window.IsActive(music)</visible>
 						<control type="button" id="$PARAM[search]">
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9022</onup>
