@@ -849,9 +849,9 @@ Fixes:
   cases in `.scratch/esc-focus.md`.
 - Home's More list: with something playing and More open, Back opens the
   visualisation instead of closing the list.
-- Dialogs: the label of a square button item (Search YouTube in the search
-  dialog) wraps onto two lines only when focused. Toast notifications draw
-  a dark container in light mode too.
+- Toast notifications draw a dark container in light mode too. (A focused
+  label wrapping in a square button came from Home's old search menu, gone
+  since our search window, so it is dropped.)
 - Settings' main page: its tiles fade oddly when they lose focus.
 - Context menus on the info screens open far from their button; they open
   beside it, as the cards' and More's do.
