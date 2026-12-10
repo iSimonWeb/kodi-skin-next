@@ -893,6 +893,8 @@ Fixes:
   channel name alone as its second row: the single line centres
   vertically, or a "Channel NN" line goes below it when the channel has a
   number. A channel without a logo gets the fallback icon as its cover.
+- With Manage… open over the movies list, the info panel's clearlogo goes
+  and comes back once the main menu returns (seen on 21 and 22).
 - Menus Kodi still centres (opened from a dialog, the player or a remote
   app) land up and to the left of centre, by about our safe margins. The
   lead is the transparent margin on the menu's background (999), which
