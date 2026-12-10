@@ -879,8 +879,13 @@ Fixes:
   through JSON-RPC) gets Kodi's centred menu. While the menu is open,
   `Custom_1111_MenuSpot.xml` dims the window and repaints the focused card
   or row above the dim from what the helper recorded. Back in a submenu
-  reopens its menu. Done in 0.69.0; still to check: mouse right-click,
-  touch long-press, Kodi 21.
+  reopens its menu. Done in 0.69.0 for keys; still to check on Kodi 21.
+  Mouse right-click and touch miss it (seen on Kodi 22, 2026-12-11): the
+  menu opens centred, with no spot. Kodi's mouse keymap sends a right-click
+  to its own rightclick action, and its touch keymap sends long-press and a
+  two-finger tap there too, so the helper never runs. Mapping it to the
+  helper is not enough: over empty space a right-click means Back, and focus
+  stays on the last card hovered. It goes with the mouse side spike below.
 - The beside-the-anchor placement lives in one shared include, used by the
   info screens' and Home's More and later by the settings rows' option
   lists. Done in 0.68.4 for the info screens and Home's More.
@@ -1019,7 +1024,10 @@ clicks on that control; the wheel goes to the control under the pointer, not
 the focused one, and a list turns it into a sideways scroll; no skin XML
 turns the wheel into Up/Down, only a keymap does (one the helper could
 install for our windows and remove on a skin change). A spike picks the
-approach, checks Kodi 22's source and tries it on both versions.
+approach, checks Kodi 22's source and tries it on both versions. It also
+routes right-click and touch long-press to the helper's context menu (see the
+backlog), telling a card under the pointer from empty space, where Kodi
+means Back.
 
 ---
 
