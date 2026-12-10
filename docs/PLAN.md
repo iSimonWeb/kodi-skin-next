@@ -898,7 +898,10 @@ Fixes:
   clips the same way.
 - Add-on install: each progress update brings up the busy spinner again,
   and every time it goes the focus is dropped and set back and the backdrop
-  fades out and in (seen on a Chromecast, 2026-12-10).
+  fades out and in (seen on a Chromecast, 2026-12-10). Parked until it
+  shows again: on Kodi 22 on the PC, installs from the info dialog and
+  from the browser don't repro it. The lead is the device or a heavy
+  add-on, as the one that provides our PVR channels.
 - The miniplayer on a TV or radio channel with no programme name shows the
   channel name alone as its second row: the single line centres
   vertically, or a "Channel NN" line goes below it when the channel has a
