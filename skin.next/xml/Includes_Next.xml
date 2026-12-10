@@ -1591,11 +1591,75 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
-	<!-- The More list's rows and entries (Home's More pill, the library rail's
-	     More row): the sections Home's bar has no room for. Each entry first
-	     runs back, which moves focus off the list, so returning finds it
-	     closed. addons shows an Add-ons entry, for a bar that hides its pill
-	     (the rail has its own row). -->
+	<!-- Home's section pills, Movies to More, for Home's bar and the More
+	     dialog (1109). ghost keeps their layout but draws nothing and takes
+	     no focus, so the dialog's list hangs from where More is on Home. -->
+	<include name="NextHomeBarPills">
+		<param name="ghost">false</param>
+		<definition>
+			<control type="button" id="9103">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[342]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+				<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
+			</control>
+			<control type="button" id="9104">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[31861]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+				<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
+			</control>
+			<control type="button" id="9105">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[2]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(Music,root,return)</onclick>
+			</control>
+			<control type="button" id="9106">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[31862]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(TVChannels)</onclick>
+			</control>
+			<control type="button" id="9107">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[24001]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(1100)</onclick>
+				<!-- When the miniplayer would reach More, Add-ons moves into the
+				     More list. A pill that has focus when playback starts stays
+				     until focus leaves, so focus isn't dropped on the hero. -->
+				<visible>!$EXP[NextAddonsInMore] | Control.HasFocus(9107)</visible>
+			</control>
+			<!-- Select opens the More list, a dialog so that Back and Esc reach
+			     it while something plays: Home sends Back to the player first. -->
+			<control type="button" id="9108">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[31850]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(1109)</onclick>
+			</control>
+		</definition>
+	</include>
+	<!-- The More list's rows and entries (Home's More dialog, the library
+	     rail's More row): the sections Home's bar has no room for. Each entry
+	     first runs back, which closes the list or moves focus off it, so
+	     returning finds it closed. addons shows an Add-ons entry, for a bar
+	     that hides its pill (the rail has its own row). -->
 	<include name="NextMoreList">
 		<param name="addons">false</param>
 		<definition>

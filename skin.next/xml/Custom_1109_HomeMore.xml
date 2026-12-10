@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home's More list, a dialog over Home: while something plays Home sends
+     Back to the player before any control sees it, and a dialog gets Back
+     and Esc first. Back, Esc and Up close it, and Home's focus is still on
+     More underneath. The bar's pills are copied as ghosts, laid out as on
+     Home but drawn nothing, so the 1 px anchor after them follows More's
+     right edge whatever the labels' widths, and the list hangs from it. -->
+<window type="dialog" id="1109">
+	<defaultcontrol always="true">9110</defaultcontrol>
+	<controls>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<!-- Home's 9100 at 96 plus its grouplist's 270. -->
+			<control type="grouplist" id="9102">
+				<left>366</left>
+				<top>66</top>
+				<width>1130</width>
+				<height>760</height>
+				<orientation>horizontal</orientation>
+				<itemgap>8</itemgap>
+				<include content="NextHomeBarPills">
+					<param name="ghost" value="true" />
+				</include>
+				<control type="group" id="9109">
+					<width>1</width>
+					<height>60</height>
+					<control type="image">
+						<left>-408</left>
+						<top>84</top>
+						<width>400</width>
+						<height>592</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
+					</control>
+					<control type="image">
+						<left>-408</left>
+						<top>84</top>
+						<width>400</width>
+						<height>512</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>!System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
+					</control>
+					<!-- One row more with Add-ons in the list. -->
+					<control type="image">
+						<left>-408</left>
+						<top>84</top>
+						<width>400</width>
+						<height>672</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
+					</control>
+					<control type="image">
+						<left>-408</left>
+						<top>84</top>
+						<width>400</width>
+						<height>592</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>!System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
+					</control>
+					<control type="list" id="9110">
+						<left>-392</left>
+						<top>100</top>
+						<width>368</width>
+						<height>640</height>
+						<onup>Dialog.Close(1109)</onup>
+						<ondown>9110</ondown>
+						<onleft>9110</onleft>
+						<onright>9110</onright>
+						<include content="NextMoreList">
+							<param name="back" value="Dialog.Close(1109)" />
+							<param name="addons" value="$EXP[NextAddonsInMore]" />
+						</include>
+					</control>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

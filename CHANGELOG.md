@@ -26,6 +26,19 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.68.1] - 2026-12-10
+
+### Fixed
+
+- Back and Esc close Home's More list while something plays. Home hands
+  Back to the player before any of its controls sees it, so with a song
+  playing Back opened the visualisation instead of closing the list, and
+  Esc left it open too. The list now opens as a dialog of its own over
+  Home, which gets Back and Esc first; Up closes it as before, and focus
+  is back on More. Its frame and rows sit where they did: the dialog lays
+  out invisible copies of the bar's pills so the list still hangs from
+  More's right edge.
+
 ## [0.68.0] - 2026-12-10
 
 ### Added
