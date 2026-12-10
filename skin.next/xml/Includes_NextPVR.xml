@@ -6,8 +6,10 @@
 	<!-- Groups: Kodi's group list (11), which Kodi fills, selects the shown
 	     group in, and switches the channels to on Right or a click. The
 	     helper switches them as the selection settles (GroupFollower), with
-	     Next.PVR.GroupSync set: then Right switches and stays. In the channels
-	     windows the add-on group sits below it (bottom, down). -->
+	     Next.PVR.GroupSync set: then Right switches and stays. Right goes to
+	     the view by SetFocus, not by id: when a move's target is the guide's
+	     grid, Kodi sends the grid to its first block, a day back. In the
+	     channels windows the add-on group sits below it (bottom, down). -->
 	<include name="NextPVRGroups">
 		<param name="bottom">208</param>
 		<param name="down">5301</param>
@@ -18,7 +20,7 @@
 				<width>360</width>
 				<bottom>$PARAM[bottom]</bottom>
 				<onleft>9000</onleft>
-				<onright condition="String.IsEmpty(Window.Property(Next.PVR.GroupSync)) + !$EXP[NextPVRGroupEmpty]">50</onright>
+				<onright condition="String.IsEmpty(Window.Property(Next.PVR.GroupSync)) + !$EXP[NextPVRGroupEmpty]">SetFocus(50)</onright>
 				<onright condition="!String.IsEmpty(Window.Property(Next.PVR.GroupSync))">ClearProperty(Next.PVR.GroupSync)</onright>
 				<onup>noop</onup>
 				<ondown>$PARAM[down]</ondown>

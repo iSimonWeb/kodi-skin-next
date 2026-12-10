@@ -12,6 +12,19 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.3] - 2026-12-10
+
+### Fixed
+
+- Going right from the guide's group list back into the grid keeps the
+  programme it left, instead of jumping to the first block of the whole
+  guide, a day back. Kodi's guide window sends the grid to its first block
+  whenever the group list's move names the grid as its target. The list
+  now moves the focus with SetFocus, which Kodi doesn't treat as a
+  navigation target.
+  Estuary never hits this, as its group strip sits above the grid and is
+  left with Up and Down.
+
 ## [0.70.2] - 2026-12-10
 
 ### Fixed
