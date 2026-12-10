@@ -12,6 +12,27 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.5] - 2026-12-10
+
+### Fixed
+
+- The games library's save picker, the one that asks which save to
+  continue from before a game starts, was still Estuary's. It now takes
+  the game menu's strip: a band along the bottom with the saves' framed
+  previews and names, Kodi's description of the focused save under the
+  row, and a heading with a New game pill above it. Over the library it
+  follows light and dark, while the in-game strip keeps the player's dark
+  tones, unchanged to the pixel. When the last save is deleted from the
+  picker, Kodi moves focus to New game, and the row says there are no
+  saves left. We dropped Estuary's Cancel button and the emulator's name
+  and icon: Back and the space above the band cancel, and Kodi only
+  labels those controls, so nothing waits on them.
+- We found that this Kodi build can't make savestates for a game add-on
+  that plays without a file, such as 2048: RetroPlayer starts no save
+  worker without a game path, so Save in the game menu ends in "An
+  unknown error has occurred", and the library picker never opens for
+  such a game. Saves need a game played from a file.
+
 ## [0.70.4] - 2026-12-10
 
 ### Fixed

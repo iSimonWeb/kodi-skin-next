@@ -1575,3 +1575,27 @@ msgstr ""
 msgctxt "#31944"
 msgid "Rules"
 msgstr ""
+
+#: /xml/Includes_DialogSelect.xml
+#. The games library's save picker: its heading over the row of saves
+msgctxt "#31945"
+msgid "Continue from a save"
+msgstr ""
+
+#: /xml/Includes_DialogSelect.xml
+#. The games library's save picker: the pill that starts the game afresh
+msgctxt "#31946"
+msgid "New game"
+msgstr ""
+
+#: /xml/Includes_DialogSelect.xml
+#. The games library's save picker, once its last save is deleted
+msgctxt "#31947"
+msgid "No saves left"
+msgstr ""
+
+#: /xml/Includes_DialogSelect.xml
+#. The games library's save picker, under "No saves left"
+msgctxt "#31948"
+msgid "New game plays it from the start."
+msgstr ""

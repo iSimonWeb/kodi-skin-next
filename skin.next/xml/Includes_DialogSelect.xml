@@ -421,204 +421,73 @@
 			</control>
 		</control>
 	</include>
+	<!-- The games library's save picker, opened over the library before a
+	     game starts: the game menu's strip in the room's colours, with a
+	     heading and New game (10825, which Kodi focuses once the last save
+	     is deleted) above the row. Kodi fills 3 and the caption (10822);
+	     Back and the area above cancel, so Estuary's Cancel (10826) and the
+	     emulator's name and icon (10823, 10824) go. -->
 	<include name="GameDialogSelectSaveLayout">
-		<control type="group">
-			<centertop>50%</centertop>
-			<centerleft>50%</centerleft>
-			<width>1639</width>
-			<height>919</height>
-			<include content="DialogBackgroundCommons">
-				<param name="width" value="1639" />
-				<param name="height" value="919" />
-				<param name="header_label" value="35260" />
-				<param name="header_id" value="10820" />
-			</include>
-			<control type="group">
-				<description>Content area</description>
-				<top>100</top>
-				<bottom>20</bottom>
-				<left>30</left>
-				<right>30</right>
-				<control type="group">
-					<description>Panel area, including scroll bar</description>
-					<width>1224</width>
-					<height>748</height>
-					<control type="image">
-						<left>-20</left>
-						<right>-20</right>
-						<top>-20</top>
-						<bottom>-20</bottom>
-						<texture border="40">buttons/dialogbutton-nofo.png</texture>
-					</control>
-					<control type="panel" id="3">
-						<onright>9001</onright>
-						<pagecontrol>61</pagecontrol>
-						<scrolltime>200</scrolltime>
-						<itemlayout width="408" height="374">
-							<control type="image">
-								<left>10</left>
-								<right>10</right>
-								<top>10</top>
-								<height>256</height>
-								<texture>$INFO[ListItem.Art(screenshot)]</texture>
-								<aspectratio>keep</aspectratio>
-							</control>
-							<control type="label">
-								<left>10</left>
-								<right>10</right>
-								<top>286</top>
-								<height>20</height>
-								<align>center</align>
-								<aligny>center</aligny>
-								<scroll>true</scroll>
-								<font>font13</font>
-								<label>$INFO[ListItem.Label]</label>
-								<shadowcolor>text_shadow</shadowcolor>
-							</control>
-							<control type="label">
-								<left>10</left>
-								<right>10</right>
-								<top>322</top>
-								<height>20</height>
-								<align>center</align>
-								<aligny>center</aligny>
-								<scroll>true</scroll>
-								<font>font27</font>
-								<label>$INFO[ListItem.Label2]</label>
-								<shadowcolor>text_shadow</shadowcolor>
-							</control>
-						</itemlayout>
-						<focusedlayout width="408" height="374">
-							<control type="image">
-								<colordiffuse>$VAR[NextAccent]</colordiffuse>
-								<texture>lists/focus.png</texture>
-								<visible>Control.HasFocus(3)</visible>
-							</control>
-							<control type="image">
-								<left>10</left>
-								<right>10</right>
-								<top>10</top>
-								<height>256</height>
-								<texture>$INFO[ListItem.Art(screenshot)]</texture>
-								<aspectratio>keep</aspectratio>
-							</control>
-							<control type="label">
-								<left>10</left>
-								<right>10</right>
-								<top>286</top>
-								<height>20</height>
-								<align>center</align>
-								<aligny>center</aligny>
-								<scroll>true</scroll>
-								<font>font13</font>
-								<label>$INFO[ListItem.Label]</label>
-								<shadowcolor>text_shadow</shadowcolor>
-							</control>
-							<control type="label">
-								<left>10</left>
-								<right>10</right>
-								<top>322</top>
-								<height>20</height>
-								<align>center</align>
-								<aligny>center</aligny>
-								<scroll>true</scroll>
-								<font>font27</font>
-								<label>$INFO[ListItem.Label2]</label>
-								<shadowcolor>text_shadow</shadowcolor>
-							</control>
-						</focusedlayout>
-					</control>
-					<control type="scrollbar" id="61">
-						<description>Scroll bar</description>
-						<right>-20</right>
-						<width>12</width>
-						<orientation>vertical</orientation>
-					</control>
-				</control>
-				<control type="grouplist" id="9001">
-					<description>Buttons on the right</description>
-					<left>1302</left>
-					<top>-20</top>
-					<onleft>3</onleft>
-					<itemgap>dialogbuttons_itemgap</itemgap>
-					<include content="DefaultDialogButton">
-						<param name="id" value="10825" />
-						<param name="label" value="$LOCALIZE[35261]" />
+		<include content="NextGameStrip">
+			<param name="height" value="616" />
+			<param name="saves" value="true" />
+			<param name="description" value="true" />
+			<param name="tone" value="" />
+			<param name="list_id" value="3" />
+			<param name="description_id" value="10822" />
+			<param name="row_top" value="136" />
+			<param name="description_top" value="488" />
+			<param name="onup" value="10825" />
+			<control type="label" id="10820">
+				<left>120</left>
+				<top>40</top>
+				<width>1200</width>
+				<height>72</height>
+				<aligny>center</aligny>
+				<font>next_display40</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$LOCALIZE[31945]</label>
+			</control>
+			<control type="grouplist">
+				<left>120</left>
+				<top>40</top>
+				<width>1680</width>
+				<height>72</height>
+				<orientation>horizontal</orientation>
+				<align>right</align>
+				<control type="button" id="10825">
+					<include content="NextHeroPill">
+						<param name="label" value="$LOCALIZE[31946]" />
+						<param name="nofocuscolor" value="$VAR[NextRoom]" />
 					</include>
-					<include content="DefaultDialogButton">
-						<param name="id" value="10826" />
-						<param name="label" value="$LOCALIZE[222]" />
-					</include>
-				</control>
-				<control type="group">
-					<description>Emulator name and icon</description>
-					<right>0</right>
-					<width>310</width>
-					<top>162</top>
-					<height>330</height>
-					<bottom>50</bottom>
-					<control type="group">
-						<left>52</left>
-						<control type="image">
-							<left>-20</left>
-							<right>-20</right>
-							<top>-20</top>
-							<bottom>-20</bottom>
-							<texture border="40">buttons/dialogbutton-nofo.png</texture>
-						</control>
-						<control type="label">
-							<description>Label for Saved with: text</description>
-							<top>14</top>
-							<height>20</height>
-							<font>font10</font>
-							<shadowcolor>text_shadow</shadowcolor>
-							<label>35255</label>
-							<align>center</align>
-						</control>
-						<control type="label" id="10823">
-							<description>Emulator name</description>
-							<top>60</top>
-							<height>20</height>
-							<font>font23_narrow</font>
-							<textcolor>$VAR[NextAccent]</textcolor>
-							<shadowcolor>text_shadow</shadowcolor>
-							<align>center</align>
-						</control>
-						<control type="image" id="10824">
-							<description>Emulator icon</description>
-							<top>108</top>
-							<height>192</height>
-							<right>33</right>
-							<width>192</width>
-							<aspectratio>keep</aspectratio>
-						</control>
-					</control>
-				</control>
-				<control type="group">
-					<description>Bottom bar of text area</description>
-					<height>40</height>
-					<bottom>0</bottom>
-					<control type="label" id="10822">
-						<description>Caption area</description>
-						<right>200</right>
-						<font>font12</font>
-						<align>left</align>
-						<aligny>center</aligny>
-						<shadowcolor>text_shadow</shadowcolor>
-					</control>
-					<control type="label">
-						<description>Item count</description>
-						<right>0</right>
-						<width>200</width>
-						<font>font12</font>
-						<align>right</align>
-						<aligny>center</aligny>
-						<textcolor>grey</textcolor>
-						<label>$VAR[SelectLabel]</label>
-					</control>
+					<ondown>3</ondown>
 				</control>
 			</control>
-		</control>
+			<control type="group">
+				<left>120</left>
+				<top>136</top>
+				<width>1680</width>
+				<visible>Integer.IsEqual(Container(3).NumItems,0)</visible>
+				<control type="label">
+					<top>104</top>
+					<height>56</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_display40</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$LOCALIZE[31947]</label>
+				</control>
+				<control type="label">
+					<top>168</top>
+					<height>40</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31948]</label>
+				</control>
+			</control>
+		</include>
 	</include>
 	<include name="GameDialogSelectFilterLayout">
 		<include content="NextGameStrip">

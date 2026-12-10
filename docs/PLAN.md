@@ -886,7 +886,12 @@ Fixes:
   Done in 0.70.0, except the games library's save picker.
 - The games library's save picker (`GameDialogSelectSaveLayout`, opened
   from the games library, not from the game menu) is still Estuary's: it
-  takes the game menu's dark strip and framed previews.
+  takes the game menu's strip and framed previews, in the room's tones
+  over the library. Done in 0.70.5.
+- The save tiles (the library picker and the in-game saves) are unseen
+  with a real save: 2048 plays without a file, so it can't save. Check
+  them, and that picking a save loads it, with a file-based core and a
+  freely licensed homebrew game.
 - The picture info dialog is still Estuary's: its white filename header is
   unreadable in light mode. Done in 0.70.1.
 - The guide's first time label clips at the left edge once the ruler
