@@ -885,6 +885,12 @@ Fixes:
 - Add-on install: each progress update brings up the busy spinner again,
   and every time it goes the focus is dropped and set back and the backdrop
   fades out and in (seen on a Chromecast, 2026-12-10).
+- The miniplayer on a TV or radio channel with no programme name shows the
+  channel name alone as its second row: the single line centres
+  vertically, or a "Channel NN" line goes below it when the channel has a
+  number. A channel without a logo gets the fallback icon as its cover.
+- The library rail: once expanded, its focused entry replays the entrance
+  (fade in from the left) the first time it loses focus.
 
 Home and the rail:
 
@@ -915,6 +921,9 @@ The rest:
 - Settings whose value steps with arrows open their options as a list
   beside the focused value (§4.4's menu rule), in Kodi's settings and in
   our skin settings.
+- The library rail's entries with more than two options (Sort by and its
+  kind) open an option list beside the entry, as More does, in place of
+  Kodi's big selection dialog.
 - Weather: the pills beside Next location in the hero look focusable but
   aren't, so they become plain text, placed again; the day and hour rows
   are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
