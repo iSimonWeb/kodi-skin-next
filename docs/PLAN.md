@@ -812,7 +812,8 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    (Done 2026-12-10: nothing broke on Kodi 21 alone; fixes 0.67.3 to 0.67.8
    came out of it. Left for later: the picture info dialog and the game OSD
    are still Estuary's, the game OSD to go with the player's OSD; the
-   guide's first time label clips at the left edge once the ruler scrolls.)
+   guide's first time label clips at the left edge once the ruler scrolls,
+   which is Kodi's own, see the backlog.)
 
 The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
 would need a screensaver extension in the helper (decided 2026-12-03).
@@ -889,7 +890,12 @@ Fixes:
 - The picture info dialog is still Estuary's: its white filename header is
   unreadable in light mode. Done in 0.70.1.
 - The guide's first time label clips at the left edge once the ruler
-  scrolls.
+  scrolls. Dropped (2026-12-10): it is Kodi's epggrid. Ruler items sit on
+  the ruler unit's boundaries while the grid starts on any 5-minute block,
+  so the first item starts left of the programme area and the grid's clip
+  cuts its label. Ruler items carry only their time and date, and the grid
+  exposes no scroll offset, so a skin can't hide the cut label. Estuary
+  clips the same way.
 - Add-on install: each progress update brings up the busy spinner again,
   and every time it goes the focus is dropped and set back and the backdrop
   fades out and in (seen on a Chromecast, 2026-12-10).
