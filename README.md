@@ -94,6 +94,14 @@ listens on 8081, but both still want EventServer's port, so close Kodi 22
 first. The dev scripts reach it with
 `KODI_HOME=/mnt/c/Kodi21/portable_data KODI_PORT=8081`.
 
+### Installing on another device
+
+`tools/dev/package.sh` zips the committed skin and helper into `dist/`,
+named by version. On the device, allow unknown sources (Settings > System >
+Add-ons), then use Install from zip file: the helper's zip first, because
+the skin requires it and no repository carries it yet, then the skin's.
+Kodi fetches the helper's own dependency from the official repository.
+
 ## Credits
 
 Derived from Estuary by phil65 and Ichabod Fletchman, and released under

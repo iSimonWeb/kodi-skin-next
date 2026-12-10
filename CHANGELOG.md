@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `tools/dev/package.sh` zips the committed skin and helper into `dist/`,
+  named by version, for Install from zip file on another device (the
+  helper first, since the skin requires it and no repository carries it
+  yet).
 - `tools/dev/k.sh` drives Kodi for visual checks in one short command:
   `rpc`, `lbl` and `bool` read state as text, `nav right 3 down select`
   moves focus and prints the window and the focused control, `shot` grabs
