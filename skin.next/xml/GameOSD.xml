@@ -1,51 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The game's menu, in the power menu's style (DialogButtonMenu.xml): its
+     six actions as tiles in a grid of three columns, the button hints dim
+     under their labels. It gives way while one of its windows is open: the
+     settings list (1101) and the game dialogs it leads to. The first time a
+     game runs, Kodi asks for the help panel instead: the controller and the
+     buttons that open this menu. -->
 <window>
 	<defaultcontrol always="true">1103</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<depth>DepthOSD</depth>
 	<controls>
 		<control type="group" id="1">
-			<visible>!Window.IsActive(1101) + !Window.IsActive(GameVideoFilter) + !Window.IsActive(GameStretchMode) + !Window.IsActive(GameControllers) + !Window.IsActive(GameVideoRotation) + !Window.IsActive(InGameSaves) + !Window.IsActive(GameAgents)</visible>
+			<visible>!Window.IsActive(1101) + !Window.IsActive(GameVideoFilter) + !Window.IsActive(GameStretchMode) + !Window.IsActive(GameControllers) + !Window.IsActive(GamePorts) + !Window.IsActive(GameVideoRotation) + !Window.IsActive(InGameSaves) + !Window.IsActive(GameAgents)</visible>
 			<include>Visible_Fade</include>
 			<control type="group" id="10">
 				<visible>System.GetBool(gamesgeneral.showosdhelp)</visible>
 				<defaultcontrol always="true">1103</defaultcontrol>
 				<centerleft>50%</centerleft>
-				<height>1040</height>
+				<width>768</width>
 				<centertop>50%</centertop>
-				<width>700</width>
+				<height>1000</height>
 				<animation effect="fade" time="200">VisibleChange</animation>
 				<include content="DialogBackgroundCommons">
-					<param name="width" value="700" />
-					<param name="height" value="1040" />
-					<param name="header_label" value="$LOCALIZE[35221]" />
+					<param name="width" value="768" />
+					<param name="height" value="1000" />
+					<param name="tone" value="Dialog" />
+					<param name="header_label" value="$VAR[NextGameOsdHeading]" />
 					<param name="header_id" value="2" />
+					<param name="header_top" value="40" />
+					<param name="header_align" value="center" />
+					<param name="header_left" value="100" />
+					<param name="header_right" value="100" />
+					<param name="header_scroll" value="true" />
+					<param name="close_top" value="40" />
+					<param name="close_right" value="40" />
 				</include>
 				<control type="group" id="1000">
-					<top>80</top>
 					<control type="group" id="1100">
 						<control type="textbox" id="1101">
 							<description>Help text</description>
-							<top>30</top>
-							<left>30</left>
-							<right>30</right>
-							<height>130</height>
-							<font>font13</font>
+							<left>64</left>
+							<top>112</top>
+							<right>64</right>
+							<height>112</height>
+							<align>center</align>
+							<font>next_body26</font>
+							<textcolor>$VAR[NextScreenDialog]</textcolor>
 						</control>
 						<control type="gamecontroller">
-							<top>160</top>
-							<left>30</left>
-							<width>640</width>
-							<height>640</height>
+							<left>104</left>
+							<top>232</top>
+							<width>560</width>
+							<height>560</height>
 							<controllerid>game.controller.snes</controllerid>
 						</control>
 						<control type="textbox">
 							<description>Additional help text. This will be removed in future versions.</description>
-							<bottom>30</bottom>
-							<left>30</left>
-							<right>30</right>
-							<height>130</height>
-							<font>font13</font>
+							<left>64</left>
+							<top>824</top>
+							<right>64</right>
+							<height>112</height>
+							<align>center</align>
+							<font>next_body22</font>
+							<textcolor>$VAR[NextDimDialog]</textcolor>
 							<label>$LOCALIZE[35236]</label>
 						</control>
 						<control type="button">
@@ -63,192 +80,122 @@
 			</control>
 			<control type="group" id="20">
 				<visible>!System.GetBool(gamesgeneral.showosdhelp)</visible>
-				<centerleft>50%</centerleft>
-				<height>560</height>
-				<centertop>50%</centertop>
-				<width>700</width>
 				<animation effect="fade" time="200">VisibleChange</animation>
-				<include content="DialogBackgroundCommons">
-					<param name="width" value="700" />
-					<param name="height" value="560" />
-					<param name="header_label" value="$LOCALIZE[35221]" />
-					<param name="header_id" value="3" />
-				</include>
+				<control type="group">
+					<centerleft>50%</centerleft>
+					<width>768</width>
+					<centertop>50%</centertop>
+					<height>568</height>
+					<include content="DialogBackgroundCommons">
+						<param name="width" value="768" />
+						<param name="height" value="568" />
+						<param name="tone" value="Dialog" />
+						<param name="header_label" value="$VAR[NextGameOsdHeading]" />
+						<param name="header_id" value="3" />
+						<param name="header_top" value="40" />
+						<param name="header_align" value="center" />
+						<param name="header_left" value="100" />
+						<param name="header_right" value="100" />
+						<param name="header_scroll" value="true" />
+						<param name="close_top" value="40" />
+						<param name="close_right" value="40" />
+					</include>
+				</control>
 				<control type="group" id="2000">
-					<top>80</top>
-					<control type="list" id="1103">
-						<defaultcontrol always="true">2101</defaultcontrol>
-						<height>560</height>
+					<centerleft>50%</centerleft>
+					<width>704</width>
+					<centertop>50%</centertop>
+					<height>568</height>
+					<control type="panel" id="1103">
+						<top>112</top>
+						<width>720</width>
+						<height>432</height>
 						<orientation>vertical</orientation>
-						<itemlayout condition="!Control.IsVisible(2200)" width="700" height="80">
+						<onleft>noop</onleft>
+						<onright>noop</onright>
+						<onup>noop</onup>
+						<ondown>noop</ondown>
+						<itemlayout width="240" height="216">
 							<control type="image">
-								<left>8</left>
-								<top>8</top>
-								<width>64</width>
-								<height>64</height>
-								<info>ListItem.Icon</info>
+								<width>224</width>
+								<height>200</height>
+								<texture border="24" colordiffuse="$VAR[NextRoomDialog]">next/disc48.png</texture>
 							</control>
-							<control type="label">
-								<left>80</left>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label</info>
-								<font>font13</font>
-								<align>left</align>
-								<aligny>center</aligny>
-							</control>
-							<control type="label">
-								<right>20</right>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label2</info>
-								<font>font13</font>
-								<align>right</align>
-								<aligny>center</aligny>
-								<textcolor>grey</textcolor>
-							</control>
+							<include content="NextMenuTileFront">
+								<param name="id" value="1103" />
+								<param name="focus" value="false" />
+								<param name="glyph" value="$INFO[ListItem.Property(Next.Glyph)]" />
+								<param name="label" value="$INFO[ListItem.Label]" />
+								<param name="sublabel" value="$INFO[ListItem.Label2]" />
+								<param name="label_control" value="textbox" />
+								<param name="label_aligny" value="top" />
+							</include>
 						</itemlayout>
-						<itemlayout condition="Control.IsVisible(2200)" width="688" height="80">
+						<focusedlayout width="240" height="216">
 							<control type="image">
-								<left>8</left>
-								<top>8</top>
-								<width>64</width>
-								<height>64</height>
-								<info>ListItem.Icon</info>
-							</control>
-							<control type="label">
-								<left>80</left>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label</info>
-								<font>font13</font>
-								<align>left</align>
-								<aligny>center</aligny>
-							</control>
-							<control type="label">
-								<right>20</right>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label2</info>
-								<font>font13</font>
-								<align>right</align>
-								<aligny>center</aligny>
-								<textcolor>grey</textcolor>
-							</control>
-						</itemlayout>
-						<focusedlayout condition="!Control.IsVisible(2200)" width="700" height="80">
-							<control type="image">
-								<colordiffuse>$VAR[NextAccent]</colordiffuse>
-								<texture>lists/focus.png</texture>
+								<width>224</width>
+								<height>200</height>
+								<texture border="24" colordiffuse="$VAR[NextAccentDialog]">next/disc48.png</texture>
 								<visible>Control.HasFocus(1103)</visible>
 							</control>
 							<control type="image">
-								<left>8</left>
-								<top>8</top>
-								<width>64</width>
-								<height>64</height>
-								<info>ListItem.Icon</info>
+								<width>224</width>
+								<height>200</height>
+								<texture border="24" colordiffuse="$VAR[NextRoomDialog]">next/disc48.png</texture>
+								<visible>!Control.HasFocus(1103)</visible>
 							</control>
-							<control type="label">
-								<left>80</left>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label</info>
-								<font>font13</font>
-								<align>left</align>
-								<aligny>center</aligny>
-							</control>
-							<control type="label">
-								<right>20</right>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label2</info>
-								<font>font13</font>
-								<align>right</align>
-								<aligny>center</aligny>
-							</control>
-						</focusedlayout>
-						<focusedlayout condition="Control.IsVisible(2200)" width="688" height="80">
-							<control type="image">
-								<colordiffuse>$VAR[NextAccent]</colordiffuse>
-								<texture>lists/focus.png</texture>
-								<visible>Control.HasFocus(1103)</visible>
-							</control>
-							<control type="image">
-								<left>8</left>
-								<top>8</top>
-								<width>64</width>
-								<height>64</height>
-								<info>ListItem.Icon</info>
-							</control>
-							<control type="label">
-								<left>80</left>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label</info>
-								<font>font13</font>
-								<align>left</align>
-								<aligny>center</aligny>
-							</control>
-							<control type="label">
-								<right>20</right>
-								<width>600</width>
-								<height>80</height>
-								<info>ListItem.Label2</info>
-								<font>font13</font>
-								<align>right</align>
-								<aligny>center</aligny>
-							</control>
+							<include content="NextMenuTileFront">
+								<param name="id" value="1103" />
+								<param name="focus" value="Control.HasFocus(1103)" />
+								<param name="glyph" value="$INFO[ListItem.Property(Next.Glyph)]" />
+								<param name="label" value="$INFO[ListItem.Label]" />
+								<param name="sublabel" value="$INFO[ListItem.Label2]" />
+								<param name="label_control" value="textbox" />
+								<param name="label_aligny" value="top" />
+							</include>
 						</focusedlayout>
 						<content>
 							<item>
 								<description>Pause / Resume button</description>
 								<label>$LOCALIZE[35224]</label>
 								<label2>$FEATURE[select,game.controller.snes] + $FEATURE[x,game.controller.default]</label2>
-								<icon>osd/fullscreen/buttons/play.png</icon>
+								<property name="Next.Glyph">$VAR[NextOsdPlayGlyph]</property>
 								<onclick>Play</onclick>
 							</item>
 							<item>
 								<description>Save / Load button</description>
 								<label>$LOCALIZE[35249]</label>
-								<icon>osd/fullscreen/buttons/saves.png</icon>
+								<property name="Next.Glyph">&#xE0EA;</property>
 								<onclick>ActivateWindow(InGameSaves)</onclick>
 							</item>
 							<item>
 								<description>Players button</description>
 								<label>$LOCALIZE[35172]</label>
-								<icon>osd/fullscreen/buttons/agent.png</icon>
+								<property name="Next.Glyph">&#xE4D6;</property>
 								<onclick>ActivateWindow(GameAgents)</onclick>
 							</item>
 							<item>
 								<description>Reset button</description>
 								<label>$LOCALIZE[13007]</label>
-								<icon>osd/fullscreen/buttons/reset.png</icon>
+								<property name="Next.Glyph">&#xE036;</property>
 								<onclick>PlayerControl(Reset)</onclick>
 							</item>
 							<item>
 								<description>Stop button</description>
 								<label>$LOCALIZE[35222]</label>
 								<label2>$FEATURE[select,game.controller.snes] + $FEATURE[start,game.controller.default]</label2>
-								<icon>osd/fullscreen/buttons/stop.png</icon>
+								<property name="Next.Glyph">&#xE42A;</property>
 								<onclick>Stop</onclick>
 							</item>
 							<item>
 								<description>Settings button</description>
 								<label>$LOCALIZE[5]</label>
-								<icon>osd/fullscreen/buttons/settings.png</icon>
+								<property name="Next.Glyph">&#xE270;</property>
 								<onclick>SetProperty(settingslist_content,games,home)</onclick>
 								<onclick>SetProperty(settingslist_header,$LOCALIZE[5],home)</onclick>
 								<onclick>ActivateWindow(1101)</onclick>
 							</item>
 						</content>
-						<pagecontrol>2200</pagecontrol>
-					</control>
-					<control type="scrollbar" id="2200">
-						<top>-10</top>
-						<right>0</right>
-						<width>12</width>
-						<orientation>vertical</orientation>
 					</control>
 				</control>
 			</control>

@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-10
+
+### Changed
+
+- The game menu is no longer Estuary's. It takes the power menu's grid of
+  six tiles in the dialog tone, headed by the game's title ("Menu" when
+  there is none). Its play and pause glyph follows the player, and each
+  tile's controller shortcut sits dim under its label. The first-run help
+  panel takes our frame and fonts.
+- The dialogs it opens follow the player's OSD. The settings list is drawn
+  like the player's three-dot menu, centred over the game. Video filter,
+  stretch mode, rotation and the in-game saves share a dark strip along
+  the bottom with framed previews, lit by the accent on focus. The
+  controllers, ports and players dialogs are rebuilt in the dark dialog
+  look: lit rows with the accent bar, side buttons, dim column headings.
+  The 3D switches became rows that show On or Off, and Save / Load uses
+  the bookmark glyph, since our Phosphor subset has no floppy disk.
+- The player's Advanced and 3D lists share the settings list's window, so
+  they take the same drawing; they keep their place above the three-dot
+  button. Up and Down still wrap past the rows that are hidden.
+- We checked it on Kodi 22 with game.libretro.2048, which needs no game
+  file. The games library's save picker doesn't open from the menu and is
+  still Estuary's.
+
 ## [0.69.2] - 2026-12-10
 
 ### Fixed

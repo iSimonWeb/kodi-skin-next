@@ -882,6 +882,7 @@ Fixes:
   lists.
 - The game OSD is still Estuary's: its main menu (play, exit and the rest)
   takes the power menu's style, and the rest goes with the player's OSD.
+  Done in 0.70.0, except the games library's save picker.
 - The picture info dialog is still Estuary's: its white filename header is
   unreadable in light mode.
 - The guide's first time label clips at the left edge once the ruler
