@@ -12,6 +12,17 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.2] - 2026-12-10
+
+### Fixed
+
+- The guide's details panel follows the focused programme. It read the
+  grid's container item, which in Kodi's epggrid is the channel, so it
+  kept showing what the channel airs now while the focus moved along the
+  row. It now reads the grid's selected programme, which holds while the
+  focus is on the group list or the rail too.
+  A gap in the guide shows "No information available", as its block does.
+
 ## [0.70.1] - 2026-12-10
 
 ### Fixed

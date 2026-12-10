@@ -1003,7 +1003,9 @@
 
 	<!-- The focused programme, below the grid: its picture over the
 	     channel's logo on the dark tile, then title, times, channel and
-	     genre, how far through it is while it airs, and the plot. -->
+	     genre, how far through it is while it airs, and the plot. Plain
+	     ListItem is the grid's selected programme wherever the focus is;
+	     Container(50).ListItem is its channel, with what airs now. -->
 	<include name="NextPVRGuideDetails">
 		<control type="group">
 			<left>548</left>
@@ -1059,17 +1061,17 @@
 					<height>29</height>
 					<orientation>horizontal</orientation>
 					<itemgap>28</itemgap>
-					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.StartTime]$INFO[Container(50).ListItem.EndTime, – ]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.StartTime)" /></include>
-					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.ChannelName]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.ChannelName)" /></include>
-					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.Genre]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.Genre)" /></include>
-					<include content="NextInfoMeta"><param name="label" value="$INFO[Container(50).ListItem.EpisodeName]" /><param name="visible" value="!String.IsEmpty(Container(50).ListItem.EpisodeName)" /></include>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.StartTime]$INFO[ListItem.EndTime, – ]" /><param name="visible" value="!String.IsEmpty(ListItem.StartTime)" /></include>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.ChannelName]" /><param name="visible" value="!String.IsEmpty(ListItem.ChannelName)" /></include>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.Genre]" /><param name="visible" value="!String.IsEmpty(ListItem.Genre)" /></include>
+					<include content="NextInfoMeta"><param name="label" value="$INFO[ListItem.EpisodeName]" /><param name="visible" value="!String.IsEmpty(ListItem.EpisodeName)" /></include>
 				</control>
 				<!-- How far through, while it airs. -->
 				<control type="group">
 					<top>20</top>
 					<width>814</width>
 					<height>6</height>
-					<visible>Integer.IsGreater(Container(50).ListItem.Progress,0) + Integer.IsLess(Container(50).ListItem.Progress,100)</visible>
+					<visible>Integer.IsGreater(ListItem.Progress,0) + Integer.IsLess(ListItem.Progress,100)</visible>
 					<control type="image">
 						<width>814</width>
 						<height>6</height>
@@ -1079,7 +1081,7 @@
 					<control type="progress">
 						<width>814</width>
 						<height>6</height>
-						<info>Container(50).ListItem.Progress</info>
+						<info>ListItem.Progress</info>
 						<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
 						<midtexture border="3" colordiffuse="$VAR[NextAccent]">next/disc6.png</midtexture>
 						<reveal>true</reveal>
@@ -1091,7 +1093,7 @@
 					<height max="104">auto</height>
 					<font>next_body26</font>
 					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$INFO[Container(50).ListItem.Plot]</label>
+					<label>$INFO[ListItem.Plot]</label>
 				</control>
 			</control>
 		</control>
@@ -1099,16 +1101,17 @@
 	<!-- The programme's picture, and the channel's logo under it: Kodi 22
 	     names the logo apart, 21 has it as the item's icon. -->
 	<variable name="NextPVRGuidePicture">
-		<value condition="!String.IsEmpty(Container(50).ListItem.EpgEventIcon)">$INFO[Container(50).ListItem.EpgEventIcon]</value>
-		<value condition="!String.IsEmpty(Container(50).ListItem.ChannelLogo) + !String.IsEqual(Container(50).ListItem.Icon,Container(50).ListItem.ChannelLogo)">$INFO[Container(50).ListItem.Icon]</value>
+		<value condition="!String.IsEmpty(ListItem.EpgEventIcon)">$INFO[ListItem.EpgEventIcon]</value>
+		<value condition="!String.IsEmpty(ListItem.ChannelLogo) + !String.IsEqual(ListItem.Icon,ListItem.ChannelLogo)">$INFO[ListItem.Icon]</value>
 	</variable>
 	<variable name="NextPVRGuideTitle">
-		<value condition="!String.IsEmpty(Container(50).ListItem.Title)">$INFO[Container(50).ListItem.Title]</value>
-		<value>$INFO[Container(50).ListItem.Label]</value>
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value condition="!String.IsEmpty(ListItem.Label)">$INFO[ListItem.Label]</value>
+		<value>$LOCALIZE[19055]</value>
 	</variable>
 	<variable name="NextPVRGuideLogo">
-		<value condition="!String.IsEmpty(Container(50).ListItem.ChannelLogo)">$INFO[Container(50).ListItem.ChannelLogo]</value>
-		<value>$INFO[Container(50).ListItem.Icon]</value>
+		<value condition="!String.IsEmpty(ListItem.ChannelLogo)">$INFO[ListItem.ChannelLogo]</value>
+		<value>$INFO[ListItem.Icon]</value>
 	</variable>
 	<!-- A guide control: a round glyph button in a slightly wider slot, room on
 	     the dialog's seat at rest, the accent with the glyph filled in room
