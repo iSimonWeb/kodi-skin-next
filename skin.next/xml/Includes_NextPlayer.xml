@@ -9,9 +9,11 @@
 	<!-- Live TV and radio from PVR run their bar over the timeshift window.
 	     An add-on's live stream has no window to seek in: it shows its item
 	     and Live. So does an internet stream with no duration, such as an
-	     add-on's radio, which Kodi doesn't report as live. -->
+	     add-on's radio, which Kodi doesn't report as live. So does a PVR
+	     channel with neither timeshift nor a guide, whose window runs from
+	     now to now. -->
 	<expression name="NextPlayerPvr">[VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
-	<expression name="NextPlayerStream">[Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]] + ![VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
+	<expression name="NextPlayerStream">[[Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]] + ![VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]] | [[VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)] + !PVR.IsTimeShift + !VideoPlayer.HasEpg]</expression>
 	<expression name="NextPlayerLive">VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV) | Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]</expression>
 	<!-- What the prototype shows on .is-osd and .is-paused: the top gradient,
 	     the clock and the item. Show info counts as the OSD. -->

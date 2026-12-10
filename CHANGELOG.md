@@ -26,6 +26,16 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.67.9] - 2026-12-10
+
+### Fixed
+
+- A PVR channel that neither timeshifts nor has a guide, such as our Kodi 21
+  setup's radio stations, shows its name and Live in the player like an
+  add-on's stream. Kodi gives such a channel a window from now to now, so
+  the bar drew an empty track with the clock at both ends. Once Kodi starts
+  timeshifting it (after a pause), the track and Back to live return.
+
 ## [0.67.8] - 2026-12-10
 
 ### Fixed
