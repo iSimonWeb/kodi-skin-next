@@ -12,6 +12,22 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.1] - 2026-12-10
+
+### Fixed
+
+- The picture info dialog is no longer Estuary's, whose white filename
+  header couldn't be read in light mode. Opened from the pictures window,
+  it is a panel with the picture on the left in a well and a column on the
+  right: the filename, the date under it in dim, then the facts, each a dim
+  name over its value. Over the slideshow only the column shows, so the
+  picture stays in view behind it. Without a date (none of the Windows
+  wallpapers we test with has one) the facts move up under the name.
+- The slideshow now counts as the pictures' player, so dialogs over it
+  take the player's dark tone in light mode too, as over video, music
+  visualisations and games: the picture info, the toasts, the context menu
+  and the rest.
+
 ## [0.70.0] - 2026-12-10
 
 ### Changed

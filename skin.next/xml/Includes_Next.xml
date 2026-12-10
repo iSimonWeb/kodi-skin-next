@@ -795,6 +795,37 @@
 			<textureslidernibfocus />
 		</definition>
 	</include>
+	<!-- A fact in the picture info (DialogPictureInfo.xml): its name dim
+	     and small over its value, which scrolls on focus when too long. -->
+	<include name="NextPictureInfoRow">
+		<definition>
+			<include content="NextDialogRowFocus">
+				<param name="width" value="560" />
+				<param name="visible" value="$PARAM[focused] + Control.HasFocus(5)" />
+			</include>
+			<control type="label">
+				<left>40</left>
+				<top>10</top>
+				<width>520</width>
+				<height>28</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>38</top>
+				<width>520</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.Label2]</label>
+			</control>
+		</definition>
+	</include>
 	<!-- A button beside a dialog's list: 72 tall and as wide as its column,
 	     on line at rest and the accent with room text when focused; a
 	     dialog's main action passes rest_text Accent to stand out. In a
@@ -2634,8 +2665,9 @@
 	<!-- Dialog tones, which DialogBackgroundCommons and the dialog buttons take
 	     as a suffix: "Dark" is the dark tokens above, for Estuary's dialogs
 	     whose text stays light until they are restyled; "Dialog" follows the
-	     mode, and goes dark over the player, which stays dark. -->
-	<expression name="NextOverPlayer">Window.IsVisible(fullscreenvideo) | Window.IsVisible(visualisation) | Window.IsVisible(fullscreengame)</expression>
+	     mode, and goes dark over the player, which stays dark, and over the
+	     slideshow, the pictures' player. -->
+	<expression name="NextOverPlayer">Window.IsVisible(fullscreenvideo) | Window.IsVisible(visualisation) | Window.IsVisible(fullscreengame) | Window.IsVisible(slideshow)</expression>
 	<variable name="NextRoomDialog">
 		<value condition="$EXP[NextOverPlayer]">$VAR[NextRoomDark]</value>
 		<value>$VAR[NextRoom]</value>

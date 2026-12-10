@@ -887,7 +887,7 @@ Fixes:
   from the games library, not from the game menu) is still Estuary's: it
   takes the game menu's dark strip and framed previews.
 - The picture info dialog is still Estuary's: its white filename header is
-  unreadable in light mode.
+  unreadable in light mode. Done in 0.70.1.
 - The guide's first time label clips at the left edge once the ruler
   scrolls.
 - Add-on install: each progress update brings up the busy spinner again,
