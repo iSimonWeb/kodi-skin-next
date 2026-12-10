@@ -12,6 +12,17 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.4] - 2026-12-10
+
+### Fixed
+
+- The guide's backdrop follows the focused programme. Like the details
+  panel before 0.70.2, helper 0.30.1 read the grid's container item, the
+  channel, so the backdrop showed the picture of what the channel airs now
+  and changed only between channels. Helper 0.30.2 reads the selected
+  programme, and keeps the backdrop it shows while a modal dialog is open
+  over the guide, since a dialog's own list can take over that read.
+
 ## [0.70.3] - 2026-12-10
 
 ### Fixed

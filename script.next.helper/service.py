@@ -122,7 +122,8 @@ LIBRARIES = ("Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive
 # add-ons' channels (5300) while the skin sets Next.PVR.Addons on the window.
 # The guide windows share the group list, and their epggrid is view 50 too.
 PVR_CHANNELS = "Window.IsActive(tvchannels) | Window.IsActive(radiochannels)"
-PVR_WINDOWS = f"{PVR_CHANNELS} | Window.IsActive(tvguide) | Window.IsActive(radioguide)"
+PVR_GUIDES = "Window.IsActive(tvguide) | Window.IsActive(radioguide)"
+PVR_WINDOWS = f"{PVR_CHANNELS} | {PVR_GUIDES}"
 # The recordings, timers and search windows: one list, Kodi's view (50).
 PVR_LISTS = " | ".join(f"Window.IsActive({k}{a})" for a in ("recordings", "timers", "search")
                        for k in ("tv", "radio"))
@@ -320,10 +321,15 @@ class Store:
 
 def item_label():
     """The info dialog's item, else the hero's slide while the hero or the bar
-    has focus over slides, else the focused item. The containers named here
-    read through a dialog over them; the plain focused item reads empty under
-    a modal dialog, so the caller keeps the art it has then (KEEP_ART)."""
+    has focus over slides, the guide's selected programme, else the focused
+    item. The containers named here read through a dialog over them; the
+    plain focused item and the guide's programme may not under a modal
+    dialog, so the caller keeps the art it has then (KEEP_ART)."""
     if xbmc.getCondVisibility(INFO_DIALOGS):
+        return "ListItem"
+    if xbmc.getCondVisibility(PVR_GUIDES):
+        # The guide's Container(50).ListItem is the channel, with what airs
+        # now; plain ListItem is the selected programme, wherever the focus is.
         return "ListItem"
     if xbmc.getCondVisibility(PVR_WINDOWS):
         addons = xbmc.getCondVisibility(f"!String.IsEmpty(Window.Property({PROP_PVR_ADDONS}))")
@@ -813,10 +819,12 @@ def main():
                 groups.tick(now)
             except Exception as e:
                 log(f"group follower failed: {e}", xbmc.LOGWARNING)
-            # The focused item reads empty under a modal dialog (KEEP_ART), so
-            # the backdrop keeps the item it shows; the other reads in
+            # The focused item reads empty under a modal dialog (KEEP_ART), and
+            # the guide's plain ListItem can read a dialog's own list, so the
+            # backdrop keeps the item it shows; the other reads in
             # item_label() name their container and still read.
-            if (seen is not None and item_label() == FOCUSED_ITEM
+            if (seen is not None
+                    and (item_label() == FOCUSED_ITEM or xbmc.getCondVisibility(PVR_GUIDES))
                     and xbmc.getCondVisibility(KEEP_ART)):
                 art = seen
             else:
