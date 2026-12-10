@@ -891,7 +891,9 @@ Fixes:
 - The save tiles (the library picker and the in-game saves) are unseen
   with a real save: 2048 plays without a file, so it can't save. Check
   them, and that picking a save loads it, with a file-based core and a
-  freely licensed homebrew game.
+  freely licensed homebrew game. Done with Gambatte and µCity: picking a
+  save loads it; the tiles took rounded corners and the game's aspect in
+  0.70.6.
 - The picture info dialog is still Estuary's: its white filename header is
   unreadable in light mode. Done in 0.70.1.
 - The guide's first time label clips at the left edge once the ruler

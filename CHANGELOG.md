@@ -12,6 +12,23 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.6] - 2026-12-10
+
+### Fixed
+
+- The game strip's previews had square corners inside their rounded
+  frames. Every tile now rounds like a landscape card, 18 px inside a
+  24 px frame. A live preview can't take a mask, so we draw the frame
+  over it and cap the corners in the band's colour, which works for the
+  player's dark band and the save picker's light and dark room alike.
+- Save pictures filled the whole 16:9 tile, cropping a Game Boy screen.
+  They now keep the game's aspect, centred on black as the live preview
+  pillarboxes it. We also found that the save tiles' live game window,
+  meant to draw each save's own frame, drew the running game over every
+  save in the in-game strip, hiding their pictures and the new save's
+  icon; we dropped it, since each save's screenshot already holds its
+  picture.
+
 ## [0.70.5] - 2026-12-10
 
 ### Fixed

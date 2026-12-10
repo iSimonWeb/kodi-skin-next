@@ -88,29 +88,12 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A tile: the preview, 396 by 223, framed 6 px in line at rest and in
-	     the accent on focus, and its name with Kodi's second line, dim,
-	     under it. -->
+	<!-- A tile: the preview, 396 by 223, framed 6 px with rounded corners,
+	     in line at rest and in the accent on focus, and its name with
+	     Kodi's second line, dim, under it. -->
 	<include name="NextGameStripTile">
 		<param name="tone">Dark</param>
 		<definition>
-			<control type="image">
-				<left>9</left>
-				<top>0</top>
-				<width>408</width>
-				<height>235</height>
-				<texture border="12">next/disc24.png</texture>
-				<colordiffuse>$VAR[NextLine$PARAM[tone]]</colordiffuse>
-			</control>
-			<control type="image">
-				<left>9</left>
-				<top>0</top>
-				<width>408</width>
-				<height>235</height>
-				<texture border="12">next/disc24.png</texture>
-				<colordiffuse>$VAR[NextAccent$PARAM[tone]]</colordiffuse>
-				<visible>$PARAM[focus]</visible>
-			</control>
 			<control type="group">
 				<left>15</left>
 				<top>6</top>
@@ -122,6 +105,35 @@
 				</control>
 				<include content="NextGameStripPreviewView" condition="!$PARAM[saves]" />
 				<include content="NextGameStripPreviewSave" condition="$PARAM[saves]" />
+			</control>
+			<!-- A live preview can't take a mask, so the frame goes over the
+			     preview, on the cap: the band's colour over all outside the
+			     frame's inner edge, so the preview's square corners never show
+			     through the ring's antialiased edge. -->
+			<control type="image">
+				<left>9</left>
+				<top>0</top>
+				<width>408</width>
+				<height>235</height>
+				<texture>next/gamestrip_cap.png</texture>
+				<colordiffuse>$VAR[NextSeat$PARAM[tone]]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>9</left>
+				<top>0</top>
+				<width>408</width>
+				<height>235</height>
+				<texture>next/gamestrip_frame.png</texture>
+				<colordiffuse>$VAR[NextLine$PARAM[tone]]</colordiffuse>
+			</control>
+			<control type="image">
+				<left>9</left>
+				<top>0</top>
+				<width>408</width>
+				<height>235</height>
+				<texture>next/gamestrip_frame.png</texture>
+				<colordiffuse>$VAR[NextAccent$PARAM[tone]]</colordiffuse>
+				<visible>$PARAM[focus]</visible>
 			</control>
 			<control type="label">
 				<left>15</left>
@@ -167,16 +179,19 @@
 				<aspectratio>keep</aspectratio>
 				<texture>$INFO[ListItem.Icon]</texture>
 			</control>
+			<!-- The save's picture at the game's aspect, on black as the live
+			     preview pillarboxes it. -->
 			<control type="image">
 				<width>396</width>
 				<height>223</height>
-				<aspectratio>scale</aspectratio>
-				<texture>$INFO[ListItem.Art(screenshot)]</texture>
+				<texture>colors/black.png</texture>
+				<visible>!String.IsEmpty(ListItem.Art(screenshot))</visible>
 			</control>
-			<control type="gamewindow">
+			<control type="image">
 				<width>396</width>
 				<height>223</height>
-				<pixels>$INFO[ListItem.FilenameAndPath]</pixels>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[ListItem.Art(screenshot)]</texture>
 			</control>
 		</definition>
 	</include>
