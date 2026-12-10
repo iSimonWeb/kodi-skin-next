@@ -26,6 +26,17 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.68.2] - 2026-12-10
+
+### Fixed
+
+- Toast notifications follow light and dark. They kept the player's dark
+  tokens everywhere, so in light mode a dark box sat over a light Home; they
+  now take the dialog tokens, light over the library and dark over the
+  player, with a dialog's soft shadow under them. Kodi's info and warning
+  icons are a white ring and glyph, which vanished on the light seat, so a
+  disc of ink fills the ring in light mode; an add-on's own icon covers it.
+
 ## [0.68.1] - 2026-12-10
 
 ### Fixed

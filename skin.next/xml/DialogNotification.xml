@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A notification: a toast in the top right corner, under the top bar's
-     clock. Notices that float over any window keep the dark tokens, as the
-     player does, so one toast reads over Home in either mode and over video.
-     Kodi fills the icon 400 and the lines 401 and 402. -->
+     clock. It takes the dialog tokens, so it follows light and dark and
+     stays dark over the player, with a dialog's shadow under it. Kodi fills
+     the icon 400 and the lines 401 and 402. -->
 <window>
 	<zorder>3</zorder>
 	<controls>
@@ -15,9 +15,28 @@
 			<include>NextNoticeOpenClose</include>
 			<visible>String.IsEmpty(Window(Home).Property(script.cinemavision.running))</visible>
 			<control type="image">
+				<left>-64</left>
+				<top>-40</top>
+				<width>728</width>
+				<height>232</height>
+				<texture border="116" colordiffuse="$VAR[NextShadowDialog]">next/dialog_shadow.png</texture>
+				<visible>!Skin.HasSetting(Next.Lite)</visible>
+			</control>
+			<control type="image">
 				<width>600</width>
 				<height>128</height>
-				<texture border="28" colordiffuse="$VAR[NextSeatDark]">next/disc56.png</texture>
+				<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			</control>
+			<!-- Kodi's info and warning icons are a white ring and glyph: in
+			     light mode a disc of ink fills the ring so they read on the
+			     seat. An add-on's own icon covers it. -->
+			<control type="image">
+				<left>36</left>
+				<top>36</top>
+				<width>56</width>
+				<height>56</height>
+				<texture colordiffuse="$VAR[NextScreenDialog]">next/disc56.png</texture>
+				<visible>Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]</visible>
 			</control>
 			<control type="image" id="400">
 				<description>avatar</description>
@@ -34,7 +53,7 @@
 				<width>448</width>
 				<height>40</height>
 				<font>next_body_medium26</font>
-				<textcolor>$VAR[NextScreenDark]</textcolor>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
 				<aligny>center</aligny>
 				<scrollout>false</scrollout>
 				<pauseatend>2000</pauseatend>
@@ -46,7 +65,7 @@
 				<width>448</width>
 				<height>36</height>
 				<font>next_body22</font>
-				<textcolor>$VAR[NextDimDark]</textcolor>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
 				<aligny>center</aligny>
 				<scrollout>false</scrollout>
 				<pauseatend>2000</pauseatend>
