@@ -291,10 +291,12 @@ progress bar (livetv-inspo).
   `seat` fill when not.
 - **Lists** (settings, menus): an accent bar at the left edge plus a `seat`
   highlight, sliding between items with the list's scroll animation.
-- **Menus** (More panels, context menus, dropdowns): a menu opens beside
-  what opened it, centred on it along the other axis, and takes the other
-  side when it doesn't fit inside the safe margins. The anchor keeps its
-  focused look while the menu is open, so it marks where the menu came from.
+- **Menus** (More panels, context menus, option lists): a menu opens beside
+  what opened it (Home's More hangs under its pill's edge; the info
+  screens' More and a card's menu sit at its side, centred on it) and
+  takes the other side when it doesn't fit inside the safe margins. The
+  anchor keeps its focused look while the menu is open, so it marks where
+  the menu came from.
 
 ### 4.5 Motion
 
@@ -872,7 +874,8 @@ Fixes:
   the card lit (zoom, ring, title) while its menu is open. Still to check:
   mouse right-click, touch long-press, a user's own keymap for those keys.
 - The beside-the-anchor placement lives in one shared include, used by the
-  info screens' and Home's More and later by the settings rows' dropdowns.
+  info screens' and Home's More and later by the settings rows' option
+  lists.
 - The game OSD is still Estuary's: its main menu (play, exit and the rest)
   takes the power menu's style, and the rest goes with the player's OSD.
 - The picture info dialog is still Estuary's: its white filename header is
@@ -909,8 +912,9 @@ The rest:
 - Some add-ons' backdrops fit the screen's width without filling its
   height.
 - Settings gets a search.
-- Settings whose value steps with arrows open as dropdowns rather than a
-  context menu, in Kodi's settings and in our skin settings.
+- Settings whose value steps with arrows open their options as a list
+  beside the focused value (§4.4's menu rule), in Kodi's settings and in
+  our skin settings.
 - Weather: the pills beside Next location in the hero look focusable but
   aren't, so they become plain text, placed again; the day and hour rows
   are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
