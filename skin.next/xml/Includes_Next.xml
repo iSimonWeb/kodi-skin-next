@@ -110,12 +110,15 @@
 	     preview draws a focused card outside a list, held at its zoom. A list's
 	     selected card is drawn focused even while the list isn't, so has_focus
 	     takes the list's focus condition, and only then do the ring and the
-	     label show. focus_motion passes through to NextCard. -->
+	     label show. menu_id is that list's id: while a context menu the
+	     helper anchored to it is open (DialogContextMenu.xml), the card stays
+	     lit. focus_motion passes through to NextCard. -->
 	<include name="NextPosterCard">
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="focused">false</param>
 		<param name="has_focus">true</param>
+		<param name="menu_id">none</param>
 		<param name="preview">false</param>
 		<param name="art">$VAR[NextPosterArt]</param>
 		<param name="has_art">!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))</param>
@@ -129,6 +132,10 @@
 		<param name="logo">false</param>
 		<param name="labelled">false</param>
 		<param name="focus_motion">true</param>
+		<param name="glyph">$EXP[NextCardGlyph]</param>
+		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -151,6 +158,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="menu_id" value="$PARAM[menu_id]" />
 				<param name="focus_motion" value="$PARAM[focus_motion]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
@@ -163,6 +171,10 @@
 				<param name="accent" value="$PARAM[accent]" />
 				<param name="label_width" value="$PARAM[label_width]" />
 				<param name="logo" value="$PARAM[logo]" />
+				<param name="glyph" value="$PARAM[glyph]" />
+				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
 	</include>
@@ -171,6 +183,7 @@
 		<param name="top">0</param>
 		<param name="focused">false</param>
 		<param name="has_focus">true</param>
+		<param name="menu_id">none</param>
 		<param name="preview">false</param>
 		<param name="art">$VAR[NextLandscapeArt]</param>
 		<param name="has_art">!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))</param>
@@ -185,6 +198,10 @@
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<param name="labelled">false</param>
 		<param name="focus_motion">true</param>
+		<param name="glyph">$EXP[NextCardGlyph]</param>
+		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -207,6 +224,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="menu_id" value="$PARAM[menu_id]" />
 				<param name="focus_motion" value="$PARAM[focus_motion]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
@@ -219,6 +237,10 @@
 				<param name="accent" value="$PARAM[accent]" />
 				<param name="label_width" value="$PARAM[label_width]" />
 				<param name="logo" value="$PARAM[logo]" />
+				<param name="glyph" value="$PARAM[glyph]" />
+				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
 	</include>
@@ -227,6 +249,7 @@
 		<param name="top">0</param>
 		<param name="focused">false</param>
 		<param name="has_focus">true</param>
+		<param name="menu_id">none</param>
 		<param name="preview">false</param>
 		<param name="art">$VAR[NextSquareArt]</param>
 		<param name="has_art">true</param>
@@ -242,6 +265,10 @@
 		<param name="labelled">false</param>
 		<param name="focus_motion">true</param>
 		<param name="label_align">left</param>
+		<param name="glyph">$EXP[NextCardGlyph]</param>
+		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -263,6 +290,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="menu_id" value="$PARAM[menu_id]" />
 				<param name="focus_motion" value="$PARAM[focus_motion]" />
 				<param name="preview" value="$PARAM[preview]" />
 				<param name="art" value="$PARAM[art]" />
@@ -277,6 +305,10 @@
 				<param name="logo" value="$PARAM[logo]" />
 				<param name="labelled" value="$PARAM[labelled]" />
 				<param name="label_align" value="$PARAM[label_align]" />
+				<param name="glyph" value="$PARAM[glyph]" />
+				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
 	</include>
@@ -287,6 +319,7 @@
 		<param name="top">0</param>
 		<param name="focused">false</param>
 		<param name="has_focus">true</param>
+		<param name="menu_id">none</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="cast" />
@@ -308,6 +341,7 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="menu_id" value="$PARAM[menu_id]" />
 				<param name="preview" value="false" />
 				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
 				<param name="has_art" value="true" />
@@ -330,6 +364,13 @@
 	     focus_motion is when gaining focus animates; otherwise the card lands
 	     focused at once (NextAddonCard). -->
 	<include name="NextCard">
+		<param name="menu_id">none</param>
+		<!-- What the card reads from its item beyond the data params, for a
+		     card drawn away from its list (Custom_1111_MenuSpot.xml). -->
+		<param name="glyph">$EXP[NextCardGlyph]</param>
+		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="parent">ListItem.IsParentFolder</param>
 		<param name="labelled">false</param>
 		<param name="label_align">left</param>
 		<param name="aspect">stretch</param>
@@ -356,7 +397,7 @@
 							<height>$PARAM[height]</height>
 							<texture>next/$PARAM[mask]_mask.png</texture>
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | $EXP[NextCardGlyph]</visible>
+							<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | [$PARAM[glyph]]</visible>
 						</control>
 						<!-- Stretched by default. The cast card scales, cropping a portrait
 						     to fill its disc: scalediffuse="false" fits the mask to the
@@ -366,7 +407,7 @@
 							<height>$PARAM[height]</height>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]]</visible>
 						</control>
 						<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
 						     white one, which the helper marks, is inked in the text colour in light mode. -->
@@ -377,8 +418,8 @@
 							<height>$PARAM[logo_height]</height>
 							<aspectratio>keep</aspectratio>
 							<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<colordiffuse>$VAR[NextCardLogoTint]</colordiffuse>
-							<visible>[$PARAM[has_art]] + [$PARAM[logo]] + !$EXP[NextCardGlyph]</visible>
+							<colordiffuse>$PARAM[logo_tint]</colordiffuse>
+							<visible>[$PARAM[has_art]] + [$PARAM[logo]] + ![$PARAM[glyph]]</visible>
 						</control>
 						<!-- No art: the title on the seat. -->
 						<control type="label">
@@ -391,7 +432,7 @@
 							<font>next_body26</font>
 							<textcolor>$VAR[NextDim]</textcolor>
 							<label>$PARAM[title]</label>
-							<visible>![$PARAM[has_art]] + !$EXP[NextCardGlyph]</visible>
+							<visible>![$PARAM[has_art]] + ![$PARAM[glyph]]</visible>
 						</control>
 						<!-- A glyph on the seat: a chevron for the More item Kodi ends a
 						     capped row with, or the one the helper names for its own cards. -->
@@ -402,8 +443,8 @@
 							<aligny>center</aligny>
 							<font>next_icon88</font>
 							<textcolor>$VAR[NextDim]</textcolor>
-							<label>$VAR[NextCardGlyphText]</label>
-							<visible>$EXP[NextCardGlyph]</visible>
+							<label>$PARAM[glyph_text]</label>
+							<visible>[$PARAM[glyph]]</visible>
 						</control>
 						<control type="image">
 							<left>24</left>
@@ -433,7 +474,7 @@
 							<height>$PARAM[ring_height]</height>
 							<texture>next/$PARAM[mask]_ring.png</texture>
 							<colordiffuse>$PARAM[accent]</colordiffuse>
-							<visible>$PARAM[focused] + [$PARAM[has_focus]]</visible>
+							<visible>$PARAM[focused] + [[$PARAM[has_focus]] | [Window.IsVisible(contextmenu) + String.IsEqual(Window(Home).Property(Next.Menu.Control),$PARAM[menu_id])]]</visible>
 							<include content="NextCardFocusFade" condition="!$PARAM[preview]">
 								<param name="motion" value="$PARAM[focus_motion]" />
 							</include>
@@ -446,7 +487,7 @@
 				     the zoom to keep clear of it. -->
 				<control type="group">
 					<top>$PARAM[label_rest_top]</top>
-					<visible>$PARAM[labelled] + ![$PARAM[focused] + [$PARAM[has_focus]]] + !ListItem.IsParentFolder</visible>
+					<visible>$PARAM[labelled] + ![$PARAM[focused] + [[$PARAM[has_focus]] | [Window.IsVisible(contextmenu) + String.IsEqual(Window(Home).Property(Next.Menu.Control),$PARAM[menu_id])]]] + ![$PARAM[parent]]</visible>
 					<include content="NextCardLabelRise" condition="$PARAM[focused] + !$PARAM[preview] + $PARAM[labelled]">
 						<param name="drop" value="$PARAM[label_drop]" />
 					</include>
@@ -474,7 +515,7 @@
 				     A labelled card's lines don't fade: they only change colour. -->
 				<control type="group">
 					<top>$PARAM[label_top]</top>
-					<visible>$PARAM[focused] + [$PARAM[has_focus]] + ![$PARAM[labelled] + ListItem.IsParentFolder]</visible>
+					<visible>$PARAM[focused] + [[$PARAM[has_focus]] | [Window.IsVisible(contextmenu) + String.IsEqual(Window(Home).Property(Next.Menu.Control),$PARAM[menu_id])]] + ![$PARAM[labelled] + [$PARAM[parent]]]</visible>
 					<include content="NextCardFocusFade" condition="!$PARAM[preview] + !$PARAM[labelled]">
 						<param name="motion" value="$PARAM[focus_motion]" />
 					</include>
@@ -754,6 +795,37 @@
 			<textureslidernibfocus />
 		</definition>
 	</include>
+	<!-- A fact in the picture info (DialogPictureInfo.xml): its name dim
+	     and small over its value, which scrolls on focus when too long. -->
+	<include name="NextPictureInfoRow">
+		<definition>
+			<include content="NextDialogRowFocus">
+				<param name="width" value="560" />
+				<param name="visible" value="$PARAM[focused] + Control.HasFocus(5)" />
+			</include>
+			<control type="label">
+				<left>40</left>
+				<top>10</top>
+				<width>520</width>
+				<height>28</height>
+				<aligny>center</aligny>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>38</top>
+				<width>520</width>
+				<height>34</height>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$INFO[ListItem.Label2]</label>
+			</control>
+		</definition>
+	</include>
 	<!-- A button beside a dialog's list: 72 tall and as wide as its column,
 	     on line at rest and the accent with room text when focused; a
 	     dialog's main action passes rest_text Accent to stand out. In a
@@ -834,9 +906,10 @@
 		<value condition="Window.IsActive(pvrguidesearch) + String.IsEmpty(Control.GetLabel(9).index(1))">$VAR[NextDimDialog]</value>
 		<value>$VAR[NextScreenDialog]</value>
 	</variable>
-	<!-- A tile in the power and search menus: 224 by 200, sunk into the
+	<!-- A tile in the power and game menus: 224 by 200, sunk into the
 	     panel in the room colour, its glyph over its label; on focus it is
-	     lit with the accent, the glyph filled and the label bold. The
+	     lit with the accent and the glyph filled. The label keeps its weight:
+	     a bold one is wider and wrapped where the resting one didn't. The
 	     caller's button takes NextMenuTileButton and its actions;
 	     NextMenuTileFront draws over it. sublabel is a dim line under the
 	     label (the shutdown timer's time left). focus is the condition for the
@@ -898,7 +971,7 @@
 				<align>center</align>
 				<aligny>$PARAM[label_aligny]</aligny>
 				<wrapmultiline>true</wrapmultiline>
-				<font>next_body_bold26</font>
+				<font>next_body_medium26</font>
 				<textcolor>$VAR[NextRoomDialog]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[focus]</visible>
@@ -932,9 +1005,11 @@
 
 	<!-- A tile in the Settings window's panels: the item's glyph (its glyph
 	     property) and label on a seat, lit with the accent while the panel has
-	     focus, the glyph filled and the label bold. Settings lays out two
-	     sizes: shortcut pills, glyph beside the label, and section tiles,
-	     glyph over the label at the foot. -->
+	     focus, the glyph filled and the label bold. The lit look is one layer
+	     over the resting one, so focus crossfades between them and the text
+	     never sits on a half-faded accent. Settings lays out two sizes:
+	     shortcut pills, glyph beside the label, and section tiles, glyph over
+	     the label at the foot. -->
 	<include name="NextSettingsTile">
 		<param name="focus">false</param>
 		<definition>
@@ -943,16 +1018,6 @@
 				<height>$PARAM[height]</height>
 				<texture border="$PARAM[radius]">next/disc$PARAM[disc].png</texture>
 				<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			</control>
-			<control type="group">
-				<visible>$PARAM[focus]</visible>
-				<include>NextFocusFade</include>
-				<control type="image">
-					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<texture border="$PARAM[radius]">next/disc$PARAM[disc].png</texture>
-					<colordiffuse>$VAR[NextAccent]</colordiffuse>
-				</control>
 			</control>
 			<control type="label">
 				<left>$PARAM[glyph_left]</left>
@@ -964,19 +1029,6 @@
 				<font>$PARAM[glyph_font]</font>
 				<textcolor>$VAR[NextScreen]</textcolor>
 				<label>$INFO[ListItem.Property(glyph)]</label>
-				<visible>!$PARAM[focus]</visible>
-			</control>
-			<control type="label">
-				<left>$PARAM[glyph_left]</left>
-				<top>$PARAM[glyph_top]</top>
-				<width>$PARAM[glyph_size]</width>
-				<height>$PARAM[glyph_size]</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>$PARAM[glyph_font_fill]</font>
-				<textcolor>$VAR[NextRoom]</textcolor>
-				<label>$INFO[ListItem.Property(glyph)]</label>
-				<visible>$PARAM[focus]</visible>
 			</control>
 			<control type="label">
 				<left>$PARAM[label_left]</left>
@@ -987,19 +1039,40 @@
 				<font>$PARAM[label_font]</font>
 				<textcolor>$VAR[NextScreen]</textcolor>
 				<label>$INFO[ListItem.Label]</label>
-				<visible>!$PARAM[focus]</visible>
 			</control>
-			<control type="label">
-				<left>$PARAM[label_left]</left>
-				<top>$PARAM[label_top]</top>
-				<width>$PARAM[label_width]</width>
-				<height>$PARAM[label_height]</height>
-				<aligny>center</aligny>
-				<font>$PARAM[label_font_bold]</font>
-				<textcolor>$VAR[NextRoom]</textcolor>
-				<scroll>true</scroll>
-				<label>$INFO[ListItem.Label]</label>
+			<control type="group">
 				<visible>$PARAM[focus]</visible>
+				<include>NextFocusFade</include>
+				<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Hidden</animation>
+				<control type="image">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture border="$PARAM[radius]">next/disc$PARAM[disc].png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+				</control>
+				<control type="label">
+					<left>$PARAM[glyph_left]</left>
+					<top>$PARAM[glyph_top]</top>
+					<width>$PARAM[glyph_size]</width>
+					<height>$PARAM[glyph_size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>$PARAM[glyph_font_fill]</font>
+					<textcolor>$VAR[NextRoom]</textcolor>
+					<label>$INFO[ListItem.Property(glyph)]</label>
+				</control>
+				<control type="label">
+					<left>$PARAM[label_left]</left>
+					<top>$PARAM[label_top]</top>
+					<width>$PARAM[label_width]</width>
+					<height>$PARAM[label_height]</height>
+					<aligny>center</aligny>
+					<font>$PARAM[label_font_bold]</font>
+					<textcolor>$VAR[NextRoom]</textcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1108,12 +1181,14 @@
 					<itemlayout width="264" height="360">
 						<include content="NextAddonCard">
 							<param name="has_focus" value="Control.HasFocus($PARAM[id])" />
+							<param name="menu_id" value="$PARAM[id]" />
 						</include>
 					</itemlayout>
 					<focusedlayout width="264" height="360">
 						<include content="NextAddonCard">
 							<param name="focused" value="true" />
 							<param name="has_focus" value="Control.HasFocus($PARAM[id])" />
+							<param name="menu_id" value="$PARAM[id]" />
 						</include>
 					</focusedlayout>
 					<content sortby="lastused" sortorder="descending" target="$PARAM[target]">$PARAM[path]</content>
@@ -1591,11 +1666,75 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
-	<!-- The More list's rows and entries (Home's More pill, the library rail's
-	     More row): the sections Home's bar has no room for. Each entry first
-	     runs back, which moves focus off the list, so returning finds it
-	     closed. addons shows an Add-ons entry, for a bar that hides its pill
-	     (the rail has its own row). -->
+	<!-- Home's section pills, Movies to More, for Home's bar and the More
+	     dialog (1109). ghost keeps their layout but draws nothing and takes
+	     no focus, so the dialog's list hangs from where More is on Home. -->
+	<include name="NextHomeBarPills">
+		<param name="ghost">false</param>
+		<definition>
+			<control type="button" id="9103">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[342]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+				<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
+			</control>
+			<control type="button" id="9104">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[31861]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+				<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
+			</control>
+			<control type="button" id="9105">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[2]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(Music,root,return)</onclick>
+			</control>
+			<control type="button" id="9106">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[31862]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(TVChannels)</onclick>
+			</control>
+			<control type="button" id="9107">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[24001]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(1100)</onclick>
+				<!-- When the miniplayer would reach More, Add-ons moves into the
+				     More list. A pill that has focus when playback starts stays
+				     until focus leaves, so focus isn't dropped on the hero. -->
+				<visible>!$EXP[NextAddonsInMore] | Control.HasFocus(9107)</visible>
+			</control>
+			<!-- Select opens the More list, a dialog so that Back and Esc reach
+			     it while something plays: Home sends Back to the player first. -->
+			<control type="button" id="9108">
+				<include content="NextBarPill">
+					<param name="label" value="$LOCALIZE[31850]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick>ActivateWindow(1109)</onclick>
+			</control>
+		</definition>
+	</include>
+	<!-- The More list's rows and entries (Home's More dialog, the library
+	     rail's More row): the sections Home's bar has no room for. Each entry
+	     first runs back, which closes the list or moves focus off it, so
+	     returning finds it closed. addons shows an Add-ons entry, for a bar
+	     that hides its pill (the rail has its own row). -->
 	<include name="NextMoreList">
 		<param name="addons">false</param>
 		<definition>
@@ -1645,38 +1784,38 @@
 				<item>
 					<label>$LOCALIZE[20389]</label>
 					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(Videos,musicvideos,return)</onclick>
+					<onclick>ReplaceWindow(Videos,musicvideos,return)</onclick>
 				</item>
 				<item>
 					<label>$LOCALIZE[19021]</label>
 					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(RadioChannels)</onclick>
+					<onclick>ReplaceWindow(RadioChannels)</onclick>
 				</item>
 				<item>
 					<label>$LOCALIZE[15016]</label>
 					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(Games)</onclick>
+					<onclick>ReplaceWindow(Games)</onclick>
 					<visible>System.GetBool(gamesgeneral.enable)</visible>
 				</item>
 				<item>
 					<label>$LOCALIZE[1]</label>
 					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(Pictures)</onclick>
+					<onclick>ReplaceWindow(Pictures)</onclick>
 				</item>
 				<item>
 					<label>$LOCALIZE[3]</label>
 					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(Videos,root)</onclick>
+					<onclick>ReplaceWindow(Videos,root)</onclick>
 				</item>
 				<item>
 					<label>$LOCALIZE[10134]</label>
 					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(favouritesbrowser)</onclick>
+					<onclick>ReplaceWindow(favouritesbrowser)</onclick>
 				</item>
 				<item>
 					<label>$LOCALIZE[8]</label>
 					<onclick>$PARAM[back]</onclick>
-					<onclick condition="!String.IsEmpty(Weather.Plugin)">ActivateWindow(Weather)</onclick>
+					<onclick condition="!String.IsEmpty(Weather.Plugin)">ReplaceWindow(Weather)</onclick>
 					<onclick condition="String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
 				</item>
 			</content>
@@ -1762,6 +1901,7 @@
 							<param name="fallback" value="$PARAM[fallback]" />
 							<param name="focused" value="true" />
 							<param name="has_focus" value="Control.HasFocus($PARAM[list_id])" />
+							<param name="menu_id" value="$PARAM[list_id]" />
 							<param name="focus_motion" value="!System.IdleTime(1)" />
 						</include>
 					</focusedlayout>
@@ -1944,6 +2084,453 @@
 			<label>$PARAM[label]</label>
 		</definition>
 	</include>
+	<!-- A menu hung from the pill that opens it (PLAN §4.4), in two parts as
+	     Kodi's <nested /> reaches only one level down: NextMenuRow, the row,
+	     holds NextMenuAnchor, which holds the menu. Ghost copies of the pills
+	     ($PARAM[pills], ghost true, ids $PARAM[ids]x) lay out as the real row
+	     does, so the 1 px anchor after them sits $PARAM[gap] px past the last
+	     pill whatever the labels' widths. placement beside: the menu starts at
+	     the anchor; a probe (the pills, the gap and $PARAM[panel_width])
+	     scrolls when that would pass the row's right edge, and then the pills
+	     drop their last (more false), the anchor lands on its left edge and
+	     the menu slides by $PARAM[flip_x] to hang left of it. placement below:
+	     no probe, the menu places itself under the anchor. The row clips to
+	     $PARAM[height], so that must take in the menu. Pass placement and
+	     probe_id alike to both parts. -->
+	<include name="NextMenuRow">
+		<param name="placement">beside</param>
+		<param name="gap">16</param>
+		<param name="probe_id">5195</param>
+		<definition>
+			<include content="NextMenuProbe_$PARAM[placement]">
+				<param name="id" value="$PARAM[probe_id]" />
+				<param name="ids" value="$PARAM[probe_ids]" />
+				<param name="pills" value="$PARAM[pills]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="gap" value="$PARAM[gap]" />
+				<param name="panel_width" value="$PARAM[panel_width]" />
+			</include>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<orientation>horizontal</orientation>
+				<itemgap>$PARAM[gap]</itemgap>
+				<include content="$PARAM[pills]">
+					<param name="ids" value="$PARAM[ids]" />
+					<param name="ghost" value="true" />
+					<param name="more" value="!Container($PARAM[probe_id]).HasNext" />
+				</include>
+				<nested />
+			</control>
+		</definition>
+	</include>
+	<include name="NextMenuAnchor">
+		<param name="placement">beside</param>
+		<param name="probe_id">5195</param>
+		<definition>
+			<control type="group">
+				<width>1</width>
+				<height>$PARAM[height]</height>
+				<include content="NextMenuFlip_$PARAM[placement]">
+					<param name="probe_id" value="$PARAM[probe_id]" />
+					<param name="x" value="$PARAM[flip_x]" />
+				</include>
+				<nested />
+			</control>
+		</definition>
+	</include>
+	<include name="NextMenuProbe_beside">
+		<definition>
+			<control type="grouplist" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>1</height>
+				<orientation>horizontal</orientation>
+				<itemgap>$PARAM[gap]</itemgap>
+				<include content="$PARAM[pills]">
+					<param name="ids" value="$PARAM[ids]" />
+					<param name="ghost" value="true" />
+				</include>
+				<control type="group">
+					<width>$PARAM[panel_width]</width>
+					<height>1</height>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextMenuProbe_below">
+		<definition />
+	</include>
+	<include name="NextMenuFlip_beside">
+		<definition>
+			<animation effect="slide" end="$PARAM[x],0" time="0" condition="Container($PARAM[probe_id]).HasNext">Conditional</animation>
+		</definition>
+	</include>
+	<include name="NextMenuFlip_below">
+		<definition />
+	</include>
+	<!-- Kodi's context menu beside the card or row that opened it (PLAN §4.4),
+	     for DialogContextMenu.xml's <coordinates>. Kodi loads the dialog
+	     again whenever these conditions change, and puts the panel's middle
+	     120 px right of and 72 px below the focused container's middle,
+	     moved by <coordinates>, then clamps it to the screen by background
+	     999. These offsets bring it beside the card, 32 px clear of its
+	     zoomed ring (or of a list row's seat), on its right, or on its left
+	     near the screen's right edge, and level with its middle. The
+	     helper's context-menu keys note the opener in
+	     Window(Home).Property(Next.Menu.*) (script.next.helper,
+	     resources/lib/menu_anchor.py): Cell is the skin's name for it
+	     ($VAR[NextMenuCell]; Search's rows take Home's home_* cells), Screen
+	     the skin's height, as the Grid and the List run to the screen's
+	     bottom, and RowTop the focused row's title y on Home and Search
+	     ($VAR[NextMenuRowTop]). NextMenuSpotAt slides the backdrop's copy
+	     of the card to its middle (Custom_1111_MenuSpot.xml): slides, not a
+	     reload, so the backdrop comes up with the menu. The first left and
+	     top that match win, so an opener not in the table keeps Kodi's place.
+	     tools/dev/build_menu_placement.py writes NextContextMenuAt,
+	     NextMenuSpotAt and NextMenuRowTop. -->
+	<include name="NextContextMenuAt">
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-195.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="252.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="-284.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="163.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-387" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="-123" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="141" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="405" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)"><param name="x" value="-117" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)"><param name="x" value="147" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-351.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="-53.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="244.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="542.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)"><param name="x" value="17.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)"><param name="x" value="315.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-15" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="249" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="513" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="777" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-15" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="249" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="513" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="777" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="176.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="624.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-279" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="-15" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="249" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="513" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),4)"><param name="x" value="-9" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),5)"><param name="x" value="255" /></include>
+		<include content="NextContextMenuLeft" condition="[String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) | String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88)]"><param name="x" value="801" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_)"><param name="y" value="-36" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-278" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="166" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-338" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="106" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-332" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="28" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-392" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-32" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-327.5" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="17.5" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-387.5" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-42.5" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="302.5" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-260" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="100" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-320" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="40" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-416" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-344" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-272" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-200" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-128" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-56" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="16" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="88" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="160" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="232" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="304" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),11) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="376" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-476" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-404" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-332" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-260" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-188" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-116" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-44" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="28" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="100" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="172" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="244" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),11) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="316" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),12) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="388" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),13) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="460" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-408" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-320" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-232" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-144" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-56" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="32" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="120" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="208" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="296" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="384" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-468" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-380" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-292" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-204" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-116" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-28" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="60" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="148" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="236" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="324" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="412" /></include>
+	</include>
+	<include name="NextMenuSpotAt">
+		<animation effect="slide" end="320,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)">Conditional</animation>
+		<animation effect="slide" end="768,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)">Conditional</animation>
+		<animation effect="slide" end="1216,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)">Conditional</animation>
+		<animation effect="slide" end="1664,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)">Conditional</animation>
+		<animation effect="slide" end="228,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)">Conditional</animation>
+		<animation effect="slide" end="492,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)">Conditional</animation>
+		<animation effect="slide" end="756,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)">Conditional</animation>
+		<animation effect="slide" end="1020,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)">Conditional</animation>
+		<animation effect="slide" end="1284,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)">Conditional</animation>
+		<animation effect="slide" end="1548,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)">Conditional</animation>
+		<animation effect="slide" end="245,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)">Conditional</animation>
+		<animation effect="slide" end="543,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)">Conditional</animation>
+		<animation effect="slide" end="841,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)">Conditional</animation>
+		<animation effect="slide" end="1139,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)">Conditional</animation>
+		<animation effect="slide" end="1437,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)">Conditional</animation>
+		<animation effect="slide" end="1735,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)">Conditional</animation>
+		<animation effect="slide" end="256,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)">Conditional</animation>
+		<animation effect="slide" end="520,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)">Conditional</animation>
+		<animation effect="slide" end="784,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)">Conditional</animation>
+		<animation effect="slide" end="1048,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)">Conditional</animation>
+		<animation effect="slide" end="256,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)">Conditional</animation>
+		<animation effect="slide" end="520,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)">Conditional</animation>
+		<animation effect="slide" end="784,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)">Conditional</animation>
+		<animation effect="slide" end="1048,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)">Conditional</animation>
+		<animation effect="slide" end="348,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)">Conditional</animation>
+		<animation effect="slide" end="796,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)">Conditional</animation>
+		<animation effect="slide" end="228,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)">Conditional</animation>
+		<animation effect="slide" end="492,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)">Conditional</animation>
+		<animation effect="slide" end="756,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)">Conditional</animation>
+		<animation effect="slide" end="1020,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)">Conditional</animation>
+		<animation effect="slide" end="1284,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),4)">Conditional</animation>
+		<animation effect="slide" end="1548,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),5)">Conditional</animation>
+		<animation effect="slide" end="677,0" time="0" condition="[String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) | String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88)]">Conditional</animation>
+		<animation effect="slide" end="0,360.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
+		<animation effect="slide" end="0,384.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,777.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,802.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,876.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,410" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
+		<animation effect="slide" end="0,434" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,827" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,852" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,926" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,373" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
+		<animation effect="slide" end="0,397" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,790" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,815" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,889" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,782" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,782" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,284" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,644" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,284" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,644" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,288.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,633.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,288.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,633.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,978.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,428" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,788" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,428" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,788" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,212" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,284" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,356" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,428" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,500" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,572" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,644" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,716" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,788" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,860" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,932" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,1004" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),11) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,212" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,284" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,356" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,428" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,500" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,572" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,644" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,716" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,788" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,860" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,932" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,1004" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),11) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,1076" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),12) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,1148" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),13) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,220" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,308" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,396" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,484" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,572" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,660" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,748" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,836" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,924" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,1012" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,220" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,308" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,396" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,484" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,572" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,660" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,748" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,836" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,924" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,1012" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,1100" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+	</include>
+	<variable name="NextMenuRowTop">
+		<value condition="Window.IsActive(1107)">200</value>
+		<value condition="Control.HasFocus(2100) + [Control.IsVisible(2210) | Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="Control.HasFocus(2200) + [Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="Control.HasFocus(2300) + [Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="Control.HasFocus(2400) + [Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="Control.HasFocus(2500) + [Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="Control.HasFocus(2600) + [Control.IsVisible(2710)]">176</value>
+		<value condition="Control.HasFocus(2200) + Control.IsVisible(2110)">593</value>
+		<value condition="Control.HasFocus(2300) + Control.IsVisible(2210)">692</value>
+		<value condition="Control.HasFocus(2300) + Control.IsVisible(2110)">593</value>
+		<value condition="Control.HasFocus(2400) + Control.IsVisible(2310)">593</value>
+		<value condition="Control.HasFocus(2400) + Control.IsVisible(2210)">692</value>
+		<value condition="Control.HasFocus(2400) + Control.IsVisible(2110)">593</value>
+		<value condition="Control.HasFocus(2500) + Control.IsVisible(2410)">593</value>
+		<value condition="Control.HasFocus(2500) + Control.IsVisible(2310)">593</value>
+		<value condition="Control.HasFocus(2500) + Control.IsVisible(2210)">692</value>
+		<value condition="Control.HasFocus(2500) + Control.IsVisible(2110)">593</value>
+		<value condition="Control.HasFocus(2600) + Control.IsVisible(2510)">618</value>
+		<value condition="Control.HasFocus(2600) + Control.IsVisible(2410)">593</value>
+		<value condition="Control.HasFocus(2600) + Control.IsVisible(2310)">593</value>
+		<value condition="Control.HasFocus(2600) + Control.IsVisible(2210)">692</value>
+		<value condition="Control.HasFocus(2600) + Control.IsVisible(2110)">593</value>
+		<value condition="Control.HasFocus(2700) + Control.IsVisible(2610)">593</value>
+		<value condition="Control.HasFocus(2700) + Control.IsVisible(2510)">618</value>
+		<value condition="Control.HasFocus(2700) + Control.IsVisible(2410)">593</value>
+		<value condition="Control.HasFocus(2700) + Control.IsVisible(2310)">593</value>
+		<value condition="Control.HasFocus(2700) + Control.IsVisible(2210)">692</value>
+		<value condition="Control.HasFocus(2700) + Control.IsVisible(2110)">593</value>
+		<value>176</value>
+	</variable>
+	<expression name="NextMenuPlaced">!String.IsEmpty(Window(Home).Property(Next.Menu.Cell))</expression>
+	<!-- The menu's fill: on Kodi's 999 inside its clear border, or for a
+	     placed menu one image per row count, up to the twelve that fit. -->
+	<include name="NextContextMenuFill">
+		<bordertexture colordiffuse="00FFFFFF">colors/white.png</bordertexture>
+		<bordersize>120,72,120,72</bordersize>
+		<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+	</include>
+	<include name="NextContextMenuFills">
+		<control type="image">
+			<width>480</width>
+			<height>112</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1001) + !Control.IsVisible(1002)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>192</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1002) + !Control.IsVisible(1003)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>272</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1003) + !Control.IsVisible(1004)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>352</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1004) + !Control.IsVisible(1005)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>432</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1005) + !Control.IsVisible(1006)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>512</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1006) + !Control.IsVisible(1007)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>592</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1007) + !Control.IsVisible(1008)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>672</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1008) + !Control.IsVisible(1009)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>752</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1009) + !Control.IsVisible(1010)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>832</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1010) + !Control.IsVisible(1011)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>912</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1011) + !Control.IsVisible(1012)</visible>
+		</control>
+		<control type="image">
+			<width>480</width>
+			<height>992</height>
+			<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+			<visible>Control.IsVisible(1012)</visible>
+		</control>
+	</include>
+	<include name="NextContextMenuLeft">
+		<definition>
+			<left>$PARAM[x]</left>
+		</definition>
+	</include>
+	<include name="NextContextMenuTop">
+		<definition>
+			<top>$PARAM[y]</top>
+		</definition>
+	</include>
 	<!-- One slideshow dot: 16 x 6 on line, 10 px apart, and the current one
 	     64 wide with the accent filling it over the slide's 9 s, a zoom of its
 	     width from the left. A dot sits at its own index's place before the
@@ -2078,8 +2665,9 @@
 	<!-- Dialog tones, which DialogBackgroundCommons and the dialog buttons take
 	     as a suffix: "Dark" is the dark tokens above, for Estuary's dialogs
 	     whose text stays light until they are restyled; "Dialog" follows the
-	     mode, and goes dark over the player, which stays dark. -->
-	<expression name="NextOverPlayer">Window.IsVisible(fullscreenvideo) | Window.IsVisible(visualisation) | Window.IsVisible(fullscreengame)</expression>
+	     mode, and goes dark over the player, which stays dark, and over the
+	     slideshow, the pictures' player. -->
+	<expression name="NextOverPlayer">Window.IsVisible(fullscreenvideo) | Window.IsVisible(visualisation) | Window.IsVisible(fullscreengame) | Window.IsVisible(slideshow)</expression>
 	<variable name="NextRoomDialog">
 		<value condition="$EXP[NextOverPlayer]">$VAR[NextRoomDark]</value>
 		<value>$VAR[NextRoom]</value>
@@ -2109,6 +2697,17 @@
 	<variable name="NextScrimDark">
 		<value condition="$EXP[NextOverPlayer]">9914151B</value>
 		<value>B314151B</value>
+	</variable>
+	<!-- The context menu's scrim beside a card (Custom_1111_MenuSpot.xml):
+	     lighter than a dialog's, so the room's glows and fanart stay
+	     readable under it, dimmed as the rest is. -->
+	<variable name="NextScrimMenu">
+		<value condition="Skin.HasSetting(Next.Light)">99EDEFF3</value>
+		<value>9914151B</value>
+	</variable>
+	<!-- The noted card's logo tint, for its copy over the scrim. -->
+	<variable name="NextMenuSpotTint">
+		<value>$INFO[Window(Home).Property(Next.Menu.Tint)]</value>
 	</variable>
 	<variable name="NextScrimDialog">
 		<value condition="Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer]">CCEDEFF3</value>

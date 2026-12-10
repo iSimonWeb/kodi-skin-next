@@ -291,6 +291,12 @@ progress bar (livetv-inspo).
   `seat` fill when not.
 - **Lists** (settings, menus): an accent bar at the left edge plus a `seat`
   highlight, sliding between items with the list's scroll animation.
+- **Menus** (More panels, context menus, option lists): a menu opens beside
+  what opened it (Home's More hangs under its pill's edge; the info
+  screens' More and a card's menu sit at its side, centred on it) and
+  takes the other side when it doesn't fit inside the safe margins. The
+  anchor keeps its focused look while the menu is open, so it marks where
+  the menu came from.
 
 ### 4.5 Motion
 
@@ -806,7 +812,10 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    (Done 2026-12-10: nothing broke on Kodi 21 alone; fixes 0.67.3 to 0.67.8
    came out of it. Left for later: the picture info dialog and the game OSD
    are still Estuary's, the game OSD to go with the player's OSD; the
-   guide's first time label clips at the left edge once the ruler scrolls.)
+   guide's first time label clips at the left edge once the ruler scrolls,
+   which is Kodi's own, see the backlog. Picture info and the game screens
+   went in 0.70.0 to 0.70.6, and passed on Kodi 21 with the guide fixes on
+   2026-12-11.)
 
 The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
 would need a screensaver extension in the helper (decided 2026-12-03).
@@ -849,21 +858,74 @@ Fixes:
   cases in `.scratch/esc-focus.md`.
 - Home's More list: with something playing and More open, Back opens the
   visualisation instead of closing the list.
-- Dialogs: the label of a square button item (Search YouTube in the search
-  dialog) wraps onto two lines only when focused. Toast notifications draw
-  a dark container in light mode too.
+- Toast notifications draw a dark container in light mode too. (A focused
+  label wrapping in a square button turned out to be the power menu's
+  tile, shared with the game menu: fixed in 0.69.2.)
 - Settings' main page: its tiles fade oddly when they lose focus.
 - Context menus on the info screens open far from their button; they open
   beside it, as the cards' and More's do.
+- Kodi's context menu (cards, list rows) follows §4.4's menu rule. Kodi
+  centres it on the whole container and only clamps it to the screen, and
+  once it is open the skin can no longer read the card. So the helper's
+  keymap sends the context-menu keys (C, Menu, the remote's Menu and Title,
+  long-press OK) to a helper script that records the window, container and
+  position in Home properties and then opens the menu (about 20 ms later
+  than a plain key, on a PC). The menu places itself beside the card from a
+  table of offsets per container (`tools/dev/build_menu_placement.py`),
+  flipping left near the right edge. The helper clears the properties
+  shortly after the last menu closes (token-guarded, so a Manage… submenu
+  still opens beside the card), and a route we don't catch (remote apps
+  through JSON-RPC) gets Kodi's centred menu. While the menu is open,
+  `Custom_1111_MenuSpot.xml` dims the window and repaints the focused card
+  or row above the dim from what the helper recorded. Back in a submenu
+  reopens its menu. Done in 0.69.0; still to check: mouse right-click,
+  touch long-press, Kodi 21.
+- The beside-the-anchor placement lives in one shared include, used by the
+  info screens' and Home's More and later by the settings rows' option
+  lists.
 - The game OSD is still Estuary's: its main menu (play, exit and the rest)
   takes the power menu's style, and the rest goes with the player's OSD.
+  Done in 0.70.0, except the games library's save picker.
+- The games library's save picker (`GameDialogSelectSaveLayout`, opened
+  from the games library, not from the game menu) is still Estuary's: it
+  takes the game menu's strip and framed previews, in the room's tones
+  over the library. Done in 0.70.5.
+- The save tiles (the library picker and the in-game saves) are unseen
+  with a real save: 2048 plays without a file, so it can't save. Check
+  them, and that picking a save loads it, with a file-based core and a
+  freely licensed homebrew game. Done with Gambatte and µCity: picking a
+  save loads it; the tiles took rounded corners and the game's aspect in
+  0.70.6.
 - The picture info dialog is still Estuary's: its white filename header is
-  unreadable in light mode.
+  unreadable in light mode. Done in 0.70.1.
 - The guide's first time label clips at the left edge once the ruler
-  scrolls.
+  scrolls. Dropped (2026-12-10): it is Kodi's epggrid. Ruler items sit on
+  the ruler unit's boundaries while the grid starts on any 5-minute block,
+  so the first item starts left of the programme area and the grid's clip
+  cuts its label. Ruler items carry only their time and date, and the grid
+  exposes no scroll offset, so a skin can't hide the cut label. Estuary
+  clips the same way.
 - Add-on install: each progress update brings up the busy spinner again,
   and every time it goes the focus is dropped and set back and the backdrop
-  fades out and in (seen on a Chromecast, 2026-12-10).
+  fades out and in (seen on a Chromecast, 2026-12-10). Parked until it
+  shows again: on Kodi 22 on the PC, installs from the info dialog and
+  from the browser don't repro it. The lead is the device or a heavy
+  add-on, as the one that provides our PVR channels.
+- The miniplayer on a TV or radio channel with no programme name shows the
+  channel name alone as its second row: the single line centres
+  vertically, or a "Channel NN" line goes below it when the channel has a
+  number. A channel without a logo gets the fallback icon as its cover.
+  In the same pass, a game playing leaves the miniplayer's texts blank:
+  it shows the game's title (and its platform or the game client below),
+  with the game's art or a fallback as its cover.
+- With Manage… open over the movies list, the info panel's clearlogo goes
+  and comes back once the main menu returns (seen on 21 and 22).
+- Menus Kodi still centres (opened from a dialog, the player or a remote
+  app) land up and to the left of centre, by about our safe margins. The
+  lead is the transparent margin on the menu's background (999), which
+  Kodi measures to centre and clamp it: measure first, then fix.
+- The library rail: once expanded, its focused entry replays the entrance
+  (fade in from the left) the first time it loses focus.
 
 Home and the rail:
 
@@ -891,8 +953,18 @@ The rest:
 - Some add-ons' backdrops fit the screen's width without filling its
   height.
 - Settings gets a search.
-- Settings whose value steps with arrows open as dropdowns rather than a
-  context menu, in Kodi's settings and in our skin settings.
+- Settings whose value steps with arrows open their options as a list
+  beside the focused value (§4.4's menu rule), in Kodi's settings and in
+  our skin settings.
+- The item now playing shows the animated bars that Live TV's channels
+  show, on Home's rows and in every library view (cards and list rows),
+  through one shared include. When it has focus, its text drops the
+  accent, as the Live TV channel list's does: on Home, and in the library
+  views wherever the playing item's text takes the accent too (check each
+  view).
+- The library rail's entries with more than two options (Sort by and its
+  kind) open an option list beside the entry, as More does, in place of
+  Kodi's big selection dialog.
 - Weather: the pills beside Next location in the hero look focusable but
   aren't, so they become plain text, placed again; the day and hour rows
   are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
@@ -907,7 +979,8 @@ mostly reuse, but it is designed with the frontend-design skill:
 
 - The hero's plot fades where it is cut, as in the info screens, and how
   many lines it shows depends on the logo's shape and the height it ends up
-  at, as the library panel does.
+  at, as the library panel does. The guide's programme plot, which stops
+  short at its height, takes the same fade (noted 2026-12-10).
 - Home's washes become the soft round glows of the room that the library
   views have (8f890ba).
 - Home's blank screens, the empty library and the helper's message, get the

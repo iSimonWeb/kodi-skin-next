@@ -150,6 +150,46 @@
 		</definition>
 	</include>
 
+	<!-- The pills, ids $PARAM[ids]1 to $PARAM[ids]9: Play (an artist's songs,
+	     all of them), the album's artist or the song's album, and More. -->
+	<include name="NextMusicInfoPills">
+		<param name="ghost">false</param>
+		<param name="more">true</param>
+		<definition>
+			<control type="button" id="$PARAM[ids]1">
+				<include content="NextHeroPill">
+					<param name="label" value="$LOCALIZE[208]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<!-- Kodi leaves its Play hidden in an album opened from an
+				     artist, and may hide it for a song, where a click no
+				     longer reaches it: we play the album or the file. -->
+				<onclick condition="!$EXP[NextMusicInfoArtist] + Control.IsVisible(8)">SendClick(8)</onclick>
+				<onclick condition="String.IsEqual(ListItem.DBType,album) + !Control.IsVisible(8)">PlayMedia(musicdb://albums/$INFO[ListItem.DBID]/,isdir)</onclick>
+				<onclick condition="String.IsEqual(ListItem.DBType,album) + !Control.IsVisible(8)">Dialog.Close(musicinformation,true)</onclick>
+				<onclick condition="$EXP[NextMusicInfoSong] + !Control.IsVisible(8)">PlayMedia($ESCINFO[ListItem.FileNameAndPath])</onclick>
+				<onclick condition="$EXP[NextMusicInfoSong] + !Control.IsVisible(8)">Dialog.Close(songinformation,true)</onclick>
+				<onclick condition="$EXP[NextMusicInfoArtist]">PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)</onclick>
+				<onclick condition="$EXP[NextMusicInfoArtist]">Dialog.Close(musicinformation,true)</onclick>
+				<visible>!$EXP[NextMusicInfoArtist] | Integer.IsGreater(ListItem.DBID,0)</visible>
+			</control>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]2" />
+				<param name="label" value="$VAR[NextMusicInfoOther]" />
+				<param name="onclick" value="SendClick(12)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="!$EXP[NextMusicInfoArtist] + Control.IsVisible(12)" />
+			</include>
+			<include content="NextVideoInfoMorePill">
+				<param name="id" value="$PARAM[ids]9" />
+				<param name="onclick" value="SetFocus(5100)" />
+				<param name="visible" value="$EXP[NextMusicInfoHasMenu] + $PARAM[more]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+			</include>
+		</definition>
+	</include>
+
 	<!-- The More menu's rows, as video info's: drawn once as the seat, once
 	     as the buttons. -->
 	<include name="NextMusicInfoMenuItems">

@@ -100,6 +100,7 @@
 						<param name="art" value="$VAR[NextGridPosterArt]" />
 						<param name="focused" value="true" />
 						<param name="has_focus" value="Control.HasFocus(5100)" />
+						<param name="menu_id" value="5100" />
 						<param name="focus_motion" value="!System.IdleTime(1)" />
 						<param name="labelled" value="true" />
 						<param name="label_width" value="240" />
@@ -123,6 +124,7 @@
 						<param name="logo" value="false" />
 						<param name="focused" value="true" />
 						<param name="has_focus" value="Control.HasFocus(5100)" />
+						<param name="menu_id" value="5100" />
 						<param name="focus_motion" value="!System.IdleTime(1)" />
 						<param name="labelled" value="true" />
 						<param name="label_width" value="424" />
@@ -145,8 +147,20 @@
 	<include name="NextAddonCard">
 		<param name="focused">false</param>
 		<param name="has_focus">Control.HasFocus(5100)</param>
+		<param name="menu_id">5100</param>
 		<param name="aspect">stretch</param>
 		<param name="fallback">DefaultAddon.png</param>
+		<param name="glyph">$EXP[NextCardGlyph]</param>
+		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="parent">ListItem.IsParentFolder</param>
+		<param name="art">$INFO[ListItem.Icon]</param>
+		<param name="has_art">!String.IsEmpty(ListItem.Icon)</param>
+		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="sub">$INFO[ListItem.Label2]</param>
+		<param name="preview">false</param>
+		<param name="left">24</param>
+		<param name="top">24</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -165,23 +179,28 @@
 				<param name="label_top" value="244" />
 				<param name="label_rest_top" value="230" />
 				<param name="label_drop" value="14" />
-				<param name="left" value="24" />
-				<param name="top" value="24" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="menu_id" value="$PARAM[menu_id]" />
 				<param name="focus_motion" value="!System.IdleTime(1)" />
-				<param name="preview" value="false" />
-				<param name="art" value="$INFO[ListItem.Icon]" />
-				<param name="has_art" value="!String.IsEmpty(ListItem.Icon)" />
+				<param name="preview" value="$PARAM[preview]" />
+				<param name="art" value="$PARAM[art]" />
+				<param name="has_art" value="$PARAM[has_art]" />
 				<param name="fallback" value="$PARAM[fallback]" />
-				<param name="title" value="$INFO[ListItem.Label]" />
-				<param name="sub" value="$INFO[ListItem.Label2]" />
+				<param name="title" value="$PARAM[title]" />
+				<param name="sub" value="$PARAM[sub]" />
 				<param name="progress" value="ListItem.PercentPlayed" />
 				<param name="has_progress" value="false" />
 				<param name="accent" value="$VAR[NextAccent]" />
 				<param name="label_width" value="240" />
 				<param name="logo" value="String.StartsWith(ListItem.Icon,Default)" />
 				<param name="labelled" value="true" />
+				<param name="glyph" value="$PARAM[glyph]" />
+				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
 	</include>
@@ -190,7 +209,18 @@
 	<include name="NextMusicCard">
 		<param name="focused">false</param>
 		<param name="has_focus">Control.HasFocus(5100)</param>
+		<param name="menu_id">5100</param>
 		<param name="sub">$VAR[NextMusicCardSub]</param>
+		<param name="glyph">$EXP[NextCardGlyph]</param>
+		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="parent">ListItem.IsParentFolder</param>
+		<param name="art">$INFO[ListItem.Art(thumb)]</param>
+		<param name="has_art">!String.IsEmpty(ListItem.Art(thumb))</param>
+		<param name="title">$VAR[NextListSongTitle]</param>
+		<param name="preview">false</param>
+		<param name="left">24</param>
+		<param name="top">24</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -208,16 +238,17 @@
 				<param name="label_top" value="244" />
 				<param name="label_rest_top" value="230" />
 				<param name="label_drop" value="14" />
-				<param name="left" value="24" />
-				<param name="top" value="24" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="menu_id" value="$PARAM[menu_id]" />
 				<param name="focus_motion" value="!System.IdleTime(1)" />
-				<param name="preview" value="false" />
-				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
-				<param name="has_art" value="!String.IsEmpty(ListItem.Art(thumb))" />
+				<param name="preview" value="$PARAM[preview]" />
+				<param name="art" value="$PARAM[art]" />
+				<param name="has_art" value="$PARAM[has_art]" />
 				<param name="fallback" value="DefaultAlbumCover.png" />
-				<param name="title" value="$VAR[NextListSongTitle]" />
+				<param name="title" value="$PARAM[title]" />
 				<param name="sub" value="$PARAM[sub]" />
 				<param name="progress" value="ListItem.PercentPlayed" />
 				<param name="has_progress" value="false" />
@@ -225,6 +256,10 @@
 				<param name="label_width" value="240" />
 				<param name="logo" value="false" />
 				<param name="labelled" value="true" />
+				<param name="glyph" value="$PARAM[glyph]" />
+				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
 	</include>
@@ -233,6 +268,19 @@
 	     seat. -->
 	<include name="NextPictureCard">
 		<param name="focused">false</param>
+		<param name="glyph">$EXP[NextCardGlyph]</param>
+		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="parent">ListItem.IsParentFolder</param>
+		<param name="left">24</param>
+		<param name="top">24</param>
+		<param name="art">$INFO[ListItem.Art(thumb)]</param>
+		<param name="has_art">!String.IsEmpty(ListItem.Art(thumb))</param>
+		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="logo">ListItem.IsFolder</param>
+		<param name="preview">false</param>
+		<param name="has_focus">Control.HasFocus(5100)</param>
+		<param name="menu_id">5100</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="true" />
@@ -252,22 +300,27 @@
 				<param name="label_top" value="253" />
 				<param name="label_rest_top" value="239" />
 				<param name="label_drop" value="14" />
-				<param name="left" value="24" />
-				<param name="top" value="24" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
 				<param name="focused" value="$PARAM[focused]" />
-				<param name="has_focus" value="Control.HasFocus(5100)" />
+				<param name="has_focus" value="$PARAM[has_focus]" />
+				<param name="menu_id" value="$PARAM[menu_id]" />
 				<param name="focus_motion" value="!System.IdleTime(1)" />
-				<param name="preview" value="false" />
-				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
-				<param name="has_art" value="!String.IsEmpty(ListItem.Art(thumb))" />
+				<param name="preview" value="$PARAM[preview]" />
+				<param name="art" value="$PARAM[art]" />
+				<param name="has_art" value="$PARAM[has_art]" />
 				<param name="fallback" value="" />
-				<param name="title" value="$INFO[ListItem.Label]" />
+				<param name="title" value="$PARAM[title]" />
 				<param name="sub" value="" />
 				<param name="progress" value="ListItem.PercentPlayed" />
 				<param name="has_progress" value="false" />
 				<param name="accent" value="$VAR[NextAccent]" />
 				<param name="label_width" value="424" />
-				<param name="logo" value="ListItem.IsFolder" />
+				<param name="logo" value="$PARAM[logo]" />
+				<param name="glyph" value="$PARAM[glyph]" />
+				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
 	</include>
@@ -283,6 +336,126 @@
 	</variable>
 	<!-- Content whose art is a still rather than a poster. -->
 	<expression name="NextGridLandscape">Container.Content(episodes) | Container.Content(videos) | [Container.Content(musicvideos) + !Skin.HasSetting(show_musicvideoposter)]</expression>
+	<!-- The focused card's cell, which the helper notes as a context menu
+	     opens, for the menu's place beside it (NextContextMenuAt): Home's
+	     rows by their card, Search's rows as Home's, the add-on launcher's
+	     grids, and the Grid's card shapes and the List's row heights,
+	     picked as the views' layouts above are, in the windows that show
+	     these views. -->
+	<expression name="NextMenuCellViews">Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(programs) | Window.IsActive(pictures) | Window.IsActive(games) | Window.IsActive(addonbrowser) | Window.IsActive(favouritesbrowser) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylist)</expression>
+	<variable name="NextMenuCell">
+		<value condition="Window.IsActive(home) + [Control.HasFocus(2100) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2600)]">home_landscape</value>
+		<value condition="Window.IsActive(home) + Control.HasFocus(2200)">home_poster</value>
+		<value condition="Window.IsActive(home) + [Control.HasFocus(2500) | Control.HasFocus(2700)]">home_square</value>
+		<value condition="Window.IsActive(1107) + [Control.HasFocus(4100) | Control.HasFocus(4200)]">home_poster</value>
+		<value condition="Window.IsActive(1107) + [Control.HasFocus(4300) | Control.HasFocus(4400)]">home_landscape</value>
+		<value condition="Window.IsActive(1107) + [Control.HasFocus(4500) | Control.HasFocus(4600) | Control.HasFocus(4700)]">home_square</value>
+		<value condition="Window.IsActive(1100) + [Control.HasFocus(5101) | Control.HasFocus(5102) | Control.HasFocus(5103) | Control.HasFocus(5104) | Control.HasFocus(5105) | Control.HasFocus(5106) | Control.HasFocus(5107)]">launcher</value>
+		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5200) + [Window.IsActive(videoplaylist) | [Container.Content(episodes) + !$EXP[NextEpisodesSeason]]]">row88</value>
+		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5200)">row72</value>
+		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5100) + $EXP[NextGridPictures]">landscape</value>
+		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5100) + [Window.IsActive(favouritesbrowser) | $EXP[NextGridGames] | Container.Content(addons) | $EXP[NextGridMusic]]">square</value>
+		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5100) + $EXP[NextGridLandscape]">landscape</value>
+		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5100)">poster</value>
+	</variable>
+	<!-- The focused card's data, which the helper notes with the cell (after
+	     Next.Menu.Cell, which picks the card) so Custom_1111_MenuSpot.xml can
+	     draw the same card over its scrim: the values the card includes
+	     above, Home.xml and Custom_1107_Search.xml pass for that card. A
+	     square card's empty art takes its row's fallback, as the card would;
+	     booleans read 1 or nothing. -->
+	<variable name="NextMenuCard">
+		<value condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_)">$INFO[Window(Home).Property(Next.Menu.Cell)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher)">addon</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster)">grid_poster</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + $EXP[NextGridPictures]">picture</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape)">grid_landscape</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Window.IsActive(favouritesbrowser)">favourite</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + $EXP[NextGridGames]">game</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Container.Content(addons)">addon</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square)">music</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88)">row_mixed</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Container.Content(episodes)">row_video_lead</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + $EXP[NextListVideo]">row_video</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + Container.Content(songs)">row_song</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + [Container.Content(albums) | Container.Content(artists)]">row_album</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) + [Window.IsActive(favouritesbrowser) | $EXP[NextGridPictures] | $EXP[NextGridGames]]">row_icon_scale</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72)">row_icon</value>
+	</variable>
+	<variable name="NextMenuCardFallback">
+		<value condition="Window.IsActive(home) + Control.HasFocus(2500)">DefaultMusicAlbums.png</value>
+		<value condition="Window.IsActive(home) + Control.HasFocus(2600)">DefaultTVShows.png</value>
+		<value condition="Window.IsActive(home) + Control.HasFocus(2700)">DefaultAudio.png</value>
+		<value condition="Window.IsActive(1107) + Control.HasFocus(4500)">DefaultMusicArtists.png</value>
+		<value condition="Window.IsActive(1107) + Control.HasFocus(4600)">DefaultMusicAlbums.png</value>
+		<value condition="Window.IsActive(1107) + Control.HasFocus(4700)">DefaultMusicSongs.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite)">DefaultFavourites.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),game)">DefaultAddonGame.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),addon)">DefaultAddon.png</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),music)">DefaultAlbumCover.png</value>
+	</variable>
+	<variable name="NextMenuCardArt">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_poster)">$VAR[NextPosterArt]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_poster)">$VAR[NextGridPosterArt]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape)">$VAR[NextLandscapeArt]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_landscape)">$VAR[NextGridLandscapeArt]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square) + !String.IsEmpty(ListItem.Icon)">$INFO[ListItem.Icon]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square)">$VAR[NextMenuCardFallback]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),picture) | String.IsEqual(Window(Home).Property(Next.Menu.Card),music)">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon_scale)">$INFO[ListItem.Icon]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album)">$VAR[NextSquareArt]</value>
+	</variable>
+	<variable name="NextMenuCardHasArt">
+		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),home_poster) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_poster)] + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]">1</value>
+		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_landscape)] + [!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))]">1</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square)">1</value>
+		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),picture) | String.IsEqual(Window(Home).Property(Next.Menu.Card),music) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album)] + !String.IsEmpty(ListItem.Art(thumb))">1</value>
+		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game)] + !String.IsEmpty(ListItem.Icon)">1</value>
+	</variable>
+	<variable name="NextMenuCardTitle">
+		<value condition="Window.IsActive(1107)">$VAR[NextSearchCardTitle]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),picture) | String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_video) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon_scale)">$INFO[ListItem.Label]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_video_lead)">$INFO[ListItem.Title]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),music) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_song)">$VAR[NextListSongTitle]</value>
+		<value>$VAR[NextCardTitle]</value>
+	</variable>
+	<variable name="NextMenuCardSub">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),picture)"></value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game)">$INFO[ListItem.Label2]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),music)">$VAR[NextMusicCardSub]</value>
+		<value>$VAR[NextCardSub]</value>
+	</variable>
+	<variable name="NextMenuCardHasProgress">
+		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),home_poster) | String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape) | String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_poster) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_landscape)] + Integer.IsGreater(ListItem.PercentPlayed,0)">1</value>
+	</variable>
+	<variable name="NextMenuCardLogo">
+		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape) | String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square)] + !String.IsEmpty(ListItem.Property(Next.Logo))">1</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),picture) + ListItem.IsFolder">1</value>
+	</variable>
+	<variable name="NextMenuCardGlyph">
+		<value condition="$EXP[NextCardGlyph]">$VAR[NextCardGlyphText]</value>
+	</variable>
+	<!-- A List row's values beyond its title (NextListVideoRow and the rows
+	     after it), for its copy over the scrim. -->
+	<variable name="NextMenuRowLead">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_video_lead)">$INFO[ListItem.Episode]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_song)">$INFO[ListItem.TrackNumber]</value>
+	</variable>
+	<variable name="NextMenuRowYear">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album)">$INFO[ListItem.Year]</value>
+		<value>$VAR[NextInfoYear]</value>
+	</variable>
+	<variable name="NextMenuRowArtist">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album)">$VAR[NextListAlbumArtist]</value>
+		<value>$INFO[ListItem.Artist]</value>
+	</variable>
+	<variable name="NextMenuRowRating">
+		<value>$INFO[ListItem.Rating,,/10]</value>
+	</variable>
+	<variable name="NextMenuRowPercent">
+		<value>$INFO[ListItem.PercentPlayed,,%]</value>
+	</variable>
 	<!-- A season without its own poster borrows its show's. -->
 	<variable name="NextGridPosterArt">
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
@@ -423,6 +596,7 @@
 	<!-- seat_visible lets a list show no seat at all without focus, as the
 	     file manager's other pane does. -->
 	<include name="NextListFocus">
+		<param name="lit">false</param>
 		<param name="height">72</param>
 		<param name="bar_top">18</param>
 		<param name="width">1058</param>
@@ -443,7 +617,7 @@
 			<height>36</height>
 			<texture border="3">next/disc6.png</texture>
 			<colordiffuse>$VAR[NextAccent]</colordiffuse>
-			<visible>Control.HasFocus($PARAM[list])</visible>
+			<visible>$PARAM[lit] | Control.HasFocus($PARAM[list]) | [Window.IsVisible(contextmenu) + String.IsEqual(Window(Home).Property(Next.Menu.Control),$PARAM[list])]</visible>
 		</control>
 		</definition>
 	</include>
@@ -487,6 +661,17 @@
 	     watched. lead puts a season's episode number before the title, in
 	     Bricolage. -->
 	<include name="NextListVideoRow">
+		<param name="lead_label">$INFO[ListItem.Episode]</param>
+		<param name="title">$INFO[ListItem.Title]</param>
+		<param name="label">$INFO[ListItem.Label]</param>
+		<param name="year">$VAR[NextInfoYear]</param>
+		<param name="runtime">$VAR[NextInfoRuntime]</param>
+		<param name="has_runtime">Integer.IsGreater(ListItem.Duration(mins),0)</param>
+		<param name="rating">$INFO[ListItem.Rating,,/10]</param>
+		<param name="watched">$EXP[NextInfoWatched]</param>
+		<param name="percent">$INFO[ListItem.PercentPlayed,,%]</param>
+		<param name="has_percent">!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)</param>
+		<param name="count">$VAR[NextListCount]</param>
 		<param name="focused">false</param>
 		<param name="lead">false</param>
 		<definition>
@@ -497,46 +682,54 @@
 				<aligny>center</aligny>
 				<font>next_display32</font>
 				<textcolor>$VAR[NextDim]</textcolor>
-				<label>$INFO[ListItem.Episode]</label>
+				<label>$PARAM[lead_label]</label>
 				<visible>$PARAM[lead]</visible>
 			</control>
 			<include content="NextListTitle" condition="$PARAM[lead]">
 				<param name="left" value="136" />
 				<param name="width" value="422" />
 				<param name="focused" value="$PARAM[focused]" />
-				<param name="label" value="$INFO[ListItem.Title]" />
+				<param name="label" value="$PARAM[title]" />
 			</include>
 			<include content="NextListTitle" condition="!$PARAM[lead]">
 				<param name="left" value="36" />
 				<param name="width" value="522" />
 				<param name="focused" value="$PARAM[focused]" />
-				<param name="label" value="$INFO[ListItem.Label]" />
+				<param name="label" value="$PARAM[label]" />
 			</include>
-			<include content="NextListVideoColumns" />
+			<include content="NextListVideoColumns"><param name="year" value="$PARAM[year]" /><param name="runtime" value="$PARAM[runtime]" /><param name="has_runtime" value="$PARAM[has_runtime]" /><param name="rating" value="$PARAM[rating]" /><param name="watched" value="$PARAM[watched]" /><param name="percent" value="$PARAM[percent]" /><param name="has_percent" value="$PARAM[has_percent]" /><param name="count" value="$PARAM[count]" /></include>
 		</definition>
 	</include>
 	<!-- Year, runtime, rating and the watched state, in their columns. -->
 	<include name="NextListVideoColumns">
+		<param name="year">$VAR[NextInfoYear]</param>
+		<param name="runtime">$VAR[NextInfoRuntime]</param>
+		<param name="has_runtime">Integer.IsGreater(ListItem.Duration(mins),0)</param>
+		<param name="rating">$INFO[ListItem.Rating,,/10]</param>
+		<param name="watched">$EXP[NextInfoWatched]</param>
+		<param name="percent">$INFO[ListItem.PercentPlayed,,%]</param>
+		<param name="has_percent">!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)</param>
+		<param name="count">$VAR[NextListCount]</param>
 		<param name="height">72</param>
 		<definition>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="590" />
 				<param name="width" value="72" />
-				<param name="label" value="$VAR[NextInfoYear]" />
+				<param name="label" value="$PARAM[year]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="686" />
 				<param name="width" value="120" />
-				<param name="label" value="$VAR[NextInfoRuntime]" />
-				<param name="visible" value="Integer.IsGreater(ListItem.Duration(mins),0)" />
+				<param name="label" value="$PARAM[runtime]" />
+				<param name="visible" value="$PARAM[has_runtime]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="830" />
 				<param name="width" value="88" />
-				<param name="label" value="$INFO[ListItem.Rating,,/10]" />
+				<param name="label" value="$PARAM[rating]" />
 			</include>
 			<!-- Watched: a check, a resume point in the accent, or a count. -->
 			<include content="NextListColumn">
@@ -546,7 +739,7 @@
 				<param name="font" value="next_icon26" />
 				<param name="color" value="$VAR[NextAccent]" />
 				<param name="label" value="&#xE182;" />
-				<param name="visible" value="$EXP[NextInfoWatched]" />
+				<param name="visible" value="$PARAM[watched]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
@@ -554,21 +747,31 @@
 				<param name="width" value="88" />
 				<param name="font" value="next_body_medium26" />
 				<param name="color" value="$VAR[NextAccent]" />
-				<param name="label" value="$INFO[ListItem.PercentPlayed,,%]" />
-				<param name="visible" value="!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)" />
+				<param name="label" value="$PARAM[percent]" />
+				<param name="visible" value="$PARAM[has_percent]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
 				<param name="left" value="942" />
 				<param name="width" value="88" />
-				<param name="label" value="$VAR[NextListCount]" />
-				<param name="visible" value="!$EXP[NextInfoWatched]" />
+				<param name="label" value="$PARAM[count]" />
+				<param name="visible" value="![$PARAM[watched]]" />
 			</include>
 		</definition>
 	</include>
 	<!-- An episode in a mixed list (all seasons, recently added): a taller
 	     row, its show over its number and title. -->
 	<include name="NextListMixedEpisodeRow">
+		<param name="title">$VAR[NextCardTitle]</param>
+		<param name="sub">$VAR[NextCardSub]</param>
+		<param name="year">$VAR[NextInfoYear]</param>
+		<param name="runtime">$VAR[NextInfoRuntime]</param>
+		<param name="has_runtime">Integer.IsGreater(ListItem.Duration(mins),0)</param>
+		<param name="rating">$INFO[ListItem.Rating,,/10]</param>
+		<param name="watched">$EXP[NextInfoWatched]</param>
+		<param name="percent">$INFO[ListItem.PercentPlayed,,%]</param>
+		<param name="has_percent">!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)</param>
+		<param name="count">$VAR[NextListCount]</param>
 		<param name="focused">false</param>
 		<definition>
 			<control type="label">
@@ -580,7 +783,7 @@
 				<font>next_body32</font>
 				<textcolor>$VAR[NextScreen]</textcolor>
 				<scroll>$PARAM[focused]</scroll>
-				<label>$VAR[NextCardTitle]</label>
+				<label>$PARAM[title]</label>
 			</control>
 			<control type="label">
 				<left>36</left>
@@ -590,9 +793,9 @@
 				<aligny>center</aligny>
 				<font>next_body_medium22</font>
 				<textcolor>$VAR[NextDim]</textcolor>
-				<label>$VAR[NextCardSub]</label>
+				<label>$PARAM[sub]</label>
 			</control>
-			<include content="NextListVideoColumns"><param name="height" value="88" /></include>
+			<include content="NextListVideoColumns"><param name="height" value="88" /><param name="year" value="$PARAM[year]" /><param name="runtime" value="$PARAM[runtime]" /><param name="has_runtime" value="$PARAM[has_runtime]" /><param name="rating" value="$PARAM[rating]" /><param name="watched" value="$PARAM[watched]" /><param name="percent" value="$PARAM[percent]" /><param name="has_percent" value="$PARAM[has_percent]" /><param name="count" value="$PARAM[count]" /></include>
 		</definition>
 	</include>
 	<variable name="NextListCount">
@@ -603,6 +806,11 @@
 	     In the music playlist the song playing has a play glyph in its
 	     number's place. -->
 	<include name="NextListSongRow">
+		<param name="lead_label">$INFO[ListItem.TrackNumber]</param>
+		<param name="playing">$EXP[NextPlaylistWindow] + ListItem.IsPlaying</param>
+		<param name="title">$VAR[NextListSongTitle]</param>
+		<param name="artist">$INFO[ListItem.Artist]</param>
+		<param name="duration">$INFO[ListItem.Duration]</param>
 		<param name="focused">false</param>
 		<definition>
 			<control type="label">
@@ -612,8 +820,8 @@
 				<aligny>center</aligny>
 				<font>next_display32</font>
 				<textcolor>$VAR[NextDim]</textcolor>
-				<label>$INFO[ListItem.TrackNumber]</label>
-				<visible>!$EXP[NextPlaylistWindow] | !ListItem.IsPlaying</visible>
+				<label>$PARAM[lead_label]</label>
+				<visible>![$PARAM[playing]]</visible>
 			</control>
 			<control type="label">
 				<left>36</left>
@@ -623,23 +831,23 @@
 				<font>next_icon_fill26</font>
 				<textcolor>$VAR[NextAccent]</textcolor>
 				<label>&#xE3D0;</label>
-				<visible>$EXP[NextPlaylistWindow] + ListItem.IsPlaying</visible>
+				<visible>$PARAM[playing]</visible>
 			</control>
 			<include content="NextListTitle">
 				<param name="left" value="100" />
 				<param name="width" value="478" />
 				<param name="focused" value="$PARAM[focused]" />
-				<param name="label" value="$VAR[NextListSongTitle]" />
+				<param name="label" value="$PARAM[title]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="left" value="610" />
 				<param name="width" value="300" />
-				<param name="label" value="$INFO[ListItem.Artist]" />
+				<param name="label" value="$PARAM[artist]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="left" value="934" />
 				<param name="width" value="96" />
-				<param name="label" value="$INFO[ListItem.Duration]" />
+				<param name="label" value="$PARAM[duration]" />
 			</include>
 		</definition>
 	</include>
@@ -650,6 +858,12 @@
 	<!-- Albums and artists: a small square cover, the name, an album's
 	     artist and year. -->
 	<include name="NextListAlbumRow">
+		<param name="parent">ListItem.IsParentFolder</param>
+		<param name="art">$VAR[NextSquareArt]</param>
+		<param name="has_art">!String.IsEmpty(ListItem.Art(thumb))</param>
+		<param name="label">$INFO[ListItem.Label]</param>
+		<param name="artist">$VAR[NextListAlbumArtist]</param>
+		<param name="year">$INFO[ListItem.Year]</param>
 		<param name="focused">false</param>
 		<definition>
 			<control type="image">
@@ -659,7 +873,7 @@
 				<height>52</height>
 				<texture>next/square_mask.png</texture>
 				<colordiffuse>$VAR[NextLine]</colordiffuse>
-				<visible>!ListItem.IsParentFolder</visible>
+				<visible>![$PARAM[parent]]</visible>
 			</control>
 			<control type="image">
 				<left>36</left>
@@ -667,24 +881,24 @@
 				<width>52</width>
 				<height>52</height>
 				<aspectratio>stretch</aspectratio>
-				<texture background="true" diffuse="next/square_mask.png">$VAR[NextSquareArt]</texture>
-				<visible>!String.IsEmpty(ListItem.Art(thumb))</visible>
+				<texture background="true" diffuse="next/square_mask.png">$PARAM[art]</texture>
+				<visible>$PARAM[has_art]</visible>
 			</control>
 			<include content="NextListTitle">
 				<param name="left" value="112" />
 				<param name="width" value="490" />
 				<param name="focused" value="$PARAM[focused]" />
-				<param name="label" value="$INFO[ListItem.Label]" />
+				<param name="label" value="$PARAM[label]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="left" value="634" />
 				<param name="width" value="300" />
-				<param name="label" value="$VAR[NextListAlbumArtist]" />
+				<param name="label" value="$PARAM[artist]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="left" value="958" />
 				<param name="width" value="72" />
-				<param name="label" value="$INFO[ListItem.Year]" />
+				<param name="label" value="$PARAM[year]" />
 			</include>
 		</definition>
 	</include>
@@ -695,6 +909,10 @@
 	     the icon, the label and Kodi's label2. Kodi's own icons take the dim
 	     ink; an add-on's keeps its colours inside a rounded square. -->
 	<include name="NextListIconRow">
+		<param name="icon">$INFO[ListItem.Icon]</param>
+		<param name="icon_default">String.StartsWith(ListItem.Icon,Default)</param>
+		<param name="label">$INFO[ListItem.Label]</param>
+		<param name="label2">$INFO[ListItem.Label2]</param>
 		<param name="focused">false</param>
 		<param name="aspect">stretch</param>
 		<definition>
@@ -704,9 +922,9 @@
 				<width>48</width>
 				<height>48</height>
 				<aspectratio>keep</aspectratio>
-				<texture>$INFO[ListItem.Icon]</texture>
+				<texture>$PARAM[icon]</texture>
 				<colordiffuse>$VAR[NextDim]</colordiffuse>
-				<visible>String.StartsWith(ListItem.Icon,Default)</visible>
+				<visible>$PARAM[icon_default]</visible>
 			</control>
 			<control type="image">
 				<left>36</left>
@@ -714,19 +932,19 @@
 				<width>48</width>
 				<height>48</height>
 				<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
-				<texture background="true" diffuse="next/square_mask.png">$INFO[ListItem.Icon]</texture>
-				<visible>!String.StartsWith(ListItem.Icon,Default)</visible>
+				<texture background="true" diffuse="next/square_mask.png">$PARAM[icon]</texture>
+				<visible>![$PARAM[icon_default]]</visible>
 			</control>
 			<include content="NextListTitle">
 				<param name="left" value="112" />
 				<param name="width" value="566" />
 				<param name="focused" value="$PARAM[focused]" />
-				<param name="label" value="$INFO[ListItem.Label]" />
+				<param name="label" value="$PARAM[label]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="left" value="710" />
 				<param name="width" value="320" />
-				<param name="label" value="$INFO[ListItem.Label2]" />
+				<param name="label" value="$PARAM[label2]" />
 			</include>
 		</definition>
 	</include>

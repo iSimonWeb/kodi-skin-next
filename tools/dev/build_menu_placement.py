@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Generates the context menu's placement tables (Includes_Next.xml):
+NextContextMenuAt (offsets for DialogContextMenu's <coordinates>, relative to
+Kodi's centring on the focused container), NextMenuSpotAt (slides to the card's
+centre, absolute, for Custom_1111_MenuSpot.xml) and NextMenuRowTop (the
+focused row's title y on Home and Search). Prints XML to stdout; paste over
+the old blocks.
+
+Geometry is the skin's (Home.xml rows, Includes_NextLibraryViews.xml views,
+NextLauncherGrid, Custom_1107_Search.xml's rows, which are Home's and take
+its home_* cells). Cards zoom to 108 % with a 4 px ring; the menu clears the
+zoomed ring by GAP, or the list row's seat by GAP.
+"""
+PANEL_W = 480
+GAP = 32
+SAFE = 120
+ZOOM = 1.08
+SCREENS = (1080, 1200)
+
+
+def P(name):
+    return f"Window(Home).Property(Next.Menu.{name})"
+
+
+def cell(c):
+    return f"String.IsEqual({P('Cell')},{c})"
+
+
+def eq(name, v):
+    return f"Integer.IsEqual({P(name)},{v})"
+
+
+def screen(s):
+    return f"String.IsEqual({P('Screen')},{s})"
+
+
+def num(v):
+    v = round(v, 1)
+    return str(int(v)) if v == int(v) else str(v)
+
+
+def panel_left(card_cx, ring_half):
+    right = card_cx + ring_half + GAP
+    if right + PANEL_W <= 1920 - SAFE:
+        return right
+    return card_cx - ring_half - GAP - PANEL_W
+
+
+def ring_half(ring_w, zoom=True):
+    return ring_w * (ZOOM if zoom else 1) / 2
+
+
+lefts, tops, spot_x, spot_y = [], [], [], []
+
+
+def kodi_x(container_cx, panel):
+    # Kodi puts the dialog's x at coord + container centre - 999's width / 2
+    # (720), and the panel sits 120 into the dialog.
+    return panel - (container_cx - 360 + 120)
+
+
+# Home's rows, and Search's in the same shape: list x 96, 1824 wide, card at
+# 24 in its slot. A focused row's title sits at one of HOME_TOPS (Home's
+# 176 and its last-row places, Search's 200).
+HOME = [("home_landscape", 448, 400, 225, 408, 4),
+        ("home_poster", 264, 216, 324, 224, 6),
+        ("home_square", 298, 250, 250, 258, 6)]
+HOME_TOPS = (176, 200, 593, 618, 692)
+for name, iw, cw, ch, rw, slots in HOME:
+    for p in range(slots):
+        cx = 96 + 24 + p * iw + cw / 2
+        lefts.append((f"{cell(name)} + {eq('Position', p)}",
+                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw)))))
+        spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
+    for t in HOME_TOPS:
+        spot_y.append((f"{cell(name)} + {eq('RowTop', t)}", t + 48 + 24 + ch / 2))
+tops.append((f"String.StartsWith({P('Cell')},home_)", -36))
+
+# The library Grid (5100): x 124, top 152, 1080 wide, to the screen's bottom.
+GRID = [("poster", 264, 444, 216, 324, 224),
+        ("square", 264, 360, 216, 216, 224),
+        ("landscape", 448, 345, 400, 225, 408)]
+for name, iw, ih, cw, ch, rw in GRID:
+    for c in range(1080 // iw):
+        cx = 124 + c * iw + 24 + cw / 2
+        lefts.append((f"{cell(name)} + {eq('Column', c)}",
+                      kodi_x(124 + 540, panel_left(cx, ring_half(rw)))))
+        spot_x.append((f"{cell(name)} + {eq('Column', c)}", cx))
+    for s in SCREENS:
+        for r in range((s - 152) // ih):
+            cy = 152 + r * ih + 24 + ch / 2
+            cond = f"{cell(name)} + {eq('Row', r)} + {screen(s)}"
+            tops.append((cond, cy - (152 + (s - 152) / 2)))
+            spot_y.append((cond, cy))
+
+# The add-on launcher's grids (5101-5107): x 96, top 296, 1608 wide.
+for c in range(1608 // 264):
+    cx = 96 + c * 264 + 24 + 108
+    lefts.append((f"{cell('launcher')} + {eq('Column', c)}",
+                  kodi_x(96 + 804, panel_left(cx, ring_half(224)))))
+    spot_x.append((f"{cell('launcher')} + {eq('Column', c)}", cx))
+for s in SCREENS:
+    for r in range((s - 296) // 360):
+        cy = 296 + r * 360 + 24 + 108
+        cond = f"{cell('launcher')} + {eq('Row', r)} + {screen(s)}"
+        tops.append((cond, cy - (296 + (s - 296) / 2)))
+        spot_y.append((cond, cy))
+
+# The library List (5200): x 148, top 176, 1058 wide; rows don't zoom.
+rows_cond = f"[{cell('row72')} | {cell('row88')}]"
+lefts.append((rows_cond, kodi_x(148 + 529, panel_left(148 + 529, 529))))
+spot_x.append((rows_cond, 148 + 529))
+for name, h in (("row72", 72), ("row88", 88)):
+    for s in SCREENS:
+        for p in range((s - 176) // h):
+            cy = 176 + p * h + h / 2
+            cond = f"{cell(name)} + {eq('Position', p)} + {screen(s)}"
+            tops.append((cond, cy - (176 + (s - 176) / 2)))
+            spot_y.append((cond, cy))
+
+
+def block(name, entries, tag):
+    out = []
+    for cond, v in entries:
+        out.append(f'\t\t<include content="NextContextMenu{tag}" condition="{cond}">'
+                   f'<param name="{"x" if tag == "Left" else "y"}" value="{num(v)}" /></include>')
+    return "\n".join(out)
+
+
+print('\t<include name="NextContextMenuAt">')
+print(block("at", lefts, "Left"))
+print(block("at", tops, "Top"))
+print('\t</include>')
+print('\t<include name="NextMenuSpotAt">')
+for cond, v in spot_x:
+    print(f'\t\t<animation effect="slide" end="{num(v)},0" time="0" condition="{cond}">Conditional</animation>')
+for cond, v in spot_y:
+    print(f'\t\t<animation effect="slide" end="0,{num(v)}" time="0" condition="{cond}">Conditional</animation>')
+print('\t</include>')
+
+# Search's focused row title: 200, as its add-on pills, shown with any query,
+# count as a last row, so every row of hits lifts to the top
+# (Includes_NextSearch.xml). Home's: 176, unless it is the last row shown,
+# which sits under the row before it (Home.xml's slides).
+ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2600, 393), (2700, 418)]
+print('\t<variable name="NextMenuRowTop">')
+print('\t\t<value condition="Window.IsActive(1107)">200</value>')
+for i, (rid, _) in enumerate(ROWS[:-1]):
+    below = " | ".join(f"Control.IsVisible({r + 10})" for r, _ in ROWS[i + 1:])
+    print(f'\t\t<value condition="Control.HasFocus({rid}) + [{below}]">176</value>')
+for i, (rid, _) in enumerate(ROWS):
+    for prid, ph in reversed(ROWS[:i]):
+        print(f'\t\t<value condition="Control.HasFocus({rid}) + Control.IsVisible({prid + 10})">{176 + ph + 24}</value>')
+print('\t\t<value>176</value>')
+print('\t</variable>')

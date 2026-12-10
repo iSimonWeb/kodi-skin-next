@@ -9,9 +9,11 @@
 	<!-- Live TV and radio from PVR run their bar over the timeshift window.
 	     An add-on's live stream has no window to seek in: it shows its item
 	     and Live. So does an internet stream with no duration, such as an
-	     add-on's radio, which Kodi doesn't report as live. -->
+	     add-on's radio, which Kodi doesn't report as live. So does a PVR
+	     channel with neither timeshift nor a guide, whose window runs from
+	     now to now. -->
 	<expression name="NextPlayerPvr">[VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
-	<expression name="NextPlayerStream">[Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]] + ![VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]</expression>
+	<expression name="NextPlayerStream">[[Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]] + ![VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)]] | [[VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV)] + !PVR.IsTimeShift + !VideoPlayer.HasEpg]</expression>
 	<expression name="NextPlayerLive">VideoPlayer.Content(LiveTV) | MusicPlayer.Content(LiveTV) | Player.IsLive | [Player.IsInternetStream + !Player.HasDuration]</expression>
 	<!-- What the prototype shows on .is-osd and .is-paused: the top gradient,
 	     the clock and the item. Show info counts as the OSD. -->
@@ -583,6 +585,351 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Custom_1101's panel: left and the grouplist's height place it, the
+	     foot 40 px over the grouplist's end. -->
+	<include name="NextSettingsListPanel">
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<visible>!Window.IsActive(DialogSettings.xml) + !Window.IsActive(DialogSlider.xml) + !Window.IsActive(GameVideoFilter) + !Window.IsActive(GameStretchMode) + !Window.IsActive(GameControllers) + !Window.IsActive(GamePorts) + !Window.IsActive(GameVideoRotation)</visible>
+				<include>Visible_Fade</include>
+				<include>NextOsdSlide</include>
+				<control type="image">
+					<top>$PARAM[foot]</top>
+					<width>560</width>
+					<height>56</height>
+					<texture border="28">next/disc56.png</texture>
+					<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+				</control>
+				<control type="group" id="11000">
+					<control type="grouplist" id="11100">
+						<visible>String.IsEqual(Window(home).Property(settingslist_content),osd)</visible>
+						<top>8</top>
+						<width>560</width>
+						<height>$PARAM[height]</height>
+						<orientation>vertical</orientation>
+						<align>right</align>
+						<itemgap>0</itemgap>
+						<include>NextSettingsListHeading</include>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11111">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>7</onup>
+								<ondown>11106</ondown>
+								<label>$LOCALIZE[13396]</label>
+								<onclick>ActivateWindow(osdaudiosettings)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11111" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11106">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11111</onup>
+								<ondown>11102</ondown>
+								<label>$LOCALIZE[24133]</label>
+								<onclick>ActivateWindow(osdsubtitlesettings)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11106" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11102">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11106</onup>
+								<ondown>11103</ondown>
+								<label>$LOCALIZE[13395]</label>
+								<onclick>ActivateWindow(osdvideosettings)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11102" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<visible>System.HasCMS</visible>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11103">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11102</onup>
+								<ondown>11104</ondown>
+								<label>$LOCALIZE[36560]</label>
+								<onclick>ActivateWindow(osdcmssettings)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11103" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<visible>Integer.IsGreater(VideoPlayer.AudioStreamCount,1)</visible>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11104">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11103</onup>
+								<ondown>11108</ondown>
+								<label>$LOCALIZE[31112]</label>
+								<onclick>AudioNextLanguage</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11104" /><param name="value" value="$INFO[VideoPlayer.AudioLanguage]" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<visible>VideoPlayer.HasSubtitles</visible>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11108">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11104</onup>
+								<ondown>11105</ondown>
+								<label>$LOCALIZE[31115]</label>
+								<onclick>NextSubtitle</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11108" /><param name="value" value="$VAR[ActiveVideoPlayerSubtitleLanguage]" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<visible>Player.HasPrograms</visible>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11105">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11108</onup>
+								<ondown>11107</ondown>
+								<label>$LOCALIZE[31132]</label>
+								<onclick>PlayerProgramSelect</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11105" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<visible>Player.HasResolutions</visible>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="11107">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11105</onup>
+								<ondown>7</ondown>
+								<label>$LOCALIZE[31133]</label>
+								<onclick>PlayerResolutionSelect</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="11107" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<visible>Player.TempoEnabled</visible>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="7">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>11107</onup>
+								<ondown>11111</ondown>
+								<label>$LOCALIZE[31142]</label>
+								<onclick>Dialog.Close(1101)</onclick>
+								<onclick>ActivateWindow(1110)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="7" /></include>
+						</control>
+					</control>
+					<control type="grouplist" id="13100">
+						<visible>String.IsEqual(Window(home).Property(settingslist_content),3d)</visible>
+						<top>8</top>
+						<width>560</width>
+						<height>$PARAM[height]</height>
+						<orientation>vertical</orientation>
+						<align>right</align>
+						<itemgap>0</itemgap>
+						<include>NextSettingsListHeading</include>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="13101">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>13103</onup>
+								<ondown>13102</ondown>
+								<label>$LOCALIZE[24022]</label>
+								<onclick>ToggleStereoMode</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="13101" /><param name="value" value="$VAR[NextSettingsListStereo]" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="13102">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>13101</onup>
+								<ondown>13103</ondown>
+								<label>$LOCALIZE[31004]</label>
+								<onclick>StereoMode</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="13102" /><param name="value" value="$INFO[VideoPlayer.StereoscopicMode]" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="13103">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>13102</onup>
+								<ondown>13101</ondown>
+								<label>$LOCALIZE[31005]</label>
+								<onclick>StereoModeToMono</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="13103" /><param name="value" value="$VAR[NextSettingsListMono]" /></include>
+						</control>
+					</control>
+					<control type="grouplist" id="14100">
+						<visible>String.IsEqual(Window(home).Property(settingslist_content),games)</visible>
+						<top>8</top>
+						<width>560</width>
+						<height>$PARAM[height]</height>
+						<orientation>vertical</orientation>
+						<align>right</align>
+						<itemgap>0</itemgap>
+						<include>NextSettingsListHeading</include>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="14101">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>14105</onup>
+								<ondown>14102</ondown>
+								<label>$LOCALIZE[35225]</label>
+								<onclick>ActivateWindow(GameVideoFilter)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="14101" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="14102">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>14101</onup>
+								<ondown>14106</ondown>
+								<label>$LOCALIZE[35233]</label>
+								<onclick>ActivateWindow(GameStretchMode)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="14102" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="14106">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>14102</onup>
+								<ondown>14104</ondown>
+								<label>$LOCALIZE[35227]</label>
+								<onclick>ActivateWindow(GameVideoRotation)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="14106" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="14104">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>14106</onup>
+								<ondown>14103</ondown>
+								<label>$LOCALIZE[13376]</label>
+								<onclick>ActivateWindow(GameVolume)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="14104" /><param name="value" value="$FEATURE[select,game.controller.snes] + $FEATURE[rightstick,game.controller.default]" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="14103">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>14104</onup>
+								<ondown>14107</ondown>
+								<label>$LOCALIZE[35234]</label>
+								<onclick>ActivateWindow(GameControllers)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="14103" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="14107">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>14103</onup>
+								<ondown>14105</ondown>
+								<label>$LOCALIZE[35110]</label>
+								<onclick>ActivateWindow(GamePorts)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="14107" /></include>
+						</control>
+						<control type="group">
+							<width>560</width>
+							<height>80</height>
+							<include content="NextPlayerMenuRowBack"><param name="width" value="560" /></include>
+							<control type="button" id="14105">
+								<include content="NextPlayerMenuButton"><param name="width" value="528" /></include>
+								<onup>14107</onup>
+								<ondown>14101</ondown>
+								<label>$LOCALIZE[35226]</label>
+								<onclick>ActivateWindow(GameAdvancedSettings)</onclick>
+							</control>
+							<include content="NextPlayerMenuRowFront"><param name="id" value="14105" /></include>
+						</control>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- Its heading: the menu's rounded top with the list's name, dim, as
+	     the streams menu heads its columns (NextStreamsHeading). -->
+	<include name="NextSettingsListHeading">
+		<control type="group">
+			<width>560</width>
+			<height>64</height>
+			<control type="image">
+				<width>560</width>
+				<height>56</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+			<control type="image">
+				<top>28</top>
+				<width>560</width>
+				<height>36</height>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>12</top>
+				<width>448</width>
+				<height>52</height>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextDimDark]</textcolor>
+				<label>$INFO[Window(home).Property(settingslist_header)]</label>
+			</control>
+		</control>
+	</include>
+	<!-- The 3D list's two switches, as values. -->
+	<variable name="NextSettingsListStereo">
+		<value condition="Integer.IsGreater(System.StereoscopicMode,0)">$LOCALIZE[16041]</value>
+		<value>$LOCALIZE[351]</value>
+	</variable>
+	<variable name="NextSettingsListMono">
+		<value condition="Integer.IsEqual(System.StereoscopicMode,9)">$LOCALIZE[16041]</value>
+		<value>$LOCALIZE[351]</value>
+	</variable>
 	<!-- The audio and subtitles menu (Custom_1108): each column's heading,
 	     its tracks' rows, and the slides that drop a column by its unused
 	     list rows. A list shows four rows and scrolls past them. -->

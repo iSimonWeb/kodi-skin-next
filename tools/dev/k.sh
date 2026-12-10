@@ -24,12 +24,15 @@ usage: k.sh CMD ...
       wait SECS  pause
       act:NAME   Input.ExecuteAction     open:WINDOW  GUI.ActivateWindow
       text:STR   Input.SendText
+      key:NAME   a keyboard key through Kodi's keymaps (Input.ButtonEvent),
+                 as a real key press: key:c opens our context menu
       Step syntax is checked before anything is sent; action and window
       names are not. In a sheet, steps split on spaces.
   shot [OUT] [WIDTH]     grab the screen (default .scratch/shots/<time>.jpg)
   sheet OUT STATE...     contact sheet; STATE is "caption: nav steps", each
                          run after the previous (e.g. "home:" "menu: down 2")
   reload [--full]        sync and reload the skin
+  mode light|dark|auto   switch the mode, then print Skin.HasSetting(Next.Light)
 USAGE
 }
 
@@ -61,6 +64,7 @@ parse_steps() {
       act:?*) prev="Input.ExecuteAction"$'\t'"$(jq -nc --arg a "${s#act:}" '{action:$a}')" ;;
       open:?*) prev="GUI.ActivateWindow"$'\t'"$(jq -nc --arg w "${s#open:}" '{window:$w}')" ;;
       text:*) prev="Input.SendText"$'\t'"$(jq -nc --arg t "${s#text:}" '{text:$t,done:false}')" ;;
+      key:?*) prev="Input.ButtonEvent"$'\t'"$(jq -nc --arg b "${s#key:}" '{button:$b,keymap:"KB"}')" ;;
       *) echo "k.sh: unknown step '$s'" >&2; return 1 ;;
     esac
     plan+=("$prev")
@@ -135,5 +139,14 @@ case $cmd in
       "${tiles[@]}" -tile "${SHEET_COLS}x" -geometry '+8+8' "$out"
     echo "$out" ;;
   reload) exec "$dev/reload.sh" "$@" ;;
+  mode)
+    # Through the helper's service, as reload: Addons.ExecuteAddon no longer
+    # reaches its script entry.
+    [[ ${1:-} =~ ^(light|dark|auto)$ ]] || { echo "k.sh: mode needs light, dark or auto" >&2; exit 2; }
+    kodi
+    rpc JSONRPC.NotifyAll "$(jq -nc --arg m "$1" '{sender:"script.next.helper",message:"run",data:["mode",$m]}')" >/dev/null
+    sleep 2   # on auto the service sets Next.Light by the time of day, maybe later
+    info XBMC.GetInfoLabels labels 'Skin.String(Next.Mode)'
+    info XBMC.GetInfoBooleans booleans 'Skin.HasSetting(Next.Light)' ;;
   *) echo "k.sh: unknown command '$cmd'" >&2; usage >&2; exit 2 ;;
 esac

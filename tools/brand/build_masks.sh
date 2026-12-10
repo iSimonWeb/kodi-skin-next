@@ -79,3 +79,12 @@ white dialog_shadow 232 232 \
 # The text viewer's scrollbar: a 6 px disc centred in a 24 px wide target,
 # stretched down into a round-ended bar with border="0,3,0,3".
 white scroll24 24 6 "d=hypot(i+0.5-12,j+0.5-3)-3; min(max(0.5-d,0),1)"
+# The game strip's tile (NextGameStrip): a 396 x 223 preview in a 6 px frame
+# on a 408 x 235 canvas, rounded as the landscape card (18 px inside, 24 px
+# outside). A live preview can't take a mask, so the frame is drawn over it
+# and a cap in the band's colour covers all outside the frame's inner edge,
+# so nothing under the ring shows through its antialiased outer edge.
+white gamestrip_frame 408 235 \
+  "$(sdf outer 408 235 0 24) $(sdf inner 408 235 6 18)
+   min(max(0.5-outer,0),1)*min(max(0.5+inner,0),1)"
+white gamestrip_cap 408 235 "$(sdf d 408 235 6 18) min(max(0.5+d,0),1)"

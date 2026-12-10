@@ -8,6 +8,150 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `k.sh mode light|dark|auto` switches the skin's mode through the helper
+  and prints the mode and `Next.Light`, in place of walking to the Mode
+  row in the skin settings.
+
+## [0.70.6] - 2026-12-10
+
+### Fixed
+
+- The game strip's previews had square corners inside their rounded
+  frames. Every tile now rounds like a landscape card, 18 px inside a
+  24 px frame. A live preview can't take a mask, so we draw the frame
+  over it and cap the corners in the band's colour, which works for the
+  player's dark band and the save picker's light and dark room alike.
+- Save pictures filled the whole 16:9 tile, cropping a Game Boy screen.
+  They now keep the game's aspect, centred on black as the live preview
+  pillarboxes it. We also found that the save tiles' live game window,
+  meant to draw each save's own frame, drew the running game over every
+  save in the in-game strip, hiding their pictures and the new save's
+  icon; we dropped it, since each save's screenshot already holds its
+  picture.
+
+## [0.70.5] - 2026-12-10
+
+### Fixed
+
+- The games library's save picker, the one that asks which save to
+  continue from before a game starts, was still Estuary's. It now takes
+  the game menu's strip: a band along the bottom with the saves' framed
+  previews and names, Kodi's description of the focused save under the
+  row, and a heading with a New game pill above it. Over the library it
+  follows light and dark, while the in-game strip keeps the player's dark
+  tones, unchanged to the pixel. When the last save is deleted from the
+  picker, Kodi moves focus to New game, and the row says there are no
+  saves left. We dropped Estuary's Cancel button and the emulator's name
+  and icon: Back and the space above the band cancel, and Kodi only
+  labels those controls, so nothing waits on them.
+- We found that this Kodi build can't make savestates for a game add-on
+  that plays without a file, such as 2048: RetroPlayer starts no save
+  worker without a game path, so Save in the game menu ends in "An
+  unknown error has occurred", and the library picker never opens for
+  such a game. Saves need a game played from a file.
+
+## [0.70.4] - 2026-12-10
+
+### Fixed
+
+- The guide's backdrop follows the focused programme. Like the details
+  panel before 0.70.2, helper 0.30.1 read the grid's container item, the
+  channel, so the backdrop showed the picture of what the channel airs now
+  and changed only between channels. Helper 0.30.2 reads the selected
+  programme, and keeps the backdrop it shows while a modal dialog is open
+  over the guide, since a dialog's own list can take over that read.
+
+## [0.70.3] - 2026-12-10
+
+### Fixed
+
+- Going right from the guide's group list back into the grid keeps the
+  programme it left, instead of jumping to the first block of the whole
+  guide, a day back. Kodi's guide window sends the grid to its first block
+  whenever the group list's move names the grid as its target. The list
+  now moves the focus with SetFocus, which Kodi doesn't treat as a
+  navigation target.
+  Estuary never hits this, as its group strip sits above the grid and is
+  left with Up and Down.
+
+## [0.70.2] - 2026-12-10
+
+### Fixed
+
+- The guide's details panel follows the focused programme. It read the
+  grid's container item, which in Kodi's epggrid is the channel, so it
+  kept showing what the channel airs now while the focus moved along the
+  row. It now reads the grid's selected programme, which holds while the
+  focus is on the group list or the rail too.
+  A gap in the guide shows "No information available", as its block does.
+
+## [0.70.1] - 2026-12-10
+
+### Fixed
+
+- The picture info dialog is no longer Estuary's, whose white filename
+  header couldn't be read in light mode. Opened from the pictures window,
+  it is a panel with the picture on the left in a well and a column on the
+  right: the filename, the date under it in dim, then the facts, each a dim
+  name over its value. Over the slideshow only the column shows, so the
+  picture stays in view behind it. Without a date (none of the Windows
+  wallpapers we test with has one) the facts move up under the name.
+- The slideshow now counts as the pictures' player, so dialogs over it
+  take the player's dark tone in light mode too, as over video, music
+  visualisations and games: the picture info, the toasts, the context menu
+  and the rest.
+
+## [0.70.0] - 2026-12-10
+
+### Changed
+
+- The game menu is no longer Estuary's. It takes the power menu's grid of
+  six tiles in the dialog tone, headed by the game's title ("Menu" when
+  there is none). Its play and pause glyph follows the player, and each
+  tile's controller shortcut sits dim under its label. The first-run help
+  panel takes our frame and fonts.
+- The dialogs it opens follow the player's OSD. The settings list is drawn
+  like the player's three-dot menu, centred over the game. Video filter,
+  stretch mode, rotation and the in-game saves share a dark strip along
+  the bottom with framed previews, lit by the accent on focus. The
+  controllers, ports and players dialogs are rebuilt in the dark dialog
+  look: lit rows with the accent bar, side buttons, dim column headings.
+  The 3D switches became rows that show On or Off, and Save / Load uses
+  the bookmark glyph, since our Phosphor subset has no floppy disk.
+- The player's Advanced and 3D lists share the settings list's window, so
+  they take the same drawing; they keep their place above the three-dot
+  button. Up and Down still wrap past the rows that are hidden.
+- We checked it on Kodi 22 with game.libretro.2048, which needs no game
+  file. The games library's save picker doesn't open from the menu and is
+  still Estuary's.
+
+## [0.69.2] - 2026-12-10
+
+### Fixed
+
+- A focused tile in the power menu keeps its label's weight. It used to
+  switch to bold, which is wider in the same 192 px box, so a label that
+  sat on one line at rest, such as the game menu's "Pause / Resume",
+  wrapped onto two once focused. The accent fill and the filled glyph
+  still mark focus. We had put the wrap down to Home's old search menu
+  and dropped it from the backlog when that menu went; it was this tile.
+
+## [0.69.1] - 2026-12-10
+
+### Fixed
+
+- A list row repainted under its context menu shows its watched tick and
+  playing mark, which 0.69.0 dropped. Helper 0.30.0 tested them with the skin's named
+  expressions, which Kodi's Python condition check doesn't expand: both
+  read empty, and Kodi logged a parse error on every menu key. Helper
+  0.30.1 spells the conditions out. The Kodi 21 pass over 0.67.10 to
+  0.69.0 found nothing else; it covered everything but the PVR info's
+  More, since 21's test guide has no programmes.
+
+## [0.69.0] - 2026-12-10
+
+### Added
+
 - `tools/dev/package.sh` zips the committed skin and helper into `dist/`,
   named by version, for Install from zip file on another device (the
   helper first, since the skin requires it and no repository carries it
@@ -25,6 +169,142 @@ All notable changes to this project are documented here. The format follows
   rpc and screenshot helpers in its scratchpad. A new `CLAUDE.md` sets the
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
+- `k.sh nav key:NAME` presses a keyboard key through Kodi's keymaps, as a
+  real key does; `Input.ContextMenu` skips them, so it can't open our
+  context menu.
+
+### Changed
+
+- A menu hung from its pill is one shared pair of includes, `NextMenuRow`
+  and `NextMenuAnchor`, placed beside the pill (flipping to its left when
+  it won't fit) or below it. The info screens' More and Home's More use
+  it, and the settings rows' option lists will; nothing changes on screen.
+- Kodi's context menu opens beside the card or list row that opened it,
+  32 px clear of the card's focus ring, and takes the card's left when it
+  won't fit inside the right margin. On a list row it sits beside the row's
+  right edge, whatever the row shows. While it is open, the menu dims the
+  window (`NextScrimMenu`, 60 %) with its backdrop and fanart still showing
+  through. The focused card or row is drawn again above the dim in its lit
+  look, with a long title scrolling, so it reads as the menu's anchor.
+  Closing leaves the card as it was. This covers Home, the library views,
+  search and the add-on launcher.
+- Kodi can't place the menu this way by itself: it centres the menu on the
+  whole container, and once the menu is open the skin can no longer read
+  the card. So helper 0.30.0 maps the context-menu keys (C, Menu, the
+  remote's Menu and Title, long-press Enter; on Kodi 22 also its
+  context-menu, option, OK and select keys) to a script. The script notes
+  the window, the container, the item's position and what its card shows,
+  then opens the menu. On a PC that costs about 20 ms over a plain key. A
+  new window, `Custom_1111_MenuSpot.xml`, draws the dim and the repainted
+  card from those notes with the window's own card and row includes, whose
+  item values became parameters for it. The helper's backdrop keeps its art
+  while a dialog other than info or busy is up over a library list, where
+  the focused item reads empty. `tools/dev/build_menu_placement.py`
+  writes the placement tables from the views' geometry. The skin now
+  requires helper 0.30.0. Menus the keys don't open (remote apps over
+  JSON-RPC, dialogs, the player, Kodi's own calls) keep Kodi's centred
+  placement, and a user keymap for the same keys wins over ours when its
+  file name sorts after `script.next.helper.xml`.
+- Back in a submenu such as Manage… returns to its menu with Manage…
+  focused, and Esc closes both. Kodi never goes back to a parent menu, so
+  the helper opens it again, and the dim stays up across both hops, so
+  nothing flickers. A second Back pressed at once still lands in the menu;
+  one pressed a moment later goes to the window, and the helper doesn't
+  reopen a menu over a list that has changed under it.
+
+## [0.68.5] - 2026-12-10
+
+### Fixed
+
+- The PVR info screen's More menu opens beside its pill, as the other info
+  screens' do since 0.68.4, flipping to More's left when the row runs long,
+  with More lit while it is open. The pill row's ghost copies read each
+  Kodi button's live label, since Kodi renames Record by what it will do,
+  so the menu stays on its pill. We couldn't try a renamed Record or a flip
+  here: the test guide holds only past programmes.
+
+## [0.68.4] - 2026-12-10
+
+### Fixed
+
+- The More menu on the video, music and add-on info screens opens beside
+  its pill, centred on the pill row, instead of pinned to the top right far
+  from it. Its left edge follows More whatever pills show before it, through
+  ghost copies of the row as Home's More list does. When the row is long
+  enough that the panel would run past the right margin, it opens on More's
+  left instead, over the other pills. More keeps its accent fill while the
+  menu is open, as Home's More does, so the menu's origin stays marked.
+
+## [0.68.3] - 2026-12-10
+
+### Fixed
+
+- The Settings window's tiles crossfade as they take and lose focus. Only
+  the accent fill used to fade, while the glyph and label switched between
+  their lit and resting looks at once, so for a quarter second the text sat
+  on a half-faded accent. The lit look (accent, filled glyph, bold label) is
+  now one layer over the resting tile and fades as a whole, also when focus
+  moves between the shortcuts and the sections.
+
+## [0.68.2] - 2026-12-10
+
+### Fixed
+
+- Toast notifications follow light and dark. They kept the player's dark
+  tokens everywhere, so in light mode a dark box sat over a light Home; they
+  now take the dialog tokens, light over the library and dark over the
+  player, with a dialog's soft shadow under them. Kodi's info and warning
+  icons are a white ring and glyph, which vanished on the light seat, so a
+  disc of ink fills the ring in light mode; an add-on's own icon covers it.
+
+## [0.68.1] - 2026-12-10
+
+### Fixed
+
+- Back and Esc close Home's More list while something plays. Home hands
+  Back to the player before any of its controls sees it, so with a song
+  playing Back opened the visualisation instead of closing the list, and
+  Esc left it open too. The list now opens as a dialog of its own over
+  Home, which gets Back and Esc first; Up closes it as before, and focus
+  is back on More. Its frame and rows sit where they did: the dialog lays
+  out invisible copies of the bar's pills so the list still hangs from
+  More's right edge.
+
+## [0.68.0] - 2026-12-10
+
+### Added
+
+- Space plays the focused item in the music and radio windows. Kodi maps
+  Space to Pause everywhere, which does nothing when idle, so on a song or a
+  channel it felt dead. The helper now writes a keymap that sends PlayPause
+  from Space in Music, the music playlist and the radio channels, guide,
+  recordings and search, so Space starts the focused item (queuing the rest
+  of a song list) and pauses it once it plays. Video, picture and Home
+  windows keep Kodi's default. The helper writes the file only while Next is
+  the active skin and removes it when another skin is active or the helper
+  stops. Helper 0.29.0.
+
+## [0.67.10] - 2026-12-10
+
+### Fixed
+
+- Esc in a library window goes Home. Kodi maps Esc to its previous-window
+  action, and the rail's rows, the More list and the add-on launcher opened
+  each area on top of the one before, so after Movies, Music and TV, Esc
+  walked back through all three. They now replace the open window instead,
+  so Kodi's history holds only Home, and Back at an area's top level goes
+  Home as well. Tools opened from a library, such as the node editor and
+  the event log, still return to it.
+
+## [0.67.9] - 2026-12-10
+
+### Fixed
+
+- A PVR channel that neither timeshifts nor has a guide, such as our Kodi 21
+  setup's radio stations, shows its name and Live in the player like an
+  add-on's stream. Kodi gives such a channel a window from now to now, so
+  the bar drew an empty track with the clock at both ends. Once Kodi starts
+  timeshifting it (after a pause), the track and Back to live return.
 
 ## [0.67.8] - 2026-12-10
 

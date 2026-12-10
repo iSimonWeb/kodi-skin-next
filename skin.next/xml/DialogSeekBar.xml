@@ -219,7 +219,8 @@
 			<!-- The track, its nub and a pending seek's marks (NextPlayerTrack):
 			     a video's runs over its length, live TV's over Kodi's timeshift
 			     window, the programme's span or, with no guide, the buffer's. An
-			     add-on's live stream has no track or times. -->
+			     add-on's live stream, or a channel with no window, has no track
+			     or times. -->
 			<control type="group">
 				<visible>![$EXP[NextPlayerStream]]</visible>
 				<include>NextOsdSlide</include>

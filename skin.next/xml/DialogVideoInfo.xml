@@ -160,9 +160,7 @@
 							</control>
 						</control>
 					</control>
-					<!-- The pills: Resume and Play from beginning when there is a
-					     resume point, which close the dialog as Kodi's Play does, else
-					     Kodi's Play (or Browse). -->
+					<!-- The pills (NextVideoInfoPills). -->
 					<control type="grouplist" id="5000">
 						<left>120</left>
 						<top>586</top>
@@ -178,54 +176,8 @@
 						<ondown condition="!Control.IsVisible(5310) + Control.IsVisible(5320)">50</ondown>
 						<ondown condition="!Control.IsVisible(5310) + !Control.IsVisible(5320) + Control.IsVisible(5330) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
 						<ondown condition="!Control.IsVisible(5310) + !Control.IsVisible(5320) + ![Control.IsVisible(5330) + Integer.IsGreater(Container(5400).NumItems,0)]">noop</ondown>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5001" />
-							<param name="label" value="$VAR[NextVideoInfoResume]" />
-							<param name="onclick" value="PlayMedia($ESCINFO[ListItem.FileNameAndPath],resume)" />
-							<param name="onclick2" value="Dialog.Close(movieinformation,true)" />
-							<param name="visible" value="$EXP[NextVideoInfoResumable]" />
-						</include>
-						<control type="button" id="5002">
-							<include content="NextHeroPill">
-								<param name="label" value="$VAR[NextVideoInfoPlay]" />
-							</include>
-							<onclick condition="$EXP[NextVideoInfoResumable]">PlayMedia($ESCINFO[ListItem.FileNameAndPath],noresume)</onclick>
-							<onclick condition="$EXP[NextVideoInfoResumable]">Dialog.Close(movieinformation,true)</onclick>
-							<onclick condition="!$EXP[NextVideoInfoResumable]">SendClick(8)</onclick>
-						</control>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5003" />
-							<param name="label" value="$LOCALIZE[20410]" />
-							<param name="onclick" value="SendClick(11)" />
-							<param name="visible" value="!String.IsEmpty(ListItem.Trailer) + ![String.StartsWith(Container.FolderPath,plugin://) + String.Contains(Container.FolderPath,trailer)]" />
-						</include>
-						<!-- Media details flips its panel. -->
-						<control type="button" id="5004">
-							<include content="NextHeroPill">
-								<param name="label" value="$LOCALIZE[31870]" />
-								<param name="nofocuscolor" value="$VAR[NextVideoInfoDetailsSeat]" />
-							</include>
-							<onclick condition="String.IsEmpty(Window(Home).Property(Next.InfoDetails))">SetProperty(Next.InfoDetails,1,home)</onclick>
-							<onclick condition="!String.IsEmpty(Window(Home).Property(Next.InfoDetails))">ClearProperty(Next.InfoDetails,home)</onclick>
-							<visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)] + [!String.IsEmpty(ListItem.VideoCodec) | !String.IsEmpty(ListItem.AudioCodec)]</visible>
-						</control>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5005" />
-							<param name="label" value="$LOCALIZE[40000]" />
-							<param name="onclick" value="SendClick(14)" />
-							<param name="visible" value="String.IsEqual(ListItem.DBType,movie) + ListItem.HasVideoVersions" />
-						</include>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5006" />
-							<param name="label" value="$LOCALIZE[40211]" />
-							<param name="onclick" value="SendClick(15)" />
-							<param name="visible" value="String.IsEqual(ListItem.DBType,movie) + ListItem.HasVideoExtras" />
-						</include>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5009" />
-							<param name="label" value="$LOCALIZE[31871]" />
-							<param name="onclick" value="SetFocus(5100)" />
-							<param name="visible" value="$EXP[NextVideoInfoHasMenu]" />
+						<include content="NextVideoInfoPills">
+							<param name="ids" value="500" />
 						</include>
 					</control>
 					<include>NextVideoInfoDetails</include>
@@ -408,62 +360,12 @@
 					</control>
 				</control>
 
-				<!-- More: the rarer actions, the rail menu's rows on a seat panel at
-				     the right, over the rows, which step back. The seat is its own
-				     grouplist under the buttons', so its foot can overlap the last
-				     row without hiding its highlight. -->
-				<control type="group">
-					<right>120</right>
-					<top>96</top>
-					<width>560</width>
-					<height>960</height>
-					<visible>$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<control type="grouplist">
-						<width>560</width>
-						<height>960</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-						<include content="NextVideoInfoMenuItems">
-							<param name="row" value="NextVideoInfoMenuBack" />
-						</include>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<top>-40</top>
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-					</control>
-				</control>
-				<control type="grouplist" id="5100">
-					<right>120</right>
-					<top>112</top>
-					<width>560</width>
-					<height>944</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<defaultcontrol always="true">5101</defaultcontrol>
-					<visible allowhiddenfocus="true">$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<include content="NextVideoInfoMenuItems">
-						<param name="row" value="NextVideoInfoMenuRow" />
-					</include>
-				</control>
+				<!-- More: the rarer actions, the rail menu's rows on a seat panel
+				     beside its pill, over the rows, which step back. -->
+				<include content="NextVideoInfoMorePanel">
+					<param name="pills" value="NextVideoInfoPills" />
+					<param name="items" value="NextVideoInfoMenuItems" />
+				</include>
 			</control>
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>
