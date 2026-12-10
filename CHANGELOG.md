@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.69.1] - 2026-12-10
+
+### Fixed
+
+- A list row repainted under its context menu shows its watched tick and
+  playing mark, which 0.69.0 dropped. Helper 0.30.0 tested them with the skin's named
+  expressions, which Kodi's Python condition check doesn't expand: both
+  read empty, and Kodi logged a parse error on every menu key. Helper
+  0.30.1 spells the conditions out. The Kodi 21 pass over 0.67.10 to
+  0.69.0 found nothing else; it covered everything but the PVR info's
+  More, since 21's test guide has no programmes.
+
 ## [0.69.0] - 2026-12-10
 
 ### Added
