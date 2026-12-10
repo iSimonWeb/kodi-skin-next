@@ -932,9 +932,11 @@
 
 	<!-- A tile in the Settings window's panels: the item's glyph (its glyph
 	     property) and label on a seat, lit with the accent while the panel has
-	     focus, the glyph filled and the label bold. Settings lays out two
-	     sizes: shortcut pills, glyph beside the label, and section tiles,
-	     glyph over the label at the foot. -->
+	     focus, the glyph filled and the label bold. The lit look is one layer
+	     over the resting one, so focus crossfades between them and the text
+	     never sits on a half-faded accent. Settings lays out two sizes:
+	     shortcut pills, glyph beside the label, and section tiles, glyph over
+	     the label at the foot. -->
 	<include name="NextSettingsTile">
 		<param name="focus">false</param>
 		<definition>
@@ -943,16 +945,6 @@
 				<height>$PARAM[height]</height>
 				<texture border="$PARAM[radius]">next/disc$PARAM[disc].png</texture>
 				<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			</control>
-			<control type="group">
-				<visible>$PARAM[focus]</visible>
-				<include>NextFocusFade</include>
-				<control type="image">
-					<width>$PARAM[width]</width>
-					<height>$PARAM[height]</height>
-					<texture border="$PARAM[radius]">next/disc$PARAM[disc].png</texture>
-					<colordiffuse>$VAR[NextAccent]</colordiffuse>
-				</control>
 			</control>
 			<control type="label">
 				<left>$PARAM[glyph_left]</left>
@@ -964,19 +956,6 @@
 				<font>$PARAM[glyph_font]</font>
 				<textcolor>$VAR[NextScreen]</textcolor>
 				<label>$INFO[ListItem.Property(glyph)]</label>
-				<visible>!$PARAM[focus]</visible>
-			</control>
-			<control type="label">
-				<left>$PARAM[glyph_left]</left>
-				<top>$PARAM[glyph_top]</top>
-				<width>$PARAM[glyph_size]</width>
-				<height>$PARAM[glyph_size]</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>$PARAM[glyph_font_fill]</font>
-				<textcolor>$VAR[NextRoom]</textcolor>
-				<label>$INFO[ListItem.Property(glyph)]</label>
-				<visible>$PARAM[focus]</visible>
 			</control>
 			<control type="label">
 				<left>$PARAM[label_left]</left>
@@ -987,19 +966,40 @@
 				<font>$PARAM[label_font]</font>
 				<textcolor>$VAR[NextScreen]</textcolor>
 				<label>$INFO[ListItem.Label]</label>
-				<visible>!$PARAM[focus]</visible>
 			</control>
-			<control type="label">
-				<left>$PARAM[label_left]</left>
-				<top>$PARAM[label_top]</top>
-				<width>$PARAM[label_width]</width>
-				<height>$PARAM[label_height]</height>
-				<aligny>center</aligny>
-				<font>$PARAM[label_font_bold]</font>
-				<textcolor>$VAR[NextRoom]</textcolor>
-				<scroll>true</scroll>
-				<label>$INFO[ListItem.Label]</label>
+			<control type="group">
 				<visible>$PARAM[focus]</visible>
+				<include>NextFocusFade</include>
+				<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Hidden</animation>
+				<control type="image">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture border="$PARAM[radius]">next/disc$PARAM[disc].png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+				</control>
+				<control type="label">
+					<left>$PARAM[glyph_left]</left>
+					<top>$PARAM[glyph_top]</top>
+					<width>$PARAM[glyph_size]</width>
+					<height>$PARAM[glyph_size]</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>$PARAM[glyph_font_fill]</font>
+					<textcolor>$VAR[NextRoom]</textcolor>
+					<label>$INFO[ListItem.Property(glyph)]</label>
+				</control>
+				<control type="label">
+					<left>$PARAM[label_left]</left>
+					<top>$PARAM[label_top]</top>
+					<width>$PARAM[label_width]</width>
+					<height>$PARAM[label_height]</height>
+					<aligny>center</aligny>
+					<font>$PARAM[label_font_bold]</font>
+					<textcolor>$VAR[NextRoom]</textcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
 			</control>
 		</definition>
 	</include>

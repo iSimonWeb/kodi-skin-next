@@ -26,6 +26,17 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.68.3] - 2026-12-10
+
+### Fixed
+
+- The Settings window's tiles crossfade as they take and lose focus. Only
+  the accent fill used to fade, while the glyph and label switched between
+  their lit and resting looks at once, so for a quarter second the text sat
+  on a half-faded accent. The lit look (accent, filled glyph, bold label) is
+  now one layer over the resting tile and fades as a whole, also when focus
+  moves between the shortcuts and the sections.
+
 ## [0.68.2] - 2026-12-10
 
 ### Fixed
