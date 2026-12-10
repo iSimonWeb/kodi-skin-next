@@ -26,6 +26,18 @@ All notable changes to this project are documented here. The format follows
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
 
+## [0.68.4] - 2026-12-10
+
+### Fixed
+
+- The More menu on the video, music and add-on info screens opens beside
+  its pill, centred on the pill row, instead of pinned to the top right far
+  from it. Its left edge follows More whatever pills show before it, through
+  ghost copies of the row as Home's More list does. When the row is long
+  enough that the panel would run past the right margin, it opens on More's
+  left instead, over the other pills. More keeps its accent fill while the
+  menu is open, as Home's More does, so the menu's origin stays marked.
+
 ## [0.68.3] - 2026-12-10
 
 ### Fixed

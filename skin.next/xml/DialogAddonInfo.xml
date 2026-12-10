@@ -169,8 +169,7 @@
 							</control>
 						</control>
 					</control>
-					<!-- The pills: Install while not installed, Update when Kodi
-					     offers one, Run, Enable or Disable, Configure, and More. -->
+					<!-- The pills (NextAddonInfoPills). -->
 					<control type="grouplist" id="5000">
 						<left>120</left>
 						<top>586</top>
@@ -182,45 +181,9 @@
 						<onup>noop</onup>
 						<ondown condition="$EXP[NextAddonInfoHasShots]">50</ondown>
 						<ondown condition="!$EXP[NextAddonInfoHasShots]">noop</ondown>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5001" />
-							<param name="label" value="$INFO[Control.GetLabel(6)]" />
-							<param name="onclick" value="SendClick(6)" />
-							<param name="visible" value="!$EXP[NextAddonInfoInstalled] + Control.IsEnabled(6)" />
+						<include content="NextAddonInfoPills">
+							<param name="ids" value="500" />
 						</include>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5002" />
-							<param name="label" value="$LOCALIZE[24138]" />
-							<param name="onclick" value="SendClick(8)" />
-							<param name="visible" value="Control.IsVisible(8) + Control.IsEnabled(8)" />
-						</include>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5003" />
-							<param name="label" value="$INFO[Control.GetLabel(12)]" />
-							<param name="onclick" value="SendClick(12)" />
-							<param name="visible" value="Control.IsEnabled(12)" />
-						</include>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5004" />
-							<param name="label" value="$INFO[Control.GetLabel(7)]" />
-							<param name="onclick" value="SendClick(7)" />
-							<param name="visible" value="Control.IsEnabled(7)" />
-						</include>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5005" />
-							<param name="label" value="$LOCALIZE[24020]" />
-							<param name="onclick" value="SendClick(9)" />
-							<param name="visible" value="Control.IsEnabled(9)" />
-						</include>
-						<control type="button" id="5009">
-							<include content="NextHeroPill">
-								<param name="label" value="$LOCALIZE[31871]" />
-								<param name="nofocuscolor" value="$VAR[NextSeat]" />
-							</include>
-							<onclick condition="Control.IsEnabled(13)">SetFocus(13)</onclick>
-							<onclick condition="!Control.IsEnabled(13)">SetFocus(5100)</onclick>
-							<visible>$EXP[NextAddonInfoHasMenu]</visible>
-						</control>
 					</control>
 				</control>
 
@@ -261,64 +224,16 @@
 					</control>
 				</control>
 
-				<!-- More: video info's menu, its seat drawn under its controls. -->
-				<control type="group">
-					<right>120</right>
-					<top>96</top>
-					<width>560</width>
-					<height>960</height>
-					<visible>$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<control type="grouplist">
-						<width>560</width>
-						<height>960</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-						<include content="NextAddonInfoMenuItems">
-							<param name="row" value="NextVideoInfoMenuBack" />
-							<param name="toggle" value="NextVideoInfoMenuBack" />
-						</include>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<top>-40</top>
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-					</control>
-				</control>
-				<!-- More's pill focuses Auto-update itself when Kodi enables it,
-				     as the grouplist's default can miss it; without it the
-				     grouplist starts on its first shown row. -->
-				<control type="grouplist" id="5100">
-					<right>120</right>
-					<top>112</top>
-					<width>560</width>
-					<height>944</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<defaultcontrol always="true">5102</defaultcontrol>
-					<visible allowhiddenfocus="true">$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<include content="NextAddonInfoMenuItems">
-						<param name="row" value="NextVideoInfoMenuRow" />
-						<param name="toggle" value="NextAddonInfoMenuToggle" />
-					</include>
-				</control>
+				<!-- More: video info's menu, beside its pill. Its pill focuses
+				     Auto-update itself when Kodi enables it, as the grouplist's
+				     default can miss it; without it the grouplist starts on its
+				     first shown row. -->
+				<include content="NextVideoInfoMorePanel">
+					<param name="pills" value="NextAddonInfoPills" />
+					<param name="items" value="NextAddonInfoMenuItems" />
+					<param name="default" value="5102" />
+					<param name="toggle" value="NextAddonInfoMenuToggle" />
+				</include>
 			</control>
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>

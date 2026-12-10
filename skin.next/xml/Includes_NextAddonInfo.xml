@@ -80,6 +80,63 @@
 		</definition>
 	</include>
 
+	<!-- The pills, ids $PARAM[ids]1 to $PARAM[ids]9: Install while not
+	     installed, Update when Kodi offers one, Run, Enable or Disable,
+	     Configure, and More. -->
+	<include name="NextAddonInfoPills">
+		<param name="ghost">false</param>
+		<param name="more">true</param>
+		<definition>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]1" />
+				<param name="label" value="$INFO[Control.GetLabel(6)]" />
+				<param name="onclick" value="SendClick(6)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="!$EXP[NextAddonInfoInstalled] + Control.IsEnabled(6)" />
+			</include>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]2" />
+				<param name="label" value="$LOCALIZE[24138]" />
+				<param name="onclick" value="SendClick(8)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="Control.IsVisible(8) + Control.IsEnabled(8)" />
+			</include>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]3" />
+				<param name="label" value="$INFO[Control.GetLabel(12)]" />
+				<param name="onclick" value="SendClick(12)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="Control.IsEnabled(12)" />
+			</include>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]4" />
+				<param name="label" value="$INFO[Control.GetLabel(7)]" />
+				<param name="onclick" value="SendClick(7)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="Control.IsEnabled(7)" />
+			</include>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]5" />
+				<param name="label" value="$LOCALIZE[24020]" />
+				<param name="onclick" value="SendClick(9)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="Control.IsEnabled(9)" />
+			</include>
+			<control type="button" id="$PARAM[ids]9">
+				<include content="NextHeroPill">
+					<param name="label" value="$LOCALIZE[31871]" />
+					<param name="nofocuscolor" value="$VAR[NextVideoInfoMoreSeat]" />
+					<param name="textcolor" value="$VAR[NextVideoInfoMoreInk]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick condition="Control.IsEnabled(13)">SetFocus(13)</onclick>
+				<onclick condition="!Control.IsEnabled(13)">SetFocus(5100)</onclick>
+				<visible>$EXP[NextAddonInfoHasMenu] + $PARAM[more]</visible>
+			</control>
+		</definition>
+	</include>
+
 	<!-- More's rows, as video info's: drawn once as the seat (row and toggle
 	     NextVideoInfoMenuBack), once as the controls. -->
 	<include name="NextAddonInfoMenuItems">

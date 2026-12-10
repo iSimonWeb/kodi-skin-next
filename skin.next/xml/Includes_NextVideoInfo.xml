@@ -9,6 +9,8 @@
 	     seasons has focus: the header makes way, as Home's hero does for its rows. -->
 	<expression name="NextVideoInfoPosterRow">Control.HasFocus(5300) | [Control.HasFocus(50) + [$EXP[NextVideoInfoSet] | Control.IsVisible(5310)]]</expression>
 	<expression name="NextVideoInfoMenuOpen">ControlGroup(5100).HasFocus</expression>
+	<!-- The More panel opens left of More, as it won't fit on its right. -->
+	<expression name="NextVideoInfoMoreLeft">Container(5195).HasNext</expression>
 	<expression name="NextVideoInfoDetailsShown">!String.IsEmpty(Window(Home).Property(Next.InfoDetails)) + Control.IsVisible(5004) + !$EXP[NextVideoInfoMenuOpen]</expression>
 
 	<!-- Resume from the helper's clock while it is this item's, else plainly. -->
@@ -35,6 +37,14 @@
 	     nothing otherwise, so the hidden row fetches nothing. -->
 	<variable name="NextVideoInfoShowCastPath">
 		<value condition="String.IsEqual(ListItem.DBType,season) + String.IsEqual(Window(Home).Property(Next.Info.ShowCastFor),ListItem.DBID)">$INFO[Window(Home).Property(Next.Info.ShowCast)]</value>
+	</variable>
+	<variable name="NextVideoInfoMoreSeat">
+		<value condition="$EXP[NextVideoInfoMenuOpen]">$VAR[NextAccent]</value>
+		<value>$VAR[NextSeat]</value>
+	</variable>
+	<variable name="NextVideoInfoMoreInk">
+		<value condition="$EXP[NextVideoInfoMenuOpen]">$VAR[NextRoom]</value>
+		<value>$VAR[NextScreen]</value>
 	</variable>
 	<variable name="NextVideoInfoDetailsSeat">
 		<value condition="!String.IsEmpty(Window(Home).Property(Next.InfoDetails))">$VAR[NextLine]</value>
@@ -94,19 +104,212 @@
 		</control>
 	</include>
 
-	<!-- The pills: Home's hero pills, Kodi's own buttons clicked behind them. -->
+	<!-- The pills: Home's hero pills, Kodi's own buttons clicked behind them.
+	     ghost keeps a pill's width but draws nothing and takes no focus, for
+	     the copies the More panel hangs from (NextVideoInfoMorePanel). -->
 	<include name="NextVideoInfoPill">
 		<param name="nofocuscolor">$VAR[NextSeat]</param>
+		<param name="textcolor">$VAR[NextScreen]</param>
 		<param name="onclick2">noop</param>
+		<param name="ghost">false</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
 				<include content="NextHeroPill">
 					<param name="label" value="$PARAM[label]" />
 					<param name="nofocuscolor" value="$PARAM[nofocuscolor]" />
+					<param name="textcolor" value="$PARAM[textcolor]" />
 				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
 				<onclick>$PARAM[onclick]</onclick>
 				<onclick>$PARAM[onclick2]</onclick>
 				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- More, lit while its panel is open, as Home's More is under its list. -->
+	<include name="NextVideoInfoMorePill">
+		<param name="onclick2">noop</param>
+		<param name="ghost">false</param>
+		<definition>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[id]" />
+				<param name="label" value="$LOCALIZE[31871]" />
+				<param name="nofocuscolor" value="$VAR[NextVideoInfoMoreSeat]" />
+				<param name="textcolor" value="$VAR[NextVideoInfoMoreInk]" />
+				<param name="onclick" value="$PARAM[onclick]" />
+				<param name="onclick2" value="$PARAM[onclick2]" />
+				<param name="visible" value="$PARAM[visible]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- The pills, ids $PARAM[ids]1 to $PARAM[ids]9: Resume and Play from
+	     beginning when there is a resume point, which close the dialog as
+	     Kodi's Play does, else Kodi's Play (or Browse), then More. -->
+	<include name="NextVideoInfoPills">
+		<param name="ghost">false</param>
+		<param name="more">true</param>
+		<definition>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]1" />
+				<param name="label" value="$VAR[NextVideoInfoResume]" />
+				<param name="onclick" value="PlayMedia($ESCINFO[ListItem.FileNameAndPath],resume)" />
+				<param name="onclick2" value="Dialog.Close(movieinformation,true)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="$EXP[NextVideoInfoResumable]" />
+			</include>
+			<control type="button" id="$PARAM[ids]2">
+				<include content="NextHeroPill">
+					<param name="label" value="$VAR[NextVideoInfoPlay]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick condition="$EXP[NextVideoInfoResumable]">PlayMedia($ESCINFO[ListItem.FileNameAndPath],noresume)</onclick>
+				<onclick condition="$EXP[NextVideoInfoResumable]">Dialog.Close(movieinformation,true)</onclick>
+				<onclick condition="!$EXP[NextVideoInfoResumable]">SendClick(8)</onclick>
+			</control>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]3" />
+				<param name="label" value="$LOCALIZE[20410]" />
+				<param name="onclick" value="SendClick(11)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="!String.IsEmpty(ListItem.Trailer) + ![String.StartsWith(Container.FolderPath,plugin://) + String.Contains(Container.FolderPath,trailer)]" />
+			</include>
+			<!-- Media details flips its panel. -->
+			<control type="button" id="$PARAM[ids]4">
+				<include content="NextHeroPill">
+					<param name="label" value="$LOCALIZE[31870]" />
+					<param name="nofocuscolor" value="$VAR[NextVideoInfoDetailsSeat]" />
+				</include>
+				<enable>!$PARAM[ghost]</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<onclick condition="String.IsEmpty(Window(Home).Property(Next.InfoDetails))">SetProperty(Next.InfoDetails,1,home)</onclick>
+				<onclick condition="!String.IsEmpty(Window(Home).Property(Next.InfoDetails))">ClearProperty(Next.InfoDetails,home)</onclick>
+				<visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)] + [!String.IsEmpty(ListItem.VideoCodec) | !String.IsEmpty(ListItem.AudioCodec)]</visible>
+			</control>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]5" />
+				<param name="label" value="$LOCALIZE[40000]" />
+				<param name="onclick" value="SendClick(14)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="String.IsEqual(ListItem.DBType,movie) + ListItem.HasVideoVersions" />
+			</include>
+			<include content="NextVideoInfoPill">
+				<param name="id" value="$PARAM[ids]6" />
+				<param name="label" value="$LOCALIZE[40211]" />
+				<param name="onclick" value="SendClick(15)" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="String.IsEqual(ListItem.DBType,movie) + ListItem.HasVideoExtras" />
+			</include>
+			<include content="NextVideoInfoMorePill">
+				<param name="id" value="$PARAM[ids]9" />
+				<param name="onclick" value="SetFocus(5100)" />
+				<param name="visible" value="$EXP[NextVideoInfoHasMenu] + $PARAM[more]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- The More panel, beside More: ghost copies of the pills ($PARAM[pills],
+	     ids $PARAM[ids]x) lay out as the real row does, so the 1 px anchor after
+	     them sits 16 px right of More whatever is shown, as on Home's More list.
+	     When the panel would pass the right margin, the probe below says so,
+	     More's ghost goes, and the anchor lands on More's left edge; the panel
+	     then hangs 16 px left of it. The seat and the buttons centre on the
+	     pill row (y 622), the seat a grouplist of its own under the buttons'
+	     so its foot can overlap the rows without hiding a highlight. -->
+	<include name="NextVideoInfoMorePanel">
+		<param name="ids">550</param>
+		<param name="probe_ids">560</param>
+		<param name="default">5101</param>
+		<param name="toggle">NextVideoInfoMenuRow</param>
+		<definition>
+			<!-- The probe: the pills, a gap and the panel's width. It scrolls
+			     (HasNext) only when that runs past the margin. -->
+			<control type="grouplist" id="5195">
+				<left>120</left>
+				<top>164</top>
+				<width>1680</width>
+				<height>1</height>
+				<orientation>horizontal</orientation>
+				<itemgap>16</itemgap>
+				<include content="$PARAM[pills]">
+					<param name="ids" value="$PARAM[probe_ids]" />
+					<param name="ghost" value="true" />
+				</include>
+				<control type="group">
+					<width>560</width>
+					<height>1</height>
+				</control>
+			</control>
+			<control type="grouplist">
+				<left>120</left>
+				<top>164</top>
+				<width>1680</width>
+				<height>916</height>
+				<orientation>horizontal</orientation>
+				<itemgap>16</itemgap>
+				<include content="$PARAM[pills]">
+					<param name="ids" value="$PARAM[ids]" />
+					<param name="ghost" value="true" />
+					<param name="more" value="!$EXP[NextVideoInfoMoreLeft]" />
+				</include>
+				<control type="group">
+					<width>1</width>
+					<height>916</height>
+					<animation effect="slide" end="-576,0" time="0" condition="$EXP[NextVideoInfoMoreLeft]">Conditional</animation>
+					<control type="grouplist">
+						<width>560</width>
+						<height>916</height>
+						<orientation>vertical</orientation>
+						<align>center</align>
+						<itemgap>0</itemgap>
+						<visible>$EXP[NextVideoInfoMenuOpen]</visible>
+						<animation effect="fade" time="200">VisibleChange</animation>
+						<control type="group">
+							<width>560</width>
+							<height>16</height>
+							<control type="image">
+								<width>560</width>
+								<height>56</height>
+								<texture border="28">next/disc56.png</texture>
+								<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							</control>
+						</control>
+						<include content="$PARAM[items]">
+							<param name="row" value="NextVideoInfoMenuBack" />
+							<param name="toggle" value="NextVideoInfoMenuBack" />
+						</include>
+						<control type="group">
+							<width>560</width>
+							<height>16</height>
+							<control type="image">
+								<top>-40</top>
+								<width>560</width>
+								<height>56</height>
+								<texture border="28">next/disc56.png</texture>
+								<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							</control>
+						</control>
+					</control>
+					<control type="grouplist" id="5100">
+						<top>16</top>
+						<width>560</width>
+						<height>884</height>
+						<orientation>vertical</orientation>
+						<align>center</align>
+						<itemgap>0</itemgap>
+						<defaultcontrol always="true">$PARAM[default]</defaultcontrol>
+						<visible allowhiddenfocus="true">$EXP[NextVideoInfoMenuOpen]</visible>
+						<animation effect="fade" time="200">VisibleChange</animation>
+						<include content="$PARAM[items]">
+							<param name="row" value="NextVideoInfoMenuRow" />
+							<param name="toggle" value="$PARAM[toggle]" />
+						</include>
+					</control>
+				</control>
 			</control>
 		</definition>
 	</include>

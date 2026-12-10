@@ -206,8 +206,7 @@
 							</control>
 						</control>
 					</control>
-					<!-- The pills: Play (an artist's songs, all of them), the album's
-					     artist or the song's album, and More. -->
+					<!-- The pills (NextMusicInfoPills). -->
 					<control type="grouplist" id="5000">
 						<left>120</left>
 						<top>586</top>
@@ -221,33 +220,8 @@
 						<ondown condition="!$EXP[NextMusicInfoHasList] | $EXP[NextMusicInfoSong]">noop</ondown>
 						<onright condition="$EXP[NextMusicInfoHasList] + $EXP[NextMusicInfoColumn] + !$EXP[NextMusicInfoSong]">50</onright>
 						<onright condition="!$EXP[NextMusicInfoHasList] | !$EXP[NextMusicInfoColumn] | $EXP[NextMusicInfoSong]">noop</onright>
-						<control type="button" id="5001">
-							<include content="NextHeroPill">
-								<param name="label" value="$LOCALIZE[208]" />
-							</include>
-							<!-- Kodi leaves its Play hidden in an album opened from an
-							     artist, and may hide it for a song, where a click no
-							     longer reaches it: we play the album or the file. -->
-							<onclick condition="!$EXP[NextMusicInfoArtist] + Control.IsVisible(8)">SendClick(8)</onclick>
-							<onclick condition="String.IsEqual(ListItem.DBType,album) + !Control.IsVisible(8)">PlayMedia(musicdb://albums/$INFO[ListItem.DBID]/,isdir)</onclick>
-							<onclick condition="String.IsEqual(ListItem.DBType,album) + !Control.IsVisible(8)">Dialog.Close(musicinformation,true)</onclick>
-							<onclick condition="$EXP[NextMusicInfoSong] + !Control.IsVisible(8)">PlayMedia($ESCINFO[ListItem.FileNameAndPath])</onclick>
-							<onclick condition="$EXP[NextMusicInfoSong] + !Control.IsVisible(8)">Dialog.Close(songinformation,true)</onclick>
-							<onclick condition="$EXP[NextMusicInfoArtist]">PlayMedia(musicdb://artists/$INFO[ListItem.DBID]/,isdir)</onclick>
-							<onclick condition="$EXP[NextMusicInfoArtist]">Dialog.Close(musicinformation,true)</onclick>
-							<visible>!$EXP[NextMusicInfoArtist] | Integer.IsGreater(ListItem.DBID,0)</visible>
-						</control>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5002" />
-							<param name="label" value="$VAR[NextMusicInfoOther]" />
-							<param name="onclick" value="SendClick(12)" />
-							<param name="visible" value="!$EXP[NextMusicInfoArtist] + Control.IsVisible(12)" />
-						</include>
-						<include content="NextVideoInfoPill">
-							<param name="id" value="5009" />
-							<param name="label" value="$LOCALIZE[31871]" />
-							<param name="onclick" value="SetFocus(5100)" />
-							<param name="visible" value="$EXP[NextMusicInfoHasMenu]" />
+						<include content="NextMusicInfoPills">
+							<param name="ids" value="500" />
 						</include>
 					</control>
 				</control>
@@ -336,59 +310,11 @@
 					</control>
 				</control>
 
-				<!-- More: video info's menu, its seat drawn under its buttons. -->
-				<control type="group">
-					<right>120</right>
-					<top>96</top>
-					<width>560</width>
-					<height>960</height>
-					<visible>$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<control type="grouplist">
-						<width>560</width>
-						<height>960</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-						<include content="NextMusicInfoMenuItems">
-							<param name="row" value="NextVideoInfoMenuBack" />
-						</include>
-						<control type="group">
-							<width>560</width>
-							<height>16</height>
-							<control type="image">
-								<top>-40</top>
-								<width>560</width>
-								<height>56</height>
-								<texture border="28">next/disc56.png</texture>
-								<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							</control>
-						</control>
-					</control>
-				</control>
-				<control type="grouplist" id="5100">
-					<right>120</right>
-					<top>112</top>
-					<width>560</width>
-					<height>944</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<defaultcontrol always="true">5101</defaultcontrol>
-					<visible allowhiddenfocus="true">$EXP[NextVideoInfoMenuOpen]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<include content="NextMusicInfoMenuItems">
-						<param name="row" value="NextVideoInfoMenuRow" />
-					</include>
-				</control>
+				<!-- More: video info's menu, beside its pill. -->
+				<include content="NextVideoInfoMorePanel">
+					<param name="pills" value="NextMusicInfoPills" />
+					<param name="items" value="NextMusicInfoMenuItems" />
+				</include>
 			</control>
 		</control>
 		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>
