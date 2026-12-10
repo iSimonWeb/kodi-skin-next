@@ -813,7 +813,9 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    came out of it. Left for later: the picture info dialog and the game OSD
    are still Estuary's, the game OSD to go with the player's OSD; the
    guide's first time label clips at the left edge once the ruler scrolls,
-   which is Kodi's own, see the backlog.)
+   which is Kodi's own, see the backlog. Picture info and the game screens
+   went in 0.70.0 to 0.70.6, and passed on Kodi 21 with the guide fixes on
+   2026-12-11.)
 
 The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
 would need a screensaver extension in the helper (decided 2026-12-03).
