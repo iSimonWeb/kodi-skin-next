@@ -967,7 +967,8 @@ mostly reuse, but it is designed with the frontend-design skill:
 
 - The hero's plot fades where it is cut, as in the info screens, and how
   many lines it shows depends on the logo's shape and the height it ends up
-  at, as the library panel does.
+  at, as the library panel does. The guide's programme plot, which stops
+  short at its height, takes the same fade (noted 2026-12-10).
 - Home's washes become the soft round glows of the room that the library
   views have (8f890ba).
 - Home's blank screens, the empty library and the helper's message, get the
