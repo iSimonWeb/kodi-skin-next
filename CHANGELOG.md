@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `k.sh mode light|dark|auto` switches the skin's mode through the helper
+  and prints the mode and `Next.Light`, in place of walking to the Mode
+  row in the skin settings.
+
 ## [0.70.0] - 2026-12-10
 
 ### Changed
