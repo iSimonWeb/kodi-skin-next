@@ -931,8 +931,10 @@ The rest:
   our skin settings.
 - The item now playing shows the animated bars that Live TV's channels
   show, on Home's rows and in every library view (cards and list rows),
-  through one shared include. When it has focus on Home, its text drops
-  the accent, as the Live TV channel list's does.
+  through one shared include. When it has focus, its text drops the
+  accent, as the Live TV channel list's does: on Home, and in the library
+  views wherever the playing item's text takes the accent too (check each
+  view).
 - The library rail's entries with more than two options (Sort by and its
   kind) open an option list beside the entry, as More does, in place of
   Kodi's big selection dialog.
