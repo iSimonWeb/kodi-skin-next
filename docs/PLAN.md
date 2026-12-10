@@ -847,23 +847,24 @@ Fixes:
 
 - Radio playback: the seek bar dances, and both the current time and the
   elapsed time show the clock. Radio takes Live TV's player OSD (back to
-  live and the rest) instead.
+  live and the rest) instead. Done in 0.67.9.
 - Keys: Esc in a library window goes Home; today it goes back one screen.
   Space on an entry that isn't a video plays it and brings up the
-  miniplayer.
+  miniplayer. Done in 0.67.10 (Esc) and 0.68.0 (Space).
 - Focus lost after Esc closes a dialog (reported UI-wide, never reproduced
   in the first investigation). The lead: windows off the library frame with
   pills in the top bar (the add-on browser, the playlists, the playlist
   editor, the file manager), with a dialog opened from a pill. Notes and
-  cases in `.scratch/esc-focus.md`.
+  cases in `.scratch/esc-focus.md`. Parked until a repro.
 - Home's More list: with something playing and More open, Back opens the
-  visualisation instead of closing the list.
+  visualisation instead of closing the list. Done in 0.68.1.
 - Toast notifications draw a dark container in light mode too. (A focused
   label wrapping in a square button turned out to be the power menu's
-  tile, shared with the game menu: fixed in 0.69.2.)
-- Settings' main page: its tiles fade oddly when they lose focus.
+  tile, shared with the game menu: fixed in 0.69.2.) Done in 0.68.2.
+- Settings' main page: its tiles fade oddly when they lose focus. Done in
+  0.68.3.
 - Context menus on the info screens open far from their button; they open
-  beside it, as the cards' and More's do.
+  beside it, as the cards' and More's do. Done in 0.68.4 and 0.68.5.
 - Kodi's context menu (cards, list rows) follows §4.4's menu rule. Kodi
   centres it on the whole container and only clamps it to the screen, and
   once it is open the skin can no longer read the card. So the helper's
@@ -882,7 +883,7 @@ Fixes:
   touch long-press, Kodi 21.
 - The beside-the-anchor placement lives in one shared include, used by the
   info screens' and Home's More and later by the settings rows' option
-  lists.
+  lists. Done in 0.68.4 for the info screens and Home's More.
 - The game OSD is still Estuary's: its main menu (play, exit and the rest)
   takes the power menu's style, and the rest goes with the player's OSD.
   Done in 0.70.0, except the games library's save picker.
@@ -895,7 +896,7 @@ Fixes:
   them, and that picking a save loads it, with a file-based core and a
   freely licensed homebrew game. Done with Gambatte and µCity: picking a
   save loads it; the tiles took rounded corners and the game's aspect in
-  0.70.6.
+  0.70.6. Checked on Kodi 21 too (2026-12-11).
 - The picture info dialog is still Estuary's: its white filename header is
   unreadable in light mode. Done in 0.70.1.
 - The guide's first time label clips at the left edge once the ruler
