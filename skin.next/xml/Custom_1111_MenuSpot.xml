@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The backdrop of Kodi's context menu when it opens beside a card
+     (NextContextMenuAt): the scrim, and over it the card again, focused,
+     or the List's row, from the values the helper noted
+     (Includes_NextLibraryViews.xml, NextMenuCard... and NextMenuRow...), so
+     it stays at full strength beside the menu with its lines at full width.
+     Kodi draws a dialog over the whole window, so the context menu
+     can't leave its card out of its own scrim; this dialog shows under it
+     (zorder 0) while the helper's note names the card, and holds through
+     Kodi's hop from a menu to its submenu (Manage...) and the helper's hop
+     back, so the scrim doesn't blink between them. It takes no input: only
+     modal dialogs do. The card group slides to the card's middle
+     (NextMenuSpotAt). -->
+<window type="dialog" id="1111">
+	<visible>!String.IsEmpty(Window(Home).Property(Next.Menu.Cell)) + [Window.IsActive(contextmenu) | !String.IsEmpty(Window(Home).Property(Next.Menu.Hold))]</visible>
+	<visible>!Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(slideshow)</visible>
+	<zorder>0</zorder>
+	<controls>
+		<!-- The card's resume point, which a progress control reads as a
+		     number: a window property isn't one, an item's property is. -->
+		<control type="list" id="1190">
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<content>
+				<item>
+					<label>-</label>
+					<property name="Progress">$INFO[Window(Home).Property(Next.Menu.Progress)]</property>
+				</item>
+			</content>
+		</control>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<control type="image">
+				<left>-1920</left>
+				<top>-1200</top>
+				<width>5760</width>
+				<height>3600</height>
+				<texture colordiffuse="$VAR[NextScrimMenu]">colors/white.png</texture>
+			</control>
+			<control type="group">
+				<include>NextMenuSpotAt</include>
+				<!-- A List row: its seat, accent bar and columns, focused. -->
+				<control type="group">
+					<left>-529</left>
+					<top>-44</top>
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),row_mixed)</visible>
+					<include content="NextListFocus"><param name="height" value="88" /><param name="bar_top" value="26" /><param name="lit" value="true" /></include>
+					<include content="NextListMixedEpisodeRow">
+						<param name="focused" value="true" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="year" value="$INFO[Window(Home).Property(Next.Menu.Year)]" />
+						<param name="runtime" value="$INFO[Window(Home).Property(Next.Menu.Runtime)]" />
+						<param name="has_runtime" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasRuntime))" />
+						<param name="rating" value="$INFO[Window(Home).Property(Next.Menu.Rating)]" />
+						<param name="watched" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Watched))" />
+						<param name="percent" value="$INFO[Window(Home).Property(Next.Menu.Percent)]" />
+						<param name="has_percent" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasPercent))" />
+						<param name="count" value="$INFO[Window(Home).Property(Next.Menu.Count)]" />
+					</include>
+				</control>
+				<control type="group">
+					<left>-529</left>
+					<top>-36</top>
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),row_video_lead)</visible>
+					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
+					<include content="NextListVideoRow">
+						<param name="focused" value="true" />
+						<param name="lead" value="true" />
+						<param name="lead_label" value="$INFO[Window(Home).Property(Next.Menu.Lead)]" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="year" value="$INFO[Window(Home).Property(Next.Menu.Year)]" />
+						<param name="runtime" value="$INFO[Window(Home).Property(Next.Menu.Runtime)]" />
+						<param name="has_runtime" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasRuntime))" />
+						<param name="rating" value="$INFO[Window(Home).Property(Next.Menu.Rating)]" />
+						<param name="watched" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Watched))" />
+						<param name="percent" value="$INFO[Window(Home).Property(Next.Menu.Percent)]" />
+						<param name="has_percent" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasPercent))" />
+						<param name="count" value="$INFO[Window(Home).Property(Next.Menu.Count)]" />
+					</include>
+				</control>
+				<control type="group">
+					<left>-529</left>
+					<top>-36</top>
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),row_video)</visible>
+					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
+					<include content="NextListVideoRow">
+						<param name="focused" value="true" />
+						<param name="label" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="year" value="$INFO[Window(Home).Property(Next.Menu.Year)]" />
+						<param name="runtime" value="$INFO[Window(Home).Property(Next.Menu.Runtime)]" />
+						<param name="has_runtime" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasRuntime))" />
+						<param name="rating" value="$INFO[Window(Home).Property(Next.Menu.Rating)]" />
+						<param name="watched" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Watched))" />
+						<param name="percent" value="$INFO[Window(Home).Property(Next.Menu.Percent)]" />
+						<param name="has_percent" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasPercent))" />
+						<param name="count" value="$INFO[Window(Home).Property(Next.Menu.Count)]" />
+					</include>
+				</control>
+				<control type="group">
+					<left>-529</left>
+					<top>-36</top>
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),row_song)</visible>
+					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
+					<include content="NextListSongRow">
+						<param name="focused" value="true" />
+						<param name="lead_label" value="$INFO[Window(Home).Property(Next.Menu.Lead)]" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="artist" value="$INFO[Window(Home).Property(Next.Menu.Artist)]" />
+						<param name="duration" value="$INFO[Window(Home).Property(Next.Menu.Duration)]" />
+					</include>
+				</control>
+				<control type="group">
+					<left>-529</left>
+					<top>-36</top>
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album)</visible>
+					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
+					<include content="NextListAlbumRow">
+						<param name="focused" value="true" />
+						<param name="parent" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Parent))" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="label" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="artist" value="$INFO[Window(Home).Property(Next.Menu.Artist)]" />
+						<param name="year" value="$INFO[Window(Home).Property(Next.Menu.Year)]" />
+					</include>
+				</control>
+				<control type="group">
+					<left>-529</left>
+					<top>-36</top>
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon)</visible>
+					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
+					<include content="NextListIconRow">
+						<param name="focused" value="true" />
+						<param name="icon" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="icon_default" value="!String.IsEmpty(Window(Home).Property(Next.Menu.IconDefault))" />
+						<param name="label" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="label2" value="$INFO[Window(Home).Property(Next.Menu.Label2)]" />
+					</include>
+				</control>
+				<control type="group">
+					<left>-529</left>
+					<top>-36</top>
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon_scale)</visible>
+					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
+					<include content="NextListIconRow">
+						<param name="focused" value="true" />
+						<param name="aspect" value="scale" />
+						<param name="icon" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="icon_default" value="!String.IsEmpty(Window(Home).Property(Next.Menu.IconDefault))" />
+						<param name="label" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="label2" value="$INFO[Window(Home).Property(Next.Menu.Label2)]" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),home_poster)</visible>
+					<include content="NextPosterCard">
+						<param name="left" value="-108" />
+						<param name="top" value="-162" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_poster)</visible>
+					<include content="NextPosterCard">
+						<param name="left" value="-108" />
+						<param name="top" value="-162" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+						<param name="labelled" value="true" />
+						<param name="label_width" value="240" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape)</visible>
+					<include content="NextLandscapeCard">
+						<param name="left" value="-200" />
+						<param name="top" value="-112.5" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_landscape)</visible>
+					<include content="NextLandscapeCard">
+						<param name="left" value="-200" />
+						<param name="top" value="-112.5" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+						<param name="labelled" value="true" />
+						<param name="label_width" value="424" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square)</visible>
+					<include content="NextSquareCard">
+						<param name="left" value="-125" />
+						<param name="top" value="-125" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),picture)</visible>
+					<include content="NextPictureCard">
+						<param name="left" value="-200" />
+						<param name="top" value="-112.5" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),addon)</visible>
+					<include content="NextAddonCard">
+						<param name="left" value="-108" />
+						<param name="top" value="-108" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="DefaultAddon.png" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite)</visible>
+					<include content="NextAddonCard">
+						<param name="left" value="-108" />
+						<param name="top" value="-108" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="DefaultFavourites.png" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+						<param name="aspect" value="scale" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),game)</visible>
+					<include content="NextAddonCard">
+						<param name="left" value="-108" />
+						<param name="top" value="-108" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="DefaultAddonGame.png" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+						<param name="aspect" value="scale" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),music)</visible>
+					<include content="NextMusicCard">
+						<param name="left" value="-108" />
+						<param name="top" value="-108" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
+						<param name="fallback" value="" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
+						<param name="has_progress" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasProgress))" />
+						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
+						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
+						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
+						<param name="parent" value="false" />
+					</include>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

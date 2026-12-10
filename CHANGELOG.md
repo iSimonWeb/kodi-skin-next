@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-10
+
 ### Added
 
 - `tools/dev/package.sh` zips the committed skin and helper into `dist/`,
@@ -25,6 +27,9 @@ All notable changes to this project are documented here. The format follows
   rpc and screenshot helpers in its scratchpad. A new `CLAUDE.md` sets the
   rules for checks: use the helper, check state as text first, batch shots
   into a sheet, and aim for about six image reads per piece.
+- `k.sh nav key:NAME` presses a keyboard key through Kodi's keymaps, as a
+  real key does; `Input.ContextMenu` skips them, so it can't open our
+  context menu.
 
 ### Changed
 
@@ -32,6 +37,38 @@ All notable changes to this project are documented here. The format follows
   and `NextMenuAnchor`, placed beside the pill (flipping to its left when
   it won't fit) or below it. The info screens' More and Home's More use
   it, and the settings rows' option lists will; nothing changes on screen.
+- Kodi's context menu opens beside the card or list row that opened it,
+  32 px clear of the card's focus ring, and takes the card's left when it
+  won't fit inside the right margin. On a list row it sits beside the row's
+  right edge, whatever the row shows. While it is open, the menu dims the
+  window (`NextScrimMenu`, 60 %) with its backdrop and fanart still showing
+  through. The focused card or row is drawn again above the dim in its lit
+  look, with a long title scrolling, so it reads as the menu's anchor.
+  Closing leaves the card as it was. This covers Home, the library views,
+  search and the add-on launcher.
+- Kodi can't place the menu this way by itself: it centres the menu on the
+  whole container, and once the menu is open the skin can no longer read
+  the card. So helper 0.30.0 maps the context-menu keys (C, Menu, the
+  remote's Menu and Title, long-press Enter; on Kodi 22 also its
+  context-menu, option, OK and select keys) to a script. The script notes
+  the window, the container, the item's position and what its card shows,
+  then opens the menu. On a PC that costs about 20 ms over a plain key. A
+  new window, `Custom_1111_MenuSpot.xml`, draws the dim and the repainted
+  card from those notes with the window's own card and row includes, whose
+  item values became parameters for it. The helper's backdrop keeps its art
+  while a dialog other than info or busy is up over a library list, where
+  the focused item reads empty. `tools/dev/build_menu_placement.py`
+  writes the placement tables from the views' geometry. The skin now
+  requires helper 0.30.0. Menus the keys don't open (remote apps over
+  JSON-RPC, dialogs, the player, Kodi's own calls) keep Kodi's centred
+  placement, and a user keymap for the same keys wins over ours when its
+  file name sorts after `script.next.helper.xml`.
+- Back in a submenu such as Manage… returns to its menu with Manage…
+  focused, and Esc closes both. Kodi never goes back to a parent menu, so
+  the helper opens it again, and the dim stays up across both hops, so
+  nothing flickers. A second Back pressed at once still lands in the menu;
+  one pressed a moment later goes to the window, and the helper doesn't
+  reopen a menu over a list that has changed under it.
 
 ## [0.68.5] - 2026-12-10
 

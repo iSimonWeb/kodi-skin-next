@@ -3,15 +3,25 @@
      (NextPlayerMenuButton, NextPlayerMenuRowFront) on the dialog panel, in
      the dialog tone. Kodi clones button 1000 into grouplist 996
      as buttons 1001 on, sizes background 999 to the rows (keeping its 176 px
-     over the grouplist's height: 32 of panel, 144 of margin) and places the menu by the focused item. -->
+     over the grouplist's height: 32 of panel, 144 of margin) and centres the
+     menu on the focused control, offset by our coordinates: beside the card
+     that opened it, from NextContextMenuAt. -->
 <window>
 	<defaultcontrol>996</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
+	<!-- For the helper's note (menu_anchor.py): Fresh counts each menu Kodi
+	     opens, so the helper knows a submenu from its menu, and Return is the
+	     row a reopened menu goes back to, the one that opened its submenu. -->
+	<onload condition="$EXP[NextMenuPlaced]">SetProperty(Next.Menu.Fresh,1,home)</onload>
+	<onload condition="$EXP[NextMenuPlaced] + !String.IsEmpty(Window(Home).Property(Next.Menu.Return))">SetFocus($INFO[Window(Home).Property(Next.Menu.Return)])</onload>
 	<coordinates>
+		<include>NextContextMenuAt</include>
 		<left>0</left>
 		<top>0</top>
 	</coordinates>
 	<controls>
+		<!-- A menu beside its card leaves the scrim to Custom_1111_MenuSpot.xml,
+		     which keeps the card out of it. -->
 		<control type="image">
 			<left>-1920</left>
 			<top>-1200</top>
@@ -20,6 +30,7 @@
 			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
 			<texture colordiffuse="$VAR[NextScrimDialog]">colors/white.png</texture>
+			<visible>!$EXP[NextMenuPlaced]</visible>
 		</control>
 		<control type="button">
 			<left>-1920</left>
@@ -132,18 +143,21 @@
 				<visible>Control.IsVisible(1012) + !Skin.HasSetting(Next.Lite)</visible>
 			</control>
 			<!-- Kodi centres the menu on the focused control and clamps it to
-			     the screen by 999's rect, so 999 reaches past the panel by the
-			     safe margins (PLAN §4.3), clear, and the clamp leaves them. -->
+			     the screen by 999's rect, which for a bordered image is the
+			     part inside the border: the panel. A menu we place beside its
+			     card (NextContextMenuAt) gets a clear 999 that reaches past the
+			     panel by the safe margins (PLAN §4.3), so the clamp leaves
+			     them, and its fill drawn per row count, as the shadows are.
+			     Other menus, the player's among them, keep Kodi's place. -->
 			<control type="image" id="999">
 				<description>background image</description>
 				<left>-120</left>
 				<top>-72</top>
 				<width>720</width>
 				<height>1136</height>
-				<bordertexture colordiffuse="00FFFFFF">colors/white.png</bordertexture>
-				<bordersize>120,72,120,72</bordersize>
-				<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+				<include condition="!$EXP[NextMenuPlaced]">NextContextMenuFill</include>
 			</control>
+			<include condition="$EXP[NextMenuPlaced]">NextContextMenuFills</include>
 			<control type="grouplist" id="996">
 				<description>grouplist for context buttons</description>
 				<left>0</left>
@@ -263,9 +277,16 @@
 				<param name="down_posy" value="1008" />
 			</include>
 		</control>
+		<!-- Kodi copies the template's actions to every row. Beside a card,
+		     a choice holds the backdrop until the helper sees whether a
+		     submenu follows, and Back in a submenu asks the helper to reopen
+		     the menu; Esc still closes it all. -->
 		<control type="button" id="1000">
 			<description>button template</description>
 			<top>0</top>
+			<onclick condition="$EXP[NextMenuPlaced]">SetProperty(Next.Menu.Clicked,$INFO[System.CurrentControlId],home)</onclick>
+			<onclick condition="$EXP[NextMenuPlaced]">SetProperty(Next.Menu.Hold,click,home)</onclick>
+			<onback condition="$EXP[NextMenuPlaced] + Integer.IsGreater(Window(Home).Property(Next.Menu.Depth),1)">SetProperty(Next.Menu.Hold,back,home)</onback>
 			<include content="NextPlayerMenuButton">
 				<param name="width" value="448" />
 				<param name="tone" value="Dialog" />

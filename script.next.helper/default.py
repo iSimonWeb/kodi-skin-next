@@ -155,6 +155,13 @@ def focus_playing_channel():
             return
 
 
+def context_menu():
+    """The keymap's context-menu keys: Kodi's menu, beside the card that
+    opened it (resources/lib/menu_anchor.py)."""
+    from resources.lib import menu_anchor
+    menu_anchor.open_menu()
+
+
 def zoom(direction=""):
     """The Zoom row: up or down steps Kodi's skin zoom; nothing refreshes the row."""
     from resources.lib import look
@@ -185,6 +192,7 @@ def search_action(name):
 ACTIONS = {
     "accent_input": input_accent,
     "browse_subtitle": browse_subtitle,
+    "contextmenu": context_menu,
     "location": choose_location,
     "osd_channel": focus_playing_channel,
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),

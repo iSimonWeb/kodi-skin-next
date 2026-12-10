@@ -168,6 +168,7 @@
 							<param name="title" value="$VAR[NextSearchCardTitle]" />
 							<param name="focused" value="true" />
 							<param name="has_focus" value="Control.HasFocus($PARAM[n]00)" />
+							<param name="menu_id" value="$PARAM[n]00" />
 						</include>
 					</focusedlayout>
 					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="ascending" limit="15">$INFO[Window(Home).Property(Next.Search.$PARAM[kind])]</content>

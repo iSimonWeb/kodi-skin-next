@@ -24,6 +24,8 @@ usage: k.sh CMD ...
       wait SECS  pause
       act:NAME   Input.ExecuteAction     open:WINDOW  GUI.ActivateWindow
       text:STR   Input.SendText
+      key:NAME   a keyboard key through Kodi's keymaps (Input.ButtonEvent),
+                 as a real key press: key:c opens our context menu
       Step syntax is checked before anything is sent; action and window
       names are not. In a sheet, steps split on spaces.
   shot [OUT] [WIDTH]     grab the screen (default .scratch/shots/<time>.jpg)
@@ -61,6 +63,7 @@ parse_steps() {
       act:?*) prev="Input.ExecuteAction"$'\t'"$(jq -nc --arg a "${s#act:}" '{action:$a}')" ;;
       open:?*) prev="GUI.ActivateWindow"$'\t'"$(jq -nc --arg w "${s#open:}" '{window:$w}')" ;;
       text:*) prev="Input.SendText"$'\t'"$(jq -nc --arg t "${s#text:}" '{text:$t,done:false}')" ;;
+      key:?*) prev="Input.ButtonEvent"$'\t'"$(jq -nc --arg b "${s#key:}" '{button:$b,keymap:"KB"}')" ;;
       *) echo "k.sh: unknown step '$s'" >&2; return 1 ;;
     esac
     plan+=("$prev")

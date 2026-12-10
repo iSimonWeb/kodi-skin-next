@@ -52,6 +52,7 @@ from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
 from resources.lib import keymap  # noqa: E402
 from resources.lib import look  # noqa: E402
+from resources.lib import menu_anchor  # noqa: E402
 from resources.lib import recent  # noqa: E402
 from resources.lib.suggest import Titles  # noqa: E402
 from resources.lib.favourites import FavouriteDetails  # noqa: E402
@@ -196,6 +197,13 @@ LOGO_RETRIES = 50
 INFO_ON_TOP = " | ".join(f"Window.IsModalDialogTopmost({w})"
                          for w in ("movieinformation", "musicinformation", "songinformation"))
 LIBRARY_ON_TOP = f"[{LIBRARIES}] + !System.HasActiveModalDialog"
+# A modal dialog over a library or Home's rows (a context menu, a select
+# dialog from it) makes "Container.ListItem" read empty: we keep the art. Not
+# under Kodi's busy dialogs, which cover a move between windows, so the art
+# follows the move as it did.
+KEEP_ART = ("System.HasActiveModalDialog + !Window.IsActive(busydialog)"
+            " + !Window.IsActive(busydialognocancel)")
+FOCUSED_ITEM = "Container.ListItem"
 # The video info dialog's resume point, which no infolabel gives, with the
 # path it belongs to, so the skin shows it only for that item.
 PROP_INFO_RESUME = "Next.Info.Resume"
@@ -312,8 +320,9 @@ class Store:
 
 def item_label():
     """The info dialog's item, else the hero's slide while the hero or the bar
-    has focus over slides, else the focused item, which a dialog over Home or
-    a library leaves in place."""
+    has focus over slides, else the focused item. The containers named here
+    read through a dialog over them; the plain focused item reads empty under
+    a modal dialog, so the caller keeps the art it has then (KEEP_ART)."""
     if xbmc.getCondVisibility(INFO_DIALOGS):
         return "ListItem"
     if xbmc.getCondVisibility(PVR_WINDOWS):
@@ -323,7 +332,7 @@ def item_label():
         return f"Container({CHANNEL_VIEW}).ListItem"
     if xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_SHOWN}"):
         return "Container(3001).ListItem"
-    return "Container.ListItem"
+    return FOCUSED_ITEM
 
 
 def item_art():
@@ -664,6 +673,7 @@ def bump_recent(monitor):
 
 def main():
     auto = AUTO
+    menu_anchor.clear()   # a context-menu run killed mid-menu (menu_anchor.py)
     try:
         default.refresh_accent()   # variants written by an older version, or none yet
     except Exception as e:
@@ -803,7 +813,14 @@ def main():
                 groups.tick(now)
             except Exception as e:
                 log(f"group follower failed: {e}", xbmc.LOGWARNING)
-            art = item_art()
+            # The focused item reads empty under a modal dialog (KEEP_ART), so
+            # the backdrop keeps the item it shows; the other reads in
+            # item_label() name their container and still read.
+            if (seen is not None and item_label() == FOCUSED_ITEM
+                    and xbmc.getCondVisibility(KEEP_ART)):
+                art = seen
+            else:
+                art = item_art()
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False
             elif done and shown is not None and not win.getProperty(PROP_SLOT):

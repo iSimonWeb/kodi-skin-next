@@ -868,11 +868,15 @@ Fixes:
   long-press OK) to a helper script that records the window, container and
   position in Home properties and then opens the menu (about 20 ms later
   than a plain key, on a PC). The menu places itself beside the card from a
-  table of offsets per container, flipping left near the right edge; it
-  clears the properties as it closes, so a route we don't catch (remote
-  apps through JSON-RPC) gets today's centred menu. The same properties keep
-  the card lit (zoom, ring, title) while its menu is open. Still to check:
-  mouse right-click, touch long-press, a user's own keymap for those keys.
+  table of offsets per container (`tools/dev/build_menu_placement.py`),
+  flipping left near the right edge. The helper clears the properties
+  shortly after the last menu closes (token-guarded, so a Manage… submenu
+  still opens beside the card), and a route we don't catch (remote apps
+  through JSON-RPC) gets Kodi's centred menu. While the menu is open,
+  `Custom_1111_MenuSpot.xml` dims the window and repaints the focused card
+  or row above the dim from what the helper recorded. Back in a submenu
+  reopens its menu. Done in 0.69.0; still to check: mouse right-click,
+  touch long-press, Kodi 21.
 - The beside-the-anchor placement lives in one shared include, used by the
   info screens' and Home's More and later by the settings rows' option
   lists.
