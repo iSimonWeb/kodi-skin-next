@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<include file="Defaults.xml" />
-	<include file="Includes_Home.xml" />
+	<include file="Includes_NextWeather.xml" />
+	<include file="Includes_NextSearch.xml" />
 	<include file="Includes_Animations.xml" />
 	<include file="Includes_Games.xml" />
 	<include file="Includes_MediaMenu.xml" />
@@ -17,6 +18,8 @@
 	<include file="Includes_NextLibraryGlows.xml" />
 	<include file="Includes_NextVideoInfo.xml" />
 	<include file="Includes_NextMusicInfo.xml" />
+	<include file="Includes_NextAddonInfo.xml" />
+	<include file="Includes_NextPVR.xml" />
 	<include file="View_50_List.xml" />
 	<include file="View_51_Poster.xml" />
 	<include file="View_52_IconWall.xml" />
@@ -559,189 +562,6 @@
 			</control>
 		</control>
 	</include>
-	<include name="WeatherIconMyWeather">
-		<control type="group">
-			<width>268</width>
-			<visible>!String.IsEmpty($PARAM[label])</visible>
-			<control type="image">
-				<left>50</left>
-				<width>60</width>
-				<height>60</height>
-				<texture colordiffuse="D0FFFFFF">$PARAM[texture]</texture>
-			</control>
-			<control type="textbox">
-				<top>68</top>
-				<width>160</width>
-				<height>63</height>
-				<font>font27_narrow</font>
-				<align>center</align>
-				<aligny>center</aligny>
-				<label>$INFO[$PARAM[label]]</label>
-			</control>
-		</control>
-	</include>
-	<include name="FileManagerPanel">
-		<param name="width"></param>
-		<param name="right"></param>
-		<definition>
-			<control type="fixedlist" id="$PARAM[list_id]">
-				<left>0</left>
-				<top>list_top_offset</top>
-				<bottom>list_bottom_offset</bottom>
-				<right>$PARAM[right]</right>
-				<width>$PARAM[width]</width>
-				<focusposition>4</focusposition>
-				<movement>3</movement>
-				<onleft>$PARAM[onleft_id]</onleft>
-				<onright>$PARAM[onright_id]</onright>
-				<onup>$PARAM[list_id]</onup>
-				<ondown>$PARAM[list_id]</ondown>
-				<pagecontrol>$PARAM[scrollbar_id]</pagecontrol>
-				<scrolltime>200</scrolltime>
-				<focusedlayout height="list_item_height">
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<right>0</right>
-						<bottom>0</bottom>
-						<colordiffuse>$VAR[NextAccent]</colordiffuse>
-						<texture>lists/focus.png</texture>
-						<animation effect="fade" start="100" end="0" time="0" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
-					</control>
-					<control type="image">
-						<left>15</left>
-						<top>0</top>
-						<width>32</width>
-						<bottom>0</bottom>
-						<aspectratio aligny="center">keep</aspectratio>
-						<texture>$VAR[ListWatchedIconVar]</texture>
-					</control>
-					<control type="label">
-						<left>65</left>
-						<top>0</top>
-						<bottom>0</bottom>
-						<right>20</right>
-						<aligny>center</aligny>
-						<scroll>true</scroll>
-						<label>$INFO[ListItem.Label]</label>
-						<shadowcolor>text_shadow</shadowcolor>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<textoffsetx>30</textoffsetx>
-						<top>0</top>
-						<bottom>0</bottom>
-						<right>0</right>
-						<align>right</align>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label2]</label>
-						<shadowcolor>text_shadow</shadowcolor>
-					</control>
-				</focusedlayout>
-				<itemlayout height="list_item_height">
-					<control type="image">
-						<left>15</left>
-						<top>0</top>
-						<width>32</width>
-						<bottom>0</bottom>
-						<aspectratio aligny="center">keep</aspectratio>
-						<texture>$VAR[ListWatchedIconVar]</texture>
-					</control>
-					<control type="label">
-						<left>65</left>
-						<top>0</top>
-						<bottom>0</bottom>
-						<right>20</right>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label]</label>
-						<shadowcolor>text_shadow</shadowcolor>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<textoffsetx>30</textoffsetx>
-						<top>0</top>
-						<bottom>0</bottom>
-						<right>0</right>
-						<align>right</align>
-						<aligny>center</aligny>
-						<label>$INFO[ListItem.Label2]</label>
-						<textcolor>grey</textcolor>
-						<shadowcolor>text_shadow</shadowcolor>
-					</control>
-				</itemlayout>
-			</control>
-		</definition>
-	</include>
-	<include name="AddonLauncherPanel">
-		<param name="fallback_image">DefaultFolder.png</param>
-		<definition>
-			<control type="group" id="$PARAM[group_id]">
-				<include content="Visible_Right_Delayed">
-					<param name="id" value="$PARAM[id]"/>
-				</include>
-				<visible>String.IsEqual(Container(9000).ListItem.Property(id),$PARAM[id])</visible>
-				<control type="group">
-					<visible>Integer.IsGreater(Container($PARAM[group_id]50).NumItems,0) | Container($PARAM[group_id]50).IsUpdating</visible>
-					<control type="panel" id="$PARAM[group_id]50">
-						<left>540</left>
-						<top>0</top>
-						<right>50</right>
-						<height>100%</height>
-						<onleft>9000</onleft>
-						<onright>$PARAM[group_id]30</onright>
-						<onup>$PARAM[group_id]50</onup>
-						<ondown>$PARAM[group_id]50</ondown>
-						<preloaditems>2</preloaditems>
-						<pagecontrol>$PARAM[group_id]30</pagecontrol>
-						<scrolltime tween="cubic" easing="out">500</scrolltime>
-						<itemlayout height="401" width="320">
-							<control type="group">
-								<top>150</top>
-								<include content="InfoWallMusicLayout">
-									<param name="fallback_image" value="DefaultAddon.png" />
-								</include>
-							</control>
-						</itemlayout>
-						<focusedlayout height="401" width="320">
-							<control type="group">
-								<top>150</top>
-								<animation effect="zoom" start="100" end="110" time="200" tween="sine" easing="inout" center="150,320">Focus</animation>
-								<animation effect="zoom" start="110" end="100" time="200" tween="sine" easing="inout" center="150,320">UnFocus</animation>
-								<include content="InfoWallMusicLayout">
-									<param name="fallback_image" value="DefaultAddon.png" />
-									<param name="focused" value="true" />
-								</include>
-							</control>
-						</focusedlayout>
-						<content sortby="lastused" sortorder="descending" target="$PARAM[container_target]">$PARAM[container_path]</content>
-					</control>
-					<control type="scrollbar" id="$PARAM[group_id]30">
-						<right>0</right>
-						<top>80</top>
-						<width>12</width>
-						<height>920</height>
-						<orientation>vertical</orientation>
-						<texturesliderbackground />
-						<animation effect="slide" end="6,0" time="300" tween="sine" easing="inout" condition="!Control.HasFocus($PARAM[group_id]30)">conditional</animation>
-						<onleft>$PARAM[group_id]50</onleft>
-						<onright>noop</onright>
-					</control>
-				</control>
-				<control type="group">
-					<left>462</left>
-					<include content="ImageWidget">
-						<param name="text_label" value="$LOCALIZE[31153]" />
-						<param name="button_label" value="$LOCALIZE[31144]" />
-						<param name="button_onclick" value="$PARAM[imagewidget_onclick]"/>
-						<param name="button_id" value="$PARAM[group_id]333"/>
-						<param name="visible_2" value="false"/>
-						<param name="visible" value="![Integer.IsGreater(Container($PARAM[group_id]50).NumItems,0) | Container($PARAM[group_id]50).IsUpdating]"/>
-						<param name="button2_onclick" value="Skin.SetBool(HomeMenuNoTVShowButton)"/>
-					</include>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<include name="LeftAlignedInfo">
 		<param name="id">33333</param>
 		<definition>
@@ -898,92 +718,115 @@
 			</control>
 		</definition>
 	</include>
+	<!-- The dialog frame: a veil over the window behind, the panel on seat
+	     with the panels' 28 px corners over a soft shadow lit from above
+	     (PLAN §4's one exception to no shadows), and the heading in
+	     Bricolage. tone picks the colours (NextRoomDialog and
+	     its kin, Includes_Next.xml): Estuary's dialogs keep "Dark", as their
+	     text stays light until they are restyled. The heading takes the info
+	     panel's line (Bricolage 40 in 48 px, 40 px in from the side); by
+	     default it is centred in the 80 px band that Estuary's layouts leave
+	     above their content, and Next's own dialogs set it 40 px down, with
+	     their body 24 px under it. The close button sits on the heading's
+	     line. Over centred content (the power and search menus, the keypad)
+	     header_align centres it, with header_left matching header_right so
+	     the close button can't pull it off the middle. header_scroll lets a
+	     long localised heading scroll rather than cut off. -->
 	<include name="DialogBackgroundCommons">
-		<control type="image">
-			<left>-2000</left>
-			<top>-2000</top>
-			<width>6000</width>
-			<height>6000</height>
-			<animation effect="fade" time="300">VisibleChange</animation>
-			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-			<texture colordiffuse="80FFFFFF">colors/black.png</texture>
-			<visible>$PARAM[darken_bg]</visible>
-		</control>
-		<control type="button">
-			<left>-2000</left>
-			<top>-2000</top>
-			<width>6000</width>
-			<height>6000</height>
-			<texturefocus />
-			<texturenofocus />
-			<onclick>Action(close)</onclick>
-		</control>
-		<control type="group">
-			<width>$PARAM[width]</width>
-			<height>$PARAM[height]</height>
+		<param name="tone">Dark</param>
+		<param name="header_left">40</param>
+		<param name="header_right">100</param>
+		<param name="header_align">left</param>
+		<param name="header_top">16</param>
+		<param name="header_height">48</param>
+		<param name="header_font">next_display40</param>
+		<param name="header_scroll">false</param>
+		<param name="close_top">16</param>
+		<param name="close_right">16</param>
+		<param name="shadow">true</param>
+		<param name="darken_bg">true</param>
+		<definition>
 			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<height>70</height>
-				<texture colordiffuse="$VAR[NextAccent]" border="2">colors/white70.png</texture>
-			</control>
-			<control type="label" id="$PARAM[header_id]">
-				<left>40</left>
-				<top>0</top>
-				<right>100</right>
-				<height>70</height>
-				<font>font32_title</font>
-				<label>$PARAM[header_label]</label>
-				<aligny>center</aligny>
-				<shadowcolor>black</shadowcolor>
-			</control>
-			<control type="button" id="22002">
-				<description>button overlay to avoid closing in dialog area</description>
-				<left>0</left>
-				<top>0</top>
-				<right>0</right>
-				<bottom>0</bottom>
-				<texturefocus />
-				<texturenofocus />
-				<onclick>noop</onclick>
-			</control>
-			<control type="radiobutton">
-				<right>10</right>
-				<top>11</top>
-				<width>48</width>
-				<height>48</height>
-				<radiowidth>48</radiowidth>
-				<radioheight>48</radioheight>
-				<texturefocus />
-				<texturenofocus />
-				<label></label>
-				<textureradioofffocus colordiffuse="EEFFFFFF">dialogs/close.png</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="EEFFFFFF">special://xbmc/media/vendor_icon.png</textureradiooffnofocus>
-				<textureradioonfocus colordiffuse="EEFFFFFF">dialogs/close.png</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="EEFFFFFF">special://xbmc/media/vendor_icon.png</textureradioonnofocus>
-				<onclick>Action(close)</onclick>
-				<visible>!Skin.HasSetting(touchmode)</visible>
+				<left>-2000</left>
+				<top>-2000</top>
+				<width>6000</width>
+				<height>6000</height>
+				<animation effect="fade" time="300">VisibleChange</animation>
+				<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+				<texture colordiffuse="$VAR[NextScrim$PARAM[tone]]">colors/white.png</texture>
+				<visible>$PARAM[darken_bg]</visible>
 			</control>
 			<control type="button">
-				<right>10</right>
-				<top>11</top>
-				<width>48</width>
-				<height>48</height>
-				<texturefocus>dialogs/close.png</texturefocus>
-				<texturenofocus>dialogs/close.png</texturenofocus>
+				<left>-2000</left>
+				<top>-2000</top>
+				<width>6000</width>
+				<height>6000</height>
+				<texturefocus />
+				<texturenofocus />
 				<onclick>Action(close)</onclick>
-				<visible>Skin.HasSetting(touchmode)</visible>
 			</control>
-		</control>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<!-- 64 px around the panel, shifted 24 px down. -->
+				<control type="image">
+					<left>-64</left>
+					<top>-40</top>
+					<right>-64</right>
+					<bottom>-88</bottom>
+					<texture border="116" colordiffuse="$VAR[NextShadow$PARAM[tone]]">next/dialog_shadow.png</texture>
+					<visible>$PARAM[shadow] + !Skin.HasSetting(Next.Lite)</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texture border="28" colordiffuse="$VAR[NextSeat$PARAM[tone]]">next/disc56.png</texture>
+				</control>
+				<control type="label" id="$PARAM[header_id]">
+					<left>$PARAM[header_left]</left>
+					<top>$PARAM[header_top]</top>
+					<right>$PARAM[header_right]</right>
+					<height>$PARAM[header_height]</height>
+					<font>$PARAM[header_font]</font>
+					<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+					<label>$PARAM[header_label]</label>
+					<align>$PARAM[header_align]</align>
+					<aligny>center</aligny>
+					<scroll>$PARAM[header_scroll]</scroll>
+				</control>
+				<control type="button" id="22002">
+					<description>button overlay to avoid closing in dialog area</description>
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texturefocus />
+					<texturenofocus />
+					<onclick>noop</onclick>
+				</control>
+				<!-- Close, for the pointer (its window, 10099) and touch only: a remote
+				     has Back. -->
+				<control type="button">
+					<right>$PARAM[close_right]</right>
+					<top>$PARAM[close_top]</top>
+					<width>48</width>
+					<height>48</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon26</font>
+					<label>&#xE4F6;</label>
+					<textcolor>$VAR[NextDim$PARAM[tone]]</textcolor>
+					<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
+					<texturefocus border="24" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc48.png</texturefocus>
+					<texturenofocus />
+					<onclick>Action(close)</onclick>
+					<visible>Window.IsActive(10099) | Skin.HasSetting(touchmode)</visible>
+				</control>
+			</control>
+		</definition>
 	</include>
 	<include name="TopBar">
 		<param name="sublabel">$INFO[Container.SortMethod,$LOCALIZE[31022]: ,  ∙  ]$INFO[Container.CurrentItem,, / ]$INFO[Container.NumItems]</param>
@@ -1334,57 +1177,6 @@
 				<include>TouchButtons</include>
 			</control>
 		</definition>
-	</include>
-	<include name="BottomBarTwoListInfo">
-		<control type="group">
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<control type="grouplist">
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<bottom>0</bottom>
-				<height>65</height>
-				<itemgap>10</itemgap>
-				<right>24</right>
-				<width>1200</width>
-				<control type="label">
-					<width>auto</width>
-					<height>48</height>
-					<aligny>center</aligny>
-					<align>right</align>
-					<shadowcolor>text_shadow</shadowcolor>
-					<label>$INFO[Container($PARAM[right_container_id]).CurrentItem,, / ]$INFO[Container($PARAM[right_container_id]).NumItems]</label>
-				</control>
-				<control type="image">
-					<width>54</width>
-					<height>44</height>
-					<aspectratio>keep</aspectratio>
-					<texture colordiffuse="$VAR[NextAccent]">frame/item-count.png</texture>
-				</control>
-			</control>
-			<control type="grouplist">
-				<orientation>horizontal</orientation>
-				<bottom>0</bottom>
-				<height>65</height>
-				<left>24</left>
-				<width>1200</width>
-				<itemgap>10</itemgap>
-				<control type="image">
-					<width>54</width>
-					<height>44</height>
-					<aspectratio>keep</aspectratio>
-					<texture colordiffuse="$VAR[NextAccent]">frame/item-count.png</texture>
-				</control>
-				<control type="label">
-					<width>auto</width>
-					<height>48</height>
-					<aligny>center</aligny>
-					<align>right</align>
-					<shadowcolor>text_shadow</shadowcolor>
-					<label>$INFO[Container($PARAM[left_container_id]).CurrentItem,, / ]$INFO[Container($PARAM[left_container_id]).NumItems]</label>
-				</control>
-			</control>
-		</control>
 	</include>
 	<include name="FullScreenDimensions">
 		<left>0</left>

@@ -45,18 +45,242 @@
 			</control>
 		</definition>
 	</include>
+	<!-- A setting row, the look of every control Kodi clones into a settings
+	     list: screen text on nothing at rest, and when focused the accent's
+	     faint plate with the dialogs' bar at its left edge
+	     (tools/brand/build_setting_rows.sh), as NextDialogRowFocus draws it
+	     from two images. Disabled rows go dim. tone as DialogBackgroundCommons:
+	     Estuary's windows keep "Dark" until they are restyled. -->
 	<include name="DefaultSettingButton">
-		<param name="height">70</param>
-		<param name="textoffsetx">40</param>
+		<param name="height">72</param>
+		<param name="textoffsetx">32</param>
+		<param name="font">next_body26</param>
+		<param name="tone">Dark</param>
 		<definition>
 			<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
 			<top>0</top>
 			<height>$PARAM[height]</height>
 			<aligny>center</aligny>
-			<invalidcolor>invalid</invalidcolor>
-			<selectedcolor>$VAR[NextAccent]</selectedcolor>
-			<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
+			<font>$PARAM[font]</font>
+			<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+			<focusedcolor>$VAR[NextScreen$PARAM[tone]]</focusedcolor>
+			<disabledcolor>$VAR[NextDim$PARAM[tone]]</disabledcolor>
+			<invalidcolor>$VAR[NextDim$PARAM[tone]]</invalidcolor>
+			<selectedcolor>$VAR[NextAccent$PARAM[tone]]</selectedcolor>
+			<texturefocus border="24" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/setting_focus.png</texturefocus>
 			<texturenofocus />
+		</definition>
+	</include>
+	<!-- The templates Kodi clones into a settings list (button 7, radio 8,
+	     spin 9, separator 11, edit 12, slider 13, label 14, colour 15), for
+	     SettingsCategory, DialogSettings and DialogAddonSettings. Kodi sizes
+	     each clone to the list's width, and every template keeps its id. -->
+	<include name="NextSettingTemplates">
+		<param name="tone">Dialog</param>
+		<param name="font">next_body26</param>
+		<definition>
+			<control type="button" id="7">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+			</control>
+			<!-- The switch of the guide search, 64 x 36, 32 px in from the row's
+			     end: radio_x is the list's width less 96. -->
+			<control type="radiobutton" id="8">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<radioposx>$PARAM[radio_x]</radioposx>
+				<radiowidth>64</radiowidth>
+				<radioheight>36</radioheight>
+				<textureradioonfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/switch_on.png</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/switch_on.png</textureradioonnofocus>
+				<textureradioofffocus colordiffuse="$VAR[NextScreen$PARAM[tone]]">next/switch_off.png</textureradioofffocus>
+				<textureradiooffnofocus colordiffuse="$VAR[NextDim$PARAM[tone]]">next/switch_off.png</textureradiooffnofocus>
+				<textureradioondisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/switch_on.png</textureradioondisabled>
+				<textureradiooffdisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/switch_off.png</textureradiooffdisabled>
+			</control>
+			<!-- A spin's value between carets that point the way Left and Right
+			     step it. -->
+			<control type="spincontrolex" id="9">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<include content="NextSettingCarets">
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+			</control>
+			<!-- The divider between groups: a line with room under it for the
+			     next group's title (tools/brand/build_setting_rows.sh). -->
+			<control type="image" id="11">
+				<height>40</height>
+				<texture border="0,8,0,30" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/setting_divider.png</texture>
+			</control>
+			<control type="edit" id="12">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+			</control>
+			<!-- A slider: the track on line, and a nib in screen that takes the
+			     accent while it moves (OK, then Left and Right). -->
+			<control type="sliderex" id="13">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<sliderwidth>240</sliderwidth>
+				<sliderheight>24</sliderheight>
+				<texturesliderbar border="12,0,12,0" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/slider_track.png</texturesliderbar>
+				<texturesliderbardisabled border="12,0,12,0" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/slider_track.png</texturesliderbardisabled>
+				<textureslidernib colordiffuse="$VAR[NextScreen$PARAM[tone]]">next/disc24.png</textureslidernib>
+				<textureslidernibfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc24.png</textureslidernibfocus>
+				<textureslidernibdisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc24.png</textureslidernibdisabled>
+			</control>
+			<!-- A group's heading inside the list: dim, smaller, at the rows' text. -->
+			<control type="label" id="14">
+				<height>64</height>
+				<textoffsetx>32</textoffsetx>
+				<aligny>bottom</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextDim$PARAM[tone]]</textcolor>
+				<label></label>
+			</control>
+			<!-- A colour: its swatch as a 32 px dot 32 px in from the row's end,
+			     16 px after Kodi's hex (tools/brand/build_setting_rows.sh); colour_x
+			     is the list's width less 80. -->
+			<control type="colorbutton" id="15">
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="$PARAM[font]" />
+				</include>
+				<colorposx>$PARAM[colour_x]</colorposx>
+				<colorposy>20</colorposy>
+				<colorwidth>48</colorwidth>
+				<colorheight>32</colorheight>
+				<texturecolormask>next/colour_swatch.png</texturecolormask>
+				<texturecolordisabledmask colordiffuse="$VAR[NextLine$PARAM[tone]]">next/colour_swatch.png</texturecolordisabledmask>
+			</control>
+		</definition>
+	</include>
+	<include name="NextSettingCarets">
+		<definition>
+			<spinwidth>24</spinwidth>
+			<spinheight>24</spinheight>
+			<reverse>no</reverse>
+			<texturedown colordiffuse="$VAR[NextDim$PARAM[tone]]">next/caret_left.png</texturedown>
+			<textureup colordiffuse="$VAR[NextDim$PARAM[tone]]">next/caret_right.png</textureup>
+			<texturedownfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/caret_left.png</texturedownfocus>
+			<textureupfocus colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/caret_right.png</textureupfocus>
+			<texturedowndisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/caret_left.png</texturedowndisabled>
+			<textureupdisabled colordiffuse="$VAR[NextLine$PARAM[tone]]">next/caret_right.png</textureupdisabled>
+		</definition>
+	</include>
+	<!-- A category in a settings window's list (template 10): the row's look
+	     in body medium. The windows fade list 3 to half while focus is
+	     elsewhere (NextSettingsOnCategory), so the category on show, which
+	     Kodi keeps drawn as focused, doesn't compete with the focused row. A
+	     conditional fade on the template itself left the clones unseen once
+	     it reversed, so it sits on the list.
+	     Kodi numbers the categories from -200 and the settings from -180, so
+	     Interface's first category, Skin, is -200. Each category's onfocus
+	     keeps the focused id in a property, and while that is -200 the Skin
+	     door is open (NextSkinDoor). As focus crosses into the settings Kodi
+	     runs the category's onfocus late, with the setting's id, which closes
+	     the door as it should; that lag is why only the door relies on it. -->
+	<expression name="NextSettingsOnCategory">String.IsEqual(System.CurrentControlId,-200) | String.StartsWith(System.CurrentControlId,-19) | String.StartsWith(System.CurrentControlId,-181) | String.StartsWith(System.CurrentControlId,-182) | String.StartsWith(System.CurrentControlId,-183) | String.StartsWith(System.CurrentControlId,-184) | String.StartsWith(System.CurrentControlId,-185) | String.StartsWith(System.CurrentControlId,-186) | String.StartsWith(System.CurrentControlId,-187) | String.StartsWith(System.CurrentControlId,-188) | String.StartsWith(System.CurrentControlId,-189)</expression>
+	<include name="NextSettingCategory">
+		<param name="tone">Dialog</param>
+		<param name="width">400</param>
+		<definition>
+			<control type="button" id="10">
+				<width>$PARAM[width]</width>
+				<include content="DefaultSettingButton">
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="font" value="next_body_medium26" />
+				</include>
+				<onfocus>SetProperty(Next.SkinDoor,$INFO[System.CurrentControlId])</onfocus>
+				<onclick condition="$EXP[NextSkinDoor]">ActivateWindow(SkinSettings)</onclick>
+			</control>
+		</definition>
+	</include>
+	<!-- A caret over or under a category list that pages it, for the pointer
+	     (Kodi 22's game add-on settings): 24 px, centred on the column. -->
+	<include name="NextSettingCaret">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>192</left>
+				<top>$PARAM[top]</top>
+				<width>24</width>
+				<height>24</height>
+				<hitrect x="180" y="$PARAM[top]" w="48" h="24" />
+				<texturefocus colordiffuse="$VAR[NextAccentDialog]">$PARAM[texture]</texturefocus>
+				<texturenofocus colordiffuse="$VAR[NextDimDialog]">$PARAM[texture]</texturenofocus>
+				<onclick>SetFocus(3)</onclick>
+				<onclick>$PARAM[action]</onclick>
+				<visible>$PARAM[visible] + Control.IsVisible(3)</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The settings level (radio 20, which Kodi labels "Basic", "Expert" and
+	     so on): a pill on line with the gear glyph, the accent with room text
+	     when focused. The glyph is a label over the button, as a radio's
+	     textures can't be a font. -->
+	<include name="NextSettingLevel">
+		<param name="tone">Dialog</param>
+		<param name="width">400</param>
+		<definition>
+			<control type="radiobutton" id="20">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>64</height>
+				<textoffsetx>72</textoffsetx>
+				<aligny>center</aligny>
+				<font>next_body_medium22</font>
+				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
+				<texturefocus border="32" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/disc64.png</texturefocus>
+				<texturenofocus border="32" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/disc64.png</texturenofocus>
+				<radiowidth>1</radiowidth>
+				<radioheight>1</radioheight>
+				<textureradioonfocus />
+				<textureradioonnofocus />
+				<textureradioofffocus />
+				<textureradiooffnofocus />
+				<onclick>SettingsLevelChange</onclick>
+				<onup>$PARAM[up]</onup>
+				<ondown>$PARAM[down]</ondown>
+				<onleft>$PARAM[left_nav]</onleft>
+				<onright>$PARAM[right_nav]</onright>
+			</control>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>72</width>
+				<height>64</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon26</font>
+				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<label>&#xE270;</label>
+				<visible>!Control.HasFocus(20)</visible>
+			</control>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>72</width>
+				<height>64</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon_fill26</font>
+				<textcolor>$VAR[NextRoom$PARAM[tone]]</textcolor>
+				<label>&#xE270;</label>
+				<visible>Control.HasFocus(20)</visible>
+			</control>
 		</definition>
 	</include>
 	<include name="DialogSettingButton">
@@ -72,16 +296,6 @@
 			<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
 			<texturenofocus colordiffuse="dialog_tint">colors/white.png</texturenofocus>
 		</definition>
-	</include>
-	<include name="DefaultSettingLabel">
-		<left>0</left>
-		<top>0</top>
-		<height>75</height>
-		<label></label>
-		<align>center</align>
-		<aligny>center</aligny>
-		<font>font25_title</font>
-		<textcolor>grey</textcolor>
 	</include>
 	<include name="SettingsItemCommon">
 		<texturenofocus border="40">buttons/dialogbutton-nofo.png</texturenofocus>
@@ -99,28 +313,58 @@
 		<textoffsety>10</textoffsety>
 		<textcolor>$VAR[NextAccent]</textcolor>
 	</include>
+	<!-- A dialog's button: Next's pill, 72 tall inside Estuary's 100 px slot
+	     (next/dialog_pill.png's margins keep a gap between neighbours), on
+	     line at rest and the accent with room text when focused. tone as
+	     DialogBackgroundCommons. -->
 	<include name="DefaultDialogButton">
 		<param name="width">300</param>
 		<param name="height">100</param>
 		<param name="wrapmultiline">false</param>
-		<param name="font">font25_title</param>
+		<param name="font">next_body_medium26</param>
 		<param name="onclick"></param>
 		<param name="visible">true</param>
 		<param name="enable">true</param>
+		<param name="tone">Dark</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
 				<label>$PARAM[label]</label>
 				<font>$PARAM[font]</font>
-				<textoffsetx>20</textoffsetx>
+				<textoffsetx>32</textoffsetx>
 				<onclick>$PARAM[onclick]</onclick>
 				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
 				<align>center</align>
-				<texturefocus border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texturefocus>
-				<texturenofocus border="40">buttons/dialogbutton-nofo.png</texturenofocus>
+				<aligny>center</aligny>
+				<textcolor>$VAR[NextScreen$PARAM[tone]]</textcolor>
+				<focusedcolor>$VAR[NextRoom$PARAM[tone]]</focusedcolor>
+				<disabledcolor>$VAR[NextDim$PARAM[tone]]</disabledcolor>
+				<texturefocus border="44,50,44,50" colordiffuse="$VAR[NextAccent$PARAM[tone]]">next/dialog_pill.png</texturefocus>
+				<texturenofocus border="44,50,44,50" colordiffuse="$VAR[NextLine$PARAM[tone]]">next/dialog_pill.png</texturenofocus>
 				<visible>$PARAM[visible]</visible>
 				<enable>$PARAM[enable]</enable>
+			</control>
+		</definition>
+	</include>
+	<!-- A pill in a dialog we have restyled: Home's hero pill in the dialog
+	     tone, as wide as its label with a floor, so short answers still make
+	     a target. Kodi sets the label. -->
+	<include name="NextDialogPill">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width min="200">auto</width>
+				<height>72</height>
+				<textoffsetx>40</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body_medium26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<focusedcolor>$VAR[NextRoomDialog]</focusedcolor>
+				<disabledcolor>$VAR[NextDimDialog]</disabledcolor>
+				<texturefocus border="36" colordiffuse="$VAR[NextAccentDialog]">next/disc72.png</texturefocus>
+				<texturenofocus border="36" colordiffuse="$VAR[NextLineDialog]">next/disc72.png</texturenofocus>
+				<label></label>
 			</control>
 		</definition>
 	</include>
@@ -154,15 +398,186 @@
 			</control>
 		</definition>
 	</include>
-	<include name="KeyboardButton">
-		<width>120</width>
-		<height>120</height>
-		<textoffsety>27</textoffsety>
-		<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-		<texturenofocus />
+	<!-- A key of the keyboard and number pad that Kodi labels: the letter on
+	     the panel at rest, a rounded square in the accent under focus. The
+	     key's cell keeps a gap round the square (next/dialog_key.png), so
+	     rows set keys edge to edge. NextKeyStyle leaves the size to the
+	     caller; KeyboardButton is the keyboard's 100 px cell. -->
+	<include name="NextKeyStyle">
 		<align>center</align>
-		<aligny>top</aligny>
-		<font>font45</font>
+		<aligny>center</aligny>
+		<font>next_keys40</font>
+		<textcolor>$VAR[NextScreenDialog]</textcolor>
+		<focusedcolor>$VAR[NextRoomDialog]</focusedcolor>
+		<disabledcolor>$VAR[NextDimDialog]</disabledcolor>
+		<texturefocus border="30" colordiffuse="$VAR[NextAccentDialog]">next/dialog_key.png</texturefocus>
+		<texturenofocus />
+	</include>
+	<include name="KeyboardButton">
+		<width>100</width>
+		<height>100</height>
+		<include>NextKeyStyle</include>
+	</include>
+	<!-- The keyboard's row lengths, read from which keys Kodi hides, and the
+	     difference between neighbouring rows, which the keys use to move up
+	     and down onto the key above or below them in rows centred apart. -->
+	<!-- generated by tools/dev/build_keyboard_nav.py -->
+	<expression name="NextKbRow0Is1">Control.IsVisible(100) + !Control.IsVisible(101)</expression>
+	<expression name="NextKbRow0Is2">Control.IsVisible(101) + !Control.IsVisible(102)</expression>
+	<expression name="NextKbRow0Is3">Control.IsVisible(102) + !Control.IsVisible(103)</expression>
+	<expression name="NextKbRow0Is4">Control.IsVisible(103) + !Control.IsVisible(104)</expression>
+	<expression name="NextKbRow0Is5">Control.IsVisible(104) + !Control.IsVisible(105)</expression>
+	<expression name="NextKbRow0Is6">Control.IsVisible(105) + !Control.IsVisible(106)</expression>
+	<expression name="NextKbRow0Is7">Control.IsVisible(106) + !Control.IsVisible(107)</expression>
+	<expression name="NextKbRow0Is8">Control.IsVisible(107) + !Control.IsVisible(108)</expression>
+	<expression name="NextKbRow0Is9">Control.IsVisible(108) + !Control.IsVisible(109)</expression>
+	<expression name="NextKbRow0Is10">Control.IsVisible(109) + !Control.IsVisible(110)</expression>
+	<expression name="NextKbRow0Is11">Control.IsVisible(110) + !Control.IsVisible(111)</expression>
+	<expression name="NextKbRow0Is12">Control.IsVisible(111) + !Control.IsVisible(112)</expression>
+	<expression name="NextKbRow0Is13">Control.IsVisible(112)</expression>
+	<expression name="NextKbRow1Is1">Control.IsVisible(120) + !Control.IsVisible(121)</expression>
+	<expression name="NextKbRow1Is2">Control.IsVisible(121) + !Control.IsVisible(122)</expression>
+	<expression name="NextKbRow1Is3">Control.IsVisible(122) + !Control.IsVisible(123)</expression>
+	<expression name="NextKbRow1Is4">Control.IsVisible(123) + !Control.IsVisible(124)</expression>
+	<expression name="NextKbRow1Is5">Control.IsVisible(124) + !Control.IsVisible(125)</expression>
+	<expression name="NextKbRow1Is6">Control.IsVisible(125) + !Control.IsVisible(126)</expression>
+	<expression name="NextKbRow1Is7">Control.IsVisible(126) + !Control.IsVisible(127)</expression>
+	<expression name="NextKbRow1Is8">Control.IsVisible(127) + !Control.IsVisible(128)</expression>
+	<expression name="NextKbRow1Is9">Control.IsVisible(128) + !Control.IsVisible(129)</expression>
+	<expression name="NextKbRow1Is10">Control.IsVisible(129) + !Control.IsVisible(130)</expression>
+	<expression name="NextKbRow1Is11">Control.IsVisible(130) + !Control.IsVisible(131)</expression>
+	<expression name="NextKbRow1Is12">Control.IsVisible(131) + !Control.IsVisible(132)</expression>
+	<expression name="NextKbRow1Is13">Control.IsVisible(132)</expression>
+	<expression name="NextKbRow2Is1">Control.IsVisible(140) + !Control.IsVisible(141)</expression>
+	<expression name="NextKbRow2Is2">Control.IsVisible(141) + !Control.IsVisible(142)</expression>
+	<expression name="NextKbRow2Is3">Control.IsVisible(142) + !Control.IsVisible(143)</expression>
+	<expression name="NextKbRow2Is4">Control.IsVisible(143) + !Control.IsVisible(144)</expression>
+	<expression name="NextKbRow2Is5">Control.IsVisible(144) + !Control.IsVisible(145)</expression>
+	<expression name="NextKbRow2Is6">Control.IsVisible(145) + !Control.IsVisible(146)</expression>
+	<expression name="NextKbRow2Is7">Control.IsVisible(146) + !Control.IsVisible(147)</expression>
+	<expression name="NextKbRow2Is8">Control.IsVisible(147) + !Control.IsVisible(148)</expression>
+	<expression name="NextKbRow2Is9">Control.IsVisible(148) + !Control.IsVisible(149)</expression>
+	<expression name="NextKbRow2Is10">Control.IsVisible(149) + !Control.IsVisible(150)</expression>
+	<expression name="NextKbRow2Is11">Control.IsVisible(150) + !Control.IsVisible(151)</expression>
+	<expression name="NextKbRow2Is12">Control.IsVisible(151) + !Control.IsVisible(152)</expression>
+	<expression name="NextKbRow2Is13">Control.IsVisible(152)</expression>
+	<expression name="NextKbRow3Is0">!Control.IsVisible(160)</expression>
+	<expression name="NextKbRow3Is1">Control.IsVisible(160) + !Control.IsVisible(161)</expression>
+	<expression name="NextKbRow3Is2">Control.IsVisible(161) + !Control.IsVisible(162)</expression>
+	<expression name="NextKbRow3Is3">Control.IsVisible(162) + !Control.IsVisible(163)</expression>
+	<expression name="NextKbRow3Is4">Control.IsVisible(163) + !Control.IsVisible(164)</expression>
+	<expression name="NextKbRow3Is5">Control.IsVisible(164) + !Control.IsVisible(165)</expression>
+	<expression name="NextKbRow3Is6">Control.IsVisible(165) + !Control.IsVisible(166)</expression>
+	<expression name="NextKbRow3Is7">Control.IsVisible(166) + !Control.IsVisible(167)</expression>
+	<expression name="NextKbRow3Is8">Control.IsVisible(167) + !Control.IsVisible(168)</expression>
+	<expression name="NextKbRow3Is9">Control.IsVisible(168) + !Control.IsVisible(169)</expression>
+	<expression name="NextKbRow3Is10">Control.IsVisible(169) + !Control.IsVisible(170)</expression>
+	<expression name="NextKbRow3Is11">Control.IsVisible(170) + !Control.IsVisible(171)</expression>
+	<expression name="NextKbRow3Is12">Control.IsVisible(171) + !Control.IsVisible(172)</expression>
+	<expression name="NextKbRow3Is13">Control.IsVisible(172)</expression>
+	<expression name="NextKbRow0Diffm12">[$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is1]]</expression>
+	<expression name="NextKbRow0Diffm11">[$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is2]]</expression>
+	<expression name="NextKbRow0Diffm10">[$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is3]]</expression>
+	<expression name="NextKbRow0Diffm9">[$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is4]]</expression>
+	<expression name="NextKbRow0Diffm8">[$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is5]]</expression>
+	<expression name="NextKbRow0Diffm7">[$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is6]]</expression>
+	<expression name="NextKbRow0Diffm6">[$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is7]]</expression>
+	<expression name="NextKbRow0Diffm5">[$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is8]]</expression>
+	<expression name="NextKbRow0Diffm4">[$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is9]]</expression>
+	<expression name="NextKbRow0Diffm3">[$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is10]]</expression>
+	<expression name="NextKbRow0Diffm2">[$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is11]]</expression>
+	<expression name="NextKbRow0Diffm1">[$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is1]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is2]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is12] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is13] + $EXP[NextKbRow1Is12]]</expression>
+	<expression name="NextKbRow0Diffp2">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is3]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is11] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp3">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is4]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is10] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp4">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is5]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is9] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp5">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is6]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is8] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp6">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is7]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is7] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp7">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is8]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is6] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp8">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is9]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is5] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp9">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is10]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is4] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp10">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is11]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is3] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp11">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is12]] | [$EXP[NextKbRow0Is2] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow0Diffp12">[$EXP[NextKbRow0Is1] + $EXP[NextKbRow1Is13]]</expression>
+	<expression name="NextKbRow1Diffm12">[$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is1]]</expression>
+	<expression name="NextKbRow1Diffm11">[$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is2]]</expression>
+	<expression name="NextKbRow1Diffm10">[$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is3]]</expression>
+	<expression name="NextKbRow1Diffm9">[$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is4]]</expression>
+	<expression name="NextKbRow1Diffm8">[$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is5]]</expression>
+	<expression name="NextKbRow1Diffm7">[$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is6]]</expression>
+	<expression name="NextKbRow1Diffm6">[$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is7]]</expression>
+	<expression name="NextKbRow1Diffm5">[$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is8]]</expression>
+	<expression name="NextKbRow1Diffm4">[$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is9]]</expression>
+	<expression name="NextKbRow1Diffm3">[$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is10]]</expression>
+	<expression name="NextKbRow1Diffm2">[$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is11]]</expression>
+	<expression name="NextKbRow1Diffm1">[$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is1]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is2]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is12] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is13] + $EXP[NextKbRow2Is12]]</expression>
+	<expression name="NextKbRow1Diffp2">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is3]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is11] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp3">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is4]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is10] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp4">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is5]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is9] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp5">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is6]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is8] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp6">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is7]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is7] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp7">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is8]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is6] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp8">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is9]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is5] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp9">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is10]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is4] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp10">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is11]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is3] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp11">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is12]] | [$EXP[NextKbRow1Is2] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow1Diffp12">[$EXP[NextKbRow1Is1] + $EXP[NextKbRow2Is13]]</expression>
+	<expression name="NextKbRow2Diffm12">[$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is1]]</expression>
+	<expression name="NextKbRow2Diffm11">[$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is2]]</expression>
+	<expression name="NextKbRow2Diffm10">[$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is3]]</expression>
+	<expression name="NextKbRow2Diffm9">[$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is4]]</expression>
+	<expression name="NextKbRow2Diffm8">[$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is5]]</expression>
+	<expression name="NextKbRow2Diffm7">[$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is6]]</expression>
+	<expression name="NextKbRow2Diffm6">[$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is7]]</expression>
+	<expression name="NextKbRow2Diffm5">[$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is8]]</expression>
+	<expression name="NextKbRow2Diffm4">[$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is9]]</expression>
+	<expression name="NextKbRow2Diffm3">[$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is10]]</expression>
+	<expression name="NextKbRow2Diffm2">[$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is11]]</expression>
+	<expression name="NextKbRow2Diffm1">[$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is1]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is2]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is12] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is13] + $EXP[NextKbRow3Is12]]</expression>
+	<expression name="NextKbRow2Diffp2">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is3]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is11] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp3">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is4]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is10] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp4">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is5]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is9] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp5">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is6]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is8] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp6">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is7]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is7] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp7">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is8]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is6] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp8">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is9]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is5] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp9">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is10]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is4] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp10">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is11]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is3] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp11">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is12]] | [$EXP[NextKbRow2Is2] + $EXP[NextKbRow3Is13]]</expression>
+	<expression name="NextKbRow2Diffp12">[$EXP[NextKbRow2Is1] + $EXP[NextKbRow3Is13]]</expression>
+	<!-- end generated -->
+	<!-- A control key (shift, caps, symbols, space, the cursor arrows,
+	     backspace): a radio button, as Kodi toggles some of them, drawn as a
+	     key on line so it stands apart from the letters, with a Phosphor glyph
+	     (tools/brand/build_key_glyphs.sh). glyph_on is the state image of a
+	     toggle that is on, in on_color at rest. A radio button flips its own
+	     state on every press, so keys that don't toggle pass glyph again and
+	     the screen colour as on_color, and the space bar passes no glyph. -->
+	<include name="NextKeyControl">
+		<param name="width">100</param>
+		<param name="glyph"></param>
+		<param name="glyph_on"></param>
+		<param name="radioposx">30</param>
+		<param name="on_color">$VAR[NextAccentDialog]</param>
+		<definition>
+			<control type="radiobutton" id="$PARAM[id]">
+				<description>$PARAM[description]</description>
+				<width>$PARAM[width]</width>
+				<height>100</height>
+				<onup>$PARAM[onup]</onup>
+				<ondown>$PARAM[ondown]</ondown>
+				<label></label>
+				<texturefocus border="30" colordiffuse="$VAR[NextAccentDialog]">next/dialog_key.png</texturefocus>
+				<texturenofocus border="30" colordiffuse="$VAR[NextLineDialog]">next/dialog_key.png</texturenofocus>
+				<textureradioonfocus colordiffuse="$VAR[NextRoomDialog]">$PARAM[glyph_on]</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="$PARAM[on_color]">$PARAM[glyph_on]</textureradioonnofocus>
+				<textureradioofffocus colordiffuse="$VAR[NextRoomDialog]">$PARAM[glyph]</textureradioofffocus>
+				<textureradiooffnofocus colordiffuse="$VAR[NextScreenDialog]">$PARAM[glyph]</textureradiooffnofocus>
+				<radioposx>$PARAM[radioposx]</radioposx>
+				<radioposy>30</radioposy>
+				<radiowidth>40</radiowidth>
+				<radioheight>40</radioheight>
+			</control>
+		</definition>
 	</include>
 	<include name="PlaylistWindowButton">
 		<param name="width">100%</param>
@@ -320,63 +735,5 @@
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
-	</include>
-	<include name="ButtonMenuList">
-		<left>0</left>
-		<top>80</top>
-		<width>600</width>
-		<height>700</height>
-		<onleft>9000</onleft>
-		<onright>9000</onright>
-		<onup>9000</onup>
-		<ondown>9000</ondown>
-		<orientation>vertical</orientation>
-		<itemlayout height="70" width="600">
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<textoffsetx>20</textoffsetx>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textcolor>grey</textcolor>
-				<label>$INFO[ListItem.Label]</label>
-			</control>
-		</itemlayout>
-		<focusedlayout height="70" width="600">
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<colordiffuse>$VAR[NextAccent]</colordiffuse>
-				<texture>lists/focus.png</texture>
-			</control>
-			<control type="label">
-				<left>0</left>
-				<textoffsetx>20</textoffsetx>
-				<top>0</top>
-				<width>600</width>
-				<height>70</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<label>$INFO[ListItem.Label]</label>
-			</control>
-		</focusedlayout>
 	</include>
 </includes>

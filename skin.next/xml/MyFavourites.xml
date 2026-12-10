@@ -1,41 +1,152 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Favourites on the library frame, as Pictures and Programs. Favourites
+     open in the Grid's add-on cards, their art of any shape cropped to
+     fill, with the List as the toggle. Kodi's context menu moves,
+     renames and removes them, so the three-dot menu adds nothing. With none
+     yet, a hint at Home's empty-state heights says how to add one. -->
 <window>
-	<defaultcontrol always="true">500</defaultcontrol>
+	<defaultcontrol always="true">5100</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
-	<views>50,52,53,55,500</views>
+	<views>5100,5200</views>
 	<menucontrol>9000</menucontrol>
 	<controls>
-		<include>DefaultBackground</include>
+		<include>NextLibraryBackground</include>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
-			<include>View_50_List</include>
-			<include>View_52_IconWall</include>
-			<include>View_53_Shift</include>
-			<include>View_55_WideList</include>
-			<include>View_500_Wall</include>
+			<!-- With none yet, Kodi's ".." is the only item: the views fade out
+			     but keep focus, so Left still opens the rail. -->
 			<control type="group">
-				<depth>DepthContentPanel</depth>
-				<include>OpenClose_Left</include>
-				<include>Visible_Left</include>
-				<visible>Control.IsVisible(55)</visible>
-				<include>ListThumbInfoPanel</include>
+				<animation effect="fade" start="0" end="0" time="0" condition="$EXP[NextFavouritesNone]">Conditional</animation>
+				<include>NextGridView</include>
+				<include>NextListView</include>
 			</control>
-			<include content="TopBar">
-				<param name="breadcrumbs_label" value="$LOCALIZE[1036]" />
-			</include>
-			<include content="BottomBar">
-				<param name="info_visible" value="true" />
-			</include>
-			<include>CommonScrollbars</include>
-			<include>MediaMenuMouseOverlay</include>
+			<!-- The library's info panel finds nothing in a favourite, so this
+			     panel stands in its place: the title, then the art kept to its
+			     shape at the top of its box, or Kodi's glyph on a seat, then
+			     what the helper finds of the favourite's target (favourites.py):
+			     a heading, meta tokens and a plot, in the info panel's styles. -->
 			<control type="group">
-				<include>MediaMenuCommon</include>
-				<control type="grouplist" id="9000">
-					<top>50</top>
-					<include>MediaMenuListCommon</include>
-					<include>MediaMenuNowPlaying</include>
+				<left>1286</left>
+				<top>176</top>
+				<bottom>176</bottom>
+				<width>516</width>
+				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<control type="grouplist">
+					<width>516</width>
+					<bottom>0</bottom>
+					<orientation>vertical</orientation>
+					<itemgap>28</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="textbox">
+						<width>516</width>
+						<height max="140">auto</height>
+						<font>next_display_xb56</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+					<control type="image">
+						<width>516</width>
+						<height>280</height>
+						<aspectratio align="left" aligny="top">keep</aspectratio>
+						<fadetime>160</fadetime>
+						<texture background="true" diffuse="next/landscape_mask.png">$INFO[ListItem.Icon]</texture>
+						<visible>!String.StartsWith(ListItem.Icon,Default)</visible>
+					</control>
+					<control type="group">
+						<width>240</width>
+						<height>240</height>
+						<visible>String.StartsWith(ListItem.Icon,Default)</visible>
+						<control type="image">
+							<width>240</width>
+							<height>240</height>
+							<texture>next/square_mask.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						</control>
+						<control type="image">
+							<left>60</left>
+							<top>60</top>
+							<width>120</width>
+							<height>120</height>
+							<aspectratio>keep</aspectratio>
+							<texture>$INFO[ListItem.Icon]</texture>
+							<colordiffuse>$VAR[NextCardLogoTint]</colordiffuse>
+						</control>
+					</control>
+					<!-- Fades in once the helper has them, and goes at once. -->
+					<control type="grouplist">
+						<width>516</width>
+						<height>252</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>$EXP[NextFavDetails]</visible>
+						<animation effect="fade" start="0" end="100" time="200">Visible</animation>
+						<control type="label">
+							<width>516</width>
+							<height>34</height>
+							<font>next_body_medium26</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$INFO[Window(Home).Property(Next.Fav.Heading)]</label>
+							<visible>!String.IsEmpty(Window(Home).Property(Next.Fav.Heading))</visible>
+						</control>
+						<control type="grouplist">
+							<top>6</top>
+							<width>516</width>
+							<height>29</height>
+							<orientation>horizontal</orientation>
+							<itemgap>28</itemgap>
+							<visible>!String.IsEmpty(Window(Home).Property(Next.Fav.Meta1))</visible>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta1)]" /><param name="visible" value="true" /></include>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta2)]" /><param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Meta2))" /></include>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta3)]" /><param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Meta3))" /></include>
+							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta4)]" /><param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Meta4))" /></include>
+						</control>
+						<!-- Four lines at most, cut with the info panel's fade. -->
+						<include content="NextInfoPlotBox">
+							<param name="id" value="5195" />
+							<param name="top" value="20" />
+							<param name="width" value="516" />
+							<param name="full" value="136" />
+							<param name="rise" value="-136" />
+							<param name="less1" value="102" />
+							<param name="head" value="85" />
+							<param name="label" value="$INFO[Window(Home).Property(Next.Fav.Plot)]" />
+							<param name="ink" value="$VAR[NextFavPlotInk]" />
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Plot))" />
+						</include>
+					</control>
 				</control>
 			</control>
+			<control type="group">
+				<visible>$EXP[NextFavouritesNone]</visible>
+				<animation effect="fade" start="0" end="100" time="300" delay="300">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<control type="label">
+					<left>120</left>
+					<top>470</top>
+					<width>1680</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$LOCALIZE[31926]</label>
+				</control>
+				<control type="textbox">
+					<left>460</left>
+					<top>558</top>
+					<width>1000</width>
+					<height>84</height>
+					<align>center</align>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31927]</label>
+				</control>
+			</control>
+			<include content="NextLibraryFrame">
+				<param name="rail_default" value="19" />
+			</include>
 		</control>
 	</controls>
 </window>

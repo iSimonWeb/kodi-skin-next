@@ -234,10 +234,10 @@ def share(groups, limit=FEED_LIMIT):
     return [item for group, n in zip(groups, counts) for item in group[:n]]
 
 
-def row(kind):
-    """The row's entries: ("pvr", channel) or ("addon", item, add-on name), PVR
-    first, then each picked add-on with a listing in the cache."""
-    groups = [[("pvr", c) for c in pvr_channels(kind)]]
+def addon_groups(kind):
+    """Each picked add-on's cached entries, ("addon", item, add-on name), one
+    list per add-on with a listing in the cache, in pick order."""
+    groups = []
     cache = read_cache()
     for addon_id in picked(kind):
         source = cache.get(addon_id)
@@ -245,7 +245,18 @@ def row(kind):
             name = source.get("name") or addon_id
             groups.append([("addon", item, name) for item in source["items"]
                            if isinstance(item, dict) and item.get("file")])
-    return share(groups)
+    return groups
+
+
+def addon_entries(kind):
+    """The channels window's add-on group: every cached item, add-on by add-on."""
+    return [entry for group in addon_groups(kind) for entry in group]
+
+
+def row(kind):
+    """The row's entries: ("pvr", channel) or ("addon", item, add-on name), PVR
+    first, then each picked add-on with a listing in the cache."""
+    return share([[("pvr", c) for c in pvr_channels(kind)], *addon_groups(kind)])
 
 
 class Refresher:

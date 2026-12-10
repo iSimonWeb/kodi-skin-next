@@ -1,276 +1,272 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Radio RDS info (PLAN Phase 5 step 4): what the playing station sends
+     over RDS, on our dialog frame over the visualisation. The song and the
+     studio's contacts in the left column, the programme and the hotline in
+     the right, then the news and the radio text's last lines across the
+     foot. Only what the station fills shows; with nothing, a short panel
+     says so. Kodi owns no control here. -->
 <window>
-	<defaultcontrol always="true">9000</defaultcontrol>
-	<onunload>ClearProperty(infobackground,home)</onunload>
+	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
+		<!-- Nothing sent: a short panel with the station and one line. -->
 		<control type="group">
-			<animation effect="fade" start="0" end="100" time="100">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="100">WindowClose</animation>
-			<animation effect="fade" start="100" end="75" time="0" condition="true">Conditional</animation>
-			<include>ColoredBackgroundImages</include>
+			<centertop>50%</centertop>
+			<centerleft>50%</centerleft>
+			<width>1000</width>
+			<height>264</height>
+			<visible>$EXP[NextPVRRDSNone]</visible>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="1000" />
+				<param name="height" value="264" />
+				<param name="header_label" value="$LOCALIZE[29900]" />
+				<param name="header_id" value="2" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
+			<control type="label">
+				<left>40</left>
+				<top>88</top>
+				<width>920</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$VAR[RDSInfoSubTitle]</label>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>160</top>
+				<width>920</width>
+				<height>56</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<label>$LOCALIZE[31899]</label>
+			</control>
 		</control>
 		<control type="group">
 			<centertop>50%</centertop>
-			<height>1080</height>
 			<centerleft>50%</centerleft>
-			<width>1920</width>
-
-			<control type="image">
-				<left>120</left>
-				<top>160</top>
-				<width>840</width>
-				<height>405</height>
-				<texture border="21">dialogs/dialog-bg.png</texture>
-			</control>
+			<width>1600</width>
+			<height>880</height>
+			<visible>!$EXP[NextPVRRDSNone]</visible>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="1600" />
+				<param name="height" value="880" />
+				<param name="darken_bg" value="false" />
+				<param name="header_label" value="$LOCALIZE[29900]" />
+				<param name="header_id" value="1" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
 			<control type="label">
-				<left>150</left>
-				<top>180</top>
-				<width>780</width>
-				<height>25</height>
-				<textcolor>$VAR[NextAccent]</textcolor>
-				<font>font36_title</font>
-				<label>$LOCALIZE[179]</label>
+				<left>40</left>
+				<top>88</top>
+				<width>1420</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<label>$VAR[RDSInfoSubTitle]</label>
 			</control>
 			<control type="grouplist">
-				<left>150</left>
-				<top>230</top>
-				<width>780</width>
-				<height>315</height>
+				<left>40</left>
+				<top>152</top>
+				<width>720</width>
+				<height>512</height>
 				<orientation>vertical</orientation>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29901]"/>
+				<itemgap>0</itemgap>
+				<include content="NextPVRRDSSection">
+					<param name="label" value="$LOCALIZE[179]" />
+					<param name="visible" value="$EXP[NextPVRRDSSong]" />
+				</include>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29901]" />
 					<param name="value" value="RDS.Band" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[557]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[557]" />
 					<param name="value" value="RDS.Artist" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[556]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[556]" />
 					<param name="value" value="RDS.Title" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29903]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29903]" />
 					<param name="value" value="RDS.Composer" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29905]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29905]" />
 					<param name="value" value="RDS.Conductor" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[558]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[558]" />
 					<param name="value" value="RDS.Album" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[569]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[569]" />
 					<param name="value" value="RDS.Comment" />
 				</include>
-			</control>
-
-			<control type="image">
-				<left>120</left>
-				<top>575</top>
-				<width>840</width>
-				<height>225</height>
-				<texture border="21">dialogs/dialog-bg.png</texture>
-			</control>
-			<control type="label">
-				<left>150</left>
-				<top>595</top>
-				<width>780</width>
-				<height>25</height>
-				<textcolor>$VAR[NextAccent]</textcolor>
-				<font>font36_title</font>
-				<label>$LOCALIZE[29909]</label>
-			</control>
-			<control type="grouplist">
-				<left>150</left>
-				<top>645</top>
-				<width>780</width>
-				<height>135</height>
-				<orientation>vertical</orientation>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29910]"/>
+				<control type="image">
+					<width>720</width>
+					<height>24</height>
+					<texture />
+					<visible>$EXP[NextPVRRDSSong] + $EXP[NextPVRRDSStudio]</visible>
+				</control>
+				<include content="NextPVRRDSSection">
+					<param name="label" value="$LOCALIZE[29909]" />
+					<param name="visible" value="$EXP[NextPVRRDSStudio]" />
+				</include>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29910]" />
 					<param name="value" value="RDS.PhoneStudio" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29911]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29911]" />
 					<param name="value" value="RDS.EmailStudio" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29912]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29912]" />
 					<param name="value" value="RDS.SMSStudio" />
 				</include>
 			</control>
-
-			<control type="image">
-				<left>970</left>
-				<top>160</top>
-				<width>840</width>
-				<height>405</height>
-				<texture border="21">dialogs/dialog-bg.png</texture>
-			</control>
-			<control type="label">
-				<left>1000</left>
-				<top>180</top>
-				<width>780</width>
-				<height>25</height>
-				<textcolor>$VAR[NextAccent]</textcolor>
-				<font>font36_title</font>
-				<label>$LOCALIZE[29908]</label>
-			</control>
 			<control type="grouplist">
-				<left>1000</left>
-				<top>230</top>
-				<width>780</width>
-				<height>315</height>
+				<left>840</left>
+				<top>152</top>
+				<width>720</width>
+				<height>512</height>
 				<orientation>vertical</orientation>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[19030]"/>
+				<itemgap>0</itemgap>
+				<include content="NextPVRRDSSection">
+					<param name="label" value="$LOCALIZE[29908]" />
+					<param name="visible" value="$EXP[NextPVRRDSProgramme]" />
+				</include>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[19030]" />
 					<param name="value" value="RDS.ProgNow" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[19031]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[19031]" />
 					<param name="value" value="RDS.ProgNext" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29902]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29902]" />
 					<param name="value" value="RDS.ProgStyle" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[19148]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[19148]" />
 					<param name="value" value="RDS.ProgStation" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29906]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29906]" />
 					<param name="value" value="RDS.ProgHost" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29907]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29907]" />
 					<param name="value" value="RDS.ProgEditStaff" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29914]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29914]" />
 					<param name="value" value="RDS.ProgHomepage" />
 				</include>
-			</control>
-
-			<control type="image">
-				<left>970</left>
-				<top>575</top>
-				<width>840</width>
-				<height>225</height>
-				<texture border="21">dialogs/dialog-bg.png</texture>
-			</control>
-			<control type="label">
-				<left>1000</left>
-				<top>595</top>
-				<width>780</width>
-				<height>25</height>
-				<textcolor>$VAR[NextAccent]</textcolor>
-				<font>font36_title</font>
-				<label>$LOCALIZE[29913]</label>
-			</control>
-			<control type="grouplist">
-				<left>1000</left>
-				<top>645</top>
-				<width>780</width>
-				<height>135</height>
-				<orientation>vertical</orientation>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29910]"/>
+				<control type="image">
+					<width>720</width>
+					<height>24</height>
+					<texture />
+					<visible>$EXP[NextPVRRDSProgramme] + $EXP[NextPVRRDSHotline]</visible>
+				</control>
+				<include content="NextPVRRDSSection">
+					<param name="label" value="$LOCALIZE[29913]" />
+					<param name="visible" value="$EXP[NextPVRRDSHotline]" />
+				</include>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29910]" />
 					<param name="value" value="RDS.PhoneHotline" />
 				</include>
-				<include content="RDSInfoLine">
-					<param name="label" value="$LOCALIZE[29911]"/>
+				<include content="NextPVRRDSRow">
+					<param name="label" value="$LOCALIZE[29911]" />
 					<param name="value" value="RDS.EmailHotline" />
 				</include>
 			</control>
-
-			<control type="image">
-				<left>120</left>
-				<top>810</top>
-				<width>840</width>
-				<height>260</height>
-				<texture border="21">dialogs/dialog-bg.png</texture>
-			</control>
+			<!-- The news, rolling when it runs past its box. -->
 			<control type="group">
-				<left>150</left>
-				<top>830</top>
-				<control type="label">
-					<width>780</width>
-					<height>25</height>
-					<textcolor>$VAR[NextAccent]</textcolor>
-					<font>font36_title</font>
-					<label>$LOCALIZE[29915]</label>
-				</control>
+				<left>40</left>
+				<top>664</top>
+				<visible>$EXP[NextPVRRDSNews]</visible>
+				<include content="NextPVRRDSSection">
+					<param name="label" value="$LOCALIZE[29915]" />
+				</include>
 				<control type="textbox">
-					<top>50</top>
-					<width>780</width>
-					<height>170</height>
-					<align>justify</align>
-					<label>[COLOR $VAR[NextAccent]]$INFO[RDS.InfoNews,$LOCALIZE[29916]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.InfoNewsLocal,$LOCALIZE[29917]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.InfoStock,$LOCALIZE[29920]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.InfoSport,$LOCALIZE[29918]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.Infolottery,$LOCALIZE[29919]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.InfoWeather,$LOCALIZE[400]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.InfoCinema,$LOCALIZE[19602]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.InfoHoroscope,$LOCALIZE[29922]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR][COLOR $VAR[NextAccent]]$INFO[RDS.InfoOther,$LOCALIZE[29921]:[COLOR panel_text] ,[CR][/COLOR]][/COLOR]</label>
+					<top>56</top>
+					<width>720</width>
+					<height>128</height>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextScreenDialog]</textcolor>
+					<label>$INFO[RDS.InfoNews,$LOCALIZE[29916]: ,[CR]]$INFO[RDS.InfoNewsLocal,$LOCALIZE[29917]: ,[CR]]$INFO[RDS.InfoStock,$LOCALIZE[29920]: ,[CR]]$INFO[RDS.InfoSport,$LOCALIZE[29918]: ,[CR]]$INFO[RDS.Infolottery,$LOCALIZE[29919]: ,[CR]]$INFO[RDS.InfoWeather,$LOCALIZE[400]: ,[CR]]$INFO[RDS.InfoCinema,$LOCALIZE[19602]: ,[CR]]$INFO[RDS.InfoHoroscope,$LOCALIZE[29922]: ,[CR]]$INFO[RDS.InfoOther,$LOCALIZE[29921]: ,[CR]]</label>
 					<autoscroll delay="5000" time="3000" repeat="10000">true</autoscroll>
 				</control>
 			</control>
-
-			<control type="image">
-				<left>970</left>
-				<top>810</top>
-				<width>840</width>
-				<height>260</height>
-				<texture border="21">dialogs/dialog-bg.png</texture>
-			</control>
+			<!-- The radio text, newest line first. -->
 			<control type="group">
-				<left>1000</left>
-				<top>830</top>
-				<control type="label">
-					<width>780</width>
-					<height>25</height>
-					<textcolor>$VAR[NextAccent]</textcolor>
-					<font>font36_title</font>
-					<label>$LOCALIZE[14304]</label>
-				</control>
-				<control type="label">
-					<top>50</top>
-					<width>780</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<label>$INFO[RDS.GetLine(3)]</label>
-					<scroll>true</scroll>
-				</control>
-				<control type="label">
-					<top>90</top>
-					<width>780</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<label>$INFO[RDS.GetLine(2)]</label>
-					<scroll>true</scroll>
-				</control>
-				<control type="label">
-					<top>130</top>
-					<width>780</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<label>$INFO[RDS.GetLine(1)]</label>
-					<scroll>true</scroll>
-				</control>
-				<control type="label">
-					<top>170</top>
-					<width>780</width>
-					<height>40</height>
-					<aligny>center</aligny>
-					<label>$INFO[RDS.GetLine(0)]</label>
-					<scroll>true</scroll>
+				<left>840</left>
+				<top>664</top>
+				<visible>$EXP[NextPVRRDSText]</visible>
+				<include content="NextPVRRDSSection">
+					<param name="label" value="$LOCALIZE[14304]" />
+				</include>
+				<control type="grouplist">
+					<top>56</top>
+					<width>720</width>
+					<height>128</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<control type="label">
+						<width>720</width>
+						<height>32</height>
+						<aligny>center</aligny>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<scroll>true</scroll>
+						<label>$INFO[RDS.GetLine(0)]</label>
+						<visible>!String.IsEmpty(RDS.GetLine(0))</visible>
+					</control>
+					<control type="label">
+						<width>720</width>
+						<height>32</height>
+						<aligny>center</aligny>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextDimDialog]</textcolor>
+						<scroll>true</scroll>
+						<label>$INFO[RDS.GetLine(1)]</label>
+						<visible>!String.IsEmpty(RDS.GetLine(1))</visible>
+					</control>
+					<control type="label">
+						<width>720</width>
+						<height>32</height>
+						<aligny>center</aligny>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextDimDialog]</textcolor>
+						<scroll>true</scroll>
+						<label>$INFO[RDS.GetLine(2)]</label>
+						<visible>!String.IsEmpty(RDS.GetLine(2))</visible>
+					</control>
+					<control type="label">
+						<width>720</width>
+						<height>32</height>
+						<aligny>center</aligny>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextDimDialog]</textcolor>
+						<scroll>true</scroll>
+						<label>$INFO[RDS.GetLine(3)]</label>
+						<visible>!String.IsEmpty(RDS.GetLine(3))</visible>
+					</control>
 				</control>
 			</control>
-
-			<include content="InfoDialogTopBarInfo">
-				<param name="main_label" value="$LOCALIZE[29900]" />
-				<param name="sub_label" value="[COLOR grey]$VAR[RDSInfoSubTitle][/COLOR]" />
-				<param name="posy" value="40" />
-			</include>
 		</control>
-		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>
 	</controls>
 </window>

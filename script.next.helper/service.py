@@ -2,11 +2,11 @@
 """Colour service for the Next skin.
 
 Watches the focused item's art on Home (or the hero slide's), in the video and
-music libraries and in their info dialogs, and publishes a colour pair as
-window properties: from the fanart, else the poster, cover or thumb, else a
-channel's icon or logo, passing over art with no hue. With none left it
-publishes an empty pair, which the skin draws as a glow in the accent. It
-reads only textures Kodi has already cached and never downloads: while art
+music libraries, the add-on browser and their info dialogs, and publishes a
+colour pair as window properties: from the fanart, else the poster, cover or
+thumb, else a channel's icon or logo, passing over art with no hue. With none
+left it publishes an empty pair, which the skin draws as a glow in the accent.
+It reads only textures Kodi has already cached and never downloads: while art
 ahead of the chosen one is still uncached we retry briefly, and the backdrop
 shows an uncached fanart, so Kodi caches it.
 
@@ -15,8 +15,11 @@ plugin path carries the stamp reload, switches light and dark at sunrise and
 sunset in auto mode (resources/lib/auto_mode.py), keeps the skin settings'
 sun panel current (resources/lib/sun_panel.py), lists the add-ons picked for
 Home's channel rows in the background (resources/lib/channels.py), publishes
-the video info dialog's resume point (InfoResume), and runs the script
-entry's actions sent with JSONRPC.NotifyAll (see run_actions).
+the video info dialog's resume point (InfoResume), has the channels and guide
+windows' group list switch groups as focus moves along it (GroupFollower),
+keeps the library titles the keyboard suggests from (resources/lib/suggest.py),
+publishes the focused favourite's details (resources/lib/favourites.py),
+and runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
@@ -44,9 +47,13 @@ import xbmcvfs  # noqa: E402
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
+from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
+from resources.lib import look  # noqa: E402
 from resources.lib import recent  # noqa: E402
+from resources.lib.suggest import Titles  # noqa: E402
+from resources.lib.favourites import FavouriteDetails  # noqa: E402
 from resources.lib.hero import clock  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
@@ -67,9 +74,8 @@ ROW_LISTS = (*range(2100, 2800, 100), *range(2101, 2801, 100))
 # of the hint Home shows when it has nothing at all, or else to the bar's first
 # section, Movies, above the rows. The rows count too, as the hero's feed can
 # prove empty before theirs and the hint shows only once every row has.
-HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus"
-              " + !Integer.IsGreater(Container(3001).NumItems,0)"
-              " + !Container(3001).IsUpdating"
+HERO_IDLE_EMPTY = "!Integer.IsGreater(Container(3001).NumItems,0) + !Container(3001).IsUpdating"
+HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus + {HERO_IDLE_EMPTY}"
               + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS))
 HERO_EMPTY_S = 1.0
 HOME_HINT = 3210            # the hint's group, visible only when Home is empty
@@ -78,18 +84,63 @@ MOVIES_PILL = 9103
 # Content can arrive with focus on the hint's button, which then hides with
 # Kodi's focus left on it unseen; we hand focus to Movies.
 HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
+OFF_MESSAGE = 3310          # Home's message while we are disabled or missing
+OFF_BUTTON = 3301           # its button, which turns us back on
+# That button keeps focus once it turns us on and the message hides. We hand
+# focus to the hero once it has slides, or, once Home's feeds settle without
+# any, to the hint's button or Movies, as for HERO_EMPTY.
+OFF_STRANDED = f"Control.HasFocus({OFF_BUTTON}) + !Control.IsVisible({OFF_MESSAGE})"
+HERO_HAS_SLIDES = "Integer.IsGreater(Container(3001).NumItems,0)"
+HOME_SETTLED = HERO_IDLE_EMPTY + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS)
+# Set at our first start in a session and never cleared, so a later start (turned
+# back on, or updated) knows Home's feeds may have failed or gone stale meanwhile.
+PROP_STARTED = "Next.Helper.Started"
 # The miniplayer hides when playback stops, and Kodi leaves focus on it unseen;
-# we hand focus to search, its neighbour in Home's bar, or to a library's view:
-# Kodi passes focus on any of the window's view ids to the active one.
+# we hand focus to search, its neighbour in Home's bar, to a library's view
+# (Kodi passes focus on any of the window's view ids to the active one), to
+# the channels or guide window's group list, or to a PVR list's view.
 MINI_STRANDED = "Control.HasFocus(9190) + !Control.IsVisible(9189)"
 SEARCH = 9151
 LIBRARY_VIEW = 5100
-LIBRARIES = "Window.IsActive(videos) | Window.IsActive(music)"
+# The add-on launcher has no backdrop, so it stays out of FOLLOWED; focus
+# stranded there goes to My add-ons, the shortcut left of the miniplayer.
+LAUNCHER = "Window.IsActive(1100)"
+MY_ADDONS = 9103
+# Pictures, Programs, Games, Favourites, the playlists, the event log and the
+# two-pane windows (file manager, playlist editor) are on the library frame
+# too, so their backdrop follows the focused item, in either pane.
+LIBRARIES = ("Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(pictures)"
+             " | Window.IsActive(programs) | Window.IsActive(games)"
+             " | Window.IsActive(favouritesbrowser)"
+             " | Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist)"
+             " | Window.IsActive(eventlog)"
+             " | Window.IsActive(filemanager) | Window.IsActive(musicplaylisteditor)")
+# The TV and radio channels windows: their groups column is Kodi's group list
+# (11), their channels Kodi's view (50), or in the add-on group our list of the
+# add-ons' channels (5300) while the skin sets Next.PVR.Addons on the window.
+# The guide windows share the group list, and their epggrid is view 50 too.
+PVR_CHANNELS = "Window.IsActive(tvchannels) | Window.IsActive(radiochannels)"
+PVR_WINDOWS = f"{PVR_CHANNELS} | Window.IsActive(tvguide) | Window.IsActive(radioguide)"
+# The recordings, timers and search windows: one list, Kodi's view (50).
+PVR_LISTS = " | ".join(f"Window.IsActive({k}{a})" for a in ("recordings", "timers", "search")
+                       for k in ("tv", "radio"))
+GROUP_LIST = 11
+CHANNEL_VIEW = 50
+ADDON_CHANNELS = 5300
+PROP_PVR_ADDONS = "Next.PVR.Addons"
 # DialogMusicInfo serves both music windows. Their ListItem is the dialog's
 # item, whatever has focus inside.
+# The add-on info dialog's item is its add-on, as ListItem too.
 INFO_DIALOGS = ("Window.IsActive(movieinformation) | Window.IsActive(musicinformation)"
-                " | Window.IsActive(songinformation)")
-FOLLOWED = f"Window.IsActive(home) | {LIBRARIES} | {INFO_DIALOGS}"
+                " | Window.IsActive(songinformation) | Window.IsActive(addoninformation)")
+# The add-on browser follows its focused add-on, as a library does. Its folder
+# levels carry only Kodi's Default*.png glyphs, which item_art passes over, so
+# they take the accent's default glow.
+ADDON_BROWSER = "Window.IsActive(addonbrowser)"
+# The search results (1107) follow their focused card, as Home's rows do.
+SEARCH_RESULTS = "Window.IsActive(1107)"
+FOLLOWED = (f"Window.IsActive(home) | {LIBRARIES} | {ADDON_BROWSER} | {SEARCH_RESULTS}"
+            f" | {PVR_WINDOWS} | {PVR_LISTS} | {INFO_DIALOGS}")
 # The art we take colours from, best first: the fanart, which the backdrop
 # also shows, then the item's own picture, then a channel's icon or logo. Art
 # with no hue passes to the next.
@@ -158,6 +209,16 @@ RESUME_DETAILS = {
 PROP_INFO_SHOW_CAST = "Next.Info.ShowCast"
 PROP_INFO_SHOW_CAST_FOR = "Next.Info.ShowCastFor"
 
+# Kodi switches the channel list to the group list's selected group on Right
+# or a click, never as the selection moves. Once a selection holds this long
+# we send Right ourselves, with Next.PVR.GroupSync set on the window, which the
+# list's Right reads as switch and stay. The property is cleared after
+# GROUP_SYNC_CLEAR_S in case the Right never reached the list.
+PROP_GROUP_SYNC = "Next.PVR.GroupSync"
+GROUP_SETTLE_S = 0.35
+GROUP_SYNC_CLEAR_S = 0.5
+GROUP_FOCUSED = f"[{PVR_WINDOWS}] + Control.HasFocus({GROUP_LIST}) + !System.HasActiveModalDialog"
+
 # A scan sends one OnUpdate per item, so the stamp moves once they go quiet.
 LIBRARY_QUIET_S = 2.0
 LIBRARY_EVENTS = {
@@ -165,6 +226,18 @@ LIBRARY_EVENTS = {
     "VideoLibrary.OnCleanFinished", "AudioLibrary.OnUpdate", "AudioLibrary.OnRemove",
     "AudioLibrary.OnScanFinished", "AudioLibrary.OnCleanFinished",
 }
+
+
+def changes_titles(method, data):
+    """Whether a library event can change the titles the keyboard suggests:
+    anything but an OnUpdate for a watched flag (it carries playcount)."""
+    if not method.endswith(".OnUpdate"):
+        return True
+    try:
+        info = json.loads(data)
+    except ValueError:
+        return True
+    return not isinstance(info, dict) or info.get("added") or "playcount" not in info
 
 
 def log(msg, level=xbmc.LOGDEBUG):
@@ -242,6 +315,11 @@ def item_label():
     a library leaves in place."""
     if xbmc.getCondVisibility(INFO_DIALOGS):
         return "ListItem"
+    if xbmc.getCondVisibility(PVR_WINDOWS):
+        addons = xbmc.getCondVisibility(f"!String.IsEmpty(Window.Property({PROP_PVR_ADDONS}))")
+        return f"Container({ADDON_CHANNELS if addons else CHANNEL_VIEW}).ListItem"
+    if xbmc.getCondVisibility(PVR_LISTS):
+        return f"Container({CHANNEL_VIEW}).ListItem"
     if xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_SHOWN}"):
         return "Container(3001).ListItem"
     return "Container.ListItem"
@@ -250,11 +328,14 @@ def item_label():
 def item_art():
     """The focused item's art along ART_CHAIN, without blanks, repeats or the
     skin's default icons, which Kodi never caches. The first entry is always
-    the fanart, empty without one."""
+    the fanart, empty without one; a channel's stands in with its programme's
+    picture."""
     item = item_label()
     found = []
     for kind in ART_CHAIN:
         url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        if kind == "fanart" and not url:
+            url = xbmc.getInfoLabel(f"{item}.EpgEventIcon")
         if url and ("/" in url or "\\" in url) and url not in found:
             found.append(url)
         elif kind == "fanart":
@@ -304,6 +385,7 @@ class Monitor(xbmc.Monitor):
         self.auto = auto
         self.sun = sun
         self.library_changed = 0.0   # monotonic time of the last library event
+        self.titles_changed = False  # since the last bump, an event that can change titles
         self.lock = threading.Lock()  # onNotification runs on another thread
         self.actions = []
 
@@ -315,6 +397,8 @@ class Monitor(xbmc.Monitor):
         if method in LIBRARY_EVENTS:
             with self.lock:
                 self.library_changed = time.monotonic()
+                if changes_titles(method, data):
+                    self.titles_changed = True
         elif sender == ADDON_ID and method == "Other.run":
             try:
                 args = json.loads(data)
@@ -480,6 +564,59 @@ def show_cast_path(title, year):
     return "videodb://tvshows/actors/?xsp=" + urllib.parse.quote(json.dumps(xsp), safe="")
 
 
+def group_key(path):
+    """A channel group's path as both lists name it, so the group on show
+    matches its row in the group list: decoded, without the query, the
+    trailing slash or the client id (pvr://channels/tv/News@1/ is News)."""
+    path = urllib.parse.unquote(path.split("?")[0]).rstrip("/")
+    head, at, client = path.rpartition("@")
+    return head if at and client.lstrip("-").isdigit() else path
+
+
+class GroupFollower:
+    """Switches the channels or guide window to the group list's selection
+    once it holds (see GROUP_SETTLE_S), each selection once."""
+
+    def __init__(self):
+        self.seen = None      # the selected group's path, and since when
+        self.seen_at = 0.0
+        self.sent = None      # the path we last switched to
+        self.sent_at = None   # while our Right's property may still be set
+        self.window = None
+
+    def tick(self, now):
+        if self.sent_at is not None and now - self.sent_at >= GROUP_SYNC_CLEAR_S:
+            xbmcgui.Window(self.window).clearProperty(PROP_GROUP_SYNC)
+            self.sent_at = None
+        if not xbmc.getCondVisibility(GROUP_FOCUSED):
+            self.seen = self.sent = None
+            return
+        path = xbmc.getInfoLabel(f"Container({GROUP_LIST}).ListItem.FolderPath")
+        # The guide's grid has no folder path; its items carry the group's.
+        shown = (xbmc.getInfoLabel(f"Container({CHANNEL_VIEW}).FolderPath")
+                 or xbmc.getInfoLabel(f"Container({CHANNEL_VIEW}).ListItem.Path"))
+        item, current = group_key(path), group_key(shown)
+        if not item or item == current or item == self.sent:
+            self.seen = None
+            return
+        if item != self.seen:
+            self.seen, self.seen_at = item, now
+            return
+        if (now - self.seen_at < GROUP_SETTLE_S or self.sent_at is not None
+                or xbmc.getCondVisibility(f"Container({CHANNEL_VIEW}).IsUpdating")):
+            return
+        self.window = xbmcgui.getCurrentWindowId()
+        xbmcgui.Window(self.window).setProperty(PROP_GROUP_SYNC, "1")
+        # Focus may have left the list since the check above; a Right sent
+        # then would land elsewhere, so the last look comes just before it.
+        if not xbmc.getCondVisibility(GROUP_FOCUSED):
+            xbmcgui.Window(self.window).clearProperty(PROP_GROUP_SYNC)
+            return
+        log(f"group follower: {path} over {shown}")
+        xbmc.executebuiltin("Action(Right)")
+        self.sent, self.sent_at = item, now
+
+
 class InfoShowCast:
     """Publishes a season's show cast path while the video info dialog shows
     a season, once per season; a failed lookup is retried."""
@@ -510,13 +647,18 @@ class InfoShowCast:
 
 
 def bump_recent(monitor):
+    """Bumps the recent stamp once library events go quiet; True when one of
+    them can have changed the titles the keyboard suggests."""
     with monitor.lock:
         changed = monitor.library_changed
         if not changed or time.monotonic() - changed < LIBRARY_QUIET_S:
-            return
+            return False
         monitor.library_changed = 0.0
+        titles = monitor.titles_changed
+        monitor.titles_changed = False
     xbmcgui.Window(HOME_WINDOW_ID).setProperty(PROP_RECENT, str(int(time.time() * 1000)))
     log("library changed, recent feeds reload")
+    return titles
 
 
 def main():
@@ -525,9 +667,15 @@ def main():
         default.refresh_accent()   # variants written by an older version, or none yet
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
+    try:
+        look.sync_zoom()           # Interface's Skin door shows the zoom
+    except Exception as e:
+        log(f"zoom sync failed: {e}", xbmc.LOGWARNING)
     sun = SunPanel()
     live = LiveTimes()
     channels = Refresher()
+    games = GameClients()
+    titles = Titles()
     monitor = Monitor(auto, sun)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
@@ -543,6 +691,19 @@ def main():
     info_logo = InfoLogo()
     info_resume = InfoResume()
     info_show_cast = InfoShowCast()
+    favourite_details = FavouriteDetails()
+    groups = GroupFollower()
+    off_stranded_at = None  # when focus was first seen on the hidden message's button
+    # The feeds Home asked for while we were off failed, or went stale, and only
+    # a new stamp reloads them. On a later start in the session we always bump;
+    # on the first, only for an idle empty hero, as a hero that is loading or
+    # has slides needs nothing.
+    if xbmc.getSkinDir() == SKIN:
+        restarted = bool(win.getProperty(PROP_STARTED))
+        if restarted or xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_IDLE_EMPTY}"):
+            win.setProperty(PROP_RECENT, str(int(time.time() * 1000)))
+            log("started again or on an empty hero, recent feeds reload")
+    win.setProperty(PROP_STARTED, "1")
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
@@ -566,10 +727,17 @@ def main():
                 channels.tick()
         except Exception as e:
             log(f"channels failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                games.tick()
+        except Exception as e:
+            log(f"game clients failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
         elif not xbmc.getCondVisibility(FOLLOWED):
             wait = AWAY_S
+            if xbmc.getCondVisibility(f"{LAUNCHER} + {MINI_STRANDED}"):
+                xbmc.executebuiltin(f"SetFocus({MY_ADDONS})")
         else:
             wait = POLL_S
             now = time.monotonic()
@@ -584,9 +752,29 @@ def main():
             else:
                 hero_empty_at = None
             if xbmc.getCondVisibility(MINI_STRANDED):
-                xbmc.executebuiltin(f"SetFocus({SEARCH if home else LIBRARY_VIEW})")
+                if xbmc.getCondVisibility(PVR_WINDOWS):
+                    view = GROUP_LIST
+                elif xbmc.getCondVisibility(PVR_LISTS):
+                    view = CHANNEL_VIEW
+                else:
+                    view = LIBRARY_VIEW
+                xbmc.executebuiltin(f"SetFocus({SEARCH if home else view})")
             if home and xbmc.getCondVisibility(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
+            if home and xbmc.getCondVisibility(OFF_STRANDED):
+                if xbmc.getCondVisibility(HERO_HAS_SLIDES):
+                    xbmc.executebuiltin(f"SetFocus({HERO_GROUP})")
+                    off_stranded_at = None
+                elif not xbmc.getCondVisibility(HOME_SETTLED):
+                    off_stranded_at = None
+                elif off_stranded_at is None:
+                    off_stranded_at = now
+                elif now - off_stranded_at >= HERO_EMPTY_S:
+                    hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
+                    off_stranded_at = None
+            else:
+                off_stranded_at = None
             try:
                 info_logo.tick(win, now)
             except Exception as e:
@@ -599,6 +787,14 @@ def main():
                 info_show_cast.tick(win, now)
             except Exception as e:
                 log(f"info show cast failed: {e}", xbmc.LOGWARNING)
+            try:
+                favourite_details.tick(win)
+            except Exception as e:
+                log(f"favourite details failed: {e}", xbmc.LOGWARNING)
+            try:
+                groups.tick(now)
+            except Exception as e:
+                log(f"group follower failed: {e}", xbmc.LOGWARNING)
             art = item_art()
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False
@@ -639,7 +835,12 @@ def main():
                     last_pub = time.monotonic()
 
         run_actions(monitor)
-        bump_recent(monitor)
+        if bump_recent(monitor):
+            titles.refresh()
+        try:
+            titles.tick()
+        except Exception as e:
+            log(f"titles failed: {e}", xbmc.LOGWARNING)
         since_save = time.monotonic() - last_save
         if (since_save >= SAVE_EVERY_S
                 or (store.dirty and wait != POLL_S and since_save >= IDLE_SAVE_MIN_S)):

@@ -615,3 +615,23 @@ What we found about the tooling:
 | Fonts on Kodi 21 | Light mode with a new accent, on Kodi 21 |
 | --- | --- |
 | ![fonts](decisions/kodi21-fonts-weights.jpg) | ![modes](decisions/kodi21-modes-accent.jpg) |
+
+## Dialogs cast a shadow, not a glow
+
+**Decided 2026-12-03: dialogs take a soft drop shadow, the one exception to
+PLAN §4's "no drop shadows".**
+
+In 0.34.0 the shared dialog frame was lit from behind by a glow in the
+accent, as our depth elsewhere comes from glows. On screen it read as odd:
+the accent is our colour for focus, and a ring of it around a whole panel
+said "focused" about something that isn't a control, and fought the
+focused pill inside. A dialog also has no artwork of its own, so the glow
+had no content colour to carry, which is what the bias glows are for.
+
+So a dialog casts a neutral shadow, lit from above: 24 px down, fading to
+nothing 64 px past the panel and already softening under its edge
+(`dialog_shadow.png`, built by `tools/brand/build_masks.sh`). It is black
+in dark mode and over the player, where it has to read over the video, and
+a lighter cool dark in light mode. Frames that are only a header over their
+own list (the search and power menus) and Lite mode draw none. Cards, rows
+and panels keep glow-lit depth.

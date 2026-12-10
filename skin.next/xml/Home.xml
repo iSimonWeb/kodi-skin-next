@@ -7,9 +7,12 @@
      2000, which the helper's colour service and the colour backdrop watch.
      Down from the hero hands off to the rows (PLAN §4.5): the hero and its
      fanart lift and fade, the rows rise and the bar compacts, all over
-     450 ms; Up from the first row or Back reverses it. -->
+     450 ms; Up from the first row or Back reverses it. With the helper
+     disabled or missing, a message with a button to turn it on or install
+     it takes the place of the hero and the rows. -->
 <window>
 	<defaultcontrol>3100</defaultcontrol>
+	<onload condition="$EXP[NextHelperOff]">SetFocus(3300)</onload>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<include>DefaultBackground</include>
@@ -18,7 +21,9 @@
 			<include>FullScreenDimensions</include>
 			<texture>colors/white.png</texture>
 			<colordiffuse>$VAR[NextRoom]</colordiffuse>
-			<visible>![Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] | !String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</visible>
+			<!-- While the helper is off its opaque backdrop is gone, so this
+			     covers the playing video behind the helper's message. -->
+			<visible>![Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] | !String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia)) | $EXP[NextHelperOff]</visible>
 		</control>
 		<control type="multiimage">
 			<depth>DepthBackground</depth>
@@ -121,6 +126,7 @@
 			     Each slide is that row's height plus the grouplist's 24 px item gap. -->
 			<control type="group" id="2000">
 				<top>176</top>
+				<visible>!$EXP[NextHelperOff]</visible>
 				<!-- At rest under the hero, the first row's title sits at y=760. The
 				     handoff's 450 ms; Reduce motion and Lite jump. -->
 				<animation effect="slide" end="0,584" time="450" tween="cubic" easing="inout" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + $EXP[NextHeroRest]">Conditional</animation>
@@ -292,9 +298,11 @@
 					<orientation>horizontal</orientation>
 					<itemgap>16</itemgap>
 					<onup>9100</onup>
-					<ondown condition="!$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="!$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<!-- Slides gone while focus is here, and Home empty: on to the hint. -->
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+					<!-- The helper turned off with focus here: on to its message. -->
+					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<!-- Play resumes where there is a resume point. -->
 					<control type="button" id="3101">
 						<include content="NextHeroPill">
@@ -367,6 +375,52 @@
 				</control>
 			</control>
 
+			<!-- The helper disabled or missing: a message in the empty hint's
+			     place, and a button that turns the helper on (Kodi asks to
+			     confirm) or, when it isn't installed, installs it. -->
+			<control type="group" id="3310">
+				<visible>$EXP[NextHelperOff]</visible>
+				<animation effect="fade" start="0" end="100" time="300">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<control type="label">
+					<left>120</left>
+					<top>470</top>
+					<width>1680</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextHelperOffTitle]</label>
+				</control>
+				<control type="textbox">
+					<left>460</left>
+					<top>558</top>
+					<width>1000</width>
+					<height>84</height>
+					<align>center</align>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31876]</label>
+				</control>
+				<control type="grouplist" id="3300">
+					<left>120</left>
+					<top>682</top>
+					<width>1680</width>
+					<height>72</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<onup>9100</onup>
+					<control type="button" id="3301">
+						<include content="NextHeroPill">
+							<param name="label" value="$VAR[NextHelperOffButton]" />
+						</include>
+						<onclick condition="System.HasAddon(script.next.helper)">EnableAddon(script.next.helper)</onclick>
+						<onclick condition="!System.HasAddon(script.next.helper)">InstallAddon(script.next.helper)</onclick>
+					</control>
+				</control>
+			</control>
+
 			<!-- The top bar, 96 px high at y=48, from the left to the right safe
 			     margin. The logo's button reaches 24 px left of the margin, so the
 			     mark itself sits on it, and its focus fill pads it like a pill.
@@ -389,7 +443,8 @@
 					<onclick>ActivateWindow(shutdownmenu)</onclick>
 					<onright>9103</onright>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				</control>
 				<!-- The sections, the prototype's 56 px from the logo mark. -->
@@ -397,14 +452,16 @@
 					<left>270</left>
 					<width>1130</width>
 					<!-- Tall enough to hold the More list, which it would clip. -->
-					<height>720</height>
+					<height>760</height>
 					<orientation>horizontal</orientation>
 					<itemgap>8</itemgap>
 					<onleft>9101</onleft>
 					<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
-					<onright condition="!$EXP[NextMiniPlayerShown]">9151</onright>
+					<onright condition="$EXP[NextWeatherChipShown]">9188</onright>
+					<onright condition="!$EXP[NextMiniPlayerShown] + !$EXP[NextWeatherChipShown]">9151</onright>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 					<control type="button" id="9103">
 						<include content="NextBarPill">
@@ -437,6 +494,10 @@
 							<param name="label" value="$LOCALIZE[24001]" />
 						</include>
 						<onclick>ActivateWindow(1100)</onclick>
+						<!-- When the miniplayer would reach More, Add-ons moves into the
+						     More list. A pill that has focus when playback starts stays
+						     until focus leaves, so focus isn't dropped on the hero. -->
+						<visible>!$EXP[NextAddonsInMore] | Control.HasFocus(9107)</visible>
 					</control>
 					<!-- Select opens the More list: Next.More marks it as asked for. -->
 					<control type="button" id="9108">
@@ -461,7 +522,7 @@
 							<height>592</height>
 							<texture border="28">next/disc56.png</texture>
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable)</visible>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
 							<animation effect="fade" time="200">VisibleChange</animation>
 						</control>
 						<control type="image">
@@ -471,7 +532,28 @@
 							<height>512</height>
 							<texture border="28">next/disc56.png</texture>
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
-							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable)</visible>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
+							<animation effect="fade" time="200">VisibleChange</animation>
+						</control>
+						<!-- One row more with Add-ons in the list. -->
+						<control type="image">
+							<left>-408</left>
+							<top>84</top>
+							<width>400</width>
+							<height>672</height>
+							<texture border="28">next/disc56.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
+							<animation effect="fade" time="200">VisibleChange</animation>
+						</control>
+						<control type="image">
+							<left>-408</left>
+							<top>84</top>
+							<width>400</width>
+							<height>592</height>
+							<texture border="28">next/disc56.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+							<visible>Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More)) + !System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
 							<animation effect="fade" time="200">VisibleChange</animation>
 						</control>
 						<!-- Each entry moves focus back to More before it opens its window,
@@ -480,11 +562,12 @@
 							<left>-392</left>
 							<top>100</top>
 							<width>368</width>
-							<height>560</height>
+							<height>640</height>
 							<visible allowhiddenfocus="true">Control.HasFocus(9110) + !String.IsEmpty(Window(Home).Property(Next.More))</visible>
 							<animation effect="fade" time="200">VisibleChange</animation>
 							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextMiniPlayerShown]">SetFocus(9190)</onfocus>
-							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + !$EXP[NextMiniPlayerShown]">SetFocus(9151)</onfocus>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + $EXP[NextWeatherChipShown]">SetFocus(9188)</onfocus>
+							<onfocus condition="String.IsEmpty(Window(Home).Property(Next.More)) + !$EXP[NextMiniPlayerShown] + !$EXP[NextWeatherChipShown]">SetFocus(9151)</onfocus>
 							<onunfocus>ClearProperty(Next.More,home)</onunfocus>
 							<onup>9108</onup>
 							<ondown>9110</ondown>
@@ -493,6 +576,7 @@
 							<onback>SetFocus(9108)</onback>
 							<include content="NextMoreList">
 								<param name="back" value="SetFocus(9108)" />
+								<param name="addons" value="$EXP[NextAddonsInMore]" />
 							</include>
 						</control>
 					</control>
@@ -528,8 +612,9 @@
 				<label>$VAR[NextBarSection]</label>
 				<include>NextBarCompactIn</include>
 			</control>
-			<!-- Pushed right: the miniplayer, search, settings and the clock; the
-			     miniplayer and the clock stay in the compact bar. -->
+			<!-- Pushed right: the miniplayer or the weather chip, search, settings
+			     and the clock; the miniplayer, the chip and the clock stay in the
+			     compact bar. -->
 			<control type="grouplist" id="9150">
 				<left>1000</left>
 				<top>66</top>
@@ -541,20 +626,101 @@
 				<onleft>9108</onleft>
 				<onright>9152</onright>
 				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty]">2100</ondown>
+				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+				<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				<include>NextMiniPlayer</include>
+				<!-- The weather chip: the condition's icon and the temperature on a
+				     bar pill, which opens Weather. It slides into the compact bar as
+				     the miniplayer does; dimmed while Kodi fetches. -->
+				<control type="group" id="9187">
+					<width>148</width>
+					<height>60</height>
+					<visible>$EXP[NextWeatherChipShown]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+					<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="136,0" time="200" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="136,0" time="0" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<control type="button" id="9188">
+						<width>148</width>
+						<height>60</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<textoffsetx>24</textoffsetx>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<focusedcolor>$VAR[NextRoom]</focusedcolor>
+						<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+						<texturenofocus />
+						<label>$VAR[NextWeatherChipLabel]</label>
+						<onclick>ActivateWindow(Weather)</onclick>
+						<!-- A group in a grouplist leaves its button no navigation. -->
+						<onleft>9108</onleft>
+						<onright>9151</onright>
+						<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+						<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+						<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+					</control>
+					<control type="image">
+						<left>14</left>
+						<top>8</top>
+						<width>44</width>
+						<height>44</height>
+						<aspectratio>keep</aspectratio>
+						<texture background="true" fallback="resource://resource.images.weathericons.default/na.png">$INFO[Weather.ConditionsIcon]</texture>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+					</control>
+				</control>
 				<control type="button" id="9151">
 					<include content="NextBarIcon">
 						<param name="glyph" value="&#xE30C;" />
 					</include>
-					<onclick>ActivateWindow(1107)</onclick>
+					<!-- The helper asks for the query, then opens the results (1107). -->
+					<onclick condition="!$EXP[NextHelperOff]">RunScript(script.next.helper,search)</onclick>
+					<onclick condition="$EXP[NextHelperOff]">SetFocus(3300)</onclick>
 				</control>
 				<control type="button" id="9152">
 					<include content="NextBarIcon">
 						<param name="glyph" value="&#xE270;" />
 					</include>
 					<onclick>ActivateWindow(Settings)</onclick>
+				</control>
+				<!-- With more than one profile, the active one's avatar between the
+				     cog and the clock: a disc, or Kodi's default icon in dim on seat,
+				     with the air a bar icon's glyph has on its left. -->
+				<control type="group">
+					<width>62</width>
+					<height>60</height>
+					<visible>Integer.IsGreater(System.ProfileCount,1)</visible>
+					<control type="image">
+						<left>14</left>
+						<top>6</top>
+						<width>48</width>
+						<height>48</height>
+						<texture>next/disc48.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+					</control>
+					<control type="image">
+						<left>14</left>
+						<top>6</top>
+						<width>48</width>
+						<height>48</height>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<texture background="true" diffuse="next/cast_mask.png">$INFO[System.ProfileThumb]</texture>
+						<visible>!$EXP[NextProfileNoThumb]</visible>
+					</control>
+					<control type="image">
+						<left>22</left>
+						<top>14</top>
+						<width>32</width>
+						<height>32</height>
+						<aspectratio>keep</aspectratio>
+						<texture>DefaultUser.png</texture>
+						<colordiffuse>$VAR[NextDim]</colordiffuse>
+						<visible>$EXP[NextProfileNoThumb]</visible>
+					</control>
 				</control>
 				<!-- With the item gaps, the prototype's 32 px before the clock. -->
 				<control type="image">

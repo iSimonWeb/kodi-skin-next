@@ -89,3 +89,8 @@ msgstr ""
 msgctxt "#32037"
 msgid "SDH"
 msgstr ""
+
+#. The skin settings' Change skin list: its heading
+msgctxt "#32038"
+msgid "Change skin"
+msgstr ""

@@ -1,179 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The guide's controls (PLAN Phase 5 step 4b): Kodi's jumps through the
+     guide as round glyph buttons in three runs, programme, channel and group,
+     on a dialog panel at the foot of the screen, so the grid above stays in
+     view as it moves. The focused button's action is named under the runs.
+     The ids are Estuary's, which PVRGuideControlsHelpTextVar reads. -->
 <window>
 	<defaultcontrol always="true">602</defaultcontrol>
-	<include>Animation_BottomSlide</include>
-	<depth>DepthOSD</depth>
+	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
-		<control type="button">
-			<description>background close area</description>
-			<left>0</left>
-			<top>0</top>
-			<width>100%</width>
-			<bottom>280</bottom>
-			<texturefocus />
-			<texturenofocus />
-			<onclick>Action(close)</onclick>
-		</control>
 		<control type="group">
-			<bottom>0</bottom>
-			<height>150</height>
-			<animation effect="fade" time="200">VisibleChange</animation>
-			<control type="group" id="200">
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>100%</width>
-					<height>100%</height>
-					<texture>dialogs/dialog-bg-nobo.png</texture>
-				</control>
-				<control type="group">
-					<left>20</left>
-					<width>600</width>
-					<control type="label">
-						<top>12</top>
-						<height>20</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[19325]</label>
-					</control>
-					<control type="grouplist" id="201">
-						<top>54</top>
-						<height>135</height>
-						<align>center</align>
-						<itemgap>20</itemgap>
-						<scrolltime tween="sine">200</scrolltime>
-						<orientation>horizontal</orientation>
-						<onleft>70045</onleft>
-						<onright>70040</onright>
-						<control type="radiobutton" id="600">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/previous.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(FirstProgramme)</onclick>
-						</control>
-						<control type="radiobutton" id="601">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/rewind.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(-12)</onclick>
-						</control>
-						<control type="radiobutton" id="602">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/play.png"/>
-							</include>
-							<animation effect="rotate" start="0" end="-90" center="auto" condition="true">Conditional</animation>
-							<onclick>PVR.EpgGridControl(CurrentProgramme)</onclick>
-						</control>
-						<control type="radiobutton" id="603">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/forward.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(+12)</onclick>
-						</control>
-						<control type="radiobutton" id="604">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/next.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(LastProgramme)</onclick>
-						</control>
-						<control type="radiobutton" id="605">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/calendar.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(SelectDate)</onclick>
-						</control>
-					</control>
-				</control>
-				<control type="textbox">
-					<left>620</left>
-					<top>54</top>
+			<centerleft>50%</centerleft>
+			<width>1344</width>
+			<bottom>72</bottom>
+			<height>320</height>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="1344" />
+				<param name="height" value="320" />
+				<param name="tone" value="Dialog" />
+				<param name="darken_bg" value="false" />
+				<param name="header_label" value="$LOCALIZE[31883]" />
+				<param name="header_id" value="2" />
+				<param name="header_top" value="40" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
+			<control type="group">
+				<left>80</left>
+				<top>112</top>
+				<width>528</width>
+				<height>120</height>
+				<control type="label">
+					<width>528</width>
+					<height>32</height>
 					<align>center</align>
 					<aligny>center</aligny>
-					<width>630</width>
-					<height>76</height>
-					<label>$VAR[PVRGuideControlsHelpTextVar]</label>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$LOCALIZE[19325]</label>
 				</control>
-				<control type="group">
-					<right>370</right>
-					<width>300</width>
-					<control type="label">
-						<top>12</top>
-						<height>20</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[19148]</label>
-					</control>
-					<control type="grouplist" id="202">
-						<top>54</top>
-						<height>135</height>
-						<align>center</align>
-						<itemgap>20</itemgap>
-						<scrolltime tween="sine">200</scrolltime>
-						<orientation>horizontal</orientation>
-						<onleft>605</onleft>
-						<onright>70043</onright>
-						<control type="radiobutton" id="70040">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/previous.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(FirstChannel)</onclick>
-						</control>
-						<control type="radiobutton" id="70041">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/play.png"/>
-							</include>
-							<animation effect="rotate" start="0" end="-90" center="auto" condition="true">Conditional</animation>
-							<onclick>PVR.EpgGridControl(PlayingChannel)</onclick>
-							<visible>PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingEpgTag</visible>
-						</control>
-						<control type="radiobutton" id="70042">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/next.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(LastChannel)</onclick>
-						</control>
-					</control>
+				<control type="grouplist" id="201">
+					<top>44</top>
+					<width>528</width>
+					<height>80</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>0</itemgap>
+					<include content="NextGuideControl"><param name="id" value="600" /><param name="glyph" value="&#xE062;" /><param name="left" value="70045" /><param name="right" value="601" /><param name="onclick" value="PVR.EpgGridControl(FirstProgramme)" /></include>
+					<include content="NextGuideControl"><param name="id" value="601" /><param name="glyph" value="&#xE6A8;" /><param name="left" value="600" /><param name="right" value="602" /><param name="onclick" value="PVR.EpgGridControl(-12)" /></include>
+					<include content="NextGuideControl"><param name="id" value="602" /><param name="glyph" value="&#xE19A;" /><param name="left" value="601" /><param name="right" value="603" /><param name="onclick" value="PVR.EpgGridControl(CurrentProgramme)" /></include>
+					<include content="NextGuideControl"><param name="id" value="603" /><param name="glyph" value="&#xE6A6;" /><param name="left" value="602" /><param name="right" value="604" /><param name="onclick" value="PVR.EpgGridControl(+12)" /></include>
+					<include content="NextGuideControl"><param name="id" value="604" /><param name="glyph" value="&#xE064;" /><param name="left" value="603" /><param name="right" value="605" /><param name="onclick" value="PVR.EpgGridControl(LastProgramme)" /></include>
+					<include content="NextGuideControl"><param name="id" value="605" /><param name="glyph" value="&#xE7B4;" /><param name="left" value="604" /><param name="right" value="70040" /><param name="onclick" value="PVR.EpgGridControl(SelectDate)" /></include>
 				</control>
-				<control type="group">
-					<right>20</right>
-					<width>300</width>
-					<control type="label">
-						<top>12</top>
-						<height>20</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<label>$LOCALIZE[19141]</label>
-					</control>
-					<control type="grouplist" id="203">
-						<top>54</top>
-						<height>135</height>
-						<align>center</align>
-						<itemgap>20</itemgap>
-						<scrolltime tween="sine">200</scrolltime>
-						<orientation>horizontal</orientation>
-						<onleft>70042</onleft>
-						<onright>600</onright>
-						<control type="radiobutton" id="70043">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/play.png"/>
-							</include>
-							<animation effect="rotate" start="0" end="180" center="auto" condition="true">Conditional</animation>
-							<onclick>PVR.EpgGridControl(PreviousGroup)</onclick>
-						</control>
-						<control type="radiobutton" id="70044">
-							<include content="OSDButton">
-								<param name="texture" value="osd/fullscreen/buttons/play.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(NextGroup)</onclick>
-						</control>
-						<control type="radiobutton" id="70045">
-							<include content="OSDButton">
-								<param name="texture" value="DefaultPlaylist.png"/>
-							</include>
-							<onclick>PVR.EpgGridControl(SelectGroup)</onclick>
-						</control>
-					</control>
+			</control>
+			<control type="group">
+				<left>672</left>
+				<top>112</top>
+				<width>264</width>
+				<height>120</height>
+				<control type="label">
+					<width>264</width>
+					<height>32</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$LOCALIZE[19148]</label>
 				</control>
+				<control type="grouplist" id="202">
+					<top>44</top>
+					<width>264</width>
+					<height>80</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>0</itemgap>
+					<include content="NextGuideControl"><param name="id" value="70040" /><param name="glyph" value="&#xE066;" /><param name="left" value="605" /><param name="right" value="70041" /><param name="onclick" value="PVR.EpgGridControl(FirstChannel)" /></include>
+					<include content="NextGuideControl"><param name="id" value="70041" /><param name="glyph" value="&#xE754;" /><param name="left" value="70040" /><param name="right" value="70042" /><param name="onclick" value="PVR.EpgGridControl(PlayingChannel)" /><param name="visible" value="PVR.IsPlayingTV | PVR.IsPlayingRadio | PVR.IsPlayingEpgTag" /></include>
+					<include content="NextGuideControl"><param name="id" value="70042" /><param name="glyph" value="&#xE05C;" /><param name="left" value="70041" /><param name="right" value="70043" /><param name="onclick" value="PVR.EpgGridControl(LastChannel)" /></include>
+				</control>
+			</control>
+			<control type="group">
+				<left>1000</left>
+				<top>112</top>
+				<width>264</width>
+				<height>120</height>
+				<control type="label">
+					<width>264</width>
+					<height>32</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_body_medium22</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$LOCALIZE[19141]</label>
+				</control>
+				<control type="grouplist" id="203">
+					<top>44</top>
+					<width>264</width>
+					<height>80</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>0</itemgap>
+					<include content="NextGuideControl"><param name="id" value="70043" /><param name="glyph" value="&#xE138;" /><param name="left" value="70042" /><param name="right" value="70044" /><param name="onclick" value="PVR.EpgGridControl(PreviousGroup)" /></include>
+					<include content="NextGuideControl"><param name="id" value="70044" /><param name="glyph" value="&#xE13A;" /><param name="left" value="70043" /><param name="right" value="70045" /><param name="onclick" value="PVR.EpgGridControl(NextGroup)" /></include>
+					<include content="NextGuideControl"><param name="id" value="70045" /><param name="glyph" value="&#xE2F2;" /><param name="left" value="70044" /><param name="right" value="600" /><param name="onclick" value="PVR.EpgGridControl(SelectGroup)" /></include>
+				</control>
+			</control>
+			<control type="label">
+				<left>80</left>
+				<top>256</top>
+				<width>1184</width>
+				<height>32</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<label>$VAR[PVRGuideControlsHelpTextVar]</label>
 			</control>
 		</control>
 	</controls>

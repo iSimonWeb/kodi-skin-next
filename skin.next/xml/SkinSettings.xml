@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Our skin settings, as prototype/settings.html lays them out: the settings
-     list on the left with the focused row's help, and on the right a preview in
-     the accent, and below it what the focused row needs: the swatches for
-     Accent, the sun panel for Mode and Location.
+     list on the left, and on the right a preview in the accent, the focused
+     row's help under it, and below that what the focused row needs: the
+     swatches for Accent, the sun panel for Mode and Location.
      Values are Skin.String and Skin.HasSetting; the helper stores the mode and
      the accent, so it can work out Auto and each mode's accent variant. -->
 <window>
 	<defaultcontrol always="true">100</defaultcontrol>
+	<!-- The Zoom row's value: the helper reads Kodi's setting into Next.Zoom. -->
+	<onload>RunScript(script.next.helper,zoom)</onload>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<!-- The backdrop: room, and the bias glows in the accent, stepped back. -->
@@ -35,7 +37,7 @@
 			<height>1</height>
 			<itemlayout width="1" height="1" />
 			<focusedlayout width="1" height="1" />
-			<content limit="1" sortby="lastplayed" sortorder="descending">special://skin/playlists/inprogress_movies.xsp</content>
+			<content limit="1" browse="never" sortby="lastplayed" sortorder="descending">special://skin/playlists/inprogress_movies.xsp</content>
 		</control>
 		<control type="list" id="301">
 			<left>-2000</left>
@@ -43,7 +45,7 @@
 			<height>1</height>
 			<itemlayout width="1" height="1" />
 			<focusedlayout width="1" height="1" />
-			<content limit="1">videodb://recentlyaddedmovies/</content>
+			<content limit="1" browse="never">videodb://recentlyaddedmovies/</content>
 		</control>
 		<!-- The sun bar's fill: the helper's progress, as one item that far played. -->
 		<control type="list" id="302">
@@ -54,6 +56,15 @@
 			<focusedlayout width="1" height="1" />
 			<content>plugin://script.next.helper/?info=percent&amp;value=$INFO[Window(Home).Property(Next.Sun.Progress)]</content>
 			<visible>!String.IsEmpty(Window(Home).Property(Next.Sun.Progress))</visible>
+		</control>
+		<!-- The recent searches, for Clear recent searches' enabled state. -->
+		<control type="list" id="303">
+			<left>-2000</left>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<content>plugin://script.next.helper/?info=searches</content>
 		</control>
 
 		<control type="group">
@@ -81,37 +92,50 @@
 			</control>
 
 			<!-- The settings list: a row per setting, under one focus highlight
-			     (seat with an accent bar) that slides to the focused row. -->
+			     (seat with an accent bar) that slides to the focused row. Eleven
+			     rows fit above a 1080-high canvas's bottom margin; focus past
+			     them scrolls the list a row per step (NextSettingsScrollN), and
+			     the rows it lifts past the top fade out. -->
 			<control type="group">
 				<left>120</left>
-				<top>216</top>
+				<top>192</top>
+				<animation effect="slide" end="0,-72" time="300" tween="cubic" easing="out" condition="$EXP[NextSettingsScroll1] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+				<animation effect="slide" end="0,-72" time="0" condition="$EXP[NextSettingsScroll1] + Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
 				<control type="group">
 					<visible>ControlGroup(90).HasFocus</visible>
 					<animation effect="fade" time="200">VisibleChange</animation>
-					<!-- One 80 px slide per row above the focused one: the conditions
+					<!-- One 72 px slide per row above the focused one: the conditions
 					     overlap on purpose, so the slides add up. -->
-					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(105) | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(107)">Conditional</animation>
-					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(105) | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(104) | Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(106) | Control.HasFocus(107)]">Conditional</animation>
-					<animation effect="slide" end="0,80" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(107)">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(105) | ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(111)">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(105) | ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [ControlGroup(400).HasFocus | Control.HasFocus(101) | Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(102) | Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(103) | Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(104) | Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(110) | Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(106) | Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(107) | Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(108) | Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + [Control.HasFocus(109) | Control.HasFocus(111)]">Conditional</animation>
+					<animation effect="slide" end="0,72" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.HasFocus(111)">Conditional</animation>
 					<control type="image">
 						<width>720</width>
-						<height>80</height>
+						<height>72</height>
 						<texture border="12">next/disc24.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
 					</control>
 					<control type="image">
-						<top>16</top>
+						<top>12</top>
 						<width>6</width>
 						<height>48</height>
 						<texture border="3">next/disc6.png</texture>
@@ -120,28 +144,32 @@
 				</control>
 
 				<control type="group" id="90">
-					<!-- Mode: Left and Right step dark, light, auto; so does Select. -->
-					<control type="button" id="100">
-						<top>0</top>
-						<include content="NextSettingsRow">
-							<param name="label" value="$LOCALIZE[31801]" />
-						</include>
-						<onup>100</onup>
-						<ondown>105</ondown>
-						<onclick condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,auto)</onclick>
-						<onclick condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,dark)</onclick>
-						<onclick condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onclick>
-						<onright condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,auto)</onright>
-						<onright condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,dark)</onright>
-						<onright condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onright>
-						<onleft condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,dark)</onleft>
-						<onleft condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onleft>
-						<onleft condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,auto)</onleft>
+					<!-- Fades as the list scrolls past it. -->
+					<control type="group">
+						<include>NextSettingsScrolledPast</include>
+						<!-- Mode: Left and Right step dark, light, auto; so does Select. -->
+						<control type="button" id="100">
+							<top>0</top>
+							<include content="NextSettingsRow">
+								<param name="label" value="$LOCALIZE[31801]" />
+							</include>
+							<onup>100</onup>
+							<ondown>105</ondown>
+							<onclick condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,auto)</onclick>
+							<onclick condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,dark)</onclick>
+							<onclick condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onclick>
+							<onright condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,auto)</onright>
+							<onright condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,dark)</onright>
+							<onright condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onright>
+							<onleft condition="String.IsEqual(Skin.String(Next.Mode),light)">RunScript(script.next.helper,mode,dark)</onleft>
+							<onleft condition="String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,light)</onleft>
+							<onleft condition="!String.IsEqual(Skin.String(Next.Mode),light) + !String.IsEqual(Skin.String(Next.Mode),auto)">RunScript(script.next.helper,mode,auto)</onleft>
+						</control>
 					</control>
 					<!-- Location: Select picks the weather's place or searches for a city,
 					     through the helper. -->
 					<control type="button" id="105">
-						<top>80</top>
+						<top>72</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31846]" />
 						</include>
@@ -153,7 +181,7 @@
 					</control>
 					<!-- Accent: Right or Select moves to the stored pick's swatch. -->
 					<control type="button" id="101">
-						<top>160</top>
+						<top>144</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31802]" />
 						</include>
@@ -165,7 +193,7 @@
 					<!-- Reduce motion also sets Estuary's own switch, so the windows we
 					     haven't replaced yet follow it. -->
 					<control type="button" id="102">
-						<top>240</top>
+						<top>216</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31803]" />
 						</include>
@@ -178,7 +206,7 @@
 						<onclick>Skin.ToggleSetting(Next.ReduceMotion)</onclick>
 					</control>
 					<control type="button" id="103">
-						<top>320</top>
+						<top>288</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31804]" />
 						</include>
@@ -190,63 +218,119 @@
 					</control>
 					<!-- Clock: two options, so every direction flips it. -->
 					<control type="button" id="104">
-						<top>400</top>
+						<top>360</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31805]" />
 						</include>
 						<onup>103</onup>
-						<ondown>106</ondown>
+						<ondown>110</ondown>
 						<onleft>Skin.ToggleSetting(Next.Clock12)</onleft>
 						<onright>Skin.ToggleSetting(Next.Clock12)</onright>
 						<onclick>Skin.ToggleSetting(Next.Clock12)</onclick>
 					</control>
+					<!-- Weather on Home: on by default, so stored inverted. -->
+					<control type="button" id="110">
+						<top>432</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31914]" />
+						</include>
+						<onup>104</onup>
+						<ondown>106</ondown>
+						<onleft>110</onleft>
+						<onright>110</onright>
+						<onclick>Skin.ToggleSetting(Next.WeatherChipOff)</onclick>
+					</control>
 					<!-- Live TV and Radio sources: Select opens the helper's multi-select
 					     of installed video or music add-ons. -->
 					<control type="button" id="106">
-						<top>480</top>
+						<top>504</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31853]" />
 						</include>
-						<onup>104</onup>
+						<onup>110</onup>
 						<ondown>107</ondown>
 						<onleft>106</onleft>
 						<onright>106</onright>
 						<onclick>RunScript(script.next.helper,sources,tv)</onclick>
 					</control>
 					<control type="button" id="107">
-						<top>560</top>
+						<top>576</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31854]" />
 						</include>
 						<onup>106</onup>
-						<ondown>107</ondown>
+						<ondown>108</ondown>
 						<onleft>107</onleft>
 						<onright>107</onright>
 						<onclick>RunScript(script.next.helper,sources,radio)</onclick>
 					</control>
+					<!-- Zoom: Kodi's skin zoom, which Left and Right step through the
+					     helper; Kodi applies it in place. -->
+					<control type="button" id="108">
+						<top>648</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31903]" />
+						</include>
+						<onup>107</onup>
+						<ondown>109</ondown>
+						<onleft>RunScript(script.next.helper,zoom,down)</onleft>
+						<onright>RunScript(script.next.helper,zoom,up)</onright>
+						<onclick>RunScript(script.next.helper,zoom,up)</onclick>
+					</control>
+					<!-- Change skin: the helper's list of installed skins; Kodi asks
+					     whether to keep the one picked. -->
+					<control type="button" id="109">
+						<top>720</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31904]" />
+						</include>
+						<onup>108</onup>
+						<ondown>111</ondown>
+						<onleft>109</onleft>
+						<onright>109</onright>
+						<onclick>RunScript(script.next.helper,skin)</onclick>
+					</control>
+					<!-- Clear recent searches: the helper forgets the keyboard's
+					     recents. Disabled while there are none, so focus moves up. -->
+					<control type="button" id="111">
+						<top>792</top>
+						<include content="NextSettingsRow">
+							<param name="label" value="$LOCALIZE[31922]" />
+						</include>
+						<enable>$EXP[NextSettingsHasRecents]</enable>
+						<onup>109</onup>
+						<ondown>111</ondown>
+						<onleft>111</onleft>
+						<onright>111</onright>
+						<onclick>RunScript(script.next.helper,search_clear)</onclick>
+						<onclick>SetFocus(109)</onclick>
+					</control>
 				</control>
 
 				<!-- The rows' values, right-aligned 32 px in from the row's end. -->
-				<include content="NextSettingsValue">
-					<param name="row" value="100" />
-					<param name="top" value="0" />
-					<param name="label" value="$VAR[NextModeLabel]" />
-				</include>
+				<control type="group">
+					<include>NextSettingsScrolledPast</include>
+					<include content="NextSettingsValue">
+						<param name="row" value="100" />
+						<param name="top" value="0" />
+						<param name="label" value="$VAR[NextModeLabel]" />
+					</include>
+				</control>
 				<include content="NextSettingsValue">
 					<param name="row" value="105" />
-					<param name="top" value="80" />
+					<param name="top" value="72" />
 					<param name="label" value="$VAR[NextLocationLabel]" />
 				</include>
 				<control type="grouplist">
-					<top>160</top>
+					<top>144</top>
 					<width>688</width>
-					<height>80</height>
+					<height>72</height>
 					<orientation>horizontal</orientation>
 					<align>right</align>
 					<itemgap>16</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<control type="image">
-						<top>30</top>
+						<top>26</top>
 						<width>20</width>
 						<height>20</height>
 						<texture>next/disc20.png</texture>
@@ -254,7 +338,7 @@
 					</control>
 					<control type="label">
 						<width>auto</width>
-						<height>80</height>
+						<height>72</height>
 						<aligny>center</aligny>
 						<font>next_body26</font>
 						<textcolor>$VAR[NextDim]</textcolor>
@@ -263,7 +347,7 @@
 					</control>
 					<control type="label">
 						<width>auto</width>
-						<height>80</height>
+						<height>72</height>
 						<aligny>center</aligny>
 						<font>next_body26</font>
 						<textcolor>$VAR[NextScreen]</textcolor>
@@ -272,47 +356,54 @@
 					</control>
 				</control>
 				<include content="NextSettingsToggle">
-					<param name="top" value="240" />
-					<param name="setting" value="Next.ReduceMotion" />
+					<param name="top" value="216" />
+					<param name="on" value="Skin.HasSetting(Next.ReduceMotion)" />
 				</include>
 				<include content="NextSettingsToggle">
-					<param name="top" value="320" />
-					<param name="setting" value="Next.Lite" />
+					<param name="top" value="288" />
+					<param name="on" value="Skin.HasSetting(Next.Lite)" />
 				</include>
 				<include content="NextSettingsValue">
 					<param name="row" value="104" />
-					<param name="top" value="400" />
+					<param name="top" value="360" />
 					<param name="label" value="$VAR[NextClockFormatLabel]" />
+				</include>
+				<include content="NextSettingsToggle">
+					<param name="top" value="432" />
+					<param name="on" value="!Skin.HasSetting(Next.WeatherChipOff)" />
 				</include>
 				<include content="NextSettingsValue">
 					<param name="row" value="106" />
-					<param name="top" value="480" />
+					<param name="top" value="504" />
 					<param name="label" value="$VAR[NextLiveSourcesLabel]" />
 				</include>
 				<include content="NextSettingsValue">
 					<param name="row" value="107" />
-					<param name="top" value="560" />
+					<param name="top" value="576" />
 					<param name="label" value="$VAR[NextRadioSourcesLabel]" />
 				</include>
-
-				<!-- The focused row's help. -->
-				<control type="label">
-					<left>40</left>
-					<top>680</top>
-					<width>640</width>
-					<height>150</height>
-					<wrapmultiline>true</wrapmultiline>
-					<font>next_body26</font>
-					<textcolor>$VAR[NextDim]</textcolor>
-					<label>$VAR[NextSettingsHelp]</label>
-				</control>
+				<include content="NextSettingsValue">
+					<param name="row" value="108" />
+					<param name="top" value="648" />
+					<param name="label" value="$VAR[NextZoomLabel]" />
+				</include>
+				<include content="NextSettingsValue">
+					<param name="row" value="109" />
+					<param name="top" value="720" />
+					<param name="label" value="$INFO[System.AddonTitle(skin.next)]$INFO[System.AddonVersion(skin.next), ]" />
+				</include>
+				<include content="NextSettingsValue">
+					<param name="row" value="111" />
+					<param name="top" value="792" />
+					<param name="label" value="$VAR[NextClearRecentsLabel]" />
+				</include>
 			</control>
 
 			<!-- The preview: a focused card and a pair of buttons in the accent, the
 			     focused swatch's while one has focus. -->
 			<control type="group">
 				<left>960</left>
-				<top>224</top>
+				<top>192</top>
 				<include content="NextLandscapeCard">
 					<param name="focused" value="true" />
 					<param name="preview" value="true" />
@@ -352,13 +443,26 @@
 				</control>
 			</control>
 
+			<!-- The focused row's help, under the preview: three lines at most,
+			     and two for the rows with a panel below. -->
+			<control type="label">
+				<left>960</left>
+				<top>524</top>
+				<width>840</width>
+				<height>108</height>
+				<wrapmultiline>true</wrapmultiline>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$VAR[NextSettingsHelp]</label>
+			</control>
+
 			<!-- Accent: two rows of swatches, then both modes' variants of the
 			     focused one, each on its own mode's room. Shown only for the Accent
 			     row and its swatches; Reduce motion, Lite mode and Clock show
 			     nothing here. -->
 			<control type="group">
 				<left>960</left>
-				<top>576</top>
+				<top>620</top>
 				<visible>Control.HasFocus(101) | ControlGroup(400).HasFocus</visible>
 				<control type="group" id="400">
 					<include>NextSwatches</include>
@@ -397,9 +501,9 @@
 			     night around them, from the helper's Window(Home) properties. -->
 			<control type="grouplist">
 				<left>960</left>
-				<top>576</top>
+				<top>656</top>
 				<width>840</width>
-				<height>432</height>
+				<height>352</height>
 				<orientation>vertical</orientation>
 				<itemgap>24</itemgap>
 				<visible>Control.HasFocus(100) | Control.HasFocus(105)</visible>

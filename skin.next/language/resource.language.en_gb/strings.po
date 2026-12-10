@@ -235,15 +235,7 @@ msgctxt "#31041"
 msgid "Camera manufacturer"
 msgstr ""
 
-#: /xml/SmartPlaylistEditor.xml
-msgctxt "#31042"
-msgid "Playlist options"
-msgstr ""
-
-#: /xml/SmartPlaylistEditor.xml
-msgctxt "#31043"
-msgid "Set the type and add rules to create a smart playlist. These playlists are dynamic and include all media items from your database which apply to your chosen rules."
-msgstr ""
+#empty strings from id 31042 to 31043
 
 #: /xml/DialogPVRGroupManager.xml
 msgctxt "#31044"
@@ -494,12 +486,12 @@ msgctxt "#31112"
 msgid "Toggle audio stream"
 msgstr ""
 
-#: /xml/Custom_1107_SearchDialog.xml
+#: /xml/Custom_1107_Search.xml
 msgctxt "#31113"
 msgid "Search local library"
 msgstr ""
 
-#: /xml/Custom_1107_SearchDialog.xml
+#: /xml/Includes_NextSearch.xml
 msgctxt "#31114"
 msgid "Search YouTube"
 msgstr ""
@@ -507,11 +499,6 @@ msgstr ""
 #: /xml/VideoOSD.xml
 msgctxt "#31115"
 msgid "Toggle subtitle"
-msgstr ""
-
-#: /xml/Includes_Home.xml
-msgctxt "#31116"
-msgid "Remove this main menu item"
 msgstr ""
 
 #: /xml/MyVideoNav.xml
@@ -650,12 +637,7 @@ msgctxt "#31143"
 msgid "You did not set up PVR yet. In order to use PVR, choose a PVR client addon and configure it. Please visit http://kodi.wiki/view/PVR to learn more."
 msgstr ""
 
-#: /xml/Home.xml
-msgctxt "#31144"
-msgid "Enter add-on browser"
-msgstr ""
-
-#: /xml/Custom_1107_SearchDialog.xml
+#: /xml/Includes_NextSearch.xml
 msgctxt "#31145"
 msgid "Search add-ons"
 msgstr ""
@@ -691,11 +673,6 @@ msgstr ""
 #: /xml/Home.xml
 msgctxt "#31152"
 msgid "Random music videos"
-msgstr ""
-
-#: /xml/Includes.xml
-msgctxt "#31153"
-msgid "You do not have any add-ons of this type installed. Enter the add-on browser to download add-ons created by our community."
 msgstr ""
 
 #: /xml/MyWeather.xml
@@ -1190,4 +1167,411 @@ msgstr ""
 #. Music info: an album's track count, after the number, as in "9 tracks"
 msgctxt "#31873"
 msgid "tracks"
+msgstr ""
+
+#: /xml/Home.xml
+#. Home: the heading shown in place of the rows while Next Helper is disabled
+msgctxt "#31874"
+msgid "Next Helper is turned off"
+msgstr ""
+
+#. Home: the heading shown in place of the rows while Next Helper is not installed
+msgctxt "#31875"
+msgid "Next Helper is missing"
+msgstr ""
+
+#. Home: the text under the heading while Next Helper is disabled or missing
+msgctxt "#31876"
+msgid "Next needs it for Home's rows, colours and settings."
+msgstr ""
+
+#. Home: the button that enables Next Helper again
+msgctxt "#31877"
+msgid "Turn it on"
+msgstr ""
+
+#. Home: the button that installs Next Helper when it is missing
+msgctxt "#31878"
+msgid "Install it"
+msgstr ""
+
+#. Text viewer: the page count, before "2/8"
+msgctxt "#31879"
+msgid "Page"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio header: the channel count, after the number, as in "1 channel"
+msgctxt "#31880"
+msgid "channel"
+msgstr ""
+
+#. Live TV and radio header: the channel count, after the number, as in "16 channels"
+msgctxt "#31881"
+msgid "channels"
+msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. Live TV and radio: the line in the channel column for a group with no channels
+msgctxt "#31882"
+msgid "No channels in this group"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio guide: the rail row that opens the guide's controls (jump to now, a date, a channel or a group)
+msgctxt "#31883"
+msgid "Go to"
+msgstr ""
+
+#: /xml/MyPVRRecordings.xml
+#. Live TV and radio recordings: the heading of an empty recordings list
+msgctxt "#31884"
+msgid "No recordings yet"
+msgstr ""
+
+#: /xml/MyPVRRecordings.xml
+#. Live TV and radio recordings: the text under the empty list's heading
+msgctxt "#31885"
+msgid "Programmes you record from the guide or a channel's menu are listed here, ready to play."
+msgstr ""
+
+#: /xml/MyPVRTimers.xml
+#. Live TV and radio timers: the heading of an empty timers list
+msgctxt "#31886"
+msgid "No timers set"
+msgstr ""
+
+#: /xml/MyPVRTimers.xml
+#. Live TV and radio timers: the text under the empty list's heading; Add timer is the row above it
+msgctxt "#31887"
+msgid "Set a timer or a reminder on a programme in the guide, or add one above."
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the heading under the search bar before anything is searched
+msgctxt "#31888"
+msgid "Search the guide"
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the text under that heading; Saved searches is Kodi's row of that name
+msgctxt "#31889"
+msgid "Find programmes by title, or by their description too, across every channel. Searches you save are kept under Saved searches."
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the heading when a search finds nothing
+msgctxt "#31890"
+msgid "No programmes found"
+msgstr ""
+
+#: /xml/MyPVRSearch.xml
+#. Live TV and radio search: the text under that heading
+msgctxt "#31891"
+msgid "Nothing in the guide matches this search. Edit it to include descriptions or widen the dates."
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio recordings header: the count, after the number, as in "1 recording"
+msgctxt "#31892"
+msgid "recording"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml /xml/Includes_NextPVR.xml
+#. Live TV and radio recordings header: the count, after the number, as in "12 recordings"; also a folder's count
+msgctxt "#31893"
+msgid "recordings"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. Live TV and radio recordings: the rail menu's toggle that groups recordings into folders
+msgctxt "#31894"
+msgid "Group by folder"
+msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. PVR info: the state token of a programme being recorded now
+msgctxt "#31895"
+msgid "Recording now"
+msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. PVR info: the state token of a programme with a timer set
+msgctxt "#31896"
+msgid "Timer set"
+msgstr ""
+
+#: /xml/Includes_NextPVR.xml
+#. PVR info: the state token of a programme with a reminder set
+msgctxt "#31897"
+msgid "Reminder set"
+msgstr ""
+
+#: /xml/DialogPVRChannelManager.xml
+#. PVR channel manager: the line in place of the list when there are no channels of the kind on show
+msgctxt "#31898"
+msgid "No channels"
+msgstr ""
+
+#: /xml/DialogPVRRadioRDSInfo.xml
+#. Radio RDS info: the line in place of the facts when the playing station sends no RDS data
+msgctxt "#31899"
+msgid "This station sends no RDS data."
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. Interface settings, Skin category: the card in place of Kodi's skin rows, saying what our skin settings page holds
+msgctxt "#31900"
+msgid "Mode, accent, motion, the clock, zoom and the choice of skin are all on Next's own settings page."
+msgstr ""
+
+#. Interface settings, Skin category: the pill on the card, a picture of what Right or OK does
+msgctxt "#31901"
+msgid "Open skin settings"
+msgstr ""
+
+#. Interface settings, Skin category: beside the pill, the keys that open the page
+msgctxt "#31902"
+msgid "Right or OK"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the Zoom row's label, Kodi's skin zoom
+msgctxt "#31903"
+msgid "Zoom"
+msgstr ""
+
+#. Skin settings: the last row's label, which lists the installed skins
+msgctxt "#31904"
+msgid "Change skin"
+msgstr ""
+
+#. Skin settings: the Zoom row's help
+msgctxt "#31905"
+msgid "Makes everything on screen larger or smaller: smaller brings back edges a TV cuts off. Left and Right change it."
+msgstr ""
+
+#. Skin settings: the Change skin row's help
+msgctxt "#31906"
+msgid "Pick another installed skin. Kodi asks whether to keep it, and goes back to Next if you don't answer."
+msgstr ""
+
+msgctxt "#31907"
+msgid "No add-ons of this kind yet"
+msgstr ""
+
+#: /xml/LoginScreen.xml
+#. Login screen: the heading over the profile cards
+msgctxt "#31908"
+msgid "Choose your profile"
+msgstr ""
+
+#: /xml/MyWeather.xml
+#. Weather: the pill that moves to the weather add-on's next location
+msgctxt "#31909"
+msgid "Next location"
+msgstr ""
+
+#. Weather, with no weather add-on set: the heading
+msgctxt "#31910"
+msgid "No weather service yet"
+msgstr ""
+
+#. Weather, with no weather add-on set: the line under the heading
+msgctxt "#31911"
+msgid "Choose a weather service and set your location to see the forecast here."
+msgstr ""
+
+#. Weather, with no weather add-on set: the pill to Kodi's weather settings
+msgctxt "#31912"
+msgid "Choose a weather service"
+msgstr ""
+
+#. Weather: before the time of the last update
+msgctxt "#31913"
+msgid "Updated"
+msgstr ""
+
+#. Skin settings: the row for Home's weather chip
+msgctxt "#31914"
+msgid "Weather on Home"
+msgstr ""
+
+#. Skin settings: the weather chip row's help
+msgctxt "#31915"
+msgid "Shows the weather in Home's bar while nothing plays, a button that opens the forecast."
+msgstr ""
+
+#: /xml/Includes_NextSearch.xml
+#. Search results: Kodi's last card in a capped row, which opens the whole list
+msgctxt "#31916"
+msgid "See all"
+msgstr ""
+
+#: /xml/Includes_NextSearch.xml
+#. Search results, with no hits: the heading
+msgctxt "#31917"
+msgid "Nothing found"
+msgstr ""
+
+#: /xml/Includes_NextSearch.xml
+#. Search results, with no hits: the line under the heading
+msgctxt "#31918"
+msgid "No title, artist or album in your library contains this. Check the spelling, or try a shorter word."
+msgstr ""
+
+#: /xml/Includes_NextSearch.xml
+#. Search results, with no hits: the pill that opens the keyboard again
+msgctxt "#31919"
+msgid "Search again"
+msgstr ""
+
+#: /xml/Includes_NextSearch.xml
+#. Search results, once the query is cleared: the heading
+msgctxt "#31920"
+msgid "Search your library"
+msgstr ""
+
+#: /xml/Includes_NextSearch.xml
+#. Search results, once the query is cleared: the line under the heading
+msgctxt "#31921"
+msgid "Find films, shows, episodes, music videos, artists, albums and songs by name."
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. Skin settings: the row that forgets the recent searches
+msgctxt "#31922"
+msgid "Clear recent searches"
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. Skin settings: Clear recent searches' help
+msgctxt "#31923"
+msgid "Forgets the searches the search keyboard offers before you type."
+msgstr ""
+
+#: /xml/Includes_NextLibraryViews.xml
+#. File manager: the marker before the path of the pane a copy or move goes to
+msgctxt "#31924"
+msgid "To"
+msgstr ""
+
+#: /xml/MyPics.xml
+#. Pictures: the info panel's caption over a photo's camera make and model
+msgctxt "#31925"
+msgid "Camera"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites, with none yet: the heading
+msgctxt "#31926"
+msgid "No favourites yet"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites, with none yet: the line under the heading
+msgctxt "#31927"
+msgid "Choose Add to favourites from any item's context menu."
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's line for a favourite that opens a window. %s is the window's name
+msgctxt "#31928"
+msgid "Opens %s"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's season count for a TV show, two or more. %s is the count
+msgctxt "#31929"
+msgid "%s seasons"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's season count for a TV show with one season
+msgctxt "#31930"
+msgid "1 season"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's episode count for a TV show, two or more. %s is the count
+msgctxt "#31931"
+msgid "%s episodes"
+msgstr ""
+
+#: /xml/MyFavourites.xml
+#. Favourites: the info panel's episode count for a TV show with one episode
+msgctxt "#31932"
+msgid "1 episode"
+msgstr ""
+
+#: /xml/MyPlaylist.xml
+#. A playlist with nothing queued: the heading
+msgctxt "#31933"
+msgid "Nothing queued"
+msgstr ""
+
+#: /xml/MyPlaylist.xml
+#. A playlist with nothing queued: the line under the heading
+msgctxt "#31934"
+msgid "Choose Queue item from any item's context menu."
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's three-dot menu: the row that flips the order of events
+msgctxt "#31935"
+msgid "Sort order"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's sort order row: its value with the newest event at the top
+msgctxt "#31936"
+msgid "Newest first"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's sort order row: its value with the oldest event at the top
+msgctxt "#31937"
+msgid "Oldest first"
+msgstr ""
+
+#: /xml/EventLog.xml
+#. The event log with no events: the heading
+msgctxt "#31938"
+msgid "No events"
+msgstr ""
+
+#: /xml/EventLog.xml
+#. The event log with no events: the line under the heading
+msgctxt "#31939"
+msgid "Add-on installs, connections and errors show here as they happen."
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's header: the count for one event
+msgctxt "#31940"
+msgid "event"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's header: the count for several events
+msgctxt "#31941"
+msgid "events"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's three-dot menu: the row that picks the lowest level shown
+msgctxt "#31942"
+msgid "Level"
+msgstr ""
+
+#: /xml/Includes_NextLibrary.xml
+#. The event log's three-dot menu: the row that opens the logging settings
+msgctxt "#31943"
+msgid "Logging settings"
+msgstr ""
+
+#: /xml/SmartPlaylistEditor.xml
+#. The smart playlist editor: the dim prompt over its rules
+msgctxt "#31944"
+msgid "Rules"
 msgstr ""

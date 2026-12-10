@@ -1,62 +1,527 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- The power menu (shutdownmenu): Kodi's actions as tiles, each gated by
+     what the system can do: up to five in one centred row with the panel
+     sized to it, six in a grid of three columns, seven or eight in one of
+     four. Kodi needs only the control
+     focused on open, 9000. -->
 <window>
 	<defaultcontrol>9000</defaultcontrol>
+	<onload condition="Integer.IsEqual(Container(9090).NumItems,6)">SetFocus(9101)</onload>
+	<onload condition="Integer.IsGreater(Container(9090).NumItems,6)">SetFocus(9102)</onload>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
+		<!-- Counts the tiles that apply, by the same conditions, so the panel
+		     can take their width. Off screen, and processed as it is shown. -->
+		<control type="list" id="9090">
+			<left>-2000</left>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<content>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.ShowExitButton</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.CanPowerDown</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.CanSuspend</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.CanHibernate</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.CanReboot</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>!System.HasAlarm(shutdowntimer)</visible>
+					<visible>System.CanPowerDown | System.CanSuspend | System.CanHibernate</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.HasAlarm(shutdowntimer)</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)</visible>
+					<visible>System.Loggedon</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.HasLocks</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.HasShutdown + !System.IdleShutdownInhibited</visible>
+				</item>
+				<item>
+					<label>-</label>
+					<onclick>noop</onclick>
+					<visible>System.HasShutdown + System.IdleShutdownInhibited</visible>
+				</item>
+			</content>
+		</control>
+		<!-- The panel: as wide as one row of tiles (two at least, for the
+		     heading), or two rows tall. -->
 		<control type="group">
 			<centerleft>50%</centerleft>
-			<width>600</width>
+			<width>528</width>
 			<centertop>50%</centertop>
-			<height>700</height>
+			<height>352</height>
+			<visible>Integer.IsLess(Container(9090).NumItems,3)</visible>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="600" />
-				<param name="height" value="80" />
+				<param name="width" value="528" />
+				<param name="height" value="352" />
+				<param name="tone" value="Dialog" />
 				<param name="header_label" value="$LOCALIZE[31072]" />
 				<param name="header_id" value="2" />
+				<param name="header_top" value="40" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
+				<param name="header_scroll" value="true" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
 			</include>
-			<control type="panel" id="9000">
-				<include>ButtonMenuList</include>
-				<content>
+		</control>
+		<control type="group">
+			<centerleft>50%</centerleft>
+			<width>768</width>
+			<centertop>50%</centertop>
+			<height>352</height>
+			<visible>Integer.IsEqual(Container(9090).NumItems,3)</visible>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="768" />
+				<param name="height" value="352" />
+				<param name="tone" value="Dialog" />
+				<param name="header_label" value="$LOCALIZE[31072]" />
+				<param name="header_id" value="2" />
+				<param name="header_top" value="40" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
+				<param name="header_scroll" value="true" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
+		</control>
+		<control type="group">
+			<centerleft>50%</centerleft>
+			<width>1008</width>
+			<centertop>50%</centertop>
+			<height>352</height>
+			<visible>Integer.IsEqual(Container(9090).NumItems,4)</visible>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="1008" />
+				<param name="height" value="352" />
+				<param name="tone" value="Dialog" />
+				<param name="header_label" value="$LOCALIZE[31072]" />
+				<param name="header_id" value="2" />
+				<param name="header_top" value="40" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
+				<param name="header_scroll" value="true" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
+		</control>
+		<control type="group">
+			<centerleft>50%</centerleft>
+			<width>1248</width>
+			<centertop>50%</centertop>
+			<height>352</height>
+			<visible>Integer.IsEqual(Container(9090).NumItems,5)</visible>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="1248" />
+				<param name="height" value="352" />
+				<param name="tone" value="Dialog" />
+				<param name="header_label" value="$LOCALIZE[31072]" />
+				<param name="header_id" value="2" />
+				<param name="header_top" value="40" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
+				<param name="header_scroll" value="true" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
+		</control>
+		<control type="group">
+			<centerleft>50%</centerleft>
+			<width>768</width>
+			<centertop>50%</centertop>
+			<height>568</height>
+			<visible>Integer.IsEqual(Container(9090).NumItems,6)</visible>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="768" />
+				<param name="height" value="568" />
+				<param name="tone" value="Dialog" />
+				<param name="header_label" value="$LOCALIZE[31072]" />
+				<param name="header_id" value="2" />
+				<param name="header_top" value="40" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
+				<param name="header_scroll" value="true" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
+		</control>
+		<control type="group">
+			<centerleft>50%</centerleft>
+			<width>1008</width>
+			<centertop>50%</centertop>
+			<height>568</height>
+			<visible>Integer.IsGreater(Container(9090).NumItems,6)</visible>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="1008" />
+				<param name="height" value="568" />
+				<param name="tone" value="Dialog" />
+				<param name="header_label" value="$LOCALIZE[31072]" />
+				<param name="header_id" value="2" />
+				<param name="header_top" value="40" />
+				<param name="header_align" value="center" />
+				<param name="header_left" value="100" />
+				<param name="header_right" value="100" />
+				<param name="header_scroll" value="true" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
+		</control>
+		<control type="group" id="9000">
+			<control type="group">
+				<centerleft>50%</centerleft>
+				<width>1200</width>
+				<centertop>50%</centertop>
+				<height>352</height>
+				<visible>!Integer.IsGreater(Container(9090).NumItems,5)</visible>
+				<control type="grouplist" id="9100">
+					<left>8</left>
+					<top>112</top>
+					<width>1184</width>
+					<height>200</height>
+					<orientation>horizontal</orientation>
+					<align>center</align>
+					<itemgap>16</itemgap>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.ShowExitButton</visible>
+					<control type="button" id="9010">
+						<include>NextMenuTileButton</include>
+						<onright>9011</onright>
+						<onclick>Quit()</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9010" />
+						<param name="focus" value="Control.HasFocus(9010)" />
+						<param name="glyph" value="&#xE42A;" />
+						<param name="label" value="$LOCALIZE[13012]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.CanPowerDown</visible>
+					<control type="button" id="9011">
+						<include>NextMenuTileButton</include>
+						<onleft>9010</onleft>
+						<onright>9012</onright>
+						<onclick>Powerdown()</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9011" />
+						<param name="focus" value="Control.HasFocus(9011)" />
+						<param name="glyph" value="&#xE3DA;" />
+						<param name="label" value="$LOCALIZE[13016]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.CanSuspend</visible>
+					<control type="button" id="9012">
+						<include>NextMenuTileButton</include>
+						<onleft>9011</onleft>
+						<onright>9013</onright>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Suspend()</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9012" />
+						<param name="focus" value="Control.HasFocus(9012)" />
+						<param name="glyph" value="&#xE330;" />
+						<param name="label" value="$LOCALIZE[13011]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.CanHibernate</visible>
+					<control type="button" id="9013">
+						<include>NextMenuTileButton</include>
+						<onleft>9012</onleft>
+						<onright>9014</onright>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Hibernate()</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9013" />
+						<param name="focus" value="Control.HasFocus(9013)" />
+						<param name="glyph" value="&#xE58E;" />
+						<param name="label" value="$LOCALIZE[13010]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.CanReboot</visible>
+					<control type="button" id="9014">
+						<include>NextMenuTileButton</include>
+						<onleft>9013</onleft>
+						<onright>9015</onright>
+						<onclick>Reset()</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9014" />
+						<param name="focus" value="Control.HasFocus(9014)" />
+						<param name="glyph" value="&#xE036;" />
+						<param name="label" value="$LOCALIZE[13013]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>!System.HasAlarm(shutdowntimer)</visible>
+					<visible>System.CanPowerDown | System.CanSuspend | System.CanHibernate</visible>
+					<control type="button" id="9015">
+						<include>NextMenuTileButton</include>
+						<onleft>9014</onleft>
+						<onright>9016</onright>
+						<onclick>AlarmClock(shutdowntimer,Shutdown())</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9015" />
+						<param name="focus" value="Control.HasFocus(9015)" />
+						<param name="glyph" value="&#xE492;" />
+						<param name="label" value="$LOCALIZE[20150]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.HasAlarm(shutdowntimer)</visible>
+					<control type="button" id="9016">
+						<include>NextMenuTileButton</include>
+						<onleft>9015</onleft>
+						<onright>9017</onright>
+						<onclick>CancelAlarm(shutdowntimer)</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9016" />
+						<param name="focus" value="Control.HasFocus(9016)" />
+						<param name="glyph" value="&#xE492;" />
+						<param name="label" value="$LOCALIZE[20151]" />
+						<param name="sublabel" value="$INFO[System.AlarmPos]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)</visible>
+					<visible>System.Loggedon</visible>
+					<control type="button" id="9017">
+						<include>NextMenuTileButton</include>
+						<onleft>9016</onleft>
+						<onright>9018</onright>
+						<onclick>dialog.close(all,true)</onclick>
+						<onclick>System.LogOff</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9017" />
+						<param name="focus" value="Control.HasFocus(9017)" />
+						<param name="glyph" value="&#xE756;" />
+						<param name="label" value="$LOCALIZE[20126]" />
+						<param name="sublabel" value="$INFO[System.ProfileName]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.HasLocks</visible>
+					<control type="button" id="9018">
+						<include>NextMenuTileButton</include>
+						<onleft>9017</onleft>
+						<onright>9019</onright>
+						<onclick>mastermode</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9018" />
+						<param name="focus" value="Control.HasFocus(9018)" />
+						<param name="glyph" value="$VAR[NextPowerMasterGlyph]" />
+						<param name="label" value="$VAR[MasterModeLabel]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.HasShutdown + !System.IdleShutdownInhibited</visible>
+					<control type="button" id="9019">
+						<include>NextMenuTileButton</include>
+						<onleft>9018</onleft>
+						<onright>9020</onright>
+						<onclick>InhibitIdleShutdown(true)</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9019" />
+						<param name="focus" value="Control.HasFocus(9019)" />
+						<param name="glyph" value="&#xE1C2;" />
+						<param name="label" value="$LOCALIZE[13017]" />
+					</include>
+				</control>
+				<control type="group">
+					<width>224</width>
+					<height>200</height>
+					<visible>System.HasShutdown + System.IdleShutdownInhibited</visible>
+					<control type="button" id="9020">
+						<include>NextMenuTileButton</include>
+						<onleft>9019</onleft>
+						<onclick>InhibitIdleShutdown(false)</onclick>
+					</control>
+					<include content="NextMenuTileFront">
+						<param name="id" value="9020" />
+						<param name="focus" value="Control.HasFocus(9020)" />
+						<param name="glyph" value="&#xE2BA;" />
+						<param name="label" value="$LOCALIZE[13018]" />
+					</include>
+				</control>
+				</control>
+			</control>
+			<!-- Six make a grid of three columns, seven or eight of four, the
+			     last row left-aligned under the first. -->
+			<control type="group">
+				<centerleft>50%</centerleft>
+				<width>704</width>
+				<centertop>50%</centertop>
+				<height>568</height>
+				<visible>Integer.IsEqual(Container(9090).NumItems,6)</visible>
+				<control type="panel" id="9101">
+					<top>112</top>
+					<width>720</width>
+					<height>432</height>
+					<orientation>vertical</orientation>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+					<itemlayout width="240" height="216">
+						<control type="image">
+							<width>224</width>
+							<height>200</height>
+							<texture border="24" colordiffuse="$VAR[NextRoomDialog]">next/disc48.png</texture>
+						</control>
+						<include content="NextMenuTileFront">
+							<param name="id" value="9101" />
+							<param name="focus" value="false" />
+							<param name="glyph" value="$INFO[ListItem.Property(Next.Glyph)]" />
+							<param name="label" value="$INFO[ListItem.Label]" />
+							<param name="sublabel" value="$INFO[ListItem.Label2]" />
+							<param name="label_control" value="textbox" />
+							<param name="label_aligny" value="top" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="240" height="216">
+						<control type="image">
+							<width>224</width>
+							<height>200</height>
+							<texture border="24" colordiffuse="$VAR[NextAccentDialog]">next/disc48.png</texture>
+							<visible>Control.HasFocus(9101)</visible>
+						</control>
+						<control type="image">
+							<width>224</width>
+							<height>200</height>
+							<texture border="24" colordiffuse="$VAR[NextRoomDialog]">next/disc48.png</texture>
+							<visible>!Control.HasFocus(9101)</visible>
+						</control>
+						<include content="NextMenuTileFront">
+							<param name="id" value="9101" />
+							<param name="focus" value="Control.HasFocus(9101)" />
+							<param name="glyph" value="$INFO[ListItem.Property(Next.Glyph)]" />
+							<param name="label" value="$INFO[ListItem.Label]" />
+							<param name="sublabel" value="$INFO[ListItem.Label2]" />
+							<param name="label_control" value="textbox" />
+							<param name="label_aligny" value="top" />
+						</include>
+					</focusedlayout>
+					<content>
 					<item>
 						<label>$LOCALIZE[13012]</label>
+						<property name="Next.Glyph">&#xE42A;</property>
 						<onclick>Quit()</onclick>
 						<visible>System.ShowExitButton</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[13016]</label>
+						<property name="Next.Glyph">&#xE3DA;</property>
 						<onclick>Powerdown()</onclick>
 						<visible>System.CanPowerDown</visible>
 					</item>
 					<item>
-						<label>$LOCALIZE[20150]</label>
-						<onclick>AlarmClock(shutdowntimer,Shutdown())</onclick>
-						<visible>!System.HasAlarm(shutdowntimer)</visible>
-						<visible>System.CanPowerDown | System.CanSuspend | System.CanHibernate</visible>
-					</item>
-					<item>
-						<label>$LOCALIZE[20151] $INFO[System.AlarmPos,(,)]</label>
-						<onclick>CancelAlarm(shutdowntimer)</onclick>
-						<visible>System.HasAlarm(shutdowntimer)</visible>
-					</item>
-					<item>
 						<label>$LOCALIZE[13011]</label>
+						<property name="Next.Glyph">&#xE330;</property>
 						<onclick>Dialog.Close(shutdownmenu)</onclick>
 						<onclick>Suspend()</onclick>
 						<visible>System.CanSuspend</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[13010]</label>
+						<property name="Next.Glyph">&#xE58E;</property>
 						<onclick>Dialog.Close(shutdownmenu)</onclick>
 						<onclick>Hibernate()</onclick>
 						<visible>System.CanHibernate</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[13013]</label>
+						<property name="Next.Glyph">&#xE036;</property>
 						<onclick>Reset()</onclick>
 						<visible>System.CanReboot</visible>
 					</item>
 					<item>
-						<label>$LOCALIZE[20126] $INFO[system.profilename]</label>
+						<label>$LOCALIZE[20150]</label>
+						<property name="Next.Glyph">&#xE492;</property>
+						<onclick>AlarmClock(shutdowntimer,Shutdown())</onclick>
+						<visible>!System.HasAlarm(shutdowntimer)</visible>
+						<visible>System.CanPowerDown | System.CanSuspend | System.CanHibernate</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[20151]</label>
+						<label2>$INFO[System.AlarmPos]</label2>
+						<property name="Next.Glyph">&#xE492;</property>
+						<onclick>CancelAlarm(shutdowntimer)</onclick>
+						<visible>System.HasAlarm(shutdowntimer)</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[20126]</label>
+						<label2>$INFO[System.ProfileName]</label2>
+						<property name="Next.Glyph">&#xE756;</property>
 						<onclick>dialog.close(all,true)</onclick>
 						<onclick>System.LogOff</onclick>
 						<visible>System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)</visible>
@@ -64,20 +529,155 @@
 					</item>
 					<item>
 						<label>$VAR[MasterModeLabel]</label>
+						<property name="Next.Glyph">$VAR[NextPowerMasterGlyph]</property>
 						<onclick>mastermode</onclick>
 						<visible>System.HasLocks</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[13017]</label>
+						<property name="Next.Glyph">&#xE1C2;</property>
 						<onclick>InhibitIdleShutdown(true)</onclick>
-						<visible>System.HasShutdown +!System.IdleShutdownInhibited</visible>
+						<visible>System.HasShutdown + !System.IdleShutdownInhibited</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[13018]</label>
+						<property name="Next.Glyph">&#xE2BA;</property>
 						<onclick>InhibitIdleShutdown(false)</onclick>
 						<visible>System.HasShutdown + System.IdleShutdownInhibited</visible>
 					</item>
-				</content>
+					</content>
+				</control>
+			</control>
+			<control type="group">
+				<centerleft>50%</centerleft>
+				<width>944</width>
+				<centertop>50%</centertop>
+				<height>568</height>
+				<visible>Integer.IsGreater(Container(9090).NumItems,6)</visible>
+				<control type="panel" id="9102">
+					<top>112</top>
+					<width>960</width>
+					<height>432</height>
+					<orientation>vertical</orientation>
+					<onleft>noop</onleft>
+					<onright>noop</onright>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+					<itemlayout width="240" height="216">
+						<control type="image">
+							<width>224</width>
+							<height>200</height>
+							<texture border="24" colordiffuse="$VAR[NextRoomDialog]">next/disc48.png</texture>
+						</control>
+						<include content="NextMenuTileFront">
+							<param name="id" value="9102" />
+							<param name="focus" value="false" />
+							<param name="glyph" value="$INFO[ListItem.Property(Next.Glyph)]" />
+							<param name="label" value="$INFO[ListItem.Label]" />
+							<param name="sublabel" value="$INFO[ListItem.Label2]" />
+							<param name="label_control" value="textbox" />
+							<param name="label_aligny" value="top" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="240" height="216">
+						<control type="image">
+							<width>224</width>
+							<height>200</height>
+							<texture border="24" colordiffuse="$VAR[NextAccentDialog]">next/disc48.png</texture>
+							<visible>Control.HasFocus(9102)</visible>
+						</control>
+						<control type="image">
+							<width>224</width>
+							<height>200</height>
+							<texture border="24" colordiffuse="$VAR[NextRoomDialog]">next/disc48.png</texture>
+							<visible>!Control.HasFocus(9102)</visible>
+						</control>
+						<include content="NextMenuTileFront">
+							<param name="id" value="9102" />
+							<param name="focus" value="Control.HasFocus(9102)" />
+							<param name="glyph" value="$INFO[ListItem.Property(Next.Glyph)]" />
+							<param name="label" value="$INFO[ListItem.Label]" />
+							<param name="sublabel" value="$INFO[ListItem.Label2]" />
+							<param name="label_control" value="textbox" />
+							<param name="label_aligny" value="top" />
+						</include>
+					</focusedlayout>
+					<content>
+					<item>
+						<label>$LOCALIZE[13012]</label>
+						<property name="Next.Glyph">&#xE42A;</property>
+						<onclick>Quit()</onclick>
+						<visible>System.ShowExitButton</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[13016]</label>
+						<property name="Next.Glyph">&#xE3DA;</property>
+						<onclick>Powerdown()</onclick>
+						<visible>System.CanPowerDown</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[13011]</label>
+						<property name="Next.Glyph">&#xE330;</property>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Suspend()</onclick>
+						<visible>System.CanSuspend</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[13010]</label>
+						<property name="Next.Glyph">&#xE58E;</property>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Hibernate()</onclick>
+						<visible>System.CanHibernate</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[13013]</label>
+						<property name="Next.Glyph">&#xE036;</property>
+						<onclick>Reset()</onclick>
+						<visible>System.CanReboot</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[20150]</label>
+						<property name="Next.Glyph">&#xE492;</property>
+						<onclick>AlarmClock(shutdowntimer,Shutdown())</onclick>
+						<visible>!System.HasAlarm(shutdowntimer)</visible>
+						<visible>System.CanPowerDown | System.CanSuspend | System.CanHibernate</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[20151]</label>
+						<label2>$INFO[System.AlarmPos]</label2>
+						<property name="Next.Glyph">&#xE492;</property>
+						<onclick>CancelAlarm(shutdowntimer)</onclick>
+						<visible>System.HasAlarm(shutdowntimer)</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[20126]</label>
+						<label2>$INFO[System.ProfileName]</label2>
+						<property name="Next.Glyph">&#xE756;</property>
+						<onclick>dialog.close(all,true)</onclick>
+						<onclick>System.LogOff</onclick>
+						<visible>System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)</visible>
+						<visible>System.Loggedon</visible>
+					</item>
+					<item>
+						<label>$VAR[MasterModeLabel]</label>
+						<property name="Next.Glyph">$VAR[NextPowerMasterGlyph]</property>
+						<onclick>mastermode</onclick>
+						<visible>System.HasLocks</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[13017]</label>
+						<property name="Next.Glyph">&#xE1C2;</property>
+						<onclick>InhibitIdleShutdown(true)</onclick>
+						<visible>System.HasShutdown + !System.IdleShutdownInhibited</visible>
+					</item>
+					<item>
+						<label>$LOCALIZE[13018]</label>
+						<property name="Next.Glyph">&#xE2BA;</property>
+						<onclick>InhibitIdleShutdown(false)</onclick>
+						<visible>System.HasShutdown + System.IdleShutdownInhibited</visible>
+					</item>
+					</content>
+				</control>
 			</control>
 		</control>
 	</controls>

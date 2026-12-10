@@ -1,134 +1,261 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- System info, on the settings frame of SettingsCategory: the title and the
+     clock on top, the pages as rows in a column on the left, and the focused
+     page on the right, with memory, CPU and the build under it. Kodi fills
+     labels 2-13 (or textbox 30, for the privacy policy) for the page whose
+     button 94-101 has focus, shows group 102 (the donation QR code) on the
+     last, and labels the build date 53. -->
 <window>
 	<defaultcontrol always="true">95</defaultcontrol>
+	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
+		<!-- The backdrop: room, and the bias glows in the accent, stepped back. -->
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextRoom]</colordiffuse>
+		</control>
+		<control type="image">
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
-			<fadetime>600</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$INFO[Skin.String(HomeFanart.path)]settings$INFO[Skin.String(HomeFanart.ext)]</imagepath>
-			<visible>!Player.HasMedia + !String.IsEmpty(Skin.String(HomeFanart.path))</visible>
+			<texture>next/bias_glow_tr.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
 		</control>
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<aspectratio>scale</aspectratio>
+			<texture>next/bias_glow_bl.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
+		</control>
+
 		<control type="group">
-			<left>40</left>
-			<top>133</top>
-			<include>OpenClose_Right</include>
+			<include>NextWindowOpenClose</include>
+
+			<!-- Heading and clock, sharing a baseline. -->
+			<control type="label">
+				<left>120</left>
+				<top>72</top>
+				<width>1200</width>
+				<height>62</height>
+				<font>next_display_xb56</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$LOCALIZE[130]</label>
+			</control>
+			<control type="label">
+				<right>120</right>
+				<top>94</top>
+				<width>400</width>
+				<height>38</height>
+				<align>right</align>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$VAR[NextClock]</label>
+			</control>
+
+			<!-- The pages. Focus picks the page on show. -->
+			<control type="grouplist" id="9000">
+				<left>120</left>
+				<top>200</top>
+				<width>400</width>
+				<height>648</height>
+				<onup>9000</onup>
+				<ondown>9000</ondown>
+				<onleft>9000</onleft>
+				<onright>60</onright>
+				<control type="button" id="95">
+					<description>Summary</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[20037]</label>
+				</control>
+				<control type="button" id="94">
+					<description>Storage</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[13277]</label>
+				</control>
+				<control type="button" id="96">
+					<description>Network</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[13279]</label>
+				</control>
+				<control type="button" id="97">
+					<description>Video</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[13280]</label>
+				</control>
+				<control type="button" id="98">
+					<description>Hardware</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[13281]</label>
+				</control>
+				<control type="button" id="99">
+					<description>PVR</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[19191]</label>
+				</control>
+				<control type="button" id="100">
+					<description>Privacy policy</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[12389]</label>
+				</control>
+				<control type="button" id="101">
+					<description>Thank you</description>
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+						<param name="font" value="next_body_medium26" />
+					</include>
+					<label>$LOCALIZE[12396]</label>
+				</control>
+			</control>
+
+			<!-- The page: a line per label, in line with textbox 30, the first
+			     level with the first row. -->
 			<control type="grouplist">
-				<left>420</left>
-				<top>30</top>
-				<height>550</height>
+				<left>632</left>
+				<top>209</top>
+				<width>1144</width>
+				<height>648</height>
 				<orientation>vertical</orientation>
 				<control type="label" id="2">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="3">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="4">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="5">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="6">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="7">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="8">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="9">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="10">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="11">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="12">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 				<control type="label" id="13">
-					<height>47</height>
-					<width>1400</width>
-					<font>Mono26</font>
+					<height>54</height>
+					<width>1144</width>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 				</control>
 			</control>
 			<control type="textbox" id="30">
-				<left>420</left>
-				<right>50</right>
-				<top>30</top>
-				<bottom>347</bottom>
+				<left>632</left>
+				<top>200</top>
+				<width>1144</width>
+				<height>648</height>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
 				<pagecontrol>60</pagecontrol>
 				<autoscroll delay="5000" repeat="7500" time="5000">!Control.HasFocus(60)</autoscroll>
 			</control>
 			<control type="scrollbar" id="60">
-				<right>0</right>
-				<top>0</top>
-				<width>12</width>
-				<bottom>340</bottom>
-				<orientation>vertical</orientation>
-				<texturesliderbackground />
-				<animation effect="slide" end="6,0" time="300" tween="sine" easing="inout" condition="!Control.HasFocus(60)">conditional</animation>
+				<left>1800</left>
+				<top>200</top>
+				<width>6</width>
+				<height>648</height>
 				<onleft>9000</onleft>
 				<onright>9000</onright>
+				<include>NextDialogScrollbarLook</include>
 				<visible>Control.IsVisible(30)</visible>
-				<animation effect="fade" start="0" end="100" time="200" delay="300">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
-				<animation effect="fade" start="0" end="100" delay="300" time="320">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
-			</control>
-			<control type="image">
-				<left>380</left>
-				<top>-3</top>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="$VAR[NextAccent]" border="2">dialogs/separator-grey.png</texture>
 			</control>
 			<control type="group" id="102">
 				<description>System Info page that shows a QR code linking to https://kodi.tv/donate/</description>
-				<left>420</left>
-				<right>50</right>
-				<top>30</top>
-				<bottom>30</bottom>
+				<left>632</left>
+				<top>200</top>
+				<width>1144</width>
+				<height>648</height>
 				<control type="textbox">
-					<height>110</height>
+					<height>100</height>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$LOCALIZE[12397]</label>
 				</control>
 				<control type="multiimage" id="103">
-					<top>110</top>
-					<height>620</height>
+					<top>116</top>
+					<height>472</height>
 					<imagepath>special://xbmc/media/qr/kodilove/</imagepath>
 					<aspectratio>keep</aspectratio>
 					<timeperimage>5000</timeperimage>
@@ -136,232 +263,130 @@
 					<randomize>false</randomize>
 				</control>
 				<control type="label">
-					<top>748</top>
+					<top>604</top>
+					<height>44</height>
 					<align>center</align>
+					<font>next_body_medium26</font>
+					<textcolor>$VAR[NextAccent]</textcolor>
 					<label>$LOCALIZE[12398]</label>
 				</control>
 			</control>
 		</control>
-		<control type="group">
-			<left>0</left>
-			<top>0</top>
-			<depth>DepthContentPanel</depth>
-			<include>OpenClose_Left</include>
-			<include content="ContentPanel">
-				<param name="width" value="480" />
-			</include>
-			<control type="grouplist" id="9000">
-				<left>0</left>
-				<top>130</top>
-				<width>420</width>
-				<height>100%</height>
-				<onup>9000</onup>
-				<ondown>9000</ondown>
-				<onright>60</onright>
-				<control type="button" id="95">
-					<description>Button Summary Values</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[20037]</label>
-				</control>
-				<control type="button" id="94">
-					<description>Button Storage</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13277]</label>
-				</control>
-				<control type="button" id="96">
-					<description>Button Network</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13279]</label>
-				</control>
-				<control type="button" id="97">
-					<description>Button Video</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13280]</label>
-				</control>
-				<control type="button" id="98">
-					<description>Button Hardware</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[13281]</label>
-				</control>
-				<control type="button" id="99">
-					<description>Button PVR</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[19191]</label>
-				</control>
-				<control type="button" id="100">
-					<description>Button Privacy policy</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[12389]</label>
-				</control>
-				<control type="button" id="101">
-					<description>Button "Thank you!"</description>
-					<include content="DefaultSettingButton">
-						<param name="height" value="85" />
-					</include>
-					<width>420</width>
-					<label>$LOCALIZE[12396]</label>
-				</control>
-			</control>
-		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[130]" />
-		</include>
-		<include>BottomBar</include>
+
+		<!-- Memory and CPU, and the build, under the page where the settings
+		     windows keep their help. -->
 		<control type="group" id="104">
-			<bottom>0</bottom>
-			<left>40</left>
-			<height>370</height>
-			<include>OpenClose_Right</include>
-			<control type="image">
-				<left>380</left>
-				<top>30</top>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="$VAR[NextAccent]" border="2">dialogs/separator-grey.png</texture>
-			</control>
-			<control type="grouplist">
-				<left>420</left>
-				<orientation>vertical</orientation>
+			<left>632</left>
+			<top>896</top>
+			<width>1144</width>
+			<height>136</height>
+			<include>NextWindowOpenClose</include>
+			<control type="group">
+				<top>0</top>
 				<control type="label">
-					<description>Memory Text</description>
-					<width>auto</width>
-					<height>80</height>
-					<label>$LOCALIZE[31030]: $INFO[system.memory(used)] [B]/[/B] $INFO[system.memory(total)] [B]-[/B] $INFO[system.memory(used.percent)]</label>
-					<aligny>top</aligny>
-					<textoffsety>40</textoffsety>
-					<shadowcolor>black</shadowcolor>
-					<font>font12</font>
-				</control>
-				<control type="progress">
-					<description>Memory BAR</description>
-					<width>730</width>
-					<height>16</height>
-					<info>system.memory(used)</info>
-				</control>
-				<control type="label">
-					<description>CPU Text</description>
-					<width>auto</width>
+					<width>520</width>
 					<height>40</height>
-					<label>$LOCALIZE[13271] $INFO[System.CPUUsage]</label>
-					<aligny>center</aligny>
-					<shadowcolor>black</shadowcolor>
-					<font>font12</font>
-					<visible>System.SupportsCPUUsage</visible>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31030]: $INFO[System.Memory(used)] / $INFO[System.Memory(total)] - $INFO[System.Memory(used.percent)]</label>
 				</control>
 				<control type="progress">
-					<description>CPU BAR</description>
-					<width>730</width>
-					<height>16</height>
-					<info>System.CPUUsage</info>
-					<visible>System.SupportsCPUUsage</visible>
+					<top>44</top>
+					<width>520</width>
+					<height>8</height>
+					<texturebg border="4" colordiffuse="$VAR[NextLine]">next/disc8.png</texturebg>
+					<lefttexture />
+					<midtexture border="4" colordiffuse="$VAR[NextAccent]">next/disc8.png</midtexture>
+					<righttexture />
+					<info>System.Memory(used)</info>
 				</control>
 			</control>
 			<control type="group">
-				<animation effect="slide" end="0,-55" time="0" condition="!System.SupportsCPUUsage">Conditional</animation>
+				<top>72</top>
+				<visible>System.SupportsCPUUsage</visible>
 				<control type="label">
-					<top>155</top>
-					<left>420</left>
-					<width>auto</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<textoffsety>10</textoffsety>
-					<label>$LOCALIZE[31031]:</label>
-					<shadowcolor>black</shadowcolor>
-					<font>font25_title</font>
+					<width>520</width>
+					<height>40</height>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[13271] $INFO[System.CPUUsage]</label>
 				</control>
+				<control type="progress">
+					<top>44</top>
+					<width>520</width>
+					<height>8</height>
+					<texturebg border="4" colordiffuse="$VAR[NextLine]">next/disc8.png</texturebg>
+					<lefttexture />
+					<midtexture border="4" colordiffuse="$VAR[NextAccent]">next/disc8.png</midtexture>
+					<righttexture />
+					<info>System.CPUUsage</info>
+				</control>
+			</control>
+			<control type="group">
+				<left>600</left>
 				<control type="grouplist">
 					<description>Kodi build version</description>
-					<itemgap>10</itemgap>
-					<top>200</top>
-					<left>420</left>
-					<width>820</width>
+					<top>0</top>
+					<width>544</width>
+					<height>40</height>
+					<itemgap>12</itemgap>
 					<orientation>horizontal</orientation>
 					<control type="label">
-						<description>Build label</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextDim]</textcolor>
 						<label>$LOCALIZE[144]</label>
-						<shadowcolor>black</shadowcolor>
 					</control>
 					<control type="label">
-						<description>Kodi Build Version</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
 						<label>$INFO[System.BuildVersionShort]$INFO[System.BuildVersionCode, (,)]</label>
-						<textcolor>$VAR[NextAccent]</textcolor>
-						<shadowcolor>black</shadowcolor>
 					</control>
 				</control>
 				<control type="grouplist">
 					<description>Git version</description>
-					<itemgap>10</itemgap>
-					<top>235</top>
-					<left>420</left>
-					<width>820</width>
+					<top>44</top>
+					<width>544</width>
+					<height>40</height>
+					<itemgap>12</itemgap>
 					<orientation>horizontal</orientation>
 					<control type="label">
-						<description>Git label</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextDim]</textcolor>
 						<label>Git:</label>
-						<shadowcolor>black</shadowcolor>
 					</control>
 					<control type="label">
-						<description>Git version</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
 						<label>$INFO[System.BuildVersionGit]</label>
-						<textcolor>$VAR[NextAccent]</textcolor>
-						<shadowcolor>black</shadowcolor>
 					</control>
 				</control>
 				<control type="grouplist">
 					<description>Build date</description>
-					<itemgap>10</itemgap>
-					<top>270</top>
-					<left>420</left>
-					<width>820</width>
+					<top>88</top>
+					<width>544</width>
+					<height>40</height>
+					<itemgap>12</itemgap>
 					<orientation>horizontal</orientation>
 					<control type="label">
-						<description>kodi Compiled Text</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextDim]</textcolor>
 						<label>$LOCALIZE[174]</label>
-						<shadowcolor>black</shadowcolor>
 					</control>
 					<control type="label" id="53">
-						<description>Kodi Build Date</description>
 						<width>auto</width>
 						<height>40</height>
-						<font>font12</font>
-						<textcolor>$VAR[NextAccent]</textcolor>
-						<shadowcolor>black</shadowcolor>
+						<font>next_body22</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
 					</control>
 				</control>
 			</control>

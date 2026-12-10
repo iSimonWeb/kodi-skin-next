@@ -242,11 +242,18 @@ item's bias colours under its fanart, slightly transparent.
   shape has its own corner radius (posters 14, landscape 18, square 14,
   buttons fully round, panels 28). One radius on everything is a template
   tell.
-- **No drop shadows.** Depth comes from the bias glow and from scale.
+- **No drop shadows.** Depth comes from the bias glow and from scale. The
+  one exception is dialogs (decided 2026-12-03, see
+  [decisions.md](decisions.md)): a dialog floats over a window it has no
+  colour of its own to glow from, so it casts a soft neutral shadow, lit
+  from above.
 - **Metadata as discrete tokens** (year, runtime, rating, media flags such as
   4K, HDR and Atmos from Kodi's stream info), spaced apart rather than joined
   with separators.
 - Row titles in sentence case, with no eyebrow labels or all-caps.
+- **Empty states are centred on the screen**, as Home's is (`Home.xml`
+  3210): a display title, a dim line of what to do, and a centred row of
+  pills under it, at Home's heights, whatever the window's own heading.
 
 **Player OSD** (always dark):
 
@@ -317,7 +324,7 @@ quick, functional feedback.
 - **Warm cream light mode → cool daylight neutral (`#EDEFF3`).** Cream bases
   are a cliché of generated design, and they shift poster colours warm.
 - **Uniform rounded cards with grey shadows → radius by content shape, no
-  shadows, glow-lit depth.**
+  shadows, glow-lit depth.** Dialogs alone cast a shadow (§4).
 - **Left side rail (Estuary, and the category-sections reference) → top bar.** It gives the hero the
   whole width and frees Left and Right for the rows.
 
@@ -645,8 +652,164 @@ others aren't worth revamping, and leave Videos and Music in step 4.
 Settings (tile layout), Live TV and radio (three-column layout, guide, and
 the add-on channel sources of Phase 2 step 8 alongside PVR), the
 add-on browser, search, and system dialogs (select, context menu, keyboard,
-busy, notifications, yes/no, progress), plus profiles, weather, screensaver
-and shutdown menu.
+busy, notifications, yes/no, progress), plus profiles, weather and the
+shutdown menu. Like Phase 4 it has no prototype page: we design straight in
+Kodi. `docs/phase-5-map.md` surveys each window, its Kodi-owned controls and
+its Kodi 21/22 differences. Steps (agreed 2026-12-03):
+
+1. The helper is required (the side task below, moved here): skin.next
+   declares it in `<requires>`, and Home shows a message with a button to
+   re-enable it when it is disabled.
+2. Dialog frame: `DialogBackgroundCommons` and `DefaultDialogButton`, which
+   frame most system dialogs, then yes/no, OK, progress, notifications and
+   the text viewer.
+3. Menus: context menu, select, the shutdown menu, in the idiom of our rail
+   and player menus.
+4. Live TV and radio: three columns on the channels window, the guide,
+   recordings, timers, PVR search, PVR info and the channel OSD. The first
+   window outside the libraries to reuse their frame, so the library
+   includes take a window parameter here. Decided 2026-12-03: the groups
+   column is Kodi's own group list 11, which every PVR window fills and
+   which switches container 50 natively (a helper list from JSON-RPC was
+   the first choice, but switching a group from outside reopens the window
+   on a path that needs the PVR client id, which JSON-RPC doesn't give).
+   The add-on channel sources are one extra group pinned at the foot of
+   that column, as Kodi's list takes no extra items, and their channels are
+   a plain list on the helper's plugin path, so PVR groups keep Kodi's own
+   container (context menu, number input, timers).
+   Test data is IPTV Simple Client, already set up on both Kodis. Built in
+   four pieces: (a) the channels window, (b) the guide, (c) recordings,
+   timers and PVR search, (d) PVR info and the channel OSD.
+5. Keyboard and number pad, in two parts. (a) Restyled keys on Kodi's fixed
+   grid. (b) Comfort on a remote: a staggered QWERTY with big keys, a wide
+   space bar, Done, backspace and the cursor keys one press away, and
+   hand-written up/down links between the staggered rows (Kodi fixes only
+   which character each key id 100-179 carries, row*20+col+100; positions
+   and sizes are ours, and keys the layout leaves empty are hidden).
+   A suggestion row from the helper (library titles, past searches) fills
+   Kodi's 9010 panel. The spike (2026-12-04, Kodi 22) showed what it rests
+   on: `Control.GetLabel(312).index(1)` reads the typed text live, and
+   `Input.SendText` with done=false replaces it with the dialog left open
+   (the cursor goes to the end, fine for a suggestion). We dropped accents:
+   in this dialog a keymap's long Enter runs only actions Kodi's keyboard
+   knows (voice, by default), so a RunScript there is swallowed, and a long
+   OK mapped on a remote stops short presses typing. Moving voice to a
+   button wouldn't free it, and an accent key didn't seem worth it alone.
+   Long Enter stays voice as Kodi ships it; accents stay on the layouts'
+   base, shift and symbol layers. No swipe typing. Kodi 22 on Android
+   and tvOS uses the platform keyboard by default
+   (`input.useapplicationkeyboard`), and the Android TV remote and a PC
+   keyboard type straight into fields, so our keyboard matters most on
+   Windows, Linux and Kodi 21.
+6. Settings: tiles for the sections, categories, dialog and add-on settings,
+   system info, calibration. Built in three pieces (agreed 2026-12-04):
+   (a) the tile window, keeping Estuary's set (the four shortcuts and the
+   section tiles) restyled, with the Games tile shown only when a game
+   add-on is installed (Kodi enables games by default, and no skin
+   condition sees game add-ons, so the helper sets a flag); (b) the
+   settings frame: `DefaultSettingButton`'s templates, SettingsCategory,
+   DialogSettings and DialogAddonSettings; (c) system info and
+   calibration. In (b), Interface's Skin category becomes a door to our
+   own skin settings: its Kodi rows are hidden behind a card, and Right or
+   OK opens SkinSettings, so there is one page. That page gains Zoom
+   and a last "Change skin" entry, both through the helper (no builtin
+   opens the skin picker); a spike opens (b) to see whether Kodi still
+   asks to keep a skin set from outside. Font, Theme, Colours,
+   stereoscopic strength and RSS leave view: Theme and Colours are
+   Estuary leftovers, and the rest isn't worth a row.
+7. Add-on browser and add-on info, mapped in `docs/phase-5-map.md` §1.3.
+   Built in three pieces (agreed 2026-12-04): (a) the add-on browser
+   (10040) on the library frame, through a new `addons` param as `pvr` was:
+   the video and music rows hide, search moves off id 8 (Kodi's
+   hide-incompatible radio here), and the three-dot menu carries Check for
+   updates (9), Add-on settings (5) and the two repository filters (7, 8),
+   shown only while Kodi enables them. Lists of add-ons default to the
+   `NextAddonCard` grid with the library's grid/list toggle, under one
+   addonbrowser view key, and Kodi counts the repositories level as add-ons
+   too; folder levels (the root, the type folders under My add-ons or a
+   repository) are always the icon-row list. (b) Add-on info on the video
+   info layout: the icon in the poster slot, name and "version by creator",
+   pills for the main action (Run, Install or Update), Enable or Disable and
+   Configure, the rest under More (auto-update, dependencies, versions,
+   uninstall, the changelog). Fanart when the add-on has one, else a colour
+   field from the icon; screenshots as a row only when there are any. (c)
+   The launcher (1100), kept as our page as Settings kept its tiles:
+   category pills on top, that category's add-ons as a grid, and Install,
+   Updates and My add-ons as shortcuts. The helper-required button keeps
+   `EnableAddon`: no add-on path opens one add-on's info directly, and
+   enabling in place is the shorter way back (step 1's "button to
+   re-enable" stands).
+8. Profiles and weather, mapped in `docs/phase-5-map.md` §1.6 and §1.7.
+   Built in four pieces (agreed 2026-12-05): (a) SettingsProfile on the
+   settings frame: General and Profiles as the left column (the shape of
+   SettingsSystemInfo's 9000), the login rows or the profile cards on the
+   right, `NextSquareCard` with `DefaultUser.png` as the avatar fallback,
+   and Kodi's "Add profile..." item as a card with a plus, since it is an
+   item of Kodi's panel. (b) LoginScreen as a bar-less Home room: room and
+   glows, the logo pair, the clock, a centred row of square avatar cards
+   with the last login under the focused one, and Power as a pill to the
+   shutdown menu. It has no bar because nothing should open before a
+   login, so Home's bar stays inline in Home.xml. Home's bar shows the
+   active profile's round avatar beside the clock when `System.ProfileCount`
+   is more than one, with no setting. (c) The weather window as a Home-like
+   hero band (temperature, condition, place, feels-like, pills for wind,
+   humidity, sunrise and sunset, last updated on 22) over a daily row of
+   square cards and an hourly row, with the maps as a row of landscape cards
+   only when Kodi has fetched any. Labels read 21's `Window(weather).Property`
+   names, which 22 still fills, with `$VAR`s for the two temperatures' unit
+   and 22's `Weather.LastUpdated` and `Weather.IsUpdating`. Icons come from
+   Kodi's weathericons resource; Phosphor joins Phase 6's sweep. Button 20
+   stays one "Next location" pill, shown only when the add-on has more than
+   one location. The backdrop is our room with its glows tinted by the
+   current condition's family (clear, cloud, rain, storm, snow, fog, night)
+   instead of fanart. Focus falls back to whatever is visible, since today
+   it opens on the hidden 15100 and lands nowhere. With no weather add-on
+   the window is an empty state with a pill to pick one, and Home's More
+   entry keeps sending straight to the service settings. (d) A weather chip
+   in Home's bar (icon and temperature, a button that opens Weather) in the
+   mini player's place: the mini player wins while media plays, and the chip
+   shows otherwise when a weather add-on is set and a new skin setting,
+   on by default, allows it. Test data still missing, to add by hand: a
+   profile with a picture and one with a lock (a), a second weather
+   location (c), and a provider with maps (c, optional).
+9. Search: a results window in the skin's style, on the library views with
+   a search bar on top, replacing the search menu that sends "Search in
+   library" to Global Search (an add-on we don't ship, so Kodi offers to
+   install it). Its keyboard is the first over Home, so check there that
+   the suggestion row offers every kind (kind=all, untested on screen).
+   Built in two pieces (agreed 2026-12-05). (a) The results window keeps
+   id 1107, which Home's search already opens, as a window in Home's
+   idiom rather than a dialog: room and glows, the query as a pill on top
+   (OK reopens the keyboard), then one row per kind that has hits (Movies,
+   TV shows, Episodes, Music videos, Artists, Albums, Songs) on Home's
+   cards. Each row is an xsp-filtered `videodb://` or `musicdb://` path
+   with a "contains" rule, as Home's rows are, so the items are Kodi's own
+   (info, context menu, play). Skin XML can't URL-encode typed text, so
+   the helper opens the keyboard, builds the encoded paths into Home
+   window properties and opens 1107. A row with more hits than it shows
+   ends in a "See all" card, which opens the library window on the same
+   path, so long lists get the library views. No hits at all is an empty
+   state at Home's heights. Global Search goes. (b) Recent searches and
+   add-on search. The helper keeps the last few queries in its
+   addon_data (the suggestion row still keeps nothing); the keyboard's
+   suggestion row offers them before any typing, and 1107 shows them as a
+   row of pills under the results, ending in one that clears them. Above
+   that row, pills search the add-ons with the same query: Kodi's add-on
+   search, and YouTube when it's installed.
+10. The other windows: Pictures, Programs, Favourites, Games, playlists, the
+    file manager and the event log, on the library frame. With the file
+    manager go the file browser dialog (Install from zip, path pickers in
+    settings) and Add source (DialogMediaSource): step 2 gave them only the
+    dialog frame, and their lists and buttons are still Estuary's (noted
+    2026-12-05).
+11. A pass on Kodi 22 and 21.
+   (Done 2026-12-10: nothing broke on Kodi 21 alone; fixes 0.67.3 to 0.67.8
+   came out of it. Left for later: the picture info dialog and the game OSD
+   are still Estuary's, the game OSD to go with the player's OSD; the
+   guide's first time label clips at the left edge once the ruler scrolls.)
+
+The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
+would need a screensaver extension in the helper (decided 2026-12-03).
 
 ### Phase 6: polish and release
 
@@ -655,7 +818,32 @@ packaging, screenshots, icon and fanart, and releases from our own GitHub
 repository (a Kodi repository add-on so installs update themselves). The
 official repository comes later (§10).
 
+An icon sweep (noted 2026-12-05): the `Default*.png` images Kodi picks by
+name from `skin.next/media` (folders, add-on types, genres, sources) are
+still Estuary's. They become Phosphor glyphs drawn to PNG under the same
+names by a build script with a name-to-glyph table, as
+`tools/brand/build_channel_glyphs.sh` draws the channel stand-ins, in one
+pass over the whole skin rather than window by window. The glyphs are drawn
+white: cards ink Kodi's `Default*` icons in `NextDim` on a light seat
+(`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
+
+### Side task: Home's visual polish
+
+Comes after Phase 5 and before media flags (decided 2026-12-03). It carries
+what Phase 4 gave the library's panel and backdrop back to Home, so it is
+mostly reuse, but it is designed with the frontend-design skill:
+
+- The hero's plot fades where it is cut, as in the info screens, and how
+  many lines it shows depends on the logo's shape and the height it ends up
+  at, as the library panel does.
+- Home's washes become the soft round glows of the room that the library
+  views have (8f890ba).
+- Home's blank screens, the empty library and the helper's message, get the
+  default accent-based glow.
+
 ### Side task: media flags and logos
+
+Comes after Phase 5 and Home's visual polish (decided 2026-12-03).
 
 Enrich the meta everywhere it shows (Home's hero, the info panel and
 dialogs, the player) with Kodi's media flags (https://kodi.wiki/view/Media_flags):
@@ -664,6 +852,8 @@ better official logos where the stock ones fall short. Research comes first:
 what the flags cover, the image packs available, and their licences.
 
 ### Side task: the helper is required
+
+Moved into Phase 5 as its step 1 (decided 2026-12-03).
 
 The skin always runs with script.next.helper (decided 2026-12-02). Declare
 it in skin.next's `<requires>` so Kodi installs it with the skin and won't

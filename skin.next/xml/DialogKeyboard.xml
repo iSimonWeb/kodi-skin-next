@@ -1,682 +1,1633 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- The keyboard: Next's dialog frame holding the field as a pill on the
+     heading's axis, the keys beneath it, and the OK, cancel, voice, layout
+     and IP buttons as a column of pills beside them, OK on the field's line.
+     Kodi owns heading 311, edit 312, keys 100-172, the control keys 8, 32
+     and 302-306, the buttons 300, 301, 307, 309 and 310, suggestions 9010
+     and the IME lines 313/314. Each row of keys is centred on the keys the
+     layout uses, so rows stagger, with the control keys and a wide space bar
+     beneath. Right from any row's end is OK, up from the top row wraps to
+     the control keys, and the key rows and their links are generated
+     (tools/dev/build_keyboard_nav.py). The panel is laid out on 100 px rows
+     from 112 down; a key's square and a pill sit inset in their cell, so
+     their visible edges keep the frame's 40 px margin. -->
 <window>
 	<defaultcontrol always="true">300</defaultcontrol>
-	<include>Keyboard_Slide_Up</include>
+	<include>NextWindowOpenClose</include>
 	<depth>DepthDialog+</depth>
 	<controls>
 		<control type="group">
-			<bottom>0</bottom>
+			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
-			<width>100%</width>
+			<width>1708</width>
+			<height>744</height>
 			<visible>!Window.IsVisible(numericinput)</visible>
-			<include>Animation_DialogPopupVisible</include>
+			<include>Visible_Fade</include>
+			<!-- Suggestions and IME lines stand above the panel, so it steps
+			     down to make room for them. -->
+			<animation effect="slide" end="0,100" time="200" tween="cubic" easing="out" condition="[[Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]] | Control.IsVisible(313)] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">conditional</animation>
+			<animation effect="slide" end="0,100" time="0" condition="[[Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]] | Control.IsVisible(313)] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">conditional</animation>
+			<include content="DialogBackgroundCommons">
+				<param name="width" value="1708" />
+				<param name="height" value="744" />
+				<param name="header_label" value="" />
+				<param name="header_id" value="311" />
+				<param name="header_scroll" value="true" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
+			</include>
 			<control type="image">
-				<left>0</left>
-				<bottom>0</bottom>
-				<width>100%</width>
-				<height>300%</height>
-				<texture flipy="true">frame/osdfade.png</texture>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<bottom>0</bottom>
-				<width>100%</width>
-				<height>470</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
-			</control>
-			<control type="label" id="311">
-				<centerleft>50%</centerleft>
-				<top>50</top>
-				<width>1542</width>
+				<left>32</left>
+				<top>112</top>
+				<width>1300</width>
 				<height>100</height>
-				<font>font45</font>
-				<label>$PARAM[header_label]</label>
-				<align>center</align>
-				<aligny>center</aligny>
-				<shadowcolor>black</shadowcolor>
-			</control>
-			<control type="image">
-				<centerleft>50%</centerleft>
-				<top>184</top>
-				<width>1542</width>
-				<height>100</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
-			</control>
-			<control type="image">
-				<centerleft>50%</centerleft>
-				<top>184</top>
-				<width>1542</width>
-				<height>100</height>
-				<texture border="40">buttons/button-alt-nofo.png</texture>
+				<texture border="44,50,44,50" colordiffuse="$VAR[NextLineDialog]">next/dialog_pill.png</texture>
 			</control>
 			<control type="edit" id="312">
-				<centerleft>50%</centerleft>
-				<top>183</top>
-				<width>1510</width>
-				<height>100</height>
-				<font>font37</font>
-				<align>center</align>
+				<left>72</left>
+				<top>126</top>
+				<width>1220</width>
+				<height>72</height>
+				<font>next_keys40</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<align>left</align>
 				<aligny>center</aligny>
 				<texturefocus />
 				<texturenofocus />
 			</control>
 			<control type="group" id="78500">
-				<centerleft>59%</centerleft>
-				<bottom>0</bottom>
-				<height>480</height>
-				<width>1920</width>
-				<animation effect="slide" end="-60,0" time="200" tween="sine" easing="inout" condition="Control.IsVisible(110) | Control.IsVisible(130) | Control.IsVisible(150) | Control.IsVisible(170)">conditional</animation>
-				<animation effect="slide" end="-110,0" time="200" tween="sine" easing="inout" condition="Control.IsVisible(111) | Control.IsVisible(131) | Control.IsVisible(151) | Control.IsVisible(171)">conditional</animation>
-				<!-- 1st row -->
+				<left>32</left>
+				<top>212</top>
+				<width>1300</width>
+				<height>500</height>
+				<!-- generated by tools/dev/build_keyboard_nav.py -->
 				<control type="grouplist">
-					<left>320</left>
-					<itemgap>-30</itemgap>
+					<width>1300</width>
+					<height>100</height>
+					<itemgap>0</itemgap>
+					<align>center</align>
 					<orientation>horizontal</orientation>
-					<onright>95200</onright>
+					<onright>300</onright>
+					<onleft condition="$EXP[NextKbRow0Is1]">100</onleft>
+					<onleft condition="$EXP[NextKbRow0Is2]">101</onleft>
+					<onleft condition="$EXP[NextKbRow0Is3]">102</onleft>
+					<onleft condition="$EXP[NextKbRow0Is4]">103</onleft>
+					<onleft condition="$EXP[NextKbRow0Is5]">104</onleft>
+					<onleft condition="$EXP[NextKbRow0Is6]">105</onleft>
+					<onleft condition="$EXP[NextKbRow0Is7]">106</onleft>
+					<onleft condition="$EXP[NextKbRow0Is8]">107</onleft>
+					<onleft condition="$EXP[NextKbRow0Is9]">108</onleft>
+					<onleft condition="$EXP[NextKbRow0Is10]">109</onleft>
+					<onleft condition="$EXP[NextKbRow0Is11]">110</onleft>
+					<onleft condition="$EXP[NextKbRow0Is12]">111</onleft>
+					<onleft condition="$EXP[NextKbRow0Is13]">112</onleft>
 					<control type="button" id="100">
 						<description>(0,0) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">304</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(100)">304</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is1] | $EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3]">32</onup>
+						<onup condition="$EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5]">305</onup>
+						<onup condition="$EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7]">302</onup>
+						<onup condition="$EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9]">303</onup>
+						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">304</onup>
+						<ondown condition="!Control.IsVisible(100)">120</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">121</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp12]">126</ondown>
 						<ondown>120</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="101">
 						<description>(0,1) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">303</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(101)">100</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5]">32</onup>
+						<onup condition="$EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7]">305</onup>
+						<onup condition="$EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9]">302</onup>
+						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11]">303</onup>
+						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">304</onup>
+						<ondown condition="!Control.IsVisible(101)">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11] | $EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9] | $EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7] | $EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5] | $EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3] | $EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">120</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">126</ondown>
 						<ondown>121</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="102">
 						<description>(0,2) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">302</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(102)">101</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7]">32</onup>
+						<onup condition="$EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9]">305</onup>
+						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11]">302</onup>
+						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">303</onup>
+						<ondown condition="!Control.IsVisible(102)">101</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11] | $EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9] | $EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7] | $EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5] | $EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">120</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">121</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp10]">127</ondown>
 						<ondown>122</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="103">
 						<description>(0,3) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">32</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(103)">102</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9]">32</onup>
+						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11]">305</onup>
+						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">302</onup>
+						<ondown condition="!Control.IsVisible(103)">102</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11] | $EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9] | $EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7] | $EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">120</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">121</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">127</ondown>
 						<ondown>123</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="104">
 						<description>(0,4) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">32</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(104)">103</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11]">32</onup>
+						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">305</onup>
+						<ondown condition="!Control.IsVisible(104)">103</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11] | $EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9] | $EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">120</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">121</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp8]">128</ondown>
 						<ondown>124</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="105">
 						<description>(0,5) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">32</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(105)">104</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
+						<ondown condition="!Control.IsVisible(105)">104</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11] | $EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">120</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">121</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">128</ondown>
 						<ondown>125</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="106">
 						<description>(0,6) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">32</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(106)">105</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
+						<ondown condition="!Control.IsVisible(106)">105</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">120</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">121</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">128</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp6]">129</ondown>
 						<ondown>126</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="107">
 						<description>(0,7) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">305</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(107)">106</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is8]">306</onup>
+						<onup condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
+						<ondown condition="!Control.IsVisible(107)">106</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">121</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">128</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">129</ondown>
 						<ondown>127</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="108">
 						<description>(0,8) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">306</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(108)">107</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10]">306</onup>
+						<onup condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">32</onup>
+						<ondown condition="!Control.IsVisible(108)">107</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">122</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">129</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp4]">130</ondown>
 						<ondown>128</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="109">
 						<description>(0,9) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">8</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(109)">108</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">306</onup>
+						<onup condition="$EXP[NextKbRow0Is13]">32</onup>
+						<ondown condition="!Control.IsVisible(109)">108</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">123</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">128</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">130</ondown>
 						<ondown>129</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="110">
 						<description>(0,10) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">170</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(110)">109</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is11]">8</onup>
+						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">306</onup>
+						<ondown condition="!Control.IsVisible(110)">109</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">124</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">128</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">129</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffp2]">131</ondown>
 						<ondown>130</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="111">
 						<description>(0,11) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">171</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(111)">110</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is12] | $EXP[NextKbRow0Is13]">8</onup>
+						<ondown condition="!Control.IsVisible(111)">110</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">125</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">128</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">129</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">130</ondown>
 						<ondown>131</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="112">
 						<description>(0,12) key button</description>
-						<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">172</onup>
-						<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+						<onup condition="!Control.IsVisible(112)">111</onup>
+						<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+						<onup condition="$EXP[NextKbRow0Is13]">8</onup>
+						<ondown condition="!Control.IsVisible(112)">111</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">126</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">127</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">128</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">129</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">130</ondown>
+						<ondown condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">131</ondown>
 						<ondown>132</ondown>
 						<include>KeyboardButton</include>
 					</control>
 				</control>
-				<!-- 2nd row -->
 				<control type="grouplist">
-					<left>320</left>
-					<top>90</top>
-					<itemgap>-30</itemgap>
+					<top>100</top>
+					<width>1300</width>
+					<height>100</height>
+					<itemgap>0</itemgap>
+					<align>center</align>
 					<orientation>horizontal</orientation>
-					<onright>95200</onright>
+					<onright>300</onright>
+					<onleft condition="$EXP[NextKbRow1Is1]">120</onleft>
+					<onleft condition="$EXP[NextKbRow1Is2]">121</onleft>
+					<onleft condition="$EXP[NextKbRow1Is3]">122</onleft>
+					<onleft condition="$EXP[NextKbRow1Is4]">123</onleft>
+					<onleft condition="$EXP[NextKbRow1Is5]">124</onleft>
+					<onleft condition="$EXP[NextKbRow1Is6]">125</onleft>
+					<onleft condition="$EXP[NextKbRow1Is7]">126</onleft>
+					<onleft condition="$EXP[NextKbRow1Is8]">127</onleft>
+					<onleft condition="$EXP[NextKbRow1Is9]">128</onleft>
+					<onleft condition="$EXP[NextKbRow1Is10]">129</onleft>
+					<onleft condition="$EXP[NextKbRow1Is11]">130</onleft>
+					<onleft condition="$EXP[NextKbRow1Is12]">131</onleft>
+					<onleft condition="$EXP[NextKbRow1Is13]">132</onleft>
 					<control type="button" id="120">
 						<description>(1,0) key button</description>
+						<onup condition="!Control.IsVisible(120)">100</onup>
+						<onup condition="$EXP[NextKbRow0Diffm12] | $EXP[NextKbRow0Diffm11]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">102</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">101</onup>
 						<onup>100</onup>
+						<ondown condition="!Control.IsVisible(120)">140</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">141</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp12]">146</ondown>
 						<ondown>140</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="121">
 						<description>(1,1) key button</description>
+						<onup condition="!Control.IsVisible(121)">120</onup>
+						<onup condition="$EXP[NextKbRow0Diffm11]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">102</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3] | $EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5] | $EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7] | $EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9] | $EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11] | $EXP[NextKbRow0Diffp12]">100</onup>
 						<onup>101</onup>
+						<ondown condition="!Control.IsVisible(121)">120</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11] | $EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9] | $EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7] | $EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5] | $EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3] | $EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">140</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">146</ondown>
 						<ondown>141</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="122">
 						<description>(1,2) key button</description>
+						<onup condition="!Control.IsVisible(122)">121</onup>
+						<onup condition="$EXP[NextKbRow0Diffm10] | $EXP[NextKbRow0Diffm9]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">101</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5] | $EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7] | $EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9] | $EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11] | $EXP[NextKbRow0Diffp12]">100</onup>
 						<onup>102</onup>
+						<ondown condition="!Control.IsVisible(122)">121</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11] | $EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9] | $EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7] | $EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5] | $EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">140</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">141</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp10]">147</ondown>
 						<ondown>142</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="123">
 						<description>(1,3) key button</description>
+						<onup condition="!Control.IsVisible(123)">122</onup>
+						<onup condition="$EXP[NextKbRow0Diffm9]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">102</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">101</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7] | $EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9] | $EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11] | $EXP[NextKbRow0Diffp12]">100</onup>
 						<onup>103</onup>
+						<ondown condition="!Control.IsVisible(123)">122</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11] | $EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9] | $EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7] | $EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">140</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">141</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">147</ondown>
 						<ondown>143</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="124">
 						<description>(1,4) key button</description>
+						<onup condition="!Control.IsVisible(124)">123</onup>
+						<onup condition="$EXP[NextKbRow0Diffm8] | $EXP[NextKbRow0Diffm7]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">102</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">101</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9] | $EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11] | $EXP[NextKbRow0Diffp12]">100</onup>
 						<onup>104</onup>
+						<ondown condition="!Control.IsVisible(124)">123</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11] | $EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9] | $EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">140</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">141</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp8]">148</ondown>
 						<ondown>144</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="125">
 						<description>(1,5) key button</description>
+						<onup condition="!Control.IsVisible(125)">124</onup>
+						<onup condition="$EXP[NextKbRow0Diffm7]">109</onup>
+						<onup condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">102</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">101</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11] | $EXP[NextKbRow0Diffp12]">100</onup>
 						<onup>105</onup>
+						<ondown condition="!Control.IsVisible(125)">124</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11] | $EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">140</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">141</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">148</ondown>
 						<ondown>145</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="126">
 						<description>(1,6) key button</description>
+						<onup condition="!Control.IsVisible(126)">125</onup>
+						<onup condition="$EXP[NextKbRow0Diffm6] | $EXP[NextKbRow0Diffm5]">109</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">102</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">101</onup>
+						<onup condition="$EXP[NextKbRow0Diffp12]">100</onup>
 						<onup>106</onup>
+						<ondown condition="!Control.IsVisible(126)">125</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">140</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">141</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">148</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp6]">149</ondown>
 						<ondown>146</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="127">
 						<description>(1,7) key button</description>
+						<onup condition="!Control.IsVisible(127)">126</onup>
+						<onup condition="$EXP[NextKbRow0Diffm5]">110</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">109</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">102</onup>
+						<onup condition="$EXP[NextKbRow0Diffp12]">101</onup>
 						<onup>107</onup>
+						<ondown condition="!Control.IsVisible(127)">126</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">141</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">148</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">149</ondown>
 						<ondown>147</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="128">
 						<description>(1,8) key button</description>
+						<onup condition="!Control.IsVisible(128)">127</onup>
+						<onup condition="$EXP[NextKbRow0Diffm4] | $EXP[NextKbRow0Diffm3]">110</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">109</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">103</onup>
+						<onup condition="$EXP[NextKbRow0Diffp12]">102</onup>
 						<onup>108</onup>
+						<ondown condition="!Control.IsVisible(128)">127</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">142</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">149</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp4]">150</ondown>
 						<ondown>148</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="129">
 						<description>(1,9) key button</description>
+						<onup condition="!Control.IsVisible(129)">128</onup>
+						<onup condition="$EXP[NextKbRow0Diffm3]">111</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">110</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">104</onup>
+						<onup condition="$EXP[NextKbRow0Diffp12]">103</onup>
 						<onup>109</onup>
+						<ondown condition="!Control.IsVisible(129)">128</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">143</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">148</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">150</ondown>
 						<ondown>149</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="130">
 						<description>(1,10) key button</description>
+						<onup condition="!Control.IsVisible(130)">129</onup>
+						<onup condition="$EXP[NextKbRow0Diffm2] | $EXP[NextKbRow0Diffm1]">111</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">109</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">105</onup>
+						<onup condition="$EXP[NextKbRow0Diffp12]">104</onup>
 						<onup>110</onup>
+						<ondown condition="!Control.IsVisible(130)">129</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">144</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">148</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">149</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffp2]">151</ondown>
 						<ondown>150</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="131">
 						<description>(1,11) key button</description>
+						<onup condition="!Control.IsVisible(131)">130</onup>
+						<onup condition="$EXP[NextKbRow0Diffm1]">112</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">110</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">109</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">106</onup>
+						<onup condition="$EXP[NextKbRow0Diffp12]">105</onup>
 						<onup>111</onup>
+						<ondown condition="!Control.IsVisible(131)">130</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">145</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">148</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">149</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">150</ondown>
 						<ondown>151</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="132">
 						<description>(1,12) key button</description>
+						<onup condition="!Control.IsVisible(132)">131</onup>
+						<onup condition="$EXP[NextKbRow0Diffp2] | $EXP[NextKbRow0Diffp3]">111</onup>
+						<onup condition="$EXP[NextKbRow0Diffp4] | $EXP[NextKbRow0Diffp5]">110</onup>
+						<onup condition="$EXP[NextKbRow0Diffp6] | $EXP[NextKbRow0Diffp7]">109</onup>
+						<onup condition="$EXP[NextKbRow0Diffp8] | $EXP[NextKbRow0Diffp9]">108</onup>
+						<onup condition="$EXP[NextKbRow0Diffp10] | $EXP[NextKbRow0Diffp11]">107</onup>
+						<onup condition="$EXP[NextKbRow0Diffp12]">106</onup>
 						<onup>112</onup>
+						<ondown condition="!Control.IsVisible(132)">131</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">146</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">147</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">148</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">149</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">150</ondown>
+						<ondown condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">151</ondown>
 						<ondown>152</ondown>
 						<include>KeyboardButton</include>
 					</control>
 				</control>
-				<!-- 3rd row -->
 				<control type="grouplist">
-					<left>320</left>
-					<top>180</top>
+					<top>200</top>
+					<width>1300</width>
+					<height>100</height>
+					<itemgap>0</itemgap>
+					<align>center</align>
 					<orientation>horizontal</orientation>
-					<onright>95200</onright>
-					<itemgap>-30</itemgap>
+					<onright>300</onright>
+					<onleft condition="$EXP[NextKbRow2Is1]">140</onleft>
+					<onleft condition="$EXP[NextKbRow2Is2]">141</onleft>
+					<onleft condition="$EXP[NextKbRow2Is3]">142</onleft>
+					<onleft condition="$EXP[NextKbRow2Is4]">143</onleft>
+					<onleft condition="$EXP[NextKbRow2Is5]">144</onleft>
+					<onleft condition="$EXP[NextKbRow2Is6]">145</onleft>
+					<onleft condition="$EXP[NextKbRow2Is7]">146</onleft>
+					<onleft condition="$EXP[NextKbRow2Is8]">147</onleft>
+					<onleft condition="$EXP[NextKbRow2Is9]">148</onleft>
+					<onleft condition="$EXP[NextKbRow2Is10]">149</onleft>
+					<onleft condition="$EXP[NextKbRow2Is11]">150</onleft>
+					<onleft condition="$EXP[NextKbRow2Is12]">151</onleft>
+					<onleft condition="$EXP[NextKbRow2Is13]">152</onleft>
 					<control type="button" id="140">
 						<description>(2,0) key button</description>
+						<onup condition="!Control.IsVisible(140)">120</onup>
+						<onup condition="$EXP[NextKbRow1Diffm12] | $EXP[NextKbRow1Diffm11]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">122</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">121</onup>
 						<onup>120</onup>
+						<ondown condition="!Control.IsVisible(140)">160</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1] | $EXP[NextKbRow2Is2] | $EXP[NextKbRow2Is3]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5]]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7]]">302</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9]]">303</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">304</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">161</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp12]">166</ondown>
 						<ondown>160</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="141">
 						<description>(2,1) key button</description>
+						<onup condition="!Control.IsVisible(141)">140</onup>
+						<onup condition="$EXP[NextKbRow1Diffm11]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">122</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3] | $EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5] | $EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7] | $EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9] | $EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11] | $EXP[NextKbRow1Diffp12]">120</onup>
 						<onup>121</onup>
+						<ondown condition="!Control.IsVisible(141)">140</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is2] | $EXP[NextKbRow2Is3] | $EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7]]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9]]">302</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11]]">303</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">304</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11] | $EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9] | $EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7] | $EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5] | $EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3] | $EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">160</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">166</ondown>
 						<ondown>161</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="142">
 						<description>(2,2) key button</description>
+						<onup condition="!Control.IsVisible(142)">141</onup>
+						<onup condition="$EXP[NextKbRow1Diffm10] | $EXP[NextKbRow1Diffm9]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">121</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5] | $EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7] | $EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9] | $EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11] | $EXP[NextKbRow1Diffp12]">120</onup>
 						<onup>122</onup>
+						<ondown condition="!Control.IsVisible(142)">141</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is3] | $EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9]]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11]]">302</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">303</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11] | $EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9] | $EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7] | $EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5] | $EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">160</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">161</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp10]">167</ondown>
 						<ondown>162</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="143">
 						<description>(2,3) key button</description>
+						<onup condition="!Control.IsVisible(143)">142</onup>
+						<onup condition="$EXP[NextKbRow1Diffm9]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">122</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">121</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7] | $EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9] | $EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11] | $EXP[NextKbRow1Diffp12]">120</onup>
 						<onup>123</onup>
+						<ondown condition="!Control.IsVisible(143)">142</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11]]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">302</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11] | $EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9] | $EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7] | $EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">160</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">161</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">167</ondown>
 						<ondown>163</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="144">
 						<description>(2,4) key button</description>
+						<onup condition="!Control.IsVisible(144)">143</onup>
+						<onup condition="$EXP[NextKbRow1Diffm8] | $EXP[NextKbRow1Diffm7]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">122</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">121</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9] | $EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11] | $EXP[NextKbRow1Diffp12]">120</onup>
 						<onup>124</onup>
+						<ondown condition="!Control.IsVisible(144)">143</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">305</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11] | $EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9] | $EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">160</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">161</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp8]">168</ondown>
 						<ondown>164</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="145">
 						<description>(2,5) key button</description>
+						<onup condition="!Control.IsVisible(145)">144</onup>
+						<onup condition="$EXP[NextKbRow1Diffm7]">129</onup>
+						<onup condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">122</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">121</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11] | $EXP[NextKbRow1Diffp12]">120</onup>
 						<onup>125</onup>
+						<ondown condition="!Control.IsVisible(145)">144</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11] | $EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">160</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">161</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">168</ondown>
 						<ondown>165</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="146">
 						<description>(2,6) key button</description>
+						<onup condition="!Control.IsVisible(146)">145</onup>
+						<onup condition="$EXP[NextKbRow1Diffm6] | $EXP[NextKbRow1Diffm5]">129</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">122</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">121</onup>
+						<onup condition="$EXP[NextKbRow1Diffp12]">120</onup>
 						<onup>126</onup>
+						<ondown condition="!Control.IsVisible(146)">145</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">160</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">161</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">168</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp6]">169</ondown>
 						<ondown>166</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="147">
 						<description>(2,7) key button</description>
+						<onup condition="!Control.IsVisible(147)">146</onup>
+						<onup condition="$EXP[NextKbRow1Diffm5]">130</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">129</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">122</onup>
+						<onup condition="$EXP[NextKbRow1Diffp12]">121</onup>
 						<onup>127</onup>
+						<ondown condition="!Control.IsVisible(147)">146</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is8]]">306</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">161</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">168</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">169</ondown>
 						<ondown>167</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="148">
 						<description>(2,8) key button</description>
+						<onup condition="!Control.IsVisible(148)">147</onup>
+						<onup condition="$EXP[NextKbRow1Diffm4] | $EXP[NextKbRow1Diffm3]">130</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">129</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">123</onup>
+						<onup condition="$EXP[NextKbRow1Diffp12]">122</onup>
 						<onup>128</onup>
+						<ondown condition="!Control.IsVisible(148)">147</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10]]">306</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">162</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">169</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp4]">170</ondown>
 						<ondown>168</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="149">
 						<description>(2,9) key button</description>
+						<onup condition="!Control.IsVisible(149)">148</onup>
+						<onup condition="$EXP[NextKbRow1Diffm3]">131</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">130</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">124</onup>
+						<onup condition="$EXP[NextKbRow1Diffp12]">123</onup>
 						<onup>129</onup>
+						<ondown condition="!Control.IsVisible(149)">148</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">306</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">32</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">163</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">168</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">170</ondown>
 						<ondown>169</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="150">
 						<description>(2,10) key button</description>
+						<onup condition="!Control.IsVisible(150)">149</onup>
+						<onup condition="$EXP[NextKbRow1Diffm2] | $EXP[NextKbRow1Diffm1]">131</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">129</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">125</onup>
+						<onup condition="$EXP[NextKbRow1Diffp12]">124</onup>
 						<onup>130</onup>
+						<ondown condition="!Control.IsVisible(150)">149</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11]]">8</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">306</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">164</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">168</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">169</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffp2]">171</ondown>
 						<ondown>170</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="151">
 						<description>(2,11) key button</description>
+						<onup condition="!Control.IsVisible(151)">150</onup>
+						<onup condition="$EXP[NextKbRow1Diffm1]">132</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">130</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">129</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">126</onup>
+						<onup condition="$EXP[NextKbRow1Diffp12]">125</onup>
 						<onup>131</onup>
+						<ondown condition="!Control.IsVisible(151)">150</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is12] | $EXP[NextKbRow2Is13]]">8</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">165</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">168</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">169</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">170</ondown>
 						<ondown>171</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="152">
 						<description>(2,12) key button</description>
+						<onup condition="!Control.IsVisible(152)">151</onup>
+						<onup condition="$EXP[NextKbRow1Diffp2] | $EXP[NextKbRow1Diffp3]">131</onup>
+						<onup condition="$EXP[NextKbRow1Diffp4] | $EXP[NextKbRow1Diffp5]">130</onup>
+						<onup condition="$EXP[NextKbRow1Diffp6] | $EXP[NextKbRow1Diffp7]">129</onup>
+						<onup condition="$EXP[NextKbRow1Diffp8] | $EXP[NextKbRow1Diffp9]">128</onup>
+						<onup condition="$EXP[NextKbRow1Diffp10] | $EXP[NextKbRow1Diffp11]">127</onup>
+						<onup condition="$EXP[NextKbRow1Diffp12]">126</onup>
 						<onup>132</onup>
+						<ondown condition="!Control.IsVisible(152)">151</ondown>
+						<ondown condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">8</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">166</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">167</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">168</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">169</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">170</ondown>
+						<ondown condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">171</ondown>
 						<ondown>172</ondown>
 						<include>KeyboardButton</include>
 					</control>
 				</control>
-				<!-- 4th row -->
 				<control type="grouplist">
-					<left>320</left>
-					<top>270</top>
-					<itemgap>-30</itemgap>
+					<top>300</top>
+					<width>1300</width>
+					<height>100</height>
+					<itemgap>0</itemgap>
+					<align>center</align>
 					<orientation>horizontal</orientation>
-					<onright>95200</onright>
+					<onright>300</onright>
+					<onleft condition="$EXP[NextKbRow3Is1]">160</onleft>
+					<onleft condition="$EXP[NextKbRow3Is2]">161</onleft>
+					<onleft condition="$EXP[NextKbRow3Is3]">162</onleft>
+					<onleft condition="$EXP[NextKbRow3Is4]">163</onleft>
+					<onleft condition="$EXP[NextKbRow3Is5]">164</onleft>
+					<onleft condition="$EXP[NextKbRow3Is6]">165</onleft>
+					<onleft condition="$EXP[NextKbRow3Is7]">166</onleft>
+					<onleft condition="$EXP[NextKbRow3Is8]">167</onleft>
+					<onleft condition="$EXP[NextKbRow3Is9]">168</onleft>
+					<onleft condition="$EXP[NextKbRow3Is10]">169</onleft>
+					<onleft condition="$EXP[NextKbRow3Is11]">170</onleft>
+					<onleft condition="$EXP[NextKbRow3Is12]">171</onleft>
+					<onleft condition="$EXP[NextKbRow3Is13]">172</onleft>
 					<control type="button" id="160">
 						<description>(3,0) key button</description>
+						<onup condition="!Control.IsVisible(160)">140</onup>
+						<onup condition="$EXP[NextKbRow2Diffm12] | $EXP[NextKbRow2Diffm11]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">142</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">141</onup>
 						<onup>140</onup>
-						<ondown>304</ondown>
+						<ondown condition="!Control.IsVisible(160)">304</ondown>
+						<ondown condition="$EXP[NextKbRow3Is1] | $EXP[NextKbRow3Is2] | $EXP[NextKbRow3Is3]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7]">302</ondown>
+						<ondown condition="$EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9]">303</ondown>
+						<ondown condition="$EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">304</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="161">
 						<description>(3,1) key button</description>
+						<onup condition="!Control.IsVisible(161)">160</onup>
+						<onup condition="$EXP[NextKbRow2Diffm11]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">142</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3] | $EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5] | $EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7] | $EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9] | $EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11] | $EXP[NextKbRow2Diffp12]">140</onup>
 						<onup>141</onup>
-						<ondown>303</ondown>
+						<ondown condition="!Control.IsVisible(161)">160</ondown>
+						<ondown condition="$EXP[NextKbRow3Is2] | $EXP[NextKbRow3Is3] | $EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9]">302</ondown>
+						<ondown condition="$EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11]">303</ondown>
+						<ondown condition="$EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">304</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="162">
 						<description>(3,2) key button</description>
+						<onup condition="!Control.IsVisible(162)">161</onup>
+						<onup condition="$EXP[NextKbRow2Diffm10] | $EXP[NextKbRow2Diffm9]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">141</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5] | $EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7] | $EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9] | $EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11] | $EXP[NextKbRow2Diffp12]">140</onup>
 						<onup>142</onup>
-						<ondown>302</ondown>
+						<ondown condition="!Control.IsVisible(162)">161</ondown>
+						<ondown condition="$EXP[NextKbRow3Is3] | $EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11]">302</ondown>
+						<ondown condition="$EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">303</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="163">
 						<description>(3,3) key button</description>
+						<onup condition="!Control.IsVisible(163)">162</onup>
+						<onup condition="$EXP[NextKbRow2Diffm9]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">142</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">141</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7] | $EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9] | $EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11] | $EXP[NextKbRow2Diffp12]">140</onup>
 						<onup>143</onup>
-						<ondown>32</ondown>
+						<ondown condition="!Control.IsVisible(163)">162</ondown>
+						<ondown condition="$EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11]">305</ondown>
+						<ondown condition="$EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">302</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="164">
 						<description>(3,4) key button</description>
+						<onup condition="!Control.IsVisible(164)">163</onup>
+						<onup condition="$EXP[NextKbRow2Diffm8] | $EXP[NextKbRow2Diffm7]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">142</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">141</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9] | $EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11] | $EXP[NextKbRow2Diffp12]">140</onup>
 						<onup>144</onup>
-						<ondown>32</ondown>
+						<ondown condition="!Control.IsVisible(164)">163</ondown>
+						<ondown condition="$EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11]">32</ondown>
+						<ondown condition="$EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">305</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="165">
 						<description>(3,5) key button</description>
+						<onup condition="!Control.IsVisible(165)">164</onup>
+						<onup condition="$EXP[NextKbRow2Diffm7]">149</onup>
+						<onup condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">142</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">141</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11] | $EXP[NextKbRow2Diffp12]">140</onup>
 						<onup>145</onup>
-						<ondown>32</ondown>
+						<ondown condition="!Control.IsVisible(165)">164</ondown>
+						<ondown condition="$EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">32</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="166">
 						<description>(3,6) key button</description>
+						<onup condition="!Control.IsVisible(166)">165</onup>
+						<onup condition="$EXP[NextKbRow2Diffm6] | $EXP[NextKbRow2Diffm5]">149</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">142</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">141</onup>
+						<onup condition="$EXP[NextKbRow2Diffp12]">140</onup>
 						<onup>146</onup>
-						<ondown>32</ondown>
+						<ondown condition="!Control.IsVisible(166)">165</ondown>
+						<ondown condition="$EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">32</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="167">
 						<description>(3,7) key button</description>
+						<onup condition="!Control.IsVisible(167)">166</onup>
+						<onup condition="$EXP[NextKbRow2Diffm5]">150</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">149</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">142</onup>
+						<onup condition="$EXP[NextKbRow2Diffp12]">141</onup>
 						<onup>147</onup>
-						<ondown>305</ondown>
+						<ondown condition="!Control.IsVisible(167)">166</ondown>
+						<ondown condition="$EXP[NextKbRow3Is8]">306</ondown>
+						<ondown condition="$EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">32</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="168">
 						<description>(3,8) key button</description>
+						<onup condition="!Control.IsVisible(168)">167</onup>
+						<onup condition="$EXP[NextKbRow2Diffm4] | $EXP[NextKbRow2Diffm3]">150</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">149</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">143</onup>
+						<onup condition="$EXP[NextKbRow2Diffp12]">142</onup>
 						<onup>148</onup>
-						<ondown>306</ondown>
+						<ondown condition="!Control.IsVisible(168)">167</ondown>
+						<ondown condition="$EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10]">306</ondown>
+						<ondown condition="$EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">32</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="169">
 						<description>(3,9) key button</description>
+						<onup condition="!Control.IsVisible(169)">168</onup>
+						<onup condition="$EXP[NextKbRow2Diffm3]">151</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">150</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">144</onup>
+						<onup condition="$EXP[NextKbRow2Diffp12]">143</onup>
 						<onup>149</onup>
-						<ondown>8</ondown>
+						<ondown condition="!Control.IsVisible(169)">168</ondown>
+						<ondown condition="$EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">306</ondown>
+						<ondown condition="$EXP[NextKbRow3Is13]">32</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="170">
 						<description>(3,10) key button</description>
+						<onup condition="!Control.IsVisible(170)">169</onup>
+						<onup condition="$EXP[NextKbRow2Diffm2] | $EXP[NextKbRow2Diffm1]">151</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">149</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">145</onup>
+						<onup condition="$EXP[NextKbRow2Diffp12]">144</onup>
 						<onup>150</onup>
-						<ondown>110</ondown>
+						<ondown condition="!Control.IsVisible(170)">169</ondown>
+						<ondown condition="$EXP[NextKbRow3Is11]">8</ondown>
+						<ondown condition="$EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">306</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="171">
 						<description>(3,11) key button</description>
+						<onup condition="!Control.IsVisible(171)">170</onup>
+						<onup condition="$EXP[NextKbRow2Diffm1]">152</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">150</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">149</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">146</onup>
+						<onup condition="$EXP[NextKbRow2Diffp12]">145</onup>
 						<onup>151</onup>
-						<ondown>111</ondown>
+						<ondown condition="!Control.IsVisible(171)">170</ondown>
+						<ondown condition="$EXP[NextKbRow3Is12] | $EXP[NextKbRow3Is13]">8</ondown>
 						<include>KeyboardButton</include>
 					</control>
 					<control type="button" id="172">
 						<description>(3,12) key button</description>
+						<onup condition="!Control.IsVisible(172)">171</onup>
+						<onup condition="$EXP[NextKbRow2Diffp2] | $EXP[NextKbRow2Diffp3]">151</onup>
+						<onup condition="$EXP[NextKbRow2Diffp4] | $EXP[NextKbRow2Diffp5]">150</onup>
+						<onup condition="$EXP[NextKbRow2Diffp6] | $EXP[NextKbRow2Diffp7]">149</onup>
+						<onup condition="$EXP[NextKbRow2Diffp8] | $EXP[NextKbRow2Diffp9]">148</onup>
+						<onup condition="$EXP[NextKbRow2Diffp10] | $EXP[NextKbRow2Diffp11]">147</onup>
+						<onup condition="$EXP[NextKbRow2Diffp12]">146</onup>
 						<onup>152</onup>
-						<ondown>112</ondown>
+						<ondown condition="!Control.IsVisible(172)">171</ondown>
+						<ondown condition="$EXP[NextKbRow3Is13]">8</ondown>
 						<include>KeyboardButton</include>
 					</control>
 				</control>
-				<!-- 5th row -->
 				<control type="grouplist">
-					<left>320</left>
-					<top>360</top>
-					<itemgap>-30</itemgap>
+					<top>400</top>
+					<width>1300</width>
+					<height>100</height>
+					<itemgap>0</itemgap>
+					<align>center</align>
 					<orientation>horizontal</orientation>
-					<onright>95200</onright>
-					<control type="radiobutton" id="304">
-						<description>Symbols button</description>
-						<width>120</width>
-						<height>120</height>
-						<onup>160</onup>
-						<ondown>100</ondown>
-						<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-						<texturenofocus />
-						<textureradioonfocus colordiffuse="FFFFFFFF">icons/keyboard/letters.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="FFFFFFFF">icons/keyboard/letters.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="FFFFFFFF">icons/keyboard/accents.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/accents.png</textureradiooffnofocus>
-						<radioposx>32l</radioposx>
-						<radiowidth>56</radiowidth>
-						<radioheight>36</radioheight>
+					<onleft>8</onleft>
+					<onright>300</onright>
+					<include content="NextKeyControl">
+						<param name="id" value="304" />
+						<param name="description" value="Symbols button" />
+						<param name="onup" value="78510" />
+						<param name="ondown" value="78510" />
+						<param name="glyph" value="next/key_symbols.png" />
+						<param name="glyph_on" value="next/key_letters.png" />
+					</include>
+					<include content="NextKeyControl">
+						<param name="id" value="303" />
+						<param name="description" value="CAPS LOCK button" />
+						<param name="onup" value="78511" />
+						<param name="ondown" value="78511" />
+						<param name="glyph" value="next/key_caps.png" />
+						<param name="glyph_on" value="next/key_caps_on.png" />
+					</include>
+					<include content="NextKeyControl">
+						<param name="id" value="302" />
+						<param name="description" value="SHIFT button" />
+						<param name="onup" value="78512" />
+						<param name="ondown" value="78512" />
+						<param name="glyph" value="next/key_shift.png" />
+						<param name="glyph_on" value="next/key_shift_on.png" />
+					</include>
+					<include content="NextKeyControl">
+						<param name="id" value="305" />
+						<param name="description" value="previous button" />
+						<param name="onup" value="78513" />
+						<param name="ondown" value="78513" />
+						<param name="glyph" value="next/key_left.png" />
+						<param name="glyph_on" value="next/key_left.png" />
+						<param name="on_color" value="$VAR[NextScreenDialog]" />
+					</include>
+					<include content="NextKeyControl">
+						<param name="id" value="32" />
+						<param name="description" value="SPACE button" />
+						<param name="width" value="500" />
+						<param name="onup" value="78514" />
+						<param name="ondown" value="78514" />
+					</include>
+					<include content="NextKeyControl">
+						<param name="id" value="306" />
+						<param name="description" value="next button" />
+						<param name="onup" value="78515" />
+						<param name="ondown" value="78515" />
+						<param name="glyph" value="next/key_right.png" />
+						<param name="glyph_on" value="next/key_right.png" />
+						<param name="on_color" value="$VAR[NextScreenDialog]" />
+					</include>
+					<include content="NextKeyControl">
+						<param name="id" value="8" />
+						<param name="description" value="BACKSPACE button" />
+						<param name="onup" value="78516" />
+						<param name="ondown" value="78516" />
+						<param name="glyph" value="next/key_backspace.png" />
+						<param name="glyph_on" value="next/key_backspace.png" />
+						<param name="on_color" value="$VAR[NextScreenDialog]" />
+					</include>
+				</control>
+				<!-- The control keys' up and down links, which Kodi follows through these hidden buttons. -->
+				<control type="group">
+					<visible>false</visible>
+					<control type="button" id="78510">
+						<onup condition="$EXP[NextKbRow3Is1] | $EXP[NextKbRow3Is2] | $EXP[NextKbRow3Is3] | $EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10] | $EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">160</onup>
+						<onup condition="$EXP[NextKbRow3Is13]">161</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1] | $EXP[NextKbRow2Is2] | $EXP[NextKbRow2Is3] | $EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10] | $EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">140</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">141</onup>
+						<ondown condition="$EXP[NextKbRow0Is1] | $EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10] | $EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Is13]">101</ondown>
 					</control>
-					<control type="radiobutton" id="303">
-						<description>CAPS LOCK button</description>
-						<width>120</width>
-						<height>120</height>
-						<onup>161</onup>
-						<ondown>101</ondown>
-						<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-						<texturenofocus />
-						<textureradioonfocus colordiffuse="FFFFFFFF">icons/keyboard/capslock.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="$VAR[NextAccent]">icons/keyboard/capslock.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="FFFFFFFF">icons/keyboard/capslock.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/capslock.png</textureradiooffnofocus>
-						<radioposx>40</radioposx>
-						<radioposy>42</radioposy>
-						<radiowidth>42</radiowidth>
-						<radioheight>47</radioheight>
+					<control type="button" id="78511">
+						<onup condition="$EXP[NextKbRow3Is1] | $EXP[NextKbRow3Is2] | $EXP[NextKbRow3Is3] | $EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8] | $EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10]">160</onup>
+						<onup condition="$EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">161</onup>
+						<onup condition="$EXP[NextKbRow3Is13]">162</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1] | $EXP[NextKbRow2Is2] | $EXP[NextKbRow2Is3] | $EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8] | $EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10]]">140</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">141</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">142</onup>
+						<ondown condition="$EXP[NextKbRow0Is1] | $EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8] | $EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10]">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">101</ondown>
+						<ondown condition="$EXP[NextKbRow0Is13]">102</ondown>
 					</control>
-					<control type="radiobutton" id="302">
-						<description>SHIFT button</description>
-						<width>120</width>
-						<height>120</height>
-						<onup>162</onup>
-						<ondown>102</ondown>
-						<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-						<texturenofocus />
-						<textureradioonfocus colordiffuse="FFFFFFFF">icons/keyboard/shift.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="$VAR[NextAccent]">icons/keyboard/shift.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="FFFFFFFF">icons/keyboard/shift.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/shift.png</textureradiooffnofocus>
-						<radioposx>42</radioposx>
-						<radiowidth>36</radiowidth>
-						<radioheight>36</radioheight>
+					<control type="button" id="78512">
+						<onup condition="$EXP[NextKbRow3Is1] | $EXP[NextKbRow3Is2] | $EXP[NextKbRow3Is3] | $EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6] | $EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8]">160</onup>
+						<onup condition="$EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10]">161</onup>
+						<onup condition="$EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">162</onup>
+						<onup condition="$EXP[NextKbRow3Is13]">163</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1] | $EXP[NextKbRow2Is2] | $EXP[NextKbRow2Is3] | $EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6] | $EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8]]">140</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10]]">141</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">142</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">143</onup>
+						<ondown condition="$EXP[NextKbRow0Is1] | $EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6] | $EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8]">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10]">101</ondown>
+						<ondown condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">102</ondown>
+						<ondown condition="$EXP[NextKbRow0Is13]">103</ondown>
 					</control>
-					<control type="radiobutton" id="32">
-						<description>SPACE button</description>
-						<width>390</width>
-						<height>120</height>
-						<onup>164</onup>
-						<ondown>104</ondown>
-						<texturefocus />
-						<texturenofocus />
-						<textureradioonfocus colordiffuse="$VAR[NextAccent]">icons/keyboard/spacebar.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="$VAR[NextDim]">icons/keyboard/spacebar.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="$VAR[NextAccent]">icons/keyboard/spacebar.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="$VAR[NextDim]">icons/keyboard/spacebar.png</textureradiooffnofocus>
-						<radioposx>34</radioposx>
-						<radiowidth>328</radiowidth>
-						<radioheight>36</radioheight>
+					<control type="button" id="78513">
+						<onup condition="$EXP[NextKbRow3Is1] | $EXP[NextKbRow3Is2] | $EXP[NextKbRow3Is3] | $EXP[NextKbRow3Is4] | $EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6]">160</onup>
+						<onup condition="$EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8]">161</onup>
+						<onup condition="$EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10]">162</onup>
+						<onup condition="$EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">163</onup>
+						<onup condition="$EXP[NextKbRow3Is13]">164</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1] | $EXP[NextKbRow2Is2] | $EXP[NextKbRow2Is3] | $EXP[NextKbRow2Is4] | $EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6]]">140</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8]]">141</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10]]">142</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">143</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">144</onup>
+						<ondown condition="$EXP[NextKbRow0Is1] | $EXP[NextKbRow0Is2] | $EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4] | $EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6]">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8]">101</ondown>
+						<ondown condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10]">102</ondown>
+						<ondown condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">103</ondown>
+						<ondown condition="$EXP[NextKbRow0Is13]">104</ondown>
 					</control>
-					<control type="radiobutton" id="305">
-						<description>previous button</description>
-						<width>120</width>
-						<height>120</height>
-						<ondown>107</ondown>
-						<onup>167</onup>
-						<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-						<texturenofocus />
-						<textureradioonfocus colordiffuse="FFFFFFFF">icons/keyboard/arrowleft.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowleft.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="FFFFFFFF">icons/keyboard/arrowleft.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowleft.png</textureradiooffnofocus>
-						<radioposx>38</radioposx>
-						<radiowidth>36</radiowidth>
-						<radioheight>36</radioheight>
+					<control type="button" id="78514">
+						<onup condition="$EXP[NextKbRow3Is1]">160</onup>
+						<onup condition="$EXP[NextKbRow3Is2]">161</onup>
+						<onup condition="$EXP[NextKbRow3Is3] | $EXP[NextKbRow3Is4]">162</onup>
+						<onup condition="$EXP[NextKbRow3Is5] | $EXP[NextKbRow3Is6]">163</onup>
+						<onup condition="$EXP[NextKbRow3Is7] | $EXP[NextKbRow3Is8]">164</onup>
+						<onup condition="$EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10]">165</onup>
+						<onup condition="$EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">166</onup>
+						<onup condition="$EXP[NextKbRow3Is13]">167</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1]]">140</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is2]]">141</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is3] | $EXP[NextKbRow2Is4]]">142</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is5] | $EXP[NextKbRow2Is6]]">143</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is7] | $EXP[NextKbRow2Is8]]">144</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10]]">145</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">146</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">147</onup>
+						<ondown condition="$EXP[NextKbRow0Is1]">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Is2]">101</ondown>
+						<ondown condition="$EXP[NextKbRow0Is3] | $EXP[NextKbRow0Is4]">102</ondown>
+						<ondown condition="$EXP[NextKbRow0Is5] | $EXP[NextKbRow0Is6]">103</ondown>
+						<ondown condition="$EXP[NextKbRow0Is7] | $EXP[NextKbRow0Is8]">104</ondown>
+						<ondown condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10]">105</ondown>
+						<ondown condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">106</ondown>
+						<ondown condition="$EXP[NextKbRow0Is13]">107</ondown>
 					</control>
-					<control type="radiobutton" id="306">
-						<description>next button</description>
-						<width>120</width>
-						<height>120</height>
-						<ondown>108</ondown>
-						<onup>168</onup>
-						<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-						<texturenofocus />
-						<textureradioonfocus colordiffuse="FFFFFFFF">icons/keyboard/arrowright.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowright.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="FFFFFFFF">icons/keyboard/arrowright.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowright.png</textureradiooffnofocus>
-						<radioposx>45</radioposx>
-						<radiowidth>36</radiowidth>
-						<radioheight>36</radioheight>
+					<control type="button" id="78515">
+						<onup condition="$EXP[NextKbRow3Is1]">160</onup>
+						<onup condition="$EXP[NextKbRow3Is2]">161</onup>
+						<onup condition="$EXP[NextKbRow3Is3]">162</onup>
+						<onup condition="$EXP[NextKbRow3Is4]">163</onup>
+						<onup condition="$EXP[NextKbRow3Is5]">164</onup>
+						<onup condition="$EXP[NextKbRow3Is6]">165</onup>
+						<onup condition="$EXP[NextKbRow3Is7]">166</onup>
+						<onup condition="$EXP[NextKbRow3Is8]">167</onup>
+						<onup condition="$EXP[NextKbRow3Is9] | $EXP[NextKbRow3Is10]">168</onup>
+						<onup condition="$EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">169</onup>
+						<onup condition="$EXP[NextKbRow3Is13]">170</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1]]">140</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is2]]">141</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is3]]">142</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is4]]">143</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is5]]">144</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is6]]">145</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is7]]">146</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is8]]">147</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is9] | $EXP[NextKbRow2Is10]]">148</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">149</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">150</onup>
+						<ondown condition="$EXP[NextKbRow0Is1]">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Is2]">101</ondown>
+						<ondown condition="$EXP[NextKbRow0Is3]">102</ondown>
+						<ondown condition="$EXP[NextKbRow0Is4]">103</ondown>
+						<ondown condition="$EXP[NextKbRow0Is5]">104</ondown>
+						<ondown condition="$EXP[NextKbRow0Is6]">105</ondown>
+						<ondown condition="$EXP[NextKbRow0Is7]">106</ondown>
+						<ondown condition="$EXP[NextKbRow0Is8]">107</ondown>
+						<ondown condition="$EXP[NextKbRow0Is9] | $EXP[NextKbRow0Is10]">108</ondown>
+						<ondown condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">109</ondown>
+						<ondown condition="$EXP[NextKbRow0Is13]">110</ondown>
 					</control>
-					<control type="radiobutton" id="8">
-						<description>BACKSPACE button</description>
-						<width>120</width>
-						<height>120</height>
-						<onup>169</onup>
-						<ondown>109</ondown>
-						<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-						<texturenofocus />
-						<textureradioonfocus colordiffuse="FFFFFFFF">icons/keyboard/backspace.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="FFFFFFFF">icons/keyboard/backspace.png</textureradioonnofocus>
-						<textureradioofffocus colordiffuse="FFFFFFFF">icons/keyboard/backspace.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/backspace.png</textureradiooffnofocus>
-						<radioposx>31</radioposx>
-						<radiowidth>51</radiowidth>
-						<radioheight>36</radioheight>
+					<control type="button" id="78516">
+						<onup condition="$EXP[NextKbRow3Is1]">160</onup>
+						<onup condition="$EXP[NextKbRow3Is2]">161</onup>
+						<onup condition="$EXP[NextKbRow3Is3]">162</onup>
+						<onup condition="$EXP[NextKbRow3Is4]">163</onup>
+						<onup condition="$EXP[NextKbRow3Is5]">164</onup>
+						<onup condition="$EXP[NextKbRow3Is6]">165</onup>
+						<onup condition="$EXP[NextKbRow3Is7]">166</onup>
+						<onup condition="$EXP[NextKbRow3Is8]">167</onup>
+						<onup condition="$EXP[NextKbRow3Is9]">168</onup>
+						<onup condition="$EXP[NextKbRow3Is10]">169</onup>
+						<onup condition="$EXP[NextKbRow3Is11] | $EXP[NextKbRow3Is12]">170</onup>
+						<onup condition="$EXP[NextKbRow3Is13]">171</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is1]]">140</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is2]]">141</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is3]]">142</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is4]]">143</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is5]]">144</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is6]]">145</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is7]]">146</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is8]]">147</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is9]]">148</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is10]]">149</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is11] | $EXP[NextKbRow2Is12]]">150</onup>
+						<onup condition="$EXP[NextKbRow3Is0] + [$EXP[NextKbRow2Is13]]">151</onup>
+						<ondown condition="$EXP[NextKbRow0Is1]">100</ondown>
+						<ondown condition="$EXP[NextKbRow0Is2]">101</ondown>
+						<ondown condition="$EXP[NextKbRow0Is3]">102</ondown>
+						<ondown condition="$EXP[NextKbRow0Is4]">103</ondown>
+						<ondown condition="$EXP[NextKbRow0Is5]">104</ondown>
+						<ondown condition="$EXP[NextKbRow0Is6]">105</ondown>
+						<ondown condition="$EXP[NextKbRow0Is7]">106</ondown>
+						<ondown condition="$EXP[NextKbRow0Is8]">107</ondown>
+						<ondown condition="$EXP[NextKbRow0Is9]">108</ondown>
+						<ondown condition="$EXP[NextKbRow0Is10]">109</ondown>
+						<ondown condition="$EXP[NextKbRow0Is11] | $EXP[NextKbRow0Is12]">110</ondown>
+						<ondown condition="$EXP[NextKbRow0Is13]">111</ondown>
 					</control>
 				</control>
+				<!-- end generated -->
 			</control>
 			<control type="grouplist" id="95200">
-				<bottom>0</bottom>
-				<height>460</height>
-				<centerleft>88%</centerleft>
-				<itemgap>dialogbuttons_itemgap</itemgap>
-				<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">95200</onup>
-				<onup condition="Integer.IsGreater(Container(9010).NumItems,0)">9010</onup>
+				<left>1356</left>
+				<top>112</top>
+				<width>320</width>
+				<height>500</height>
+				<itemgap>0</itemgap>
+				<orientation>vertical</orientation>
+				<onup condition="Integer.IsGreater(Container(9010).NumItems,0) + $EXP[NextKbSuggest]">9010</onup>
+				<onup>95200</onup>
 				<ondown>95200</ondown>
 				<onleft>78500</onleft>
 				<onright>140</onright>
-				<width>350</width>
-				<orientation>vertical</orientation>
 				<include content="DefaultDialogButton">
 					<param name="id" value="300" />
 					<param name="label" value="$LOCALIZE[12321]" />
-					<param name="width" value="350" />
+					<param name="width" value="320" />
+					<param name="tone" value="Dialog" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="301" />
 					<param name="label" value="$LOCALIZE[222]" />
-					<param name="width" value="350" />
+					<param name="width" value="320" />
+					<param name="tone" value="Dialog" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="310" />
-					<param name="width" value="350" />
+					<param name="width" value="320" />
+					<param name="tone" value="Dialog" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="309" />
-					<param name="width" value="350" />
+					<param name="font" value="next_keys26" />
+					<param name="width" value="320" />
+					<param name="tone" value="Dialog" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="307" />
 					<param name="label" value="$LOCALIZE[1006]" />
-					<param name="width" value="350" />
+					<param name="width" value="320" />
+					<param name="tone" value="Dialog" />
 				</include>
 			</control>
+			<!-- Above the panel, on seat pills: for a search or a filter, the
+			     helper's library titles matching the typed text, chosen by the
+			     window beneath (AutoCompletionContentVar), each with its kind's
+			     glyph, or the IME's code and candidates (313/314), which take
+			     their place. Picking a title types it in. -->
 			<control type="panel" id="9010">
-				<centerleft>50%</centerleft>
-				<bottom>490</bottom>
-				<width>1500</width>
-				<height>200</height>
-				<scrolltime tween="cubic" easing="out">500</scrolltime>
+				<left>32</left>
+				<top>-200</top>
+				<width>1300</width>
+				<height>176</height>
+				<scrolltime tween="cubic" easing="out">300</scrolltime>
 				<orientation>vertical</orientation>
 				<onleft>9010</onleft>
 				<onright>9010</onright>
 				<onup>noop</onup>
 				<ondown>105</ondown>
-				<visible>!Control.IsVisible(313)</visible>
-				<itemlayout width="500" height="60">
+				<visible>!Control.IsVisible(313) + $EXP[NextKbSuggest]</visible>
+				<itemlayout width="433" height="88">
 					<control type="image">
-						<left>10</left>
-						<top>0</top>
-						<width>480</width>
-						<height>50</height>
-						<texture colordiffuse="dialog_tint">colors/white.png</texture>
+						<left>8</left>
+						<top>8</top>
+						<width>417</width>
+						<height>72</height>
+						<texture border="36" colordiffuse="$VAR[NextSeatDialog]">next/disc72.png</texture>
 					</control>
 					<control type="label">
-						<textoffsetx>30</textoffsetx>
-						<top>0</top>
-						<width>500</width>
-						<height>50</height>
-						<label>$INFO[ListItem.Label]</label>
-						<font>font12</font>
-						<shadowcolor>text_shadow</shadowcolor>
+						<left>36</left>
+						<top>8</top>
+						<width>40</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Property(Next.Glyph)]</label>
+						<font>next_icon26</font>
+						<textcolor>$VAR[NextDimDialog]</textcolor>
+						<align>center</align>
 						<aligny>center</aligny>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
+					</control>
+					<control type="label">
+						<left>40</left>
+						<top>8</top>
+						<width>353</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Label]</label>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<aligny>center</aligny>
+						<visible>String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
+					</control>
+					<control type="label">
+						<left>88</left>
+						<top>8</top>
+						<width>305</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Label]</label>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<aligny>center</aligny>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
 					</control>
 				</itemlayout>
-				<focusedlayout width="500" height="60">
-					<control type="group">
-						<control type="image">
-							<left>10</left>
-							<top>0</top>
-							<width>480</width>
-							<height>50</height>
-							<texture colordiffuse="dialog_tint">colors/white.png</texture>
-						</control>
-						<control type="image">
-							<left>10</left>
-							<width>480</width>
-							<height>50</height>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture>colors/grey.png</texture>
-							<include>Animation_FocusTextureFade</include>
-						</control>
-						<control type="label">
-							<textoffsetx>30</textoffsetx>
-							<top>0</top>
-							<width>500</width>
-							<height>50</height>
-							<label>$INFO[ListItem.Label]</label>
-							<font>font12</font>
-							<shadowcolor>text_shadow</shadowcolor>
-							<aligny>center</aligny>
-						</control>
+				<focusedlayout width="433" height="88">
+					<control type="image">
+						<left>8</left>
+						<top>8</top>
+						<width>417</width>
+						<height>72</height>
+						<texture border="36" colordiffuse="$VAR[NextAccentDialog]">next/disc72.png</texture>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>8</top>
+						<width>40</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Property(Next.Glyph)]</label>
+						<font>next_icon26</font>
+						<textcolor>$VAR[NextRoomDialog]</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
+					</control>
+					<control type="label">
+						<left>40</left>
+						<top>8</top>
+						<width>353</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Label]</label>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextRoomDialog]</textcolor>
+						<aligny>center</aligny>
+						<scroll>true</scroll>
+						<visible>String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
+					</control>
+					<control type="label">
+						<left>88</left>
+						<top>8</top>
+						<width>305</width>
+						<height>72</height>
+						<label>$INFO[ListItem.Label]</label>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextRoomDialog]</textcolor>
+						<aligny>center</aligny>
+						<scroll>true</scroll>
+						<visible>!String.IsEmpty(ListItem.Property(Next.Glyph))</visible>
 					</control>
 				</focusedlayout>
 				<content>$VAR[AutoCompletionContentVar]</content>
 			</control>
-			<control type="label" id="313">
-				<centerleft>50%</centerleft>
-				<top>290</top>
-				<width>1480</width>
-				<height>90</height>
-				<font>font37</font>
-				<shadowcolor>text_shadow</shadowcolor>
-				<aligny>center</aligny>
-			</control>
 			<control type="group">
 				<visible>Control.IsVisible(313)</visible>
 				<control type="image">
-					<centerleft>50%</centerleft>
-					<top>290</top>
-					<width>1560</width>
-					<height>90</height>
-					<texture border="40">buttons/dialogbutton-nofo.png</texture>
+					<left>40</left>
+					<top>-192</top>
+					<width>1284</width>
+					<height>72</height>
+					<texture border="36" colordiffuse="$VAR[NextSeatDialog]">next/disc72.png</texture>
 				</control>
 				<control type="image">
-					<centerleft>50%</centerleft>
-					<top>370</top>
-					<width>1560</width>
-					<height>90</height>
-					<texture border="40">buttons/dialogbutton-nofo.png</texture>
+					<left>40</left>
+					<top>-104</top>
+					<width>1284</width>
+					<height>72</height>
+					<texture border="36" colordiffuse="$VAR[NextSeatDialog]">next/disc72.png</texture>
 				</control>
 				<control type="label" id="314">
-					<centerleft>50%</centerleft>
-					<top>370</top>
-					<width>1480</width>
-					<height>90</height>
-					<font>font37</font>
-					<shadowcolor>text_shadow</shadowcolor>
+					<left>72</left>
+					<top>-104</top>
+					<width>1220</width>
+					<height>72</height>
+					<font>next_keys40</font>
+					<textcolor>$VAR[NextScreenDialog]</textcolor>
 					<aligny>center</aligny>
 				</control>
+			</control>
+			<control type="label" id="313">
+				<left>72</left>
+				<top>-192</top>
+				<width>1220</width>
+				<height>72</height>
+				<font>next_keys40</font>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<aligny>center</aligny>
 			</control>
 		</control>
 	</controls>

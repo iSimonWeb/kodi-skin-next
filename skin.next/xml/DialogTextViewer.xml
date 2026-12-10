@@ -1,32 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The text viewer (changelogs, add-on descriptions, logs): Next's dialog
+     frame around a column of body text, a slim scrollbar showing where the
+     page sits, and the page count beneath. Focus rests on the hidden 1000,
+     whose Up and Down turn the pages; the pointer can drag the bar. Kodi
+     fills heading 1 and text 5. -->
 <window>
 	<defaultcontrol always="true">1000</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
 		<control type="group">
-			<left>13%</left>
+			<centerleft>50%</centerleft>
 			<centertop>50%</centertop>
-			<height>770</height>
+			<width>1200</width>
+			<height>960</height>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="84%" />
-				<param name="height" value="770" />
+				<param name="width" value="1200" />
+				<param name="height" value="960" />
 				<param name="header_label" value="$LOCALIZE[13406]" />
 				<param name="header_id" value="1" />
+				<param name="tone" value="Dialog" />
+				<param name="header_top" value="40" />
+				<param name="close_top" value="40" />
+				<param name="close_right" value="40" />
 			</include>
 			<control type="textbox" id="5">
-				<left>1%</left>
-				<top>85</top>
-				<width>82%</width>
-				<height>647</height>
-				<shadowcolor>black</shadowcolor>
-				<pagecontrol>3000</pagecontrol>
-				<font>font14</font>
+				<left>40</left>
+				<top>112</top>
+				<width>1072</width>
+				<height>752</height>
+				<font>next_body26</font>
 				<monofont>Mono26</monofont>
+				<textcolor>$VAR[NextScreenDialog]</textcolor>
+				<pagecontrol>3000</pagecontrol>
 			</control>
 			<control type="scrollbar" id="3000">
-				<include>HiddenObject</include>
+				<left>1136</left>
+				<top>112</top>
+				<width>24</width>
+				<height>752</height>
+				<orientation>vertical</orientation>
+				<showonepage>false</showonepage>
+				<texturesliderbackground border="0,3,0,3" colordiffuse="$VAR[NextLineDialog]">next/scroll24.png</texturesliderbackground>
+				<texturesliderbar border="0,3,0,3" colordiffuse="$VAR[NextDimDialog]">next/scroll24.png</texturesliderbar>
+				<texturesliderbarfocus border="0,3,0,3" colordiffuse="$VAR[NextAccentDialog]">next/scroll24.png</texturesliderbarfocus>
 				<ondown>3000</ondown>
 				<onup>3000</onup>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>888</top>
+				<width>1072</width>
+				<height>32</height>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDimDialog]</textcolor>
+				<aligny>center</aligny>
+				<label>$LOCALIZE[31879] $INFO[Container(5).CurrentPage]/$INFO[Container(5).NumPages]</label>
+				<visible>Integer.IsGreater(Container(5).NumPages,1)</visible>
 			</control>
 		</control>
 		<control type="button" id="1000">
@@ -34,39 +63,6 @@
 			<onclick>Action(Close)</onclick>
 			<onup>PageUp(3000)</onup>
 			<ondown>PageDown(3000)</ondown>
-		</control>
-		<control type="button">
-			<centerleft>50%</centerleft>
-			<top>113</top>
-			<width>48</width>
-			<height>20</height>
-			<texturefocus colordiffuse="$VAR[NextAccent]" flipy="true">overlays/arrowdown.png</texturefocus>
-			<texturenofocus colordiffuse="$VAR[NextAccent]" flipy="true">overlays/arrowdown.png</texturenofocus>
-			<onclick>SetFocus(3000)</onclick>
-			<onclick>Up</onclick>
-		</control>
-		<control type="button">
-			<centerleft>50%</centerleft>
-			<top>940</top>
-			<width>48</width>
-			<height>20</height>
-			<onclick>SetFocus(3000)</onclick>
-			<onclick>Down</onclick>
-			<texturefocus colordiffuse="$VAR[NextAccent]">overlays/arrowdown.png</texturefocus>
-			<texturenofocus colordiffuse="$VAR[NextAccent]">overlays/arrowdown.png</texturenofocus>
-		</control>
-		<control type="label">
-			<left>1310</left>
-			<top>880</top>
-			<width>330</width>
-			<height>35</height>
-			<font>font12</font>
-			<textcolor>grey</textcolor>
-			<align>right</align>
-			<aligny>center</aligny>
-			<label>$LOCALIZE[31035] [COLOR $VAR[NextAccent]]$INFO[Container(5).CurrentPage]/$INFO[Container(5).NumPages][/COLOR]</label>
-			<wrapmultiline>true</wrapmultiline>
-			<visible>Integer.IsGreater(Container(5).NumPages,1)</visible>
 		</control>
 	</controls>
 </window>

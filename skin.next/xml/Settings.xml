@@ -1,128 +1,240 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Kodi's settings, as our own page: the shortcuts as a row of pills, and
+     under them a tile per section, four to a row so the two panels share their
+     columns. Up and Down keep the column, and wrap from one panel's edge
+     to the other's, as Estuary does on Kodi 22. -->
 <window>
-	<defaultcontrol>9000</defaultcontrol>
+	<defaultcontrol>9001</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
+		<!-- The backdrop: room, and the bias glows in the accent, stepped back. -->
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextRoom]</colordiffuse>
+		</control>
+		<control type="image">
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400" reversible="true" condition="!Window.Previous(SettingsCategory.xml)">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300" reversible="true" condition="!Window.Next(SettingsCategory.xml)">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath colordiffuse="35FFFFFF">$INFO[Skin.String(HomeFanart.path)]settings$INFO[Skin.String(HomeFanart.ext)]</imagepath>
-			<visible>!Player.HasMedia + !String.IsEmpty(Skin.String(HomeFanart.path))</visible>
+			<texture>next/bias_glow_tr.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
 		</control>
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<aspectratio>scale</aspectratio>
+			<texture>next/bias_glow_bl.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
+		</control>
+
 		<control type="group">
-			<centerleft>50%</centerleft>
-			<width>1600</width>
-			<top>0</top>
-			<bottom>0</bottom>
-			<include>OpenClose_Right</include>
+			<include>NextWindowOpenClose</include>
+
+			<!-- Heading and clock, sharing a baseline. -->
 			<control type="label">
-				<left>0</left>
-				<right>0</right>
-				<top>420</top>
-				<height>400</height>
+				<left>120</left>
+				<top>72</top>
+				<width>1000</width>
+				<height>62</height>
+				<font>next_display_xb56</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
 				<label>$LOCALIZE[5]</label>
-				<align>center</align>
-				<font>font37</font>
 			</control>
+			<control type="label">
+				<right>120</right>
+				<top>94</top>
+				<width>400</width>
+				<height>38</height>
+				<align>right</align>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$VAR[NextClock]</label>
+			</control>
+
+			<!-- The shortcuts. Up wraps to the sections' last row, or the row above
+			     it where the last row stops short of this column. -->
 			<control type="panel" id="9000">
-				<left>0</left>
-				<width>100%</width>
-				<top>120</top>
-				<height>300</height>
-				<onup>noop</onup>
+				<left>120</left>
+				<top>200</top>
+				<width>1680</width>
+				<height>88</height>
+				<orientation>vertical</orientation>
+				<onup condition="Integer.IsEqual(Container(9000).Position,0) + Integer.IsGreater(Container(9001).NumItems,8)">Control.SetFocus(9001,8,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,0) + Integer.IsGreater(Container(9001).NumItems,4) + !Integer.IsGreater(Container(9001).NumItems,8)">Control.SetFocus(9001,4,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,0) + !Integer.IsGreater(Container(9001).NumItems,4)">Control.SetFocus(9001,0,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,1) + Integer.IsGreater(Container(9001).NumItems,9)">Control.SetFocus(9001,9,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,1) + Integer.IsGreater(Container(9001).NumItems,5) + !Integer.IsGreater(Container(9001).NumItems,9)">Control.SetFocus(9001,5,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,1) + !Integer.IsGreater(Container(9001).NumItems,5)">Control.SetFocus(9001,1,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,2) + Integer.IsGreater(Container(9001).NumItems,10)">Control.SetFocus(9001,10,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,2) + Integer.IsGreater(Container(9001).NumItems,6) + !Integer.IsGreater(Container(9001).NumItems,10)">Control.SetFocus(9001,6,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,2) + !Integer.IsGreater(Container(9001).NumItems,6)">Control.SetFocus(9001,2,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,3) + Integer.IsGreater(Container(9001).NumItems,11)">Control.SetFocus(9001,11,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,3) + Integer.IsGreater(Container(9001).NumItems,7) + !Integer.IsGreater(Container(9001).NumItems,11)">Control.SetFocus(9001,7,absolute)</onup>
+				<onup condition="Integer.IsEqual(Container(9000).Position,3) + !Integer.IsGreater(Container(9001).NumItems,7)">Control.SetFocus(9001,3,absolute)</onup>
 				<ondown>Control.SetFocus(9001,$INFO[Container(9000).Position],absolute)</ondown>
-				<include>SettingsPanel</include>
+				<itemlayout width="420" height="88">
+					<include content="NextSettingsTile">
+						<param name="focus" value="false" />
+						<param name="width" value="396" />
+						<param name="height" value="88" />
+						<param name="disc" value="88" />
+						<param name="radius" value="44" />
+						<param name="glyph_left" value="28" />
+						<param name="glyph_top" value="20" />
+						<param name="glyph_size" value="48" />
+						<param name="glyph_font" value="next_icon32" />
+						<param name="glyph_font_fill" value="next_icon_fill32" />
+						<param name="label_left" value="88" />
+						<param name="label_top" value="0" />
+						<param name="label_width" value="280" />
+						<param name="label_height" value="88" />
+						<param name="label_font" value="next_body_medium26" />
+						<param name="label_font_bold" value="next_body_bold26" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="420" height="88">
+					<include content="NextSettingsTile">
+						<param name="focus" value="Control.HasFocus(9000)" />
+						<param name="width" value="396" />
+						<param name="height" value="88" />
+						<param name="disc" value="88" />
+						<param name="radius" value="44" />
+						<param name="glyph_left" value="28" />
+						<param name="glyph_top" value="20" />
+						<param name="glyph_size" value="48" />
+						<param name="glyph_font" value="next_icon32" />
+						<param name="glyph_font_fill" value="next_icon_fill32" />
+						<param name="label_left" value="88" />
+						<param name="label_top" value="0" />
+						<param name="label_width" value="280" />
+						<param name="label_height" value="88" />
+						<param name="label_font" value="next_body_medium26" />
+						<param name="label_font_bold" value="next_body_bold26" />
+					</include>
+				</focusedlayout>
 				<content>
 					<item>
 						<label>$LOCALIZE[10003]</label>
 						<onclick>ActivateWindow(filemanager)</onclick>
-						<icon>icons/settings/filemanager.png</icon>
+						<property name="glyph">&#xE24A;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[24001]</label>
 						<onclick>ActivateWindow(addonbrowser)</onclick>
-						<icon>icons/settings/addons.png</icon>
+						<property name="glyph">&#xE596;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[138]</label>
 						<onclick>ActivateWindow(systeminfo)</onclick>
-						<icon>icons/settings/sysinfo.png</icon>
+						<property name="glyph">&#xE2CE;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[31067]</label>
 						<onclick>ActivateWindow(eventlog)</onclick>
-						<icon>icons/settings/eventlog.png</icon>
+						<property name="glyph">&#xEB7A;</property>
 					</item>
 				</content>
 			</control>
+
+			<!-- The sections. Games shows only with a game add-on to play, which the
+			     helper looks for (Kodi turns games on by default). -->
 			<control type="panel" id="9001">
-				<left>0</left>
-				<right>0</right>
-				<top>470</top>
-				<bottom>0</bottom>
+				<left>120</left>
+				<top>352</top>
+				<width>1680</width>
+				<height>624</height>
+				<orientation>vertical</orientation>
 				<onup>Control.SetFocus(9000,$INFO[Container(9001).Position],absolute)</onup>
-				<ondown>noop</ondown>
-				<include>SettingsPanel</include>
+				<ondown>Control.SetFocus(9000,$INFO[Container(9001).Column],absolute)</ondown>
+				<itemlayout width="420" height="208">
+					<include content="NextSettingsTile">
+						<param name="focus" value="false" />
+						<param name="width" value="396" />
+						<param name="height" value="184" />
+						<param name="disc" value="48" />
+						<param name="radius" value="24" />
+						<param name="glyph_left" value="24" />
+						<param name="glyph_top" value="24" />
+						<param name="glyph_size" value="72" />
+						<param name="glyph_font" value="next_icon56" />
+						<param name="glyph_font_fill" value="next_icon_fill56" />
+						<param name="label_left" value="32" />
+						<param name="label_top" value="116" />
+						<param name="label_width" value="340" />
+						<param name="label_height" value="44" />
+						<param name="label_font" value="next_body_medium32" />
+						<param name="label_font_bold" value="next_body_bold32" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="420" height="208">
+					<include content="NextSettingsTile">
+						<param name="focus" value="Control.HasFocus(9001)" />
+						<param name="width" value="396" />
+						<param name="height" value="184" />
+						<param name="disc" value="48" />
+						<param name="radius" value="24" />
+						<param name="glyph_left" value="24" />
+						<param name="glyph_top" value="24" />
+						<param name="glyph_size" value="72" />
+						<param name="glyph_font" value="next_icon56" />
+						<param name="glyph_font_fill" value="next_icon_fill56" />
+						<param name="label_left" value="32" />
+						<param name="label_top" value="116" />
+						<param name="label_width" value="340" />
+						<param name="label_height" value="44" />
+						<param name="label_font" value="next_body_medium32" />
+						<param name="label_font_bold" value="next_body_bold32" />
+					</include>
+				</focusedlayout>
 				<content>
 					<item>
 						<label>$LOCALIZE[14200]</label>
 						<onclick>ActivateWindow(PlayerSettings)</onclick>
-						<icon>icons/settings/player.png</icon>
+						<property name="glyph">&#xE3D0;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[14211]</label>
 						<onclick>ActivateWindow(MediaSettings)</onclick>
-						<icon>icons/settings/media.png</icon>
+						<property name="glyph">&#xE792;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[14204]</label>
 						<onclick>ActivateWindow(PVRSettings)</onclick>
-						<icon>icons/settings/livetv.png</icon>
+						<property name="glyph">&#xE0F2;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[14036]</label>
 						<onclick>ActivateWindow(ServiceSettings)</onclick>
-						<icon>icons/settings/network.png</icon>
+						<property name="glyph">&#xE408;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[15016]</label>
-						<visible>System.GetBool(gamesgeneral.enable)</visible>
 						<onclick>ActivateWindow(GameSettings)</onclick>
-						<icon>icons/settings/games.png</icon>
+						<property name="glyph">&#xE26E;</property>
+						<visible>System.GetBool(gamesgeneral.enable) + !String.IsEmpty(Window(Home).Property(Next.Games.Client))</visible>
 					</item>
 					<item>
 						<label>$LOCALIZE[14206]</label>
 						<onclick>ActivateWindow(InterfaceSettings)</onclick>
-						<icon>icons/settings/interface.png</icon>
+						<property name="glyph">&#xE6F0;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[13200]</label>
 						<onclick>ActivateWindow(Profiles)</onclick>
-						<icon>icons/settings/profiles.png</icon>
+						<property name="glyph">&#xE4D6;</property>
 					</item>
 					<item>
 						<label>$LOCALIZE[13000]</label>
 						<onclick>ActivateWindow(SystemSettings)</onclick>
-						<icon>icons/settings/system.png</icon>
+						<property name="glyph">&#xE610;</property>
 					</item>
 					<item>
 						<label>LibreELEC</label>
 						<onclick>RunAddon(service.libreelec.settings)</onclick>
-						<icon>icons/settings/libreelec.png</icon>
+						<property name="glyph">&#xEB02;</property>
 						<visible>System.AddonIsEnabled(service.libreelec.settings)</visible>
 					</item>
 				</content>
 			</control>
 		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[13000]" />
-		</include>
-		<include>BottomBar</include>
 	</controls>
 </window>

@@ -6,6 +6,1295 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `tools/dev/k.sh` drives Kodi for visual checks in one short command:
+  `rpc`, `lbl` and `bool` read state as text, `nav right 3 down select`
+  moves focus and prints the window and the focused control, `shot` grabs
+  the screen, `reload` syncs and reloads, and `sheet` walks several states
+  and joins their grabs into one contact sheet. Between Nov 29 and Dec 4
+  engineers made about 6,400 tool calls. About 3,700 of them drove Kodi:
+  2,670 RPC and navigation commands and 1,007 screenshot reads. Every turn
+  re-read an average context of about 114k tokens, so this loop was about
+  half of engineer spend, while the image tokens were only about 6%. The
+  cost was the number of turns, and each engineer had also rebuilt the same
+  rpc and screenshot helpers in its scratchpad. A new `CLAUDE.md` sets the
+  rules for checks: use the helper, check state as text first, batch shots
+  into a sheet, and aim for about six image reads per piece.
+
+## [0.67.8] - 2026-12-10
+
+### Fixed
+
+- The game menu's focused row shows its button hint ("Select + X") in the
+  row's own colour. It was grey on the accent fill, unreadable in dark mode.
+
+## [0.67.7] - 2026-12-10
+
+### Fixed
+
+- The rail's Search row shows only where it searches: Kodi's video and music
+  windows, the PVR windows and the add-on browser. In Pictures, Programs,
+  Games, Favourites and the playlists it did nothing, so it is hidden there
+  as in the event log, and the rail opens on Filter instead.
+
+## [0.67.6] - 2026-12-10
+
+### Fixed
+
+- Guide info on an hour without programmes is headed "No information
+  available", as the guide grid already labels it, instead of an empty title
+  over the channel's details.
+
+## [0.67.5] - 2026-12-10
+
+### Fixed
+
+- Skin settings' hidden preview lists and the PVR add-on check no longer log
+  "Cannot add 'More...' item". Their one-item content now says
+  `browse="never"`, so Kodi stops trying to append a browse row it has no
+  window for.
+
+## [0.67.4] - 2026-12-10
+
+### Fixed
+
+- The helper (0.28.4) counts the music playlist editor and the file manager
+  as library windows, so their backdrop follows the focused item in either
+  pane. Before, both kept the last window's fanart: opened straight from the
+  video playlist, the editor sat over the queued film's backdrop.
+
+## [0.67.3] - 2026-12-10
+
+### Fixed
+
+- An empty playlist's hint is back to "Choose Queue item from any item's
+  context menu." (0.66.1 reworded it). Favourites' empty state already
+  names Kodi's context menu entry as it is, so the two now speak alike.
+
+## [0.67.2] - 2026-12-09
+
+### Fixed
+
+- Home's rows no longer replay their focus zoom while the remote sits idle.
+  When a watched flag changes, the helper moves Home's feed stamp two
+  seconds later, Kodi reloads the rows with new items, and the focused card
+  zoomed in again from 100 with its title fading back. Home's cards now take
+  the add-on cards' rule: focus animates only after input
+  (`System.IdleTime(1)` false), and otherwise they land in their focused
+  look. The library grid's cards take the same rule as a precaution: a
+  finished scan rebinds the grid, though we could not catch a replay there.
+  We captured the screen in bursts during each trigger, and moving focus
+  still animates. One glitch remains on Home: the library event first draws
+  the focused card back at 100, ring still on, for about two seconds, until
+  the stamp reload brings it back to 108. We think Kodi drops the rows'
+  layouts while keeping their items, so no Focus animation fires that could
+  hold the zoom.
+
+## [0.67.1] - 2026-12-09
+
+### Fixed
+
+- An empty field's hint in our dialogs, such as "Enter text here..." in the
+  smart playlist rule, draws in the dim text colour instead of the full one,
+  so it no longer reads as typed text. We found that Kodi draws an edit's
+  hint with the field's own text colour and ignores its disabled and
+  invalid colours for it, so the field's text colour turns dim while the
+  field is empty, which is the only time the hint shows. Kodi hides the
+  hint while the field has focus, so the focused colour is unchanged.
+
+## [0.67.0] - 2026-12-09
+
+### Changed
+
+- The smart playlist editor sits on our dialog frame. Its options run down
+  the left as the dialogs' rows, each label on the left and Kodi's value
+  on the right: type, name, match, limit, order by, order, group by and
+  mixed groups, whose row now reads "Group by: mixed" where Estuary had
+  "Type: mixed". Under a dim "Rules" prompt the rules are rows of their
+  own, ending in Kodi's "New rule..." row, which adds one, so we draw no
+  add button. Remove stands beside the rules: Right from a rule reaches it
+  with that rule still selected, and the rule it would take keeps a plate
+  while focus is away. OK and Cancel stand in the side column. We dropped
+  Estuary's icon and its explanatory text, and the two strings that
+  carried it.
+- The rule dialog sits on the same frame: the field and the operator as
+  rows under Kodi's "Match items where", the value as a field with Browse
+  beside it, and OK and Cancel at the top of the side column, as in the
+  editor and the select. Left from them goes to Browse.
+- We found that a grouplist links its rows by id and Kodi follows a
+  disabled row's links to pass a move on, so a label without an id in the
+  middle of the column stopped Down at the disabled group rows; the rules
+  prompt now carries an id.
+
+## [0.66.1] - 2026-12-09
+
+### Fixed
+
+- An empty playlist's hint reads "Queue any item from your library using
+  its context menu." It no longer quotes Kodi's "Queue item" label, which
+  a translation of ours could not follow and a later Kodi could rename.
+
+## [0.66.0] - 2026-12-09
+
+### Changed
+
+- The event log moves onto our library frame, under the header "Event
+  log" with its count of events. Each event is a row of the List: its
+  icon, its title over a line of its description, and its time on the
+  right, with a warning glyph in the accent before the time for warnings
+  and errors. The panel beside it shows the focused event whole: a larger
+  icon, the title in Bricolage, the level of a warning or error with the
+  time, and the full description. We dropped Estuary's fixed list, side
+  menu, scrollbar and icon panel.
+- Kodi's event log buttons are rows in the rail's three-dot menu: Sort
+  order with Newest first or Oldest first on the right, Level with Kodi's
+  level on the right, Show higher levels, Clear, and Logging settings.
+  Kodi writes "Level: Basic" into its button, so we keep its label clear
+  and read the level from it, as we do for the playlists' Repeat. Sort
+  order clicks Kodi's order button, so the rail's own Order row and the
+  Search row, which has nothing to search here, stay out of the rail, and
+  the rail opens on Filter instead. The library rows stay out of the menu.
+- With no events at the level shown, as after Clear, the event log says
+  "No events" and what shows up there, centred at Home's empty-state
+  heights. Clear hands focus back to the list, so the rail closes and the
+  empty state shows.
+- The helper (0.28.3) counts the event log as a library window, so the
+  backdrop follows the focused event as on the other library pages: an
+  event's icon gives the colours, and nothing stale is left behind from
+  the window before.
+
+## [0.65.0] - 2026-12-09
+
+### Changed
+
+- The music and video playlists move onto our library frame, under the
+  headers "Music playlist" and "Video playlist", with the queue's count and
+  running time beside them. The rail lights Music for the music playlist,
+  and for the video playlist TV shows when its first item is an episode,
+  else Movies: Kodi calls the video queue's content files whatever it
+  holds, so the first item is the only steady sign we found. The queue is
+  the List alone, beside the library's panel: songs in the song rows,
+  videos in the mixed episode rows, a show over its episode or a film over
+  its year. Kodi marks the item playing as selected, so its row takes the
+  accent, and a song's number gives way to a play glyph. We dropped
+  Estuary's wide list, now-playing view and side menu.
+- Kodi's playlist buttons are rows in the rail's three-dot menu, on their
+  own ids: Shuffle and Repeat with their state on the right, Save and
+  Clear. Kodi writes "Repeat: Off" into its button, so we keep its label
+  clear and read the mode from it. The update library and go to playlist
+  rows stay out of it. The playlists' rows and Pictures' name only the
+  rows that show as their neighbours, so up and down never pass through a
+  hidden row.
+- Cleared in place, the playlist says "Nothing queued" and how to queue
+  something, centred at Home's empty-state heights. Kodi then focuses a
+  view button the window no longer has, so a hidden one hands focus back
+  to the list and the remote keeps working.
+- The helper (0.28.2) counts the playlists as library windows, so the
+  backdrop and the panel's logo follow the focused item.
+
+## [0.64.0] - 2026-12-06
+
+### Changed
+
+- Games moves onto our library frame, under the header "Games", with the
+  rail's More row lit. Game add-ons open in the Grid as the add-on
+  browser's cards, and game files in square cards whose art fills them, as
+  in Favourites, with Kodi's glyphs whole. The List is the toggle under one
+  key, and the root stays in the List. The panel is the library's own: for
+  a standalone game such as 2048 it shows the add-on's description. The
+  three-dot menu carries Get more, which opens the game add-ons, and
+  add-on settings inside a plugin. We couldn't see game files or add-on
+  settings, as the test install has no ROM source and no game plugin.
+- The helper (0.28.1) counts Games as a library window, so the backdrop
+  follows the focused game.
+- Estuary's BreadcrumbsGameVar, unused now, is removed.
+
+## [0.63.1] - 2026-12-06
+
+### Fixed
+
+- The rail's three-dot menu could leave focus nowhere. Kodi doesn't update
+  the rows of a hidden list, so the menu kept the rows of the folder the
+  window opened on: opening Programs at its root, entering the add-ons and
+  choosing Actions found no row to focus. The menu is now present, fully
+  clear, while its Actions row has focus, so its rows follow the folder, and
+  it fades in on opening. With a mouse, hovering where its rows sit while
+  Actions has focus opens it; we accept that over the lost focus.
+
+## [0.63.0] - 2026-12-06
+
+### Added
+
+- The Favourites panel shows details by what the favourite opens. Kodi's
+  favourite items are bare (a label, art and an action such as
+  `PlayMedia("smb://...mkv")`), so the helper (0.28.0) decodes the focused
+  favourite's action and looks its target up in the library. A movie shows
+  year, runtime, genre, rating and plot. A TV show shows its years, seasons,
+  episodes, genre and plot. An episode shows its show, season and episode,
+  and plot. An album or song shows artist, year and genre. An add-on shows
+  its summary and description. A window shows what it opens ("Opens
+  Weather"). Anything else keeps its title and art. Only the first genre
+  shows, as the meta row is too narrow for a list.
+- Lookups run on a worker thread, one at a time, and read only the library
+  database, never the file on a share, so a slow or unreachable source
+  can't stall the helper's loop. Results are cached per favourite while the
+  window stays open. The skin shows details only while their path matches
+  the focused favourite, so a previous favourite's details never flash, and
+  they stay put under the context menu. A season favourite keeps title and
+  art rather than borrowing the whole show's details.
+- The panel's art box has a fixed height, so the panel doesn't jump when
+  details arrive.
+
+## [0.62.0] - 2026-12-06
+
+### Changed
+
+- Favourites moves onto our library frame, under the header "Favourites",
+  with the rail's More row lit. Favourites open in a grid of square cards,
+  with the List as the toggle. We first showed each art whole inside its
+  square. Favourites mix posters, wide fanart, logos and Kodi's glyphs, and
+  showing them whole left ragged gaps, so the art now fills its square,
+  cropped in proportion. Kodi's own glyphs stay whole on the seat. We also
+  weighed rows grouped by type, each with its natural card, but those rows
+  would be the helper's items and lose Kodi's move, rename and thumbnail
+  actions, so one grid stays.
+- A panel beside the grid shows the favourite's title above its art, as
+  the library's info panel finds nothing in a favourite to show.
+- With no favourites, the window shows "No favourites yet" and how to add
+  one, centred at Home's heights, without Kodi's lone ".." item. The
+  three-dot menu is hidden here, as Kodi offers no actions for it.
+- The helper (0.27.4) counts Favourites as a library window, so the
+  backdrop follows the focused favourite.
+
+## [0.61.2] - 2026-12-06
+
+### Fixed
+
+- In light mode, add-on cards whose add-on has only Kodi's default icon
+  (Programs, the add-on browser) were blank white: the icon is a white
+  glyph on a white seat. Cards now ink Kodi's `Default*` icons in the dim
+  text colour on a light seat, as they already did for the white logos the
+  helper marks. The planned Phosphor icon sweep draws its glyphs white and
+  relies on the same tint.
+
+## [0.61.1] - 2026-12-06
+
+### Fixed
+
+- Inside a plugin the header's title is the add-on's name ("YouTube"), not
+  its id ("plugin.video.youtube"), and the crumb beside it hides when it
+  only repeats that name, as at the add-on's root.
+
+## [0.61.0] - 2026-12-06
+
+### Changed
+
+- Programs moves onto our library frame, under the header "Programs", with
+  the rail's More row lit, as in Pictures. Program add-ons open in the Grid
+  as the add-on browser's cards, with the List as the toggle under one key.
+  The root and plugin listings stay in the List. Inside a plugin's listing
+  the rail lights Add-ons instead. The three-dot menu keeps only Add-on
+  settings, inside a plugin's listing, and Get more, which opens the
+  program add-ons in the add-on browser. Like Pictures, Programs leaves out
+  Update library and the playlist row.
+- The helper (0.27.3) counts Programs as a library window, so the
+  backdrop's glows follow focus there too.
+
+## [0.60.0] - 2026-12-06
+
+### Changed
+
+- Pictures moves onto our library frame, under the header "Pictures", with
+  the rail's More row lit. Photos and their folders open in a grid of
+  landscape cards, with the List as the toggle under one key. The sources
+  root stays in the List, because Kodi's default icons for sources, Picture
+  add-ons and Add pictures read badly as landscape cards. Photos fill their
+  cards. A folder's thumb is Kodi's 2x2 mosaic, which leaves a blank band
+  through the middle when cropped, so we show it whole on the seat.
+- The panel beside a photo shows the photo in its own shape, with only four
+  lines under it: date taken, resolution, camera, and exposure (aperture,
+  time, ISO, focal length), each hidden when the file has no value. This
+  replaces Estuary's panel of 35 EXIF fields. Kodi's own formats come
+  through unchanged.
+- The three-dot menu carries Kodi's Pictures buttons: View slideshow and
+  Recursive slideshow, shown only where Kodi enables them, and Randomise as
+  a toggle. Add-on settings and Get more reuse the existing rows. Update
+  library and the playlist row don't show here.
+- The helper (0.27.2) counts Pictures as a library window, so the backdrop's
+  glows follow the focused photo rather than keeping the last film's fanart.
+
+## [0.59.0] - 2026-12-05
+
+### Changed
+
+- The music playlist editor takes the file manager's two panes under our
+  library header: the library on the left, headed by its folder, and the
+  playlist on the right. The copy arrow rides beside a focused song and
+  points at the playlist, which reads "To" and fades back meanwhile; the
+  playlist pane has no arrow, since songs there are moved or removed.
+  Songs reach the playlist through Queue or the context menu's Add, as in
+  Kodi. Open, Save and Clear are pills on the header line before the clock,
+  Up from either pane reaches them and Down returns to the pane left. Songs
+  drop the date column, so their names get the room, and show their
+  duration where files show their size. The playlist's count hides while
+  the playlist is empty, since Kodi leaves it stale after Clear.
+- Estuary's two-pane panel and its footer are gone, as the playlist editor
+  was their last user.
+
+### Fixed
+
+- In both two-pane windows, only the focused pane scrolls its row's name;
+  the other pane's remembered row used to keep scrolling.
+
+## [0.58.2] - 2026-12-05
+
+### Fixed
+
+- The file manager's copy arrow no longer shows beside "..", which can't be
+  copied or moved.
+
+## [0.58.1] - 2026-12-05
+
+### Changed
+
+- The file manager shows which way a copy or move goes. An accent arrow
+  rides in the gutter beside the focused row and points at the other pane,
+  flipping with a short slide when focus crosses (a fade only with reduced
+  motion or Lite). The other pane fades back while it is the destination,
+  and its heading reads "To" before the path, cut shorter so a long path
+  stays clear of the count. Each list reaches over the gutter so its focused
+  row can draw the arrow there. The pane's defaults still draw a single pane
+  with no arrow, for the playlist editor.
+
+## [0.58.0] - 2026-12-05
+
+### Changed
+
+- Add source wears the file browser's layout: the paths prompt over the
+  path rows on the left, each with a folder icon, and the empty row with
+  the add-source icon in dim text; under them the name prompt and the name
+  as a field. Browse, Add and Remove head the side column, OK and Cancel
+  sit at its foot level with the field. The field is a new shared include,
+  `NextDialogField`, lifted from the guide search's field, which now uses
+  it as well; the side buttons can take an accent label at rest, as OK
+  does here.
+
+## [0.57.0] - 2026-12-05
+
+### Changed
+
+- The file browser (Install from zip file, and the folder and file pickers
+  in settings) is laid out as our select dialog: the heading with the
+  current path as a dim line under it, the list on the left in the dialogs'
+  rows with a folder, drive or network icon, and OK, Cancel and New folder
+  as the side column's buttons, with the item count at its foot. Thumbnails
+  of picked files show under the buttons; folders and drives leave that
+  space empty. Both of Kodi's views use the same rows. All colours follow
+  the dialog tokens, since the browser can open over the player.
+
+## [0.56.0] - 2026-12-05
+
+### Changed
+
+- The file manager wears our library header and room instead of Estuary's
+  panels: two panes side by side on the library's axis, each headed by its
+  path, bright while the pane has focus, with Kodi's own count on the right,
+  which also gives the marked items' number and size. Rows follow the List
+  view, with date and size in dim columns; the focus pill shows only in the
+  focused pane, and a marked row trades its icon for an accent check. There
+  is no rail, since the window opens from Settings and the panes need the
+  width. The pane is an include of our own so the playlist editor can take
+  it next; Estuary's panel stays until then.
+
+## [0.55.1] - 2026-12-05
+
+### Changed
+
+- Recent searches live only above the search keyboard now. The results
+  window no longer ends in a row of them, so its last row is the add-on
+  pills again, and the lift counts those pills as its eighth row as before.
+  The helper (0.27.1) drops the per-query properties and the recent pill's
+  action that only that row read.
+- The skin settings page gains Clear recent searches as its last row. It
+  reads the helper's list as the page opens, and shows None and can't take
+  focus while there is nothing to clear; the helper marks the list cleared
+  until the next search, so the row disables as soon as it runs, and focus
+  moves up to Change skin. A twelfth row no longer fit with the help under
+  the list, so the focused row's help moved to the right column, under the
+  preview, which moved up to the list's top; the swatches and the sun panel
+  sit under the help. On 16:9 and the other 1080-high canvases the list
+  shows eleven rows and scrolls a row at a time past them, the rows it
+  lifts past the top fading out, so it can keep growing; the taller 4:3,
+  3:2 and 16:10 canvases fit all twelve and don't scroll. The skin now
+  requires helper 0.27.1.
+
+## [0.55.0] - 2026-12-05
+
+### Added
+
+- Search remembers (Phase 5 step 9b). The helper (0.27.0) keeps the last six
+  queries in its addon_data, newest first, with a repeat in another case
+  folded into the newer one; they are never logged. The results window ends
+  in a row of recent searches on Home's hero pills: selecting one runs it
+  again and moves focus to the first row, and a last pill, Clear, forgets
+  them. The row also sits under the empty states, the cleared query
+  included. Opened from search, the keyboard's suggestion row offers the same
+  queries before anything is typed, and picking one types it in, as a title
+  suggestion does.
+- Above the recents, with a query, pills search elsewhere: Kodi's add-on
+  search, and YouTube's when it is installed. We checked that
+  `addons://search/<query>` takes the query directly, but raw: an escape
+  stays literal and the term is the path's last segment, so the helper drops
+  slashes, question marks and hashes from it and opens the window through
+  JSON-RPC, as the builtin would split the query on its commas. YouTube's
+  search path takes the query encoded. With no hits, the add-on pills join
+  "Search again" in the empty state.
+- The pills count as one more row in the window's lift, so focus on them
+  slides the rows above out as Home's rows do, and focus on the last row of
+  hits now shows it over the pills rather than under its predecessor.
+- Title suggestions drop square brackets from what they show, as the query
+  pill does: Kodi reads them as markup.
+
+## [0.54.0] - 2026-12-05
+
+### Changed
+
+- Search is now a results window in Home's idiom (Phase 5 step 9a) instead
+  of a menu that sent "Search in library" to Global Search, an add-on we
+  don't ship. Home's search button runs the helper (0.26.0), which opens
+  Kodi's keyboard, builds an xsp-filtered library path with a "contains"
+  rule for each kind and opens the window; cancel opens nothing. Skin XML
+  can't URL-encode typed text, which is why the helper builds the paths,
+  and the typed text is never logged. The window shows the query as one
+  chip with Home's search glyph (OK asks again, prefilled), then a row of
+  Home's cards per kind with hits: films and shows as posters, episodes and
+  music videos as landscape cards, artists, albums and songs as squares.
+  The items are Kodi's own, so info, the context menu and play work as on
+  Home. A row with more than fifteen hits ends in Kodi's own capped-row
+  item, read as "See all", which opens the library view on the same path.
+  Rows lift as Home's do, the backdrop follows the focused card as in the
+  library rooms, and no hits at all is an empty state at Home's heights
+  with a pill to search again. A clear chip beside the query, shown while
+  either chip has focus, empties the query and the rows. The keyboard's
+  suggestion row offers every kind over Home and over the results; we
+  checked on screen that it mixes films, shows, artists and albums.
+- Kodi keeps a list's place when its path changes, so after each new query
+  the helper waits for the rows to hold the new items, moves each back to
+  its first card, and hands focus to the first row (or the empty state's
+  pill) when it was left on a row that hid.
+
+## [0.53.1] - 2026-12-05
+
+### Fixed
+
+- Home's full bar no longer runs the miniplayer over the More pill when the
+  profile avatar is in the bar as well: while both show, Add-ons leaves the
+  top row and heads the More list instead, and comes back when playback
+  stops. An Add-ons pill that has focus when playback starts keeps its place
+  until focus moves on, so focus never drops to the hero. The library
+  rail's More list is unchanged, since the rail has its own Add-ons row.
+
+## [0.53.0] - 2026-12-05
+
+### Added
+
+- Home's bar shows the weather while nothing plays: a chip with the current
+  condition's icon and the temperature, in the miniplayer's seat, which
+  opens the weather window. The miniplayer takes the seat back while media
+  plays, and the chip stays in the compact bar as the miniplayer does. It
+  only appears with a weather add-on set, and reads dashes while Kodi
+  fetches. A new "Weather on Home" row in our skin settings turns it off;
+  it is on by default, so we store it inverted as `Next.WeatherChipOff`.
+
+## [0.52.2] - 2026-12-05
+
+### Fixed
+
+- The weather window's empty state is centred on the screen at the heights
+  of Home's, instead of sitting under the heading on the left.
+
+## [0.52.1] - 2026-12-05
+
+### Fixed
+
+- The weather window no longer flashes the busy spinner over its empty state:
+  Kodi briefly reads "Busy" on open even with no weather service set, so the
+  spinner now waits for a service.
+
+## [0.52.0] - 2026-12-05
+
+### Changed
+
+- The weather window is now one of Home's rooms (Phase 5 step 8c): the
+  place as the heading beside the clock, then a hero of the condition's icon
+  and the temperature in large numerals, the condition, a line with feels
+  like, precipitation, the last update on Kodi 22 and the provider, and the
+  wind, humidity, sunrise and sunset as pills. Under it sit a row of square
+  day cards and a row of hours, with each card's day or time and its
+  temperatures beneath, and a row of landscape map cards when the provider
+  fetches maps. Moving to the hours lifts the page as Home does and fades
+  the hero. The room's glows take the colour of the current condition's
+  family (clear, cloud, rain, storm, snow, fog or night), one hue per family
+  for each mode, and keep the accent when Kodi has no code. We dropped
+  Estuary's fanart backdrop, its weather widgets and `Includes_Home.xml`,
+  which only this window used.
+- "Next location" is one pill, shown only when the weather add-on has more
+  than one place, and it keeps focus while Kodi fetches the next one: Kodi
+  clears the location count during the fetch, which used to leave the
+  window with nothing focused.
+
+### Fixed
+
+- Opening Weather lands focus on a visible control: the next location pill,
+  or the day row with a single place. It used to open on the hidden daily
+  list, so nothing had focus.
+- With no weather add-on set, the window explains that and offers a pill to
+  choose a weather service, instead of a bare unit and empty rows.
+
+## [0.51.2] - 2026-12-05
+
+### Fixed
+
+- Home's bar avatar keeps the same gap from the settings cog as the cog
+  keeps from search: it now has the air a bar icon's glyph has on its left.
+
+## [0.51.1] - 2026-12-05
+
+### Fixed
+
+- On the profiles page, the active profile's name and last login no longer
+  turn accent: Kodi marks that profile as selected, and labels take the
+  accent as their selected colour by default. Its lines keep their colour
+  there, as on the login screen; cards elsewhere still show selection.
+
+### Changed
+
+- Home's bar avatar now sits between the settings cog and the clock, on the
+  same slot as the bar's icons, instead of after the clock.
+
+## [0.51.0] - 2026-12-05
+
+### Changed
+
+- The login screen is now one of Home's rooms without the bar (Phase 5 step
+  8b), since nothing should open before a login: the room and its accent
+  glows, the logo pair and the clock where Home has them, and "Choose your
+  profile" over a centred row of square avatar cards. The focused card shows
+  its name and last login beneath, centred under it, and a profile without a
+  picture takes Kodi's user icon on the seat, dimmed in light mode. Power
+  Options is a pill under the row that opens the power menu. Fewer cards
+  than fit slide to the middle of the row. We dropped Estuary's background,
+  vendor logo, accent focus card and top bar from the page.
+
+### Added
+
+- With more than one profile, Home's bar shows the active profile's round
+  avatar beside the clock, in the full bar and the compact one, with Kodi's
+  user icon when the profile has no picture. It takes no focus and has no
+  setting.
+
+## [0.50.0] - 2026-12-05
+
+### Changed
+
+- The profiles page, which Settings' Profiles tile opens, now sits on our
+  settings frame (Phase 5 step 8a): the heading and clock over the room and
+  its accent glows, with General and Profiles as the column on the left.
+  General holds the login rows, "Show login screen" as a switch and
+  "Automatic login" with its choice at the row's end. Profiles shows a square
+  card per profile, named beneath with its last login, the active profile in
+  the accent, and a profile without a picture takes Kodi's user icon inset on
+  the seat, dimmed in light mode. Kodi's own "Add profile..." item is a card
+  with a plus. We dropped Estuary's fanart, side panel, bars and profile card
+  from the page.
+
+## [0.49.2] - 2026-12-05
+
+### Fixed
+
+- While an add-on installed, its card in the add-on browser bounced on and
+  off its focused look. Kodi's browser rebinds its whole list on every add-on
+  event during an install, and the container replays Focus on whichever card
+  it lands on, so the card zoomed in again from 100 and its ring faded back
+  in. We found this in Kodi's source rather than by eye: install progress
+  only rewrites the card's second line, which leaves focus alone. Add-on
+  cards now animate focus only after input (`System.IdleTime(1)` false);
+  otherwise they skip the zoom and fade and jump to their focused look.
+  The jump sits on a group round the zooming one, so the next Unfocus
+  still shrinks the card from 108. Other cards keep their motion for now.
+
+## [0.49.1] - 2026-12-05
+
+### Fixed
+
+- When playback stopped while the miniplayer had focus on the add-on launcher,
+  Kodi left focus on the hidden button. The helper (0.25.0) now hands it to
+  the My add-ons shortcut beside it, as it already hands Home's to search and
+  a library's to its view. The launcher stays out of the windows the backdrop
+  follows, since it is meant to have none.
+
+## [0.49.0] - 2026-12-05
+
+### Changed
+
+- The add-on launcher, which Home's Add-ons and the rail's Add-ons row open, is
+  now our own page (Phase 5 step 7c), built as the Settings page is: the heading
+  and clock over the room and its accent glows, without the hero's fanart.
+  Install and My add-ons sit beside the heading and open the add-on browser on
+  the repositories and the installed add-ons, and while something plays the
+  miniplayer sits before the clock, Right from them, as on Home. Below, the tabs
+  run as pills: Videos, Music, Programs and Pictures, Games only when the helper
+  finds a game add-on to play, Android apps only on Android, and Updates, with
+  Kodi's count while it has one. The selected tab's add-ons fill a grid of the
+  browser's add-on cards, the last used first. A category's card opens or runs
+  its add-on in its media window as Estuary's panels did, an update's card opens
+  add-on info so Update is one press away, and Info opens add-on info anywhere.
+  A category with no add-ons says so, with a pill into that kind on the
+  repositories, and Updates says when none are available. Coming back from an
+  add-on lands on the card it was opened from. We dropped Estuary's launcher
+  includes and variables, and the three strings only they used.
+
+## [0.48.0] - 2026-12-05
+
+### Changed
+
+- Add-on info now sits on our info layout (Phase 5 step 7b), as music info
+  does: the add-on's fanart full-bleed when it has one, its icon as a square
+  card beside the name, "version by creator", a line with its type, origin,
+  size and status, then the summary and description. A deprecated or broken
+  add-on says so under that line, and the disclaimer closes the stack. The
+  pills carry the main action (Install while the add-on isn't installed,
+  Update when Kodi offers one, and Kodi's Run or Open), Enable or Disable,
+  and Configure when the add-on has settings. More holds the rest: the
+  auto-update switch, dependencies, versions, the changelog and uninstall,
+  each shown only when Kodi enables it. Screenshots become a row of
+  landscape cards under the pills, only when there are any, and a click
+  still opens Kodi's slideshow. Kodi's buttons stay in the window, hidden,
+  and our pills and rows click them; Kodi focuses one of them as the dialog
+  opens, which hands focus to the first pill, so a repository add-on opens
+  on Install as before. The auto-update row is Kodi's own radio button
+  dressed as a menu row, because a click sent from another control reaches
+  the window without toggling it.
+- Helper 0.24.0: the colour backdrop follows the add-on browser and add-on
+  info. The browser had kept the last fanart from Home behind it. Now the
+  focused add-on's fanart drives it, or failing that the colours of its
+  icon, and add-on info takes the same from its add-on, so an add-on with no
+  fanart sits in a colour field drawn from its icon. Folder levels, whose
+  art is only Kodi's default glyphs, keep the accent's default glow, as the
+  helper already passed over those glyphs.
+
+## [0.47.0] - 2026-12-05
+
+### Changed
+
+- The add-on browser now sits on the library frame (Phase 5 step 7a), with
+  the rail, the header and our two views in place of Estuary's side menu
+  and wide list. Lists of add-ons (a type of add-on, recently updated,
+  search results and the list of repositories) open in the Grid as square
+  icon cards, and the rail's View row turns them into the List, one choice
+  for the whole browser. The folder levels (the root, My add-ons' types and
+  a repository's types) are always the List's icon rows, with Kodi's folder
+  icons. The rail's Add-ons row is lit here, and its Search row opens the
+  browser's own search, which asks for the words and lists what matches.
+- Kodi's own buttons became rows in the rail's three-dot menu: Check for
+  updates, Add-on settings (Kodi's settings for add-ons) and the two
+  repository filters, Hide foreign and Hide incompatible, which show only
+  where Kodi enables them, in repository listings. The library's actions
+  (update library, playlist, more add-ons) stay out of the menu here.
+  We dropped Estuary's last-updated footer and the deprecated or broken
+  banner over the info panel; the date was too long for a menu row.
+
+## [0.46.0] - 2026-12-04
+
+### Changed
+
+- System info and video calibration now wear our settings frame (Phase 5
+  step 6c), the last of Kodi's settings windows still in Estuary's dress.
+  System info is laid out like a settings section: its title and the clock
+  on top, the pages (summary, storage, network and the rest) as rows in a
+  column on the left, and the focused page on the right in our type, its
+  lines level with the rows. Memory and CPU sit under the page, where the
+  sections keep their help, each as its usage line over a slim accent bar,
+  with the build, git version and build date beside them. The privacy
+  policy scrolls with our scrollbar, and the thank-you page shows its QR
+  code with the donate link in the accent.
+- Video calibration sits on flat room, without the glows, so the corners
+  and edges read clearly. The corner, subtitle, pixel ratio and reset marks
+  are dim at rest and take the accent when focused, and the title, the
+  resolution, the help and the current value are set in our type above the
+  ratio square, which Kodi centres on the screen. We checked on Kodi 22 that
+  the marks still move and that their values are kept after leaving.
+
+## [0.45.0] - 2026-12-04
+
+### Changed
+
+- Kodi's settings now sit on our own frame (Phase 5 step 6b). Each section
+  (Interface, Player and the rest) is a page like our skin settings: the
+  section's name and the clock on top, its categories in a column on the left
+  with the settings level under them, and the settings in rows on the right
+  with the focused one's help beneath. The rows are our dialog rows: screen
+  text, a faint accent plate with the accent bar when focused, our switch for
+  on and off, carets that point the way Left and Right step a value, a slim
+  slider whose nib takes the accent while it moves, a colour dot after Kodi's
+  hex, dim text for settings that can't be changed, and a line between groups
+  with room under it, so each group's title reads with its rows. The
+  categories fade to half while focus is in the rows, as Kodi keeps the
+  category on show drawn as focused. The level button is a pill with a gear.
+- Kodi's settings dialog (the player's audio and video settings and the
+  like) and every add-on's settings take the select dialog's
+  arrangement: rows on the left with the help under them, Kodi's buttons in a
+  column on the right, following the mode and going dark over the player.
+  Add-on settings keep their categories in front. Kodi 22's game add-on
+  settings get the carets that page long category lists and the playing
+  emulator's name and icon, and Kodi 22's controller settings their
+  controller picture.
+- Interface's Skin category is now a door to our skin settings: in place of
+  Kodi's skin rows a card says what our page holds and shows the mode, accent
+  and zoom, and Right or OK opens it. Back returns to Interface. Font, theme,
+  colours, stereoscopic strength and RSS leave view: theme and colours were
+  Estuary leftovers, and the rest wasn't worth a row.
+- System information, profile settings and the music playlist editor, still
+  Estuary's until later steps, share the settings rows' include, so their
+  buttons take the new focus plate and type now too, in the dark tones; we
+  checked each on Kodi 22 and all read fine.
+- The skin settings rows are 72 px rather than 80, so the two new rows and
+  the help still fit the screen.
+
+### Added
+
+- Zoom and Change skin on our skin settings page, through the helper (0.23.0),
+  as no builtin reaches either. Zoom steps Kodi's skin zoom with Left and
+  Right; Kodi 22 applies each step in place, without reloading the skin, so
+  focus stays on the row. Change skin lists the installed skins and sets the
+  one picked. We checked first whether Kodi still asks to keep a skin set
+  from outside its own settings: on Kodi 22 it does, both over JSON-RPC and
+  from the helper, with its timed "Keep skin?" that goes back to the old
+  skin if nobody answers, so the helper doesn't ask again.
+
+## [0.44.0] - 2026-12-04
+
+### Changed
+
+- Kodi's Settings window is now our own page (Phase 5 step 6a), on the room and
+  accent glows of our skin settings, with the heading and clock in the same
+  place. Estuary's set stays: the four shortcuts (file manager, add-ons, system
+  information, event log) are a row of pills, and under them each settings
+  section is a tile with its glyph over its name, four to a row so the two
+  groups share their columns. The focused pill or tile fills with the accent.
+  Focus now starts on the first section rather than the file manager. Up and
+  Down keep the column and wrap from one group's edge to the other's, as
+  Estuary does only on Kodi 22: we wrote the links ourselves, so both versions
+  get them. Where the last row of sections stops short of a column, Up from
+  that shortcut lands on the row above. We added the glyphs the new tiles need
+  to our icon font.
+- The Games tile shows only when an enabled game add-on is installed. Kodi
+  turns games on by default, so Estuary showed the tile to everyone, and no skin
+  condition can see game add-ons.
+
+### Added
+
+- The helper (0.22.0) asks Kodi whether any enabled game add-on is installed,
+  at start, every half minute and as soon as the Settings window opens, and
+  tells the skin through a property on Home.
+
+## [0.43.0] - 2026-12-04
+
+### Added
+
+- A search or filter keyboard suggests titles from the library as you type
+  (Phase 5 step 5b, second half). The row is contextual: in the videos window it
+  offers movies and TV shows, in music album artists and albums, and over Home
+  all four. Other windows, the add-on browser among them, get no row, and the
+  helper isn't asked. Neither do keyboards that aren't a search or a filter,
+  such as renames, IP addresses, colours, setting values and passwords. We tell
+  them apart by comparing the heading with Kodi's own search and filter strings.
+  From the second character, a row of pills above the keys offers up to six
+  matching titles, each with a glyph for its kind. We match without regard to
+  case or accents, so "ame" finds Amélie, and fold letters that have no accent
+  to strip, such as ø, ł and đ. Titles that start with the text come first, then
+  titles with a word that starts with it, then the rest, shorter titles first.
+  Up from the number row reaches the row, and picking a title types it into the
+  field with the dialog left open and focus on OK, so one more press searches
+  for it.
+- The helper (0.21.0) keeps every title in a small file it rebuilds at start and
+  once library changes settle, when they can have changed a title (a scan, a
+  clean, an edit, an item added or removed, but not a watched flag), so a
+  keystroke reads that file instead of querying a library that may sit on a
+  remote MySQL server: on our test library of 153 titles the rebuild took
+  350 ms, and each keystroke's lookup about 0.3 s, almost all of it Kodi
+  starting the plugin. A rebuild that fails for any library keeps the previous
+  file and retries later, backing off. The typed text reaches the helper only on
+  the row's plugin path, and our code never logs or stores it, but with debug
+  logging on Kodi itself writes every plugin path to kodi.log, typed text
+  included, as it does for Estuary's autocompletion.
+- The autocompletion add-on still feeds the row when the helper is missing, as
+  it does in Estuary, now for searches and filters only.
+- Lite now makes the keyboard's step down, which makes room for the row,
+  instant, as Reduce motion already did.
+
+## [0.42.0] - 2026-12-04
+
+### Changed
+
+- The keyboard is a staggered QWERTY for a remote (Phase 5 step 5b, first
+  half). Kodi still decides which character each key carries, but we place
+  the keys: each row is centred on the keys its layout uses, so English,
+  Russian, Greek and every symbols layer stagger like a real keyboard
+  instead of sitting on a left-aligned grid. Under the letters runs one row
+  of control keys, with symbols, caps and shift on the left, a wide space
+  bar between the two cursor arrows, and backspace at the end.
+- Moving around takes fewer presses. Up and down land on the key above or
+  below, worked out from the lengths of both rows, so a column holds even
+  when one row is longer than the next. Down goes down-left and up goes
+  up-right across a half-key stagger, so a move down and back up mostly
+  returns to the same key. Right from the end of any row goes to the OK
+  button, left from a row's first key wraps to its last, and up from the
+  top row wraps to the control keys, so backspace and the cursor arrows
+  are one press from the numbers.
+  A symbols layer with an empty last row drops straight onto the control
+  keys.
+- Kodi can't compute where a key lands, so every key lists its targets
+  under conditions on which keys the layout hides, and a small script
+  writes those lists. We lean on two of Kodi's rules: a move onto a hidden
+  control follows that control's own link, so a target past the end of a
+  shorter row slides back to its last key, and the first matching link
+  wins.
+
+## [0.41.0] - 2026-12-04
+
+### Changed
+
+- The keyboard is ours (Phase 5 step 5a). It stands on the dialog frame
+  with Kodi's heading on the 40 px axis, the text in a pill under it and
+  OK at the end of that line, then cancel, voice, layout and IP address as
+  a column of pills down the side. Kodi's grid of keys stays as it is, so
+  every layout and all of its ids keep working, and we restyled the keys
+  rather than move them: a letter sits bare on the panel and takes a
+  rounded accent square under focus, while the control keys (symbols,
+  caps, shift, space, the cursor arrows and backspace) are squares on the
+  line colour with Phosphor glyphs, so they read as controls. Shift and
+  caps fill their glyph while they are on, and the symbols key shows the
+  letters glyph while symbols are up. A layout narrower than the widest
+  one is centred over the field.
+- The number pad matches it: Kodi's heading over the number as a pill,
+  the digits on the same keys, previous and next as control keys, and
+  backspace and done as pills beneath. It is wide enough for a heading
+  like "Enter the IP address" to fit without scrolling. Opened bare,
+  without a heading from Kodi, it shows "Numeric pad".
+- Keys, the text field and the layout name use Noto Sans, as Kodi's
+  layouts reach past Atkinson's Latin: Russian and Greek, and the µ on
+  the English symbols row, drew as empty boxes in Atkinson.
+- The icon fonts gain five Phosphor glyphs: backspace, shift and caps
+  lock (arrow-fat-up and arrow-fat-line-up), hash and text-aa, for the
+  symbols key and its way back to letters.
+- `tools/brand/build_key_glyphs.sh` draws the control keys' glyphs as
+  white images the skin tints, in Bold and, for a toggle that is on, in
+  Fill. `build_masks.sh` adds the key's mask, a rounded square inset in
+  its cell so keys set edge to edge keep their gap.
+
+## [0.40.3] - 2026-12-03
+
+### Fixed
+
+- Up, Down and Left now move between the side buttons of the channel
+  manager, the group manager and the guide search, where focus used to
+  stay on the first button. Each button sits in a wrapper group for its
+  gap, and a grouplist writes its links onto its direct children, so the
+  wrappers held them and the buttons had none. The side button now takes
+  its own links when a dialog asks for them, and writes none otherwise:
+  even a link whose condition is false stops a grouplist from setting that
+  direction, which would have cut the select dialog's buttons off from its
+  list.
+
+## [0.40.2] - 2026-12-03
+
+### Fixed
+
+- A long group name in the Live TV and radio windows' groups column, such
+  as the one Kodi gives each IPTV Simple instance, now scrolls under focus
+  instead of ending in an ellipsis. The row passed a condition to
+  `<scroll>`, which takes only true or false, so it never scrolled.
+
+## [0.40.1] - 2026-12-03
+
+### Changed
+
+- The playing channel no longer carries a play glyph in its logo tile's
+  corner. Three small accent bars stand before its name instead, on the
+  name's baseline and no taller than its capitals, and the name steps
+  aside for them on that row only. Each bar is a looping zoom about its
+  foot at its own pace, so the three never move in step; when playback
+  pauses, or with reduced motion or Lite on, the loops ease back and the
+  bars stand still at uneven heights.
+  It works the same in the channels window and in the dark channels panel
+  over playback, and the record mark keeps the other corner.
+
+### Fixed
+
+- A channel without a logo showed an empty dark tile: Kodi hands a radio
+  channel from an M3U without logos a non-empty icon path that never
+  loads, so a fallback on an empty icon never fired. The logo's image now
+  falls back to a dim television or radio glyph whenever it fails to load,
+  in the channels window and panel, the guide, the PVR lists and info, and
+  both managers. We chose a fallback image over a glyph drawn under the
+  logo because many channel logos have clear backgrounds and the glyph
+  would show through them. tools/brand/build_channel_glyphs.sh renders the
+  two glyphs from our Phosphor subset. The managers also showed the wrong
+  kind's glyph in their rows when opened over the other kind's window:
+  a list row reads the window beneath, so the test now names the manager.
+  Seen on Kodi 22; Kodi 21 is not yet run.
+
+## [0.40.0] - 2026-12-03
+
+### Changed
+
+- The channel manager is ours (Phase 5 step 4, the managers). The
+  channels stand at the left in the dialogs' rows, each on the logo tile
+  the channels window draws, with the name over its PVR client, a lock
+  when it is parentally locked and the number at the right; a hidden
+  channel fades, and an accent dot marks one with changes not yet applied.
+  The focused channel's card heads the middle column, its logo large on
+  the tile beside its name and client, over Kodi's options for it as the
+  guide search's rows: switches for active, guide and lock, the name as an
+  edit, the logo as a button with the logo at its end, and the guide
+  source as a spin. The buttons stand at the right, OK, apply and cancel
+  over the list's own (refresh logos, new channel, the group manager and
+  the other kind's channels), and the position in the list sits at the
+  header's end.
+- The group manager is ours too: three lists in the same rows, the groups
+  (their client on Kodi 21; their origin and client on Kodi 22, which adds
+  `ListItem.PVRGroupOrigin`), the channels beside the focused group and
+  the channels in it, each under its head and count, with a plus or a
+  cross on the focused channel for what a click does. Kodi disables both
+  channel lists for a group that takes no changes, such as a client's
+  own; they fade, and Left and Right skip them. Hide group is a switch on
+  a side button.
+- Both managers open on OK, as Estuary's do: Kodi fills their lists only
+  after the window has taken its default focus, so a list as the default
+  control is left without focus. Both were checked on Kodi 22 for TV and
+  radio; Kodi 21 is not yet run.
+- Radio RDS info stands on our dialog frame: the song and the studio's
+  contacts at the left, the programme and the hotline at the right, the
+  news and the last four lines of radio text across the foot, each fact a
+  dim label and its value, shown only when the station sends it. With
+  nothing sent, a short panel names the station and says so. Over the
+  visualisation it takes the player's dark tokens. The stations we can
+  test send no RDS, so we have seen only that short panel live; the full
+  layout we checked with sample text in place of Kodi's RDS labels.
+- For radio test data, Kodi 22 has a second IPTV Simple instance with an
+  Italian list of 79 radio stations (kept out of the repository). It has
+  no logos, so their tiles are blank, in the channels window as in the
+  managers. We dropped Estuary's `ChannelManagerList` and `RDSInfoLine`
+  includes, which nothing uses any more.
+
+## [0.39.0] - 2026-12-03
+
+### Changed
+
+- PVR info is ours (Phase 5 step 4, last piece), for a programme and a
+  recording alike, on the video info's stage: the programme's own picture
+  full-bleed through the hero fade (never the channel's logo, which Kodi
+  puts in its place when the guide has none), the channel's logo on its dark
+  tile with its name and number, the title in Bricolage, the episode, a row
+  of tokens (a timer's or recording's state, the times, day, length, rating,
+  year and genre), a bar while it airs, and the plot fading after four
+  lines. Kodi's own buttons are the pills, as Kodi hides and names them, so
+  one file is meant to serve Kodi 21 and 22, which share their ids, though
+  we have run it only on Kodi 22 so far; More holds the plot in full, the
+  fanart and, on Kodi 22, the same director. Cast, director, writer, first
+  aired, size, expiry and backend sit as facts under the pills, up to seven
+  rows, with names on one line on Kodi 22 too. To leave room for a title
+  on two lines over the episode, the pills sit lower than on the video
+  info, as the facts are few.
+- The channels OSD and the channel guide over playback are a panel at the
+  left on the player's dark seat, as its menus are: the group's name over
+  its channels, drawn as the channels window draws them, with Left and
+  Right still stepping through the groups; or the playing channel's name
+  over its programmes, each with its times, the episode or genre, a bar
+  while it airs and a timer's mark. Both hold the selection near the top,
+  the OSD on the fourth row and the guide on the third, so what comes next
+  shows below it. Kodi selects the playing channel, which the skin's
+  selected colour used to paint in the accent; its row now keeps its
+  colours and takes a play mark in the logo tile's corner, in the channels
+  window too, and the record mark in the other corner grows to 32 px to
+  match it. The OSD now opens on the playing channel, not on the one last
+  selected in the channels window: the helper (0.20.0) moves the selection
+  there as it opens. Channel number input over playback takes the dark
+  seat.
+- The channels window's programme column no longer leaves a gap for an
+  empty plot: the Next line sat up to six lines low. The plot there, and in
+  the recordings, timers and search windows, fades where it is cut, as the
+  library panel's does. The add-on channels' group reads in the medium
+  weight while it is on show, as a PVR group on show does, so it no longer
+  looks dim once focus moves to its channels.
+- The channel and group managers already stand on the dialog frame from
+  step 2 and keep their Estuary rows for now; the radio RDS info stays
+  Estuary's until we have a radio channel to test it with.
+
+## [0.38.0] - 2026-12-03
+
+### Changed
+
+- The TV and radio recordings, timers and search windows are ours (Phase 5
+  step 4, third piece), on the library's frame as the channels and guide
+  are. Each is Kodi's own list on the library List's axis, in the channels
+  column's rows widened: the channel's logo on its dark tile with a state
+  mark in the corner, the title over the channel, and when at the right. A
+  recording shows its date and length, a check once watched and a bar of
+  how much has been; a timer and a found programme show their times and
+  day, with a bar while they air. A timer's mark tells recording now, a
+  reminder, a repeating timer or one in trouble, and a disabled timer reads
+  dim. Folders and Kodi's Add timer row take a glyph on a line tile. The
+  focused item's details stand in the programme column, through the
+  channels window's panel, which now takes its picture, tokens and bar
+  from the window. There the channel and the genre or the timer's kind sit
+  on a second row of tokens, each capped so both fit, and the panel leaves
+  out what comes next, which is the channel's and not the item's.
+- PVR search draws Kodi's New search and Edit search row as a search bar,
+  with the query in it once a search has run; the header names the query.
+  The guide search dialog is ours too: the field as a pill with the search
+  glyph, Kodi's options as rows in three columns by what they narrow (the
+  programme, its time, the channels), with a new switch for the toggles
+  (`tools/brand/build_switch.sh`) and Phosphor's caret for the spins
+  (`tools/brand/build_carets.sh`), and the buttons at the right. Kodi 22's
+  start and end any time toggles show there; Kodi 21 has none, so it hides
+  them.
+- Each window has an empty state on the list's axis: the area's glyph on a
+  seat disc, what is missing, and how to fill it. IPTV Simple, our test
+  backend, can't record, so recordings and timers show only these; a
+  search that finds nothing says so and points at Edit search. Kodi keeps
+  only the parent folder in an empty recordings list, and it draws blank
+  under the message; an empty saved searches folder keeps it as a row.
+- The rail's PVR areas run Channels, Guide, Recordings, Timers and Search,
+  each marked when on show, so the rail moves between all five both ways;
+  in the search window the Search row opens a new search. Kodi's timers
+  windows click 8 to hide disabled timers, the id of the rail's search, so
+  the library frame now takes the search row's id, and the timers windows
+  give it another. Kodi's PVR toggles (group by folder and deleted
+  recordings, hide disabled timers) and the recordings' watched filter are
+  rows in the rail's three-dot menu, where Kodi writes their state; the
+  deleted recordings row shows only when Kodi shows its toggle. The
+  lists leave the keyboard filter off the rail, so the rail fits with that
+  menu. The recordings header adds the backend's disk use where it reports
+  one. We added four Phosphor glyphs: folder, plus, warning and bell.
+- Next Helper 0.19.0: the backdrop follows the focused item in the
+  recordings, timers and search windows.
+
+## [0.37.0] - 2026-12-03
+
+### Changed
+
+- The TV and radio guide windows are ours (Phase 5 step 4, second piece),
+  on the library's frame as the channels windows are. The header names the
+  TV or radio guide, the group on show and how many channels it holds.
+  Kodi's group list runs down the left as in the channels windows, and the
+  helper switches the guide as focus settles on a group there; the guide
+  has no grid folder path, so the helper reads the group from the focused
+  channel's path. The add-on channels have no programmes, so the guide
+  leaves their group out. Left from the grid moves back through the
+  programmes, as in Kodi's guide, so the groups column is reached with
+  Back.
+- The grid is Kodi's epggrid, which we had not styled before: channels as
+  rows, each a logo on the dark tile with its name and number, a day line
+  and a ruler marked every half hour over two hours, and programmes as
+  rounded seat blocks with their title and times. The focused block takes
+  the accent with room's ink while the grid has focus, a quieter line fill
+  when it doesn't. The now line is the accent over a faint wash on what has
+  aired, a new texture built by `tools/brand/build_guide_now.sh`. Kodi
+  stretches a block's controls with ids 1 to 14 and hides only a label 1
+  too narrow to read, so every label in a block is a 1 and short blocks
+  show none. Hours without programmes, which Kodi fills with untitled gaps,
+  read "No information available". A timer or a recording puts the record
+  glyph before the times.
+- The focused programme's details sit below the grid rather than over it:
+  its picture over the channel's logo, title, times, channel and genre, a
+  bar of how far through it is while it airs, and the plot. Kodi 22 gives
+  a programme the channel's logo as its icon, so the picture shows only
+  when it differs from the logo.
+- The guide controls dialog is ours: a dialog panel at the foot of the
+  screen, without a veil, so the grid stays in view as it moves, with the
+  programme, channel and group jumps as round glyph buttons and the focused
+  one's action named below. Kodi binds it only to a keyboard key, so the
+  rail has a Go to row in the guide that opens it.
+- The rail's PVR rows start with Channels, and the area on show takes the
+  filled glyph, so the rail moves between the channels and the guide both
+  ways. We added eight Phosphor glyphs for the controls. In the guide the
+  rail leaves out Sort and Order, as the grid has nothing to sort, so the
+  rail fits the screen.
+- Next Helper 0.18.0: the group follower and the backdrop in the guide
+  windows.
+
+## [0.36.0] - 2026-12-03
+
+### Changed
+
+- The TV and radio channels windows are ours (Phase 5 step 4, first
+  piece): three columns on the library's frame, with its rail and header.
+  The header names Live TV or Radio, the group on show and how many
+  channels it holds. Groups run down the left, the one on show in the
+  screen's colour; channels fill the List's place, each a logo on a dark
+  tile, its name and number, what is on and a thin bar of how far through
+  it is; the programme takes the info panel's place, with its picture,
+  title, times and genre, a bar between start and end, the plot and what
+  comes next. The tiles stay dark in both modes, so white and coloured
+  logos both hold without measuring them. Most programme pictures in our
+  test guide fail to load, so the channel's logo sits under each picture
+  and shows whenever there is none.
+- The groups column is Kodi's own group list (id 11), not one the helper
+  builds from `PVR.GetChannelGroups` as planned. We found that Kodi fills
+  that list itself in every PVR window and switches the channels on Right
+  or a click, while a group path sent from outside (`ActivateWindow` with
+  `pvr://channels/tv/<group>@<client>/`) closes and reopens the window,
+  and JSON-RPC doesn't say which client a group comes from. Moving along
+  the list switches the channels too: once a selection holds for a moment
+  the helper sends Right with a window property set, which the list reads
+  as switch and stay. The helper looks at focus again just before sending
+  it, and sends it only when the selected group differs from the one on
+  show, compared without the encoding, trailing slash or client id; Kodi
+  runs the Right a moment later, so a key pressed in that moment could
+  still catch it. Kodi's channel list keeps its context menu, timers and
+  number input, which now shows in a seat pill at the centre. A group with
+  no channels, where Kodi lists only its parent folder, shows a quiet line
+  saying so, and Right stays on the groups there.
+- The add-on channels picked in the skin settings are one more group,
+  pinned under a hairline at the foot of the groups column with the
+  add-ons' names, shown when the helper has cached any. Picking it swaps
+  Kodi's channel list for ours of every cached add-on channel, which plays
+  as Home's rows play them. Right and Back from the rail return to it while
+  it is on show, and coming back from the player while an add-on channel
+  still plays opens the window on it again.
+- The backdrop follows the focused channel, taking the programme's picture
+  as its fanart and its colours from the picture or the logo.
+- The library frame takes the window it serves: where Right and Back from
+  the rail go, and whether it is a PVR window. There the rail swaps the
+  library's actions for the guide, recordings and timers, its search
+  opens PVR search, and TV is marked as the section. The library windows
+  look as before. The header's count waits for the list on show to load,
+  not for whichever list has focus.
+- Next Helper 0.17.0: the group follower, the add-on group's feed
+  (`source=addons`) and the channel backdrop.
+
+## [0.35.0] - 2026-12-03
+
+### Changed
+
+- The menus are Next's now (Phase 5 step 3). The power menu is a panel of
+  tiles, each a glyph over its label, sunk into the panel in the room
+  colour and lit with the accent on focus, its glyph turning from outline
+  to filled and its label bold. It shows only the actions the system
+  offers, up to five in one centred row with the panel sized to them; six
+  make a grid of three columns, and seven or eight one of four, the last
+  row left-aligned under the first. Search draws its three choices the
+  same way, with a YouTube glyph for the last. Both panels keep their
+  tiles 32 px in from the sides and 40 px off the foot, and their
+  headings scroll rather than cut off in long languages.
+- The context menu takes the rows of Home's More list and the player's
+  menus, in the dialog tone: 80 px rows in Atkinson 32, a line plate and
+  the accent bar on the focused one. The panel follows the mode, casts the
+  dialogs' shadow and fits its rows; past twelve rows it scrolls, and the
+  bar steps aside, as the menu then can't tell where the focused row is.
+  Kodi still centres it on the focused control, but it keeps the safe
+  margins, 120 px from the sides and 72 from the top and bottom.
+- The select dialog is ours: the list in the dialogs' rows (a check and the
+  accent mark what a multiple select has chosen; the detailed list keeps a
+  square of art and two lines under the label), Kodi's buttons as a column
+  beside it, and the item count at its foot. The heading sits on the 40 px
+  axis with the list 24 px under it. Kodi 21's video versions and extras
+  take the same layout behind their poster. Kodi 22's stream selects open
+  in it too and show their streams' language, codec and channels, as
+  their own layouts depend on a feature Kodi 21 lacks.
+- The focused row of a list on a panel is one shared piece now, used by
+  the select, the subtitle search and the player's audio and subtitles
+  menu, and the player's menu rows take a tone so the context menu can
+  share them.
+
+- Dialog shadows are softer, at 23% like the logo shadow, in both modes
+  and over the player.
+
+## [0.34.1] - 2026-12-03
+
+### Changed
+
+- Dialogs cast a soft drop shadow, lit from above, in place of the accent
+  glow behind them, which read as odd: the accent marks focus, and a ring
+  of it around a whole panel fought the focused pill inside it. The shadow
+  falls 24 px below the panel and fades out 64 px past it; it is black in
+  dark mode and over the player, so it still reads over video, and a
+  softer cool dark in light mode. The search and power menus and Lite mode
+  still draw none. This is the one exception to our no-shadows rule, and
+  PLAN §4 and the decisions note say so.
+
+### Fixed
+
+- The space around dialog headings matches the rest of Next now. Headings
+  take the info panel's line, Bricolage 40 in a 48 px line 40 px in from
+  the side, and in our own dialogs (yes/no, OK, progress, the text viewer)
+  they sit 40 px from the top with the body 24 px under them, on the same
+  40 px axis as the body and the pills, which now sit 40 px off the foot.
+  Most of Estuary's dialogs that share the frame centre the heading in the
+  80 px band their layouts leave above the content, instead of pressing it
+  into the top of a 70 px band, and the close button sits on the heading's
+  line.
+  Over centred content, as in the power and search menus and the keypad,
+  the heading is centred too.
+
+## [0.34.0] - 2026-12-03
+
+### Changed
+
+- The small system dialogs are Next's now (Phase 5 step 2). The shared
+  dialog frame lost Estuary's accent header band: a seat panel with the
+  panels' 28 px corners and a Bricolage heading, lit from behind by a glow
+  in the accent, the colour its focused pill wears, which is our depth
+  instead of a shadow, and is dropped in Lite mode. Dialog buttons
+  are Home's pills, on line at rest and the accent when focused. Yes/no,
+  OK and progress put the heading, message, a slim bar and the pills on
+  one left axis. The text viewer is a column of body text with a slim
+  scrollbar and the page count under it, and its arrow buttons are gone,
+  as the pointer can drag the bar. The close button shows only for the
+  pointer and touch, as a remote has Back.
+- Dialogs we restyle follow the mode, and go dark over the player, which
+  stays dark. Estuary's dialogs that share the frame (select, settings,
+  the search and power menus, add-on settings and others) keep the dark
+  tokens until their own step restyles them, since their text stays
+  light, and Estuary's dark panel colour now matches our seat.
+- Notifications and background progress are dark notices in the top right
+  corner, under the clock: the toast's icon beside its title and line,
+  and the progress's heading and percentage over its line and an accent
+  bar. They keep the dark tokens in both modes, so one notice reads over
+  Home, the libraries and video alike, and the progress steps below a
+  notification while one shows.
+
+## [0.33.1] - 2026-12-03
+
+### Fixed
+
+- With the helper off and a video playing, Home showed the video through
+  its message, as the helper's opaque backdrop had gone with it. Home's own
+  room colour now covers the video while the helper is off.
+
+## [0.33.0] - 2026-12-03
+
+### Added
+
+- Next requires Next Helper: we declare it in the skin's requirements, so
+  Kodi installs the helper with the skin and won't remove it alone. Kodi's
+  add-on page already refuses to disable an add-on that an enabled one
+  requires, but we found JSON-RPC and other add-ons still can. So when the
+  helper is disabled or missing, Home shows a short message in place of the
+  hero and its rows, with one button: Turn it on, which asks Kodi to enable
+  it in place, or Install it when it isn't installed. Once the helper runs
+  again it reloads Home's feeds, which failed or went stale while it was
+  off, and hands focus back to the hero.
+
+### Fixed
+
+- Home no longer passes a disabled helper off as an empty library: it
+  showed the hint to add a video source where it now shows the helper's
+  message.
+
 ## [0.32.6] - 2026-12-02
 
 ### Fixed

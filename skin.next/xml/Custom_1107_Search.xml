@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Search results, as a room of Home's: the query as a pill on top (OK asks
+     again), then a row of Home's cards per kind with hits. The helper opens
+     the keyboard, builds the rows' paths from the query and opens us
+     (resources/lib/search.py), so each row is an xsp-filtered library path
+     and its items are Kodi's own. A row hides with no hits, and a capped
+     row ends in Kodi's own item, read as "See all", which opens the library
+     window on the same path. No hits at all is an empty state at Home's
+     heights. -->
+<window type="window" id="1107">
+	<defaultcontrol always="true">2001</defaultcontrol>
+	<backgroundcolor>background</backgroundcolor>
+	<controls>
+		<!-- The backdrop of the library rooms, following the focused card. -->
+		<include>NextLibraryBackground</include>
+
+		<include content="NextSearchLoader">
+			<param name="n" value="41" />
+			<param name="kind" value="Movies" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextSearchLoader">
+			<param name="n" value="42" />
+			<param name="kind" value="TVShows" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextSearchLoader">
+			<param name="n" value="43" />
+			<param name="kind" value="Episodes" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextSearchLoader">
+			<param name="n" value="44" />
+			<param name="kind" value="MusicVideos" />
+			<param name="target" value="videos" />
+		</include>
+		<include content="NextSearchLoader">
+			<param name="n" value="45" />
+			<param name="kind" value="Artists" />
+			<param name="target" value="music" />
+		</include>
+		<include content="NextSearchLoader">
+			<param name="n" value="46" />
+			<param name="kind" value="Albums" />
+			<param name="target" value="music" />
+		</include>
+		<include content="NextSearchLoader">
+			<param name="n" value="47" />
+			<param name="kind" value="Songs" />
+			<param name="target" value="music" />
+		</include>
+
+		<control type="group">
+			<include>NextWindowOpenClose</include>
+
+			<!-- The query and the clock, sharing a centre line; they fade as the
+			     page lifts past them. The query pill is one button with Home's
+			     search glyph drawn over its start, where the label leaves room
+			     (NextSearchQueryLabel). Clear shows beside it while either has
+			     focus. -->
+			<control type="group">
+				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchLifted]">Conditional</animation>
+				<control type="grouplist">
+					<left>120</left>
+					<top>68</top>
+					<width>1400</width>
+					<height>88</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="button" id="9001">
+						<width>auto</width>
+						<height>88</height>
+						<textoffsetx>36</textoffsetx>
+						<aligny>center</aligny>
+						<font>next_display40</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<focusedcolor>$VAR[NextRoom]</focusedcolor>
+						<texturefocus border="44" colordiffuse="$VAR[NextAccent]">next/disc88.png</texturefocus>
+						<texturenofocus border="44" colordiffuse="$VAR[NextSeat]">next/disc88.png</texturenofocus>
+						<label>$VAR[NextSearchQueryLabel]</label>
+						<onclick>RunScript(script.next.helper,search)</onclick>
+						<onup>noop</onup>
+						<onleft>noop</onleft>
+						<onright>9002</onright>
+						<ondown>2001</ondown>
+					</control>
+					<control type="button" id="9002">
+						<left>16</left>
+						<width>88</width>
+						<height>88</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon32</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<focusedcolor>$VAR[NextRoom]</focusedcolor>
+						<texturefocus border="44" colordiffuse="$VAR[NextAccent]">next/disc88.png</texturefocus>
+						<texturenofocus border="44" colordiffuse="$VAR[NextSeat]">next/disc88.png</texturenofocus>
+						<label>&#xE4F6;</label>
+						<visible>[Control.HasFocus(9001) | Control.HasFocus(9002)] + !String.IsEmpty(Window(Home).Property(Next.Search.Query))</visible>
+						<onclick>SetFocus(9001)</onclick>
+						<onclick>ClearProperty(Next.Search.Query,home)</onclick>
+						<onclick>ClearProperty(Next.Search.Label,home)</onclick>
+						<onclick>ClearProperty(Next.Search.Movies,home)</onclick>
+						<onclick>ClearProperty(Next.Search.TVShows,home)</onclick>
+						<onclick>ClearProperty(Next.Search.Episodes,home)</onclick>
+						<onclick>ClearProperty(Next.Search.MusicVideos,home)</onclick>
+						<onclick>ClearProperty(Next.Search.Artists,home)</onclick>
+						<onclick>ClearProperty(Next.Search.Albums,home)</onclick>
+						<onclick>ClearProperty(Next.Search.Songs,home)</onclick>
+						<onup>noop</onup>
+						<onleft>9001</onleft>
+						<onright>noop</onright>
+						<ondown>2001</ondown>
+					</control>
+				</control>
+				<control type="label">
+					<left>160</left>
+					<top>68</top>
+					<width>40</width>
+					<height>88</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon40</font>
+					<textcolor>$VAR[NextSearchGlyphColour]</textcolor>
+					<label>&#xE30C;</label>
+				</control>
+				<control type="label">
+					<right>120</right>
+					<top>94</top>
+					<width>400</width>
+					<height>38</height>
+					<align>right</align>
+					<font>next_body_medium32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$VAR[NextClock]</label>
+				</control>
+			</control>
+
+			<!-- The rows, Home's shapes: a grouplist tall enough never to scroll,
+			     so hidden rows close up, sliding one row's height plus the 24 px
+			     gap per row it lifts past. -->
+			<control type="group">
+				<top>200</top>
+				<control type="grouplist" id="2001">
+					<width>1920</width>
+					<height>4000</height>
+					<orientation>vertical</orientation>
+					<itemgap>24</itemgap>
+					<include content="NextSearchSlide">
+						<param name="n" value="1" />
+						<param name="y" value="516" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="n" value="2" />
+						<param name="y" value="516" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="n" value="3" />
+						<param name="y" value="417" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="n" value="4" />
+						<param name="y" value="417" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="n" value="5" />
+						<param name="y" value="442" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="n" value="6" />
+						<param name="y" value="442" />
+					</include>
+					<include content="NextSearchRow">
+						<param name="n" value="41" />
+						<param name="row" value="1" />
+						<param name="kind" value="Movies" />
+						<param name="title" value="$LOCALIZE[342]" />
+						<param name="card" value="NextPosterCard" />
+						<param name="item_width" value="264" />
+						<param name="list_height" value="444" />
+						<param name="height" value="492" />
+						<param name="sortby" value="title" />
+						<param name="target" value="videos" />
+						<param name="onup" value="9001" />
+						<param name="ondown" value="4200" />
+					</include>
+					<include content="NextSearchRow">
+						<param name="n" value="42" />
+						<param name="row" value="2" />
+						<param name="kind" value="TVShows" />
+						<param name="title" value="$LOCALIZE[20343]" />
+						<param name="card" value="NextPosterCard" />
+						<param name="item_width" value="264" />
+						<param name="list_height" value="444" />
+						<param name="height" value="492" />
+						<param name="sortby" value="title" />
+						<param name="target" value="videos" />
+						<param name="has_onclick" value="true" />
+						<param name="onclick" value="$VAR[TVShowOnClickActionVar]" />
+						<param name="onup" value="4100" />
+						<param name="ondown" value="4300" />
+					</include>
+					<include content="NextSearchRow">
+						<param name="n" value="43" />
+						<param name="row" value="3" />
+						<param name="kind" value="Episodes" />
+						<param name="title" value="$LOCALIZE[20360]" />
+						<param name="card" value="NextLandscapeCard" />
+						<param name="item_width" value="448" />
+						<param name="list_height" value="345" />
+						<param name="height" value="393" />
+						<param name="sortby" value="title" />
+						<param name="target" value="videos" />
+						<param name="onup" value="4200" />
+						<param name="ondown" value="4400" />
+					</include>
+					<include content="NextSearchRow">
+						<param name="n" value="44" />
+						<param name="row" value="4" />
+						<param name="kind" value="MusicVideos" />
+						<param name="title" value="$LOCALIZE[20389]" />
+						<param name="card" value="NextLandscapeCard" />
+						<param name="item_width" value="448" />
+						<param name="list_height" value="345" />
+						<param name="height" value="393" />
+						<param name="sortby" value="title" />
+						<param name="target" value="videos" />
+						<param name="onup" value="4300" />
+						<param name="ondown" value="4500" />
+					</include>
+					<include content="NextSearchRow">
+						<param name="n" value="45" />
+						<param name="row" value="5" />
+						<param name="kind" value="Artists" />
+						<param name="title" value="$LOCALIZE[133]" />
+						<param name="card" value="NextSquareCard" />
+						<param name="item_width" value="298" />
+						<param name="list_height" value="370" />
+						<param name="height" value="418" />
+						<param name="sortby" value="artist" />
+						<param name="target" value="music" />
+						<param name="fallback" value="DefaultMusicArtists.png" />
+						<param name="onup" value="4400" />
+						<param name="ondown" value="4600" />
+					</include>
+					<include content="NextSearchRow">
+						<param name="n" value="46" />
+						<param name="row" value="6" />
+						<param name="kind" value="Albums" />
+						<param name="title" value="$LOCALIZE[132]" />
+						<param name="card" value="NextSquareCard" />
+						<param name="item_width" value="298" />
+						<param name="list_height" value="370" />
+						<param name="height" value="418" />
+						<param name="sortby" value="album" />
+						<param name="target" value="music" />
+						<param name="fallback" value="DefaultMusicAlbums.png" />
+						<param name="has_onclick" value="true" />
+						<param name="onclick" value="$VAR[AlbumOnClickActionVar]" />
+						<param name="onup" value="4500" />
+						<param name="ondown" value="4700" />
+					</include>
+					<include content="NextSearchRow">
+						<param name="n" value="47" />
+						<param name="row" value="7" />
+						<param name="kind" value="Songs" />
+						<param name="title" value="$LOCALIZE[134]" />
+						<param name="card" value="NextSquareCard" />
+						<param name="item_width" value="298" />
+						<param name="list_height" value="370" />
+						<param name="height" value="418" />
+						<param name="sortby" value="title" />
+						<param name="target" value="music" />
+						<param name="fallback" value="DefaultMusicSongs.png" />
+						<param name="onup" value="4600" />
+						<param name="ondown" value="4810" />
+					</include>
+
+					<!-- No hits, or no query once cleared: what to do and a pill to
+					     ask, centred at the heights of Home's empty state (the page
+					     starts at 200), with no hits beside the add-on pills. -->
+					<control type="group" id="4910">
+						<height>620</height>
+						<visible>$EXP[NextSearchEmpty]</visible>
+						<animation effect="fade" start="0" end="100" time="300">Visible</animation>
+						<control type="label">
+							<left>120</left>
+							<top>270</top>
+							<width>1680</width>
+							<height>72</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>next_display_xb56</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$VAR[NextSearchEmptyTitle]</label>
+						</control>
+						<control type="textbox">
+							<left>460</left>
+							<top>358</top>
+							<width>1000</width>
+							<height>84</height>
+							<align>center</align>
+							<font>next_body32</font>
+							<textcolor>$VAR[NextDim]</textcolor>
+							<label>$VAR[NextSearchEmptyText]</label>
+						</control>
+						<control type="grouplist">
+							<left>120</left>
+							<top>482</top>
+							<width>1680</width>
+							<height>72</height>
+							<orientation>horizontal</orientation>
+							<align>center</align>
+							<control type="button" id="4900">
+								<include content="NextHeroPill">
+									<param name="label" value="$VAR[NextSearchEmptyPill]" />
+								</include>
+								<onclick>RunScript(script.next.helper,search)</onclick>
+								<onup>9001</onup>
+								<ondown>noop</ondown>
+							</control>
+							<include content="NextSearchAddonPills">
+								<param name="id" value="490" />
+								<param name="onup" value="9001" />
+							</include>
+						</control>
+					</control>
+
+					<!-- With hits, under them: the same query in Kodi's add-on
+					     search, and in YouTube's when it's installed. -->
+					<control type="group" id="4820">
+						<height>72</height>
+						<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + ![$EXP[NextSearchEmpty]]</visible>
+						<control type="grouplist" id="4810">
+							<left>120</left>
+							<width>1680</width>
+							<height>72</height>
+							<orientation>horizontal</orientation>
+							<itemgap>16</itemgap>
+							<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + ![$EXP[NextSearchEmpty]]</visible>
+							<onup>4700</onup>
+							<include content="NextSearchAddonPills">
+								<param name="id" value="481" />
+								<param name="onup" value="4700" />
+							</include>
+						</control>
+					</control>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

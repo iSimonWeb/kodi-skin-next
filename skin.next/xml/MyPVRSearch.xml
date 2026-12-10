@@ -1,78 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- The TV and radio search windows (PLAN Phase 5 step 4c): Kodi's view (50)
+     as one list on the library frame, a found programme's details beside
+     it. Kodi's first row, New search or Edit search, is drawn as the search
+     bar and opens its search dialog; Saved searches follows, then what the
+     search found. Kodi names the query in label 29. -->
 <window>
 	<defaultcontrol always="true">50</defaultcontrol>
-	<menucontrol>9000</menucontrol>
+	<backgroundcolor>background</backgroundcolor>
 	<views>50</views>
-	<menucontrol>6053</menucontrol>
+	<menucontrol>9000</menucontrol>
 	<controls>
-		<include>DefaultBackground</include>
+		<include>NextLibraryBackground</include>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
-			<control type="group">
-				<visible>Control.IsVisible(50)</visible>
-				<include>OpenClose_Left</include>
-				<include>Visible_Left</include>
-				<control type="fixedlist" id="50">
-					<left>0</left>
-					<top>list_top_offset</top>
-					<right>918</right>
-					<bottom>list_bottom_offset</bottom>
-					<onleft>9000</onleft>
-					<onright>73</onright>
-					<onup>50</onup>
-					<ondown>50</ondown>
-					<movement>4</movement>
-					<focusposition>4</focusposition>
-					<pagecontrol>73</pagecontrol>
-					<scrolltime tween="cubic" easing="out">500</scrolltime>
-					<include content="PVRListItemLayouts">
-						<param name="list_id" value="50" />
-						<param name="only_label_condition" value="String.IsEmpty(ListItem.Date)" />
-						<param name="label1" value="$VAR[PVRMySearchLabel1Var]" />
-						<param name="label2" value="$INFO[ListItem.Date]" />
-					</include>
-				</control>
-			</control>
-			<control type="group">
-				<depth>DepthContentPanel</depth>
-				<include>OpenClose_Right</include>
-				<width>870</width>
-				<right>0</right>
-				<include content="ContentPanel">
-					<param name="left" value="-72" />
-					<param name="width" value="970" />
-					<param name="top" value="-20" />
-					<param name="flipx" value="true" />
-				</include>
-				<control type="scrollbar" id="73">
-					<left>-50</left>
-					<top>list_top_offset</top>
-					<width>12</width>
-					<bottom>list_bottom_offset</bottom>
-					<onleft>50</onleft>
-					<onright>50</onright>
-					<orientation>vertical</orientation>
-					<animation effect="zoom" start="100,100" end="50,100" center="-50,0" time="300" tween="sine" easing="inout" condition="!Control.HasFocus(73)">conditional</animation>
-				</control>
-				<include>PVRInfoPanel</include>
-			</control>
-			<include content="TopBar">
-				<param name="breadcrumbs_label" value="$VAR[BreadcrumbsPVRSearchVar]" />
+			<include>NextPVRList</include>
+			<include>NextPVRProgrammeDetails</include>
+			<include content="NextPVREmpty">
+				<param name="top" value="440" />
+				<param name="visible" value="$EXP[NextPVRSearchTop] + Integer.IsLess(Container(50).NumItems,3) + String.IsEmpty(Control.GetLabel(29)) + !Container(50).IsUpdating" />
+				<param name="glyph" value="&#xE30C;" />
+				<param name="heading" value="$LOCALIZE[31888]" />
+				<param name="text" value="$LOCALIZE[31889]" />
 			</include>
-			<include content="BottomBar">
-				<param name="info_visible" value="true" />
+			<include content="NextPVREmpty">
+				<param name="top" value="440" />
+				<param name="visible" value="$EXP[NextPVRSearchTop] + Integer.IsLess(Container(50).NumItems,3) + !String.IsEmpty(Control.GetLabel(29)) + !Container(50).IsUpdating" />
+				<param name="glyph" value="&#xE30C;" />
+				<param name="heading" value="$LOCALIZE[31890]" />
+				<param name="text" value="$LOCALIZE[31891]" />
 			</include>
-			<control type="group">
-				<include>MediaMenuCommon</include>
-				<include>PVRSideBar</include>
-			</control>
+			<include content="NextLibraryFrame">
+				<param name="view" value="50" />
+				<param name="pvr" value="true" />
+			</include>
 		</control>
 		<control type="label" id="29">
-			<font></font>
 			<include>HiddenObject</include>
 		</control>
 		<control type="label" id="30">
-			<font></font>
 			<include>HiddenObject</include>
 		</control>
 	</controls>

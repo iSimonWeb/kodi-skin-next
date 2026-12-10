@@ -1,197 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- The event log on the library frame, as the playlists. The events are
+     the List alone: the event's icon, its title over a line of its
+     description, and its time on the right, with a warning glyph in the
+     accent for warnings and errors. The panel beside it shows the focused
+     event whole. Kodi's buttons are rows in the rail's three-dot menu: the
+     order (4, clicked by a row of ours), level (21), the show higher levels
+     radio (22) and clear (20), and the logging settings. With no events at
+     the level shown, as after Clear, a hint stands at Home's empty-state
+     heights. -->
 <window>
-	<defaultcontrol always="true">50</defaultcontrol>
+	<defaultcontrol always="true">5200</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
-	<views>50</views>
+	<views>5200</views>
+	<menucontrol>9000</menucontrol>
 	<controls>
-		<include>DefaultBackground</include>
+		<include>NextLibraryBackground</include>
 		<control type="group">
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
 			<control type="group">
-				<visible>Control.IsVisible(50)</visible>
-				<include>OpenClose_Right</include>
-				<control type="fixedlist" id="50">
-					<left>490</left>
-					<top>list_top_offset</top>
-					<right>0</right>
-					<bottom>list_bottom</bottom>
+				<animation effect="fade" start="0" end="0" time="0" condition="$EXP[NextEventLogNone]">Conditional</animation>
+				<control type="list" id="5200">
+					<left>148</left>
+					<top>176</top>
+					<width>1058</width>
+					<bottom>0</bottom>
 					<onleft>9000</onleft>
-					<onright>60</onright>
-					<onup>50</onup>
-					<movement>2</movement>
-					<focusposition>3</focusposition>
-					<ondown>50</ondown>
+					<onright>noop</onright>
 					<viewtype label="535">list</viewtype>
-					<pagecontrol>60</pagecontrol>
-					<scrolltime tween="cubic" easing="out">500</scrolltime>
-					<itemlayout height="141">
-						<control type="image">
-							<left>10</left>
-							<top>10</top>
-							<width>120</width>
-							<height>120</height>
-							<texture fallback="DefaultAddon.png">$INFO[Listitem.Icon]</texture>
-							<aspectratio>scale</aspectratio>
-							<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-							<bordersize>4</bordersize>
-						</control>
-						<control type="label">
-							<left>160</left>
-							<right>400</right>
-							<top>10</top>
-							<height>35</height>
-							<aligny>center</aligny>
-							<font>font37</font>
-							<label>$INFO[ListItem.Label]</label>
-						</control>
-						<control type="textbox">
-							<left>160</left>
-							<top>45</top>
-							<right>20</right>
-							<height>80</height>
-							<aligny>top</aligny>
-							<textcolor>grey</textcolor>
-							<label>$INFO[ListItem.Property(Event.Description)]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<right>30</right>
-							<top>10</top>
-							<height>35</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<label>$INFO[ListItem.Label2]</label>
-						</control>
+					<include>NextRowScroll</include>
+					<itemlayout width="1058" height="88">
+						<include content="NextEventRow" />
 					</itemlayout>
-					<focusedlayout height="141">
-						<control type="image">
-							<left>0</left>
-							<top>0</top>
-							<right>0</right>
-							<bottom>0</bottom>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture>lists/focus.png</texture>
-							<visible>Control.HasFocus(50)</visible>
-						</control>
-						<control type="image">
-							<left>10</left>
-							<top>10</top>
-							<width>120</width>
-							<height>120</height>
-							<texture fallback="DefaultAddon.png">$INFO[Listitem.Icon]</texture>
-							<aspectratio>scale</aspectratio>
-							<bordertexture colordiffuse="border_alpha">colors/black.png</bordertexture>
-							<bordersize>4</bordersize>
-						</control>
-						<control type="label">
-							<left>160</left>
-							<right>400</right>
-							<top>10</top>
-							<height>35</height>
-							<aligny>center</aligny>
-							<font>font37</font>
-							<label>$INFO[ListItem.Label]</label>
-						</control>
-						<control type="textbox">
-							<left>160</left>
-							<top>45</top>
-							<right>20</right>
-							<height>80</height>
-							<aligny>top</aligny>
-							<label>$INFO[ListItem.Property(Event.Description)]</label>
-						</control>
-						<control type="label">
-							<left>0</left>
-							<right>30</right>
-							<top>10</top>
-							<height>35</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<label>$INFO[ListItem.Label2]</label>
-						</control>
+					<focusedlayout width="1058" height="88">
+						<include content="NextListFocus"><param name="height" value="88" /><param name="bar_top" value="26" /></include>
+						<include content="NextEventRow"><param name="focused" value="true" /></include>
 					</focusedlayout>
 				</control>
+				<include>NextEventPanel</include>
 			</control>
 			<control type="group">
-				<depth>DepthContentPanel</depth>
-				<include>OpenClose_Left</include>
-				<include content="ContentPanel">
-					<param name="width" value="550" />
-				</include>
-				<control type="grouplist" id="9000">
-					<orientation>vertical</orientation>
-					<itemgap>-8.5</itemgap>
-					<left>0</left>
-					<top>120</top>
-					<onup>9000</onup>
-					<ondown>9000</ondown>
-					<onleft>50</onleft>
-					<onright>50</onright>
-					<usecontrolcoords>true</usecontrolcoords>
-					<width>490</width>
-					<control type="togglebutton" id="4">
-						<height>110</height>
-						<aligny>top</aligny>
-						<textoffsetx>40</textoffsetx>
-						<texturenofocus />
-						<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-						<alttexturenofocus></alttexturenofocus>
-						<alttexturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</alttexturefocus>
-						<textoffsety>35</textoffsety>
-						<label>$LOCALIZE[31032]: $LOCALIZE[584]</label>
-						<altlabel>$LOCALIZE[31032]: $LOCALIZE[585]</altlabel>
-					</control>
-					<include content="PlaylistWindowButton">
-						<param name="control_id" value="21" />
-						<param name="onclick" value="" />
-						<param name="label" value="" />
-					</include>
-					<control type="radiobutton" id="22">
-						<height>110</height>
-						<aligny>top</aligny>
-						<texturenofocus />
-						<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-						<textoffsetx>40</textoffsetx>
-						<textoffsety>35</textoffsety>
-					</control>
-					<include content="PlaylistWindowButton">
-						<param name="control_id" value="20" />
-						<param name="onclick" value="" />
-						<param name="label" value="$LOCALIZE[192]" />
-					</include>
-					<include content="PlaylistWindowButton">
-						<param name="control_id" value="501" />
-						<param name="onclick" value="ActivateWindow(systemsettings,logging)" />
-						<param name="label" value="$LOCALIZE[5]" />
-					</include>
+				<visible>$EXP[NextEventLogNone]</visible>
+				<animation effect="fade" start="0" end="100" time="300" delay="300">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<control type="label">
+					<left>120</left>
+					<top>470</top>
+					<width>1680</width>
+					<height>72</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_display_xb56</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<label>$LOCALIZE[31938]</label>
 				</control>
-				<control type="image">
-					<left>70</left>
-					<bottom>90</bottom>
-					<width>300</width>
-					<height>300</height>
-					<fadetime>300</fadetime>
-					<aspectratio aligny="bottom">keep</aspectratio>
-					<texture fallback="DefaultAddon.png">$INFO[ListItem.Icon]</texture>
-					<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-					<bordersize>20</bordersize>
+				<control type="textbox">
+					<left>460</left>
+					<top>558</top>
+					<width>1000</width>
+					<height>84</height>
+					<align>center</align>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31939]</label>
 				</control>
 			</control>
-			<control type="scrollbar" id="60">
-				<right>0</right>
-				<top>list_top_offset</top>
-				<width>12</width>
-				<bottom>list_bottom</bottom>
-				<onleft>50</onleft>
-				<onright>9000</onright>
-				<orientation>vertical</orientation>
-				<animation effect="slide" end="6,0" time="300" tween="sine" easing="inout" condition="!Control.HasFocus(60)">conditional</animation>
-				<visible>Control.IsVisible(50)</visible>
-			</control>
+			<include content="NextLibraryFrame">
+				<param name="view" value="5200" />
+				<param name="eventlog" value="true" />
+				<param name="rail_default" value="19" />
+				<param name="level" value="21" />
+				<param name="higher" value="22" />
+				<param name="clear_events" value="20" />
+				<param name="logging" value="501" />
+			</include>
 		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[31067]" />
-		</include>
-		<include>BottomBar</include>
 	</controls>
 </window>

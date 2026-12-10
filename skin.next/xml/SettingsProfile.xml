@@ -1,240 +1,191 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Profiles, on the settings frame of SettingsCategory: the title and the
+     clock on top, General and Profiles in a column on the left, and on the
+     right the login rows or a card per profile. Kodi owns panel 2 (the
+     profiles and its own "Add profile..." item), radio 4 (login screen) and
+     button 5 (automatic login); list 9000 is ours, and its item on show picks
+     the side. -->
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
+		<!-- The backdrop: room, and the bias glows in the accent, stepped back. -->
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<texture>colors/white.png</texture>
+			<colordiffuse>$VAR[NextRoom]</colordiffuse>
+		</control>
+		<control type="image">
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
-			<fadetime>600</fadetime>
-			<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$INFO[Skin.String(HomeFanart.path)]settings$INFO[Skin.String(HomeFanart.ext)]</imagepath>
-			<visible>!Player.HasMedia + !String.IsEmpty(Skin.String(HomeFanart.path))</visible>
+			<texture>next/bias_glow_tr.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
 		</control>
-		<control type="group" id="9100">
-			<include>OpenClose_Right</include>
-			<left>472</left>
-			<control type="image">
-				<top>130</top>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="$VAR[NextAccent]" border="2">dialogs/separator-grey.png</texture>
-			</control>
-			<control type="image">
-				<bottom>134</bottom>
-				<right>0</right>
-				<height>3</height>
-				<texture colordiffuse="$VAR[NextAccent]" border="2">dialogs/separator-grey.png</texture>
-			</control>
-			<control type="panel" id="2">
-				<top>148</top>
-				<left>30</left>
-				<visible>Container(9000).Hasfocus(2)</visible>
-				<right>0</right>
-				<bottom>137</bottom>
-				<onleft>9000</onleft>
-				<onright>9000</onright>
-				<onup>2</onup>
-				<ondown>2</ondown>
-				<scrolltime>200</scrolltime>
-				<itemlayout height="390" width="354">
-					<control type="image">
-						<top>5</top>
-						<width>320</width>
-						<height>380</height>
-						<texture>dialogs/dialog-bg-nobo.png</texture>
-						<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-						<bordersize>20</bordersize>
-					</control>
-					<control type="image">
-						<left>51</left>
-						<top>38</top>
-						<width>215</width>
-						<height>215</height>
-						<aspectratio>scale</aspectratio>
-						<texture fallback="DefaultUser.png">$INFO[Listitem.Icon]</texture>
-					</control>
-					<control type="label">
-						<left>10</left>
-						<top>255</top>
-						<width>305</width>
-						<height>100</height>
-						<align>center</align>
-						<aligny>top</aligny>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-					<control type="label">
-						<left>10</left>
-						<top>290</top>
-						<width>305</width>
-						<height>100</height>
-						<font>font10</font>
-						<align>center</align>
-						<aligny>top</aligny>
-						<label>$LOCALIZE[31029]:</label>
-						<visible>!String.IsEqual(Listitem.Label,$LOCALIZE[20058])</visible>
-					</control>
-					<control type="label">
-						<left>10</left>
-						<top>321</top>
-						<width>305</width>
-						<height>100</height>
-						<font>font10</font>
-						<align>center</align>
-						<aligny>top</aligny>
-						<label fallback="13170">$INFO[ListItem.Label2]</label>
-						<visible>!String.Contains(Listitem.Label,$LOCALIZE[20058])</visible>
-					</control>
-				</itemlayout>
-				<focusedlayout height="390" width="354">
-					<control type="group">
-						<animation effect="zoom" start="100" end="105" time="200" tween="sine" easing="inout" center="160,190">Focus</animation>
-						<animation effect="zoom" start="105" end="100" time="200" tween="sine" easing="inout" center="160,190">UnFocus</animation>
-						<control type="image">
-							<top>5</top>
-							<width>320</width>
-							<height>380</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
-						</control>
-						<control type="image">
-							<top>5</top>
-							<width>320</width>
-							<height>380</height>
-							<colordiffuse>$VAR[NextAccent]</colordiffuse>
-							<texture>colors/grey.png</texture>
-							<bordersize>20</bordersize>
-							<include>Animation_FocusTextureFade</include>
-						</control>
-						<control type="image">
-							<left>51</left>
-							<top>38</top>
-							<width>215</width>
-							<height>215</height>
-							<aspectratio>scale</aspectratio>
-							<texture fallback="DefaultUser.png">$INFO[Listitem.Icon]</texture>
-						</control>
-						<control type="label">
-							<left>10</left>
-							<top>255</top>
-							<width>305</width>
-							<height>100</height>
-							<align>center</align>
-							<aligny>top</aligny>
-							<label>$INFO[ListItem.Label]</label>
-						</control>
-						<control type="label">
-							<left>10</left>
-							<top>290</top>
-							<width>305</width>
-							<height>100</height>
-							<font>font10</font>
-							<align>center</align>
-							<aligny>top</aligny>
-							<label>$LOCALIZE[31029]:</label>
-							<visible>!String.Contains(Listitem.Label,$LOCALIZE[20058])</visible>
-						</control>
-						<control type="label">
-							<left>10</left>
-							<top>321</top>
-							<width>305</width>
-							<height>100</height>
-							<font>font10</font>
-							<align>center</align>
-							<aligny>top</aligny>
-							<label fallback="13170">$INFO[ListItem.Label2]</label>
-							<visible>!String.Contains(Listitem.Label,$LOCALIZE[20058])</visible>
-						</control>
-					</control>
-				</focusedlayout>
-			</control>
-			<control type="grouplist" id="9001">
-				<visible>Container(9000).Hasfocus(1)</visible>
-				<right>0</right>
-				<height>735</height>
-				<top>163</top>
-				<onleft>9000</onleft>
-				<onright>9000</onright>
-				<onup>9001</onup>
-				<ondown>9001</ondown>
-				<control type="radiobutton" id="4">
-					<label>$LOCALIZE[31057]</label>
-					<include>DefaultSettingButton</include>
-				</control>
-				<control type="button" id="5">
-					<label>$LOCALIZE[31058]</label>
-					<label2>[B]$INFO[System.ProfileAutoLogin][/B]</label2>
-					<include>DefaultSettingButton</include>
-					<enable>!Window.IsVisible(ProfileSettings) + !System.HasLoginScreen</enable>
-				</control>
-			</control>
+		<control type="image">
+			<include>FullScreenDimensions</include>
+			<aspectratio>scale</aspectratio>
+			<texture>next/bias_glow_bl.png</texture>
+			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
 		</control>
+
 		<control type="group">
-			<depth>DepthContentPanel</depth>
-			<include>OpenClose_Left</include>
-			<include content="ContentPanel">
-				<param name="width" value="530" />
-			</include>
+			<include>NextWindowOpenClose</include>
+
+			<!-- Heading and clock, sharing a baseline. -->
+			<control type="label">
+				<left>120</left>
+				<top>72</top>
+				<width>1200</width>
+				<height>62</height>
+				<font>next_display_xb56</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$LOCALIZE[13200]</label>
+			</control>
+			<control type="label">
+				<right>120</right>
+				<top>94</top>
+				<width>400</width>
+				<height>38</height>
+				<align>right</align>
+				<font>next_body_medium32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$VAR[NextClock]</label>
+			</control>
+
+			<!-- The pages, as category rows. The one on show stays drawn as
+			     focused, at half while focus is on the right. -->
 			<control type="list" id="9000">
-				<left>0</left>
-				<top>130</top>
-				<width>470</width>
-				<height>567</height>
-				<onleft>9100</onleft>
-				<onright>9100</onright>
+				<animation effect="fade" start="100" end="50" time="200" condition="!Control.HasFocus(9000)">Conditional</animation>
+				<left>120</left>
+				<top>200</top>
+				<width>400</width>
+				<height>144</height>
 				<onup>9000</onup>
 				<ondown>9000</ondown>
-				<scrolltime>300</scrolltime>
-				<itemlayout height="85" width="470">
+				<onleft>9000</onleft>
+				<onright condition="Container(9000).HasFocus(1)">9001</onright>
+				<onright condition="Container(9000).HasFocus(2)">2</onright>
+				<scrolltime>0</scrolltime>
+				<itemlayout width="400" height="72">
 					<control type="label">
-						<left>30</left>
-						<right>30</right>
-						<bottom>0</bottom>
-						<label>$INFO[ListItem.Label]</label>
-						<font>font37</font>
+						<left>32</left>
+						<width>336</width>
+						<height>72</height>
 						<aligny>center</aligny>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
 					</control>
 				</itemlayout>
-				<focusedlayout height="85" width="470">
+				<focusedlayout width="400" height="72">
 					<control type="image">
-						<right>0</right>
-						<bottom>0</bottom>
-						<colordiffuse>$VAR[NextAccent]</colordiffuse>
-						<texture>lists/focus.png</texture>
-						<animation effect="fade" start="100" end="50" time="40" condition="!Control.HasFocus(9000)">Conditional</animation>
+						<width>400</width>
+						<height>72</height>
+						<texture border="24" colordiffuse="$VAR[NextAccentDialog]">next/setting_focus.png</texture>
 					</control>
 					<control type="label">
-						<left>30</left>
-						<right>30</right>
-						<bottom>0</bottom>
-						<label>$INFO[ListItem.Label]</label>
-						<font>font37</font>
+						<left>32</left>
+						<width>336</width>
+						<height>72</height>
 						<aligny>center</aligny>
+						<font>next_body_medium26</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<label>$INFO[ListItem.Label]</label>
 					</control>
 				</focusedlayout>
 				<content>
 					<item id="1">
 						<label>$LOCALIZE[128]</label>
-						<onclick>noop</onclick>
-						<icon></icon>
+						<onclick>SetFocus(9001)</onclick>
 					</item>
 					<item id="2">
 						<label>$LOCALIZE[13200]</label>
-						<onclick>noop</onclick>
-						<icon></icon>
+						<onclick>SetFocus(2)</onclick>
 					</item>
 				</content>
 			</control>
+
+			<!-- General: the login rows. Automatic login has no say while the
+			     login screen is on. -->
+			<control type="grouplist" id="9001">
+				<left>600</left>
+				<top>200</top>
+				<width>1176</width>
+				<height>648</height>
+				<onleft>9000</onleft>
+				<onright>9000</onright>
+				<onup>9001</onup>
+				<ondown>9001</ondown>
+				<visible>Container(9000).HasFocus(1)</visible>
+				<control type="radiobutton" id="4">
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+					</include>
+					<label>$LOCALIZE[31057]</label>
+					<radioposx>1080</radioposx>
+					<radiowidth>64</radiowidth>
+					<radioheight>36</radioheight>
+					<textureradioonfocus colordiffuse="$VAR[NextAccentDialog]">next/switch_on.png</textureradioonfocus>
+					<textureradioonnofocus colordiffuse="$VAR[NextAccentDialog]">next/switch_on.png</textureradioonnofocus>
+					<textureradioofffocus colordiffuse="$VAR[NextScreenDialog]">next/switch_off.png</textureradioofffocus>
+					<textureradiooffnofocus colordiffuse="$VAR[NextDimDialog]">next/switch_off.png</textureradiooffnofocus>
+					<textureradioondisabled colordiffuse="$VAR[NextLineDialog]">next/switch_on.png</textureradioondisabled>
+					<textureradiooffdisabled colordiffuse="$VAR[NextLineDialog]">next/switch_off.png</textureradiooffdisabled>
+				</control>
+				<control type="button" id="5">
+					<include content="DefaultSettingButton">
+						<param name="tone" value="Dialog" />
+					</include>
+					<label>$LOCALIZE[31058]</label>
+					<label2>$INFO[System.ProfileAutoLogin]</label2>
+					<enable>!Window.IsVisible(ProfileSettings) + !System.HasLoginScreen</enable>
+				</control>
+			</control>
+
+			<!-- Profiles: a square card per profile, named beneath with its last
+			     login, and Kodi's "Add profile..." as a card with a plus. -->
+			<control type="panel" id="2">
+				<left>576</left>
+				<top>176</top>
+				<width>1224</width>
+				<height>740</height>
+				<onleft>9000</onleft>
+				<onright>2</onright>
+				<onup>2</onup>
+				<ondown>2</ondown>
+				<scrolltime tween="cubic" easing="out">300</scrolltime>
+				<visible>Container(9000).HasFocus(2)</visible>
+				<itemlayout width="298" height="370">
+					<include content="NextSquareCard">
+						<param name="left" value="24" />
+						<param name="top" value="24" />
+						<param name="art" value="$INFO[ListItem.Icon]" />
+						<param name="fallback" value="DefaultUser.png" />
+						<param name="title" value="$INFO[ListItem.Label]" />
+						<param name="sub" value="$VAR[NextProfileLastLogin]" />
+						<param name="has_progress" value="false" />
+						<param name="logo" value="String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)" />
+						<param name="labelled" value="true" />
+						<param name="label_width" value="250" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="298" height="370">
+					<include content="NextSquareCard">
+						<param name="left" value="24" />
+						<param name="top" value="24" />
+						<param name="art" value="$INFO[ListItem.Icon]" />
+						<param name="fallback" value="DefaultUser.png" />
+						<param name="title" value="$INFO[ListItem.Label]" />
+						<param name="sub" value="$VAR[NextProfileLastLogin]" />
+						<param name="has_progress" value="false" />
+						<param name="logo" value="String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)" />
+						<param name="labelled" value="true" />
+						<param name="label_width" value="250" />
+						<param name="focused" value="true" />
+						<param name="has_focus" value="Control.HasFocus(2)" />
+					</include>
+				</focusedlayout>
+			</control>
 		</control>
-		<include content="TopBar">
-			<param name="breadcrumbs_label" value="$LOCALIZE[10034]" />
-		</include>
-		<include>BottomBar</include>
 	</controls>
 </window>

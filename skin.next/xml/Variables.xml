@@ -10,16 +10,29 @@
 		<value condition="!String.IsEmpty(ListItem.ChannelName)">$INFO[ListItem.ChannelName]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
+	<!-- The keyboard's suggestions, for a search or a filter only (its
+	     heading is one of Kodi's own; renames, IP addresses, colours,
+	     setting values and passwords get none). The helper's library
+	     titles follow the window beneath: videos give films and shows,
+	     music its artists and albums, Home and its search results everything,
+	     anything else none. Before anything is typed in our search's
+	     keyboard (the helper sets Next.Search.Asking), its recent searches.
+	     The autocompletion add-on stands in when the helper is missing. -->
+	<expression name="NextKbSearch">String.IsEqual(Control.GetLabel(311),$LOCALIZE[16017]) | String.IsEqual(Control.GetLabel(311),$LOCALIZE[137]) | String.IsEqual(Control.GetLabel(311),$LOCALIZE[19140]) | String.IsEqual(Control.GetLabel(311),$LOCALIZE[587]) | [String.IsEqual(Control.GetLabel(311),$LOCALIZE[16028]) + [Window.IsVisible(videos) | Window.IsVisible(music)] + !Window.IsVisible(addonsettings)] | [String.IsEqual(Control.GetLabel(311),$LOCALIZE[556]) + Window.IsVisible(mediafilter)]</expression>
+	<!-- AutoCompletionContentVar has a path: 9010 keeps the last keyboard's
+	     items when its content empties, so the row and its links check this. -->
+	<expression name="NextKbRecents">System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + String.IsEmpty(Control.GetLabel(312).index(1)) + !String.IsEmpty(Window(Home).Property(Next.Search.Asking))</expression>
+	<expression name="NextKbSuggest">$EXP[NextKbRecents] | [System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + [Window.IsVisible(videos) | Window.IsVisible(music) | Window.IsVisible(home) | Window.IsVisible(1107)]] | [!System.AddonIsEnabled(script.next.helper) + System.AddonIsEnabled(plugin.program.autocompletion) + !System.HasHiddenInput + $EXP[NextKbSearch]]</expression>
 	<variable name="AutoCompletionContentVar">
-		<value condition="System.AddonIsEnabled(plugin.program.autocompletion) + !System.HasHiddenInput">plugin://plugin.program.autocompletion?info=autocomplete&amp;&amp;id=$INFO[Control.GetLabel(312).index(1)]&amp;&amp;limit=9</value>
+		<value condition="$EXP[NextKbRecents]">plugin://script.next.helper/?info=searches</value>
+		<value condition="System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + Window.IsVisible(videos)">plugin://script.next.helper/?info=suggest&amp;kind=video&amp;q=$INFO[Control.GetLabel(312).index(1)]</value>
+		<value condition="System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + Window.IsVisible(music)">plugin://script.next.helper/?info=suggest&amp;kind=music&amp;q=$INFO[Control.GetLabel(312).index(1)]</value>
+		<value condition="System.AddonIsEnabled(script.next.helper) + !System.HasHiddenInput + !String.IsEmpty(Control.GetLabel(312).index(1)) + $EXP[NextKbSearch] + [Window.IsVisible(home) | Window.IsVisible(1107)]">plugin://script.next.helper/?info=suggest&amp;kind=all&amp;q=$INFO[Control.GetLabel(312).index(1)]</value>
+		<value condition="!System.AddonIsEnabled(script.next.helper) + System.AddonIsEnabled(plugin.program.autocompletion) + !System.HasHiddenInput + $EXP[NextKbSearch]">plugin://plugin.program.autocompletion?info=autocomplete&amp;&amp;id=$INFO[Control.GetLabel(312).index(1)]&amp;&amp;limit=9</value>
 	</variable>
 	<variable name="InfoListPathVar">
 		<value condition="String.IsEmpty(Container.PluginName)">$INFO[ListItem.FolderPath]</value>
 		<value></value>
-	</variable>
-	<variable name="AddonCountLabel">
-		<value condition="Integer.IsGreater(System.AddonUpdateCount,0)">$INFO[System.AddonUpdateCount]</value>
-		<value>$INFO[System.AddonUpdateCount,[COLOR grey],[/COLOR]]</value>
 	</variable>
 	<variable name="NowPlayingSublabelVar">
 		<value condition="VideoPlayer.Content(musicvideos)">$INFO[VideoPlayer.Artist]$INFO[VideoPlayer.Album, - ]</value>
@@ -110,8 +123,8 @@
 		<value>[COLOR $VAR[NextAccent]]$INFO[Container(6).NumItems][/COLOR] $LOCALIZE[31036] - [COLOR $VAR[NextAccent]]$INFO[Container(6).CurrentPage]/$INFO[Container(6).NumPages][/COLOR]</value>
 	</variable>
 	<variable name="FileBrowserSelectLabel">
-		<value condition="Control.IsVisible(450)">[COLOR $VAR[NextAccent]]$INFO[Container(450).NumItems][/COLOR] $LOCALIZE[31036] - [COLOR $VAR[NextAccent]]$INFO[Container(450).CurrentPage]/$INFO[Container(450).NumPages][/COLOR]</value>
-		<value>[COLOR $VAR[NextAccent]]$INFO[Container(451).NumItems][/COLOR] $LOCALIZE[31036] - [COLOR $VAR[NextAccent]]$INFO[Container(451).CurrentPage]/$INFO[Container(451).NumPages][/COLOR]</value>
+		<value condition="Control.IsVisible(450)">[COLOR $VAR[NextAccentDialog]]$INFO[Container(450).NumItems][/COLOR] $LOCALIZE[31036] - [COLOR $VAR[NextAccentDialog]]$INFO[Container(450).CurrentPage]/$INFO[Container(450).NumPages][/COLOR]</value>
+		<value>[COLOR $VAR[NextAccentDialog]]$INFO[Container(451).NumItems][/COLOR] $LOCALIZE[31036] - [COLOR $VAR[NextAccentDialog]]$INFO[Container(451).CurrentPage]/$INFO[Container(451).NumPages][/COLOR]</value>
 	</variable>
 	<variable name="BannerArtVar">
 		<value condition="ListItem.IsParentFolder">DefaultBackBanner.png</value>
@@ -387,12 +400,6 @@
 		<value condition="!String.IsEmpty(Player.Art(tvshow.clearlogo))">$INFO[Player.Art(tvshow.clearlogo)]</value>
 		<value condition="!String.IsEmpty(Player.Art(clearlogo))">$INFO[Player.Art(clearlogo)]</value>
 	</variable>
-	<variable name="AddonsFanartVar">
-		<value condition="Skin.HasSetting(no_fanart)"></value>
-		<value condition="Window.IsActive(musicinformation) | Window.IsActive(movieinformation) | Window.IsActive(addoninformation) | Window.IsActive(pvrguideinfo) | Window.IsActive(pvrrecordinginfo) | Window.IsActive(pictureinfo)">$INFO[Window(home).Property(infobackground)]</value>
-		<value condition="!String.IsEmpty(Container.ListItem.Art(fanart))">$INFO[Container.ListItem.Art(fanart)]</value>
-		<value condition="!String.IsEmpty(Skin.String(HomeFanart.path))">$INFO[Skin.String(HomeFanart.path)]$INFO[Container(9000).ListItem.Property(id)]$INFO[Skin.String(HomeFanart.ext)]</value>
-	</variable>
 	<variable name="HomeFanartVar">
 		<value condition="Skin.HasSetting(no_fanart)"></value>
 		<value condition="Window.IsActive(musicinformation) | Window.IsActive(movieinformation) | Window.IsActive(addoninformation) | Window.IsActive(pvrguideinfo) | Window.IsActive(pvrrecordinginfo) | Window.IsActive(pictureinfo)">$INFO[Window(home).Property(infobackground)]</value>
@@ -408,11 +415,6 @@
 		<value condition="!String.IsEmpty(Container.Art(tvshow.fanart))">$INFO[Container.Art(tvshow.fanart)]</value>
 		<value condition="!String.IsEmpty(Container.Art(artist.fanart))">$INFO[Container.Art(artist.fanart)]</value>
 		<value>$INFO[Container.Art(fanart)]</value>
-	</variable>
-	<variable name="WeatherFanartVar">
-		<value condition="!String.IsEmpty(Container.ListItem.Property(FanartCode))">$INFO[Skin.String(WeatherFanart.path)]$INFO[Container.ListItem.Property(FanartCode)]$INFO[Skin.String(WeatherFanart.ext)]</value>
-		<value condition="!String.IsEmpty(Window(weather).Property(current.fanartcode)) + !String.IsEmpty(Skin.String(weatherfanart.path))">$INFO[Skin.String(weatherfanart.path)]$INFO[Window(Weather).Property(Current.FanartCode)]$INFO[Skin.String(weatherfanart.ext)]</value>
-		<value condition="!String.IsEmpty(Skin.String(HomeFanart.path))">$INFO[Skin.String(HomeFanart.path)]weather$INFO[Skin.String(HomeFanart.ext)]</value>
 	</variable>
 	<variable name="ListWatchedIconVar">
 		<value condition="ListItem.IsRecording">windows/pvr/record.png</value>
@@ -489,9 +491,6 @@
 		<value condition="PVR.IsPlayingTV">$LOCALIZE[19020] / $LOCALIZE[19019] / $INFO[VideoPlayer.ChannelGroup]</value>
 		<value condition="PVR.IsPlayingRadio">$LOCALIZE[19021] / $LOCALIZE[19019] / $INFO[VideoPlayer.ChannelGroup]</value>
 		<value>$LOCALIZE[19019] / $INFO[VideoPlayer.ChannelGroup]</value>
-	</variable>
-	<variable name="BreadcrumbsGameVar">
-		<value>$LOCALIZE[15016]</value>
 	</variable>
 	<variable name="RepeatButtonColordiffuseVar">
 		<value condition="Control.HasFocus(704)">$VAR[NextAccent]</value>
