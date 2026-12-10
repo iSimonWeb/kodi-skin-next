@@ -861,6 +861,9 @@ Fixes:
   unreadable in light mode.
 - The guide's first time label clips at the left edge once the ruler
   scrolls.
+- Add-on install: each progress update brings up the busy spinner again,
+  and every time it goes the focus is dropped and set back and the backdrop
+  fades out and in (seen on a Chromecast, 2026-12-10).
 
 Home and the rail:
 
@@ -876,7 +879,10 @@ Home and the rail:
   taller at the same width, keeping fully round ends.
 - Skeleton loading, part of the first design but never built: rows that
   take a moment to fill, such as Continue watching, show skeleton cards
-  meanwhile.
+  meanwhile. Artwork still downloading (a library's first start on a new
+  device) gets a skeleton too, on cards and the backdrop, with the room's
+  glows drifting slowly until the fanart arrives; the helper's colour glows
+  already show at once, so they lead.
 
 The rest:
 
