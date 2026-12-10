@@ -291,6 +291,10 @@ progress bar (livetv-inspo).
   `seat` fill when not.
 - **Lists** (settings, menus): an accent bar at the left edge plus a `seat`
   highlight, sliding between items with the list's scroll animation.
+- **Menus** (More panels, context menus, dropdowns): a menu opens beside
+  what opened it, centred on it along the other axis, and takes the other
+  side when it doesn't fit inside the safe margins. The anchor keeps its
+  focused look while the menu is open, so it marks where the menu came from.
 
 ### 4.5 Motion
 
@@ -855,6 +859,13 @@ Fixes:
 - Settings' main page: its tiles fade oddly when they lose focus.
 - Context menus on the info screens open far from their button; they open
   beside it, as the cards' and More's do.
+- Kodi's context menu (cards, list rows) follows §4.4's menu rule as far as
+  Kodi lets it: Kodi centres it on the focused control and only clamps it to
+  the screen, so near an edge it covers the card. First read Kodi's
+  placement code for 21 and 22 and report what the skin can steer, then
+  apply what it allows.
+- The beside-the-anchor placement lives in one shared include, used by the
+  info screens' and Home's More and later by the settings rows' dropdowns.
 - The game OSD is still Estuary's: its main menu (play, exit and the rest)
   takes the power menu's style, and the rest goes with the player's OSD.
 - The picture info dialog is still Estuary's: its white filename header is

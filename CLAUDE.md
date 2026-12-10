@@ -23,6 +23,22 @@ designing a window. What gets missed most:
   sentence case; empty states centred at Home's heights (`xml/Home.xml` 3210).
 - Check light and dark both (skin bool `Next.Light`, from our SkinSettings).
 
+## Design principles
+
+How things behave, settled while building it; new windows follow them.
+
+- Menus (More panels, context menus, dropdowns) open beside what opened
+  them, centred on it, and take the other side when they don't fit inside
+  the safe margins (PLAN §4.4).
+- What opened a menu keeps its focused look while the menu is open, so it
+  marks where the menu came from.
+- A focused look is one layer over the resting look and fades as a whole:
+  text never sits on a half-faded fill.
+- Back and Esc close the topmost thing first: a menu that must close on Back
+  while something plays is a dialog, since Home hands Back to the player.
+- Areas (the rail, More, the launcher) replace the open window, so Back at
+  an area's root goes Home; tools and dialogs open on top.
+
 ## Visual checks
 
 Every turn re-reads the whole context, so a check costs turns, not pixels.
