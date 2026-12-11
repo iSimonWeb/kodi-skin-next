@@ -358,6 +358,18 @@
 		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5100) + $EXP[NextGridLandscape]">landscape</value>
 		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5100)">poster</value>
 	</variable>
+	<!-- While Custom_1111_MenuSpot.xml shows, which is its own condition. -->
+	<expression name="NextMenuSpotShown">!String.IsEmpty(Window(Home).Property(Next.Menu.Cell)) + [Window.IsActive(contextmenu) | !String.IsEmpty(Window(Home).Property(Next.Menu.Hold))] + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(slideshow)</expression>
+	<!-- For the focused card or row of list id: it hides while the spot draws
+	     it over the scrim, so the two don't show at once (the list's title
+	     scrolled under the spot's). It goes once the spot has faded in and
+	     comes back as the spot starts fading out, so neither blinks. -->
+	<include name="NextMenuSpotHides">
+		<definition>
+			<visible>![$EXP[NextMenuSpotShown] + String.IsEqual(Window(Home).Property(Next.Menu.Control),$PARAM[id])]</visible>
+			<animation effect="fade" start="100" end="100" time="300">Hidden</animation>
+		</definition>
+	</include>
 	<!-- The focused card's data, which the helper notes with the cell (after
 	     Next.Menu.Cell, which picks the card) so Custom_1111_MenuSpot.xml can
 	     draw the same card over its scrim: the values the card includes
@@ -532,57 +544,81 @@
 					<include content="NextListMixedEpisodeRow" />
 				</itemlayout>
 				<focusedlayout width="1058" height="88" condition="Window.IsActive(videoplaylist) | [Container.Content(episodes) + !$EXP[NextEpisodesSeason]]">
-					<include content="NextListFocus"><param name="height" value="88" /><param name="bar_top" value="26" /></include>
-					<include content="NextListMixedEpisodeRow"><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include content="NextListFocus"><param name="height" value="88" /><param name="bar_top" value="26" /></include>
+						<include content="NextListMixedEpisodeRow"><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 				<itemlayout width="1058" height="72" condition="Container.Content(episodes)">
 					<include content="NextListVideoRow"><param name="lead" value="true" /></include>
 				</itemlayout>
 				<focusedlayout width="1058" height="72" condition="Container.Content(episodes)">
-					<include>NextListFocus</include>
-					<include content="NextListVideoRow"><param name="lead" value="true" /><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include>NextListFocus</include>
+						<include content="NextListVideoRow"><param name="lead" value="true" /><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 				<itemlayout width="1058" height="72" condition="$EXP[NextListVideo]">
 					<include content="NextListVideoRow" />
 				</itemlayout>
 				<focusedlayout width="1058" height="72" condition="$EXP[NextListVideo]">
-					<include>NextListFocus</include>
-					<include content="NextListVideoRow"><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include>NextListFocus</include>
+						<include content="NextListVideoRow"><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 				<itemlayout width="1058" height="72" condition="Container.Content(songs)">
 					<include content="NextListSongRow" />
 				</itemlayout>
 				<focusedlayout width="1058" height="72" condition="Container.Content(songs)">
-					<include>NextListFocus</include>
-					<include content="NextListSongRow"><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include>NextListFocus</include>
+						<include content="NextListSongRow"><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 				<itemlayout width="1058" height="72" condition="Container.Content(albums) | Container.Content(artists)">
 					<include content="NextListAlbumRow" />
 				</itemlayout>
 				<focusedlayout width="1058" height="72" condition="Container.Content(albums) | Container.Content(artists)">
-					<include>NextListFocus</include>
-					<include content="NextListAlbumRow"><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include>NextListFocus</include>
+						<include content="NextListAlbumRow"><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 				<itemlayout width="1058" height="72" condition="Window.IsActive(favouritesbrowser)">
 					<include content="NextListIconRow"><param name="aspect" value="scale" /></include>
 				</itemlayout>
 				<focusedlayout width="1058" height="72" condition="Window.IsActive(favouritesbrowser)">
-					<include>NextListFocus</include>
-					<include content="NextListIconRow"><param name="aspect" value="scale" /><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include>NextListFocus</include>
+						<include content="NextListIconRow"><param name="aspect" value="scale" /><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 				<itemlayout width="1058" height="72" condition="$EXP[NextGridPictures] | $EXP[NextGridGames]">
 					<include content="NextListIconRow"><param name="aspect" value="scale" /></include>
 				</itemlayout>
 				<focusedlayout width="1058" height="72" condition="$EXP[NextGridPictures] | $EXP[NextGridGames]">
-					<include>NextListFocus</include>
-					<include content="NextListIconRow"><param name="aspect" value="scale" /><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include>NextListFocus</include>
+						<include content="NextListIconRow"><param name="aspect" value="scale" /><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 				<itemlayout width="1058" height="72">
 					<include content="NextListIconRow" />
 				</itemlayout>
 				<focusedlayout width="1058" height="72">
-					<include>NextListFocus</include>
-					<include content="NextListIconRow"><param name="focused" value="true" /></include>
+					<control type="group">
+						<include content="NextMenuSpotHides"><param name="id" value="5200" /></include>
+						<include>NextListFocus</include>
+						<include content="NextListIconRow"><param name="focused" value="true" /></include>
+					</control>
 				</focusedlayout>
 			</control>
 			<include content="NextInfoPanel">

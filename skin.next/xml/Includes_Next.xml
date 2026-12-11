@@ -379,6 +379,9 @@
 			<control type="group">
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
+				<include content="NextMenuSpotHides" condition="$PARAM[focused] + !$PARAM[preview]">
+					<param name="id" value="$PARAM[menu_id]" />
+				</include>
 				<control type="group">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>

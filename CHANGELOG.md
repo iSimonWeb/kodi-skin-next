@@ -12,6 +12,22 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.10] - 2026-12-11
+
+### Fixed
+
+- When Kodi's context menu opens beside a card or row, the card itself now
+  hides under the menu's spotlight while the spotlight draws it again above
+  the dim, so its title no longer scrolls under its own copy. The card goes
+  only once the spotlight has faded in, stays hidden through the hop to a
+  submenu, and is back as the menu starts to close.
+- Home's backdrop no longer blinks to the default glow as a context menu
+  closes. For about a third of a second Kodi shows no dialog and the
+  focused card reads blank, and helper 0.30.3 took that as a move to a card
+  without art. Helper 0.30.4 waits a second before believing a blank card,
+  unless it turns out to be a different item, on Home and in the library,
+  the hop to Manage… and back included.
+
 ## [0.70.9] - 2026-12-11
 
 ### Fixed

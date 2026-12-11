@@ -12,8 +12,7 @@
      modal dialogs do. The card group slides to the card's middle
      (NextMenuSpotAt). -->
 <window type="dialog" id="1111">
-	<visible>!String.IsEmpty(Window(Home).Property(Next.Menu.Cell)) + [Window.IsActive(contextmenu) | !String.IsEmpty(Window(Home).Property(Next.Menu.Hold))]</visible>
-	<visible>!Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(slideshow)</visible>
+	<visible>$EXP[NextMenuSpotShown]</visible>
 	<zorder>0</zorder>
 	<controls>
 		<!-- The card's resume point, which a progress control reads as a

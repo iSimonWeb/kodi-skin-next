@@ -934,6 +934,10 @@ Fixes:
   measured, they sat 120 px right of and 72 px below Kodi's aim, because
   Kodi sizes a bordered 999 inside its border but places its outer corner.
   Every menu now has the clear 999 the anchored menus use.
+- Under an open context menu the focused card stays drawn under the
+  spot's repaint, so its scrolling title clashes with the copy; and Home's
+  backdrop blinks to the default glow as the menu closes. Done in 0.70.10
+  (helper 0.30.4): the card hides while the spot shows.
 - The library rail: once expanded, its focused entry replays the entrance
   (fade in from the left) the first time it loses focus.
 

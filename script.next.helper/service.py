@@ -206,6 +206,10 @@ LIBRARY_ON_TOP = f"[{LIBRARIES}] + !System.HasActiveModalDialog"
 KEEP_ART = ("System.HasActiveModalDialog + !Window.IsActive(busydialog)"
             " + !Window.IsActive(busydialognocancel)")
 FOCUSED_ITEM = "Container.ListItem"
+# A closing menu or its hop to a submenu leaves no modal dialog up while the
+# focused item reads blank, so we keep its art this long; a real move to an
+# artless item that reads the same or unlabelled shows the glow after it.
+ART_GONE_S = 1.0
 # The video info dialog's resume point, which no infolabel gives, with the
 # path it belongs to, so the skin shows it only for that item.
 PROP_INFO_RESUME = "Next.Info.Resume"
@@ -718,6 +722,8 @@ def main():
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the art we are tracking, from item_art
+    seen_key = None      # whose art it is, as label and database id
+    blank_at = None      # when the focused item first read blank (ART_GONE_S)
     seen_at = 0.0
     tries = 0
     next_try = 0.0
@@ -844,12 +850,28 @@ def main():
             # the guide's plain ListItem can read a dialog's own list, so the
             # backdrop keeps the item it shows; the other reads in
             # item_label() name their container and still read.
+            focused = item_label() == FOCUSED_ITEM
+            key = None
             if (seen is not None
-                    and (item_label() == FOCUSED_ITEM or xbmc.getCondVisibility(PVR_GUIDES))
+                    and (focused or xbmc.getCondVisibility(PVR_GUIDES))
                     and xbmc.getCondVisibility(KEEP_ART)):
                 art = seen
             else:
                 art = item_art()
+                if focused:
+                    key = (xbmc.getInfoLabel(f"{FOCUSED_ITEM}.Label"),
+                           xbmc.getInfoLabel(f"{FOCUSED_ITEM}.DBID"))
+            if key is not None and any(art):
+                seen_key = key     # on every read: siblings can share one art tuple
+                blank_at = None
+            elif (key is not None and seen is not None and any(seen)
+                    and (not key[0] or key == seen_key)):
+                if blank_at is None:
+                    blank_at = now
+                if now - blank_at < ART_GONE_S:
+                    art = seen
+            else:
+                blank_at = None
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False
             elif done and shown is not None and not win.getProperty(PROP_SLOT):
