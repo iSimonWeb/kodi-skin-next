@@ -12,6 +12,21 @@ All notable changes to this project are documented here. The format follows
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
 
+## [0.70.9] - 2026-12-11
+
+### Fixed
+
+- Menus that Kodi places itself, opened from a dialog, a remote app or
+  anywhere our helper doesn't anchor them, now land centred on what opened
+  them. Before, they sat 120 px right of and 72 px below that point. We
+  measured the cause in Kodi's own placement: it centres and clamps the
+  menu by its background's size, but for a bordered background it takes
+  the size inside the border while positioning the outer corner, so the
+  panel drifted by our safe margins. Every menu now uses the clear,
+  margin-wide background the anchored menus already had, with the panel
+  filled per row count, so Kodi's centring lands on the panel and its clamp
+  keeps the safe margins. Menus beside their card are unchanged.
+
 ## [0.70.8] - 2026-12-11
 
 ### Fixed

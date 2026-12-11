@@ -930,9 +930,10 @@ Fixes:
   and comes back once the main menu returns (seen on 21 and 22). Done in
   0.70.8 (helper 0.30.3).
 - Menus Kodi still centres (opened from a dialog, the player or a remote
-  app) land up and to the left of centre, by about our safe margins. The
-  lead is the transparent margin on the menu's background (999), which
-  Kodi measures to centre and clamp it: measure first, then fix.
+  app) land off centre, by about our safe margins. Done in 0.70.9:
+  measured, they sat 120 px right of and 72 px below Kodi's aim, because
+  Kodi sizes a bordered 999 inside its border but places its outer corner.
+  Every menu now has the clear 999 the anchored menus use.
 - The library rail: once expanded, its focused entry replays the entrance
   (fade in from the left) the first time it loses focus.
 

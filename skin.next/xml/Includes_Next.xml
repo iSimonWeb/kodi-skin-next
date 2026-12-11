@@ -2466,13 +2466,8 @@
 		<value>176</value>
 	</variable>
 	<expression name="NextMenuPlaced">!String.IsEmpty(Window(Home).Property(Next.Menu.Cell))</expression>
-	<!-- The menu's fill: on Kodi's 999 inside its clear border, or for a
-	     placed menu one image per row count, up to the twelve that fit. -->
-	<include name="NextContextMenuFill">
-		<bordertexture colordiffuse="00FFFFFF">colors/white.png</bordertexture>
-		<bordersize>120,72,120,72</bordersize>
-		<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
-	</include>
+	<!-- The menu's fill, one image per row count, up to the twelve that
+	     fit: Kodi's 999 stays clear (DialogContextMenu.xml). -->
 	<include name="NextContextMenuFills">
 		<control type="image">
 			<width>480</width>
