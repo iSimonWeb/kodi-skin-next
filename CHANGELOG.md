@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.73.2] - 2026-12-12
+
+### Changed
+
+- The 12-hour clock's AM or PM is a label of its own beside the time, at
+  half the time's size: AM in the top half of the digits' height, PM in
+  the bottom half. Every window that shows the clock takes it, the player's
+  info included, from one include; the 24-hour clock looks as before.
+- The helper (0.31.1) publishes the time and the meridiem apart, beside the
+  whole clock it already wrote. Without the helper the clock falls back to
+  Kodi's own time, meridiem inline.
+- Home's bar measures the new shape for its collapse: the ghost clock is the
+  widest time in the big size and, on the 12-hour clock, the meridiem in
+  the small one.
+
 ## [0.73.1] - 2026-12-12
 
 ### Changed

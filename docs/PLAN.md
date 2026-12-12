@@ -990,6 +990,7 @@ Home and the rail:
   half its size: AM in the top half of the time's height and PM in the
   bottom half, only the current one showing. The bar's ghost clock
   (`NextClockWidest`) follows, so the collapse measures the new width.
+  Done in 0.73.2 (helper 0.31.1), in every window that shows the clock.
 - Skeleton loading, part of the first design but never built: rows that
   take a moment to fill, such as Continue watching, show skeleton cards
   meanwhile. Artwork still downloading (a library's first start on a new

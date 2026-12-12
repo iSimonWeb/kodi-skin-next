@@ -47,16 +47,16 @@
 				<texture>logo/logo-horizontal-type.png</texture>
 				<colordiffuse>$VAR[NextScreen]</colordiffuse>
 			</control>
-			<control type="label">
+			<control type="grouplist">
 				<right>120</right>
 				<top>66</top>
 				<width>400</width>
 				<height>60</height>
+				<orientation>horizontal</orientation>
 				<align>right</align>
-				<aligny>center</aligny>
-				<font>next_body_medium32</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label>$VAR[NextClock]</label>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>NextClockItems</include>
 			</control>
 
 			<control type="label">

@@ -1744,11 +1744,12 @@
 	<!-- The clock's widest form in our font, so the probes don't change
 	     their verdict as the minutes go by. Atkinson's digits are not
 	     tabular: 0 is the widest, so 00:00 on the 24 h clock and 08:00 on the
-	     12 h one, whose hours run 01 to 12. The meridiem is the current one,
-	     as only that is to hand: AM and PM differ by about a pixel. -->
+	     12 h one, whose hours run 01 to 12. The time is measured in 32 and,
+	     on the 12 h clock, the meridiem (the current one, as only that is to
+	     hand: AM and PM differ by about a pixel) in 16 after the same gap
+	     as NextClockItems has, the item gap of 8. -->
 	<variable name="NextClockWidest">
-		<value condition="Skin.HasSetting(Next.Clock12)">08:00 $INFO[System.Time(xx)]</value>
-		<value>00:00</value>
+		<value>08:00</value>
 	</variable>
 	<!-- Probes for Home's bar (NextBarFits_<key>), in Home; the generated
 	     NextHomeBarProbes holds one per pill that can collapse. Each lays
@@ -1834,6 +1835,14 @@
 					<height>1</height>
 					<font>next_body_medium32</font>
 					<label>$VAR[NextClockWidest]</label>
+					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>1</height>
+					<font>next_body_medium16</font>
+					<label>$INFO[System.Time(xx)]</label>
+					<visible>Skin.HasSetting(Next.Clock12)</visible>
 					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
 				</control>
 			</control>
@@ -2829,12 +2838,60 @@
 		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),3D]</value>
 		<value>3D30AEE0</value>
 	</variable>
-	<!-- The clock in the format Skin.HasSetting(Next.Clock12) picks, which the
-	     helper publishes: System.Time follows only the region's format. -->
-	<variable name="NextClock">
-		<value condition="!String.IsEmpty(Window(Home).Property(Next.Clock))">$INFO[Window(Home).Property(Next.Clock)]</value>
+	<!-- The clock's time, in the format Skin.HasSetting(Next.Clock12) picks,
+	     which the helper publishes (System.Time follows only the region's
+	     format), and without the meridiem, which has its own labels. -->
+	<variable name="NextClockTime">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.ClockTime))">$INFO[Window(Home).Property(Next.ClockTime)]</value>
 		<value>$INFO[System.Time]</value>
 	</variable>
+	<!-- The clock for a horizontal grouplist: the time, then on the 12 h clock
+	     the current meridiem at half its size, AM level with the top half of
+	     the time's digits and PM with the bottom half. The grouplist needs
+	     usecontrolcoords for the offsets and an itemgap of 8, which is the
+	     time's gap to the meridiem, and each item an id (the list links
+	     moves by id; 0 ends the chain). top, amtop and pmtop place the time
+	     and the two meridiems for a site that sits off the list's top. -->
+	<include name="NextClockItems">
+		<param name="textcolor">$VAR[NextScreen]</param>
+		<param name="top">0</param>
+		<param name="amtop">-8</param>
+		<param name="pmtop">4</param>
+		<param name="id">0</param>
+		<param name="idam">0</param>
+		<param name="idpm">0</param>
+		<definition>
+			<control type="label" id="$PARAM[id]">
+				<top>$PARAM[top]</top>
+				<width>auto</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$VAR[NextClockTime]</label>
+			</control>
+			<control type="label" id="$PARAM[idam]">
+				<top>$PARAM[amtop]</top>
+				<width>auto</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body_medium16</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$INFO[Window(Home).Property(Next.ClockAM)]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(Next.ClockAM))</visible>
+			</control>
+			<control type="label" id="$PARAM[idpm]">
+				<top>$PARAM[pmtop]</top>
+				<width>auto</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body_medium16</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$INFO[Window(Home).Property(Next.ClockPM)]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(Next.ClockPM))</visible>
+			</control>
+		</definition>
+	</include>
 
 	<!-- The skin settings page (SkinSettings.xml). Its swatches and the
 	     variables that follow the focused swatch are generated, in

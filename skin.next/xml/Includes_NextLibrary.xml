@@ -190,16 +190,16 @@
 					<visible>Container.Filtered</visible>
 				</control>
 			</control>
-			<control type="label">
+			<control type="grouplist">
 				<left>1300</left>
 				<top>66</top>
 				<width>500</width>
 				<height>60</height>
+				<orientation>horizontal</orientation>
 				<align>right</align>
-				<aligny>center</aligny>
-				<font>next_body_medium32</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label>$VAR[NextClock]</label>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>NextClockItems</include>
 				<visible>!Window.IsActive(musicplaylisteditor)</visible>
 			</control>
 		</control>
