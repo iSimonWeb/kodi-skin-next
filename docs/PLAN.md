@@ -938,6 +938,18 @@ Fixes:
   spot's repaint, so its scrolling title clashes with the copy; and Home's
   backdrop blinks to the default glow as the menu closes. Done in 0.70.10
   (helper 0.30.4): the card hides while the spot shows.
+- Light and dark on Kodi 22: `k.sh mode dark` resets the skin bool
+  `Next.Light` (the helper's `Skin.Reset`, as auto mode does), yet the
+  skin stays light. GetSkinSettings lists a skin *string* `Next.Light=""`
+  beside the bool, which may shadow it (a probe may have made it). Auto
+  mode goes through the same reset; the settings toggle works.
+- An anchored context menu (beside a card or row) moves a few px toward
+  the focused item: in grid views the next or previous card peeks out
+  from under the menu. Clearest in light mode. Offsets in
+  `tools/dev/build_menu_placement.py`.
+- Home's cards clip and scroll their text as every other grid's do (the
+  focused label scrolls), and so does the spot's repaint beside an open
+  context menu (`Custom_1111_MenuSpot.xml`).
 - The library rail: once expanded, its focused entry replays the entrance
   (fade in from the left) the first time it loses focus.
 
