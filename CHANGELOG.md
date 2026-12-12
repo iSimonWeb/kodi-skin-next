@@ -6,11 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.70.11] - 2026-12-12
+
 ### Added
 
 - `k.sh mode light|dark|auto` switches the skin's mode through the helper
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
+
+### Fixed
+
+- Switching to dark through the helper (auto mode, and the helper's mode
+  command) left the skin light on Kodi 22 when a skin string named
+  `Next.Light` sat beside the bool: `Skin.Reset` clears a skin string of
+  that name first, matching case-insensitively, and leaves the bool alone.
+  Reading `Skin.String(Next.Light)` once is enough to create that string,
+  which is how ours got there. Helper 0.30.5 sets the bool with
+  `Skin.SetBool(Next.Light,false)` instead, so a stray string no longer
+  matters.
 
 ## [0.70.10] - 2026-12-11
 

@@ -101,7 +101,9 @@ def set_mode(mode=""):
     if mode == "light":
         xbmc.executebuiltin("Skin.SetBool(Next.Light)")
     elif mode == "dark":
-        xbmc.executebuiltin("Skin.Reset(Next.Light)")
+        # Not Skin.Reset: it clears a skin string of the same name instead, if
+        # one exists, and leaves the bool on.
+        xbmc.executebuiltin("Skin.SetBool(Next.Light,false)")
 
 
 def choose_location():

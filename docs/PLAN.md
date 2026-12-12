@@ -942,7 +942,9 @@ Fixes:
   `Next.Light` (the helper's `Skin.Reset`, as auto mode does), yet the
   skin stays light. GetSkinSettings lists a skin *string* `Next.Light=""`
   beside the bool, which may shadow it (a probe may have made it). Auto
-  mode goes through the same reset; the settings toggle works.
+  mode goes through the same reset; the settings toggle works. Done in
+  0.70.11 (helper 0.30.5): the helper sets the bool with `Skin.SetBool`,
+  since `Skin.Reset` cleared a stray skin string of the same name first.
 - An anchored context menu (beside a card or row) moves a few px toward
   the focused item: in grid views the next or previous card peeks out
   from under the menu. Clearest in light mode. Offsets in
