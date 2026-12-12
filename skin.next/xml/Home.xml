@@ -449,7 +449,7 @@
 					<texturenofocus />
 					<label />
 					<onclick>ActivateWindow(shutdownmenu)</onclick>
-					<onright>9103</onright>
+					<include>NextBarLogoRight</include>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<ondown condition="$EXP[NextHelperOff]">3300</ondown>

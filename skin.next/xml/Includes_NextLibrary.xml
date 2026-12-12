@@ -333,11 +333,7 @@
 				     move runs. -->
 				<control type="button" id="9009">
 					<include>HiddenObject</include>
-					<onfocus condition="$EXP[NextRailMovies]">SetFocus(9003)</onfocus>
-					<onfocus condition="$EXP[NextRailTVShows]">SetFocus(9004)</onfocus>
-					<onfocus condition="$EXP[NextRailMusic]">SetFocus(9005)</onfocus>
-					<onfocus condition="$EXP[NextRailTV]">SetFocus(9006)</onfocus>
-					<onfocus condition="$EXP[NextRailRadio] | $EXP[NextRailMorePage]">SetFocus(9007)</onfocus>
+					<include>NextRailRouter</include>
 					<onfocus condition="!$EXP[NextRailHasSection]">SetFocus($PARAM[rail_default])</onfocus>
 					<onfocus condition="$EXP[NextRailSameView]">SetFocus($INFO[Window(Home).Property(Next.Rail.Row)])</onfocus>
 				</control>
@@ -365,7 +361,7 @@
 						<control type="button" id="9010">
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /><param name="height" value="72" /><param name="radius" value="36" /></include>
 							<onup>noop</onup>
-							<ondown>9003</ondown>
+							<include>NextRailLogoDown</include>
 							<onclick>ActivateWindow(home)</onclick>
 						</control>
 						<control type="image">
@@ -388,99 +384,12 @@
 						</control>
 					</control>
 					<include content="NextRailGap"><param name="height" value="6" /></include>
-					<!-- Home's sections. The rail and its More list switch areas with
-					     ReplaceWindow, so Kodi's history holds only Home and Esc (Kodi's
-					     PreviousMenu) leads there rather than to the area before. -->
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9003">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9010</onup>
-							<ondown>9004</ondown>
-							<onclick condition="Library.HasContent(movies)">ReplaceWindow(Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="!Library.HasContent(movies)">ReplaceWindow(Videos,sources://video/,return)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9003" />
-							<param name="glyph" value="&#xE792;" />
-							<param name="label" value="$LOCALIZE[342]" />
-							<param name="current" value="$EXP[NextRailMovies]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9004">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9003</onup>
-							<ondown>9005</ondown>
-							<onclick condition="Library.HasContent(tvshows)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="!Library.HasContent(tvshows)">ReplaceWindow(Videos,sources://video/,return)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9004" />
-							<param name="glyph" value="&#xE754;" />
-							<param name="label" value="$LOCALIZE[31861]" />
-							<param name="current" value="$EXP[NextRailTVShows]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9005">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9004</onup>
-							<ondown>9006</ondown>
-							<onclick>ReplaceWindow(Music,root,return)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9005" />
-							<param name="glyph" value="&#xE340;" />
-							<param name="label" value="$LOCALIZE[2]" />
-							<param name="current" value="$EXP[NextRailMusic]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9006">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9005</onup>
-							<ondown>9007</ondown>
-							<onclick>ReplaceWindow(TVChannels)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9006" />
-							<param name="glyph" value="&#xE0F2;" />
-							<param name="label" value="$LOCALIZE[31862]" />
-							<param name="current" value="$EXP[NextRailTV]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9007">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9006</onup>
-							<ondown>9008</ondown>
-							<onclick condition="!$EXP[NextRailMorePage]">ReplaceWindow(RadioChannels)</onclick>
-							<onclick condition="$EXP[NextRailPageAddons]">ActivateWindow(1100)</onclick>
-							<onclick condition="$EXP[NextRailPageMusicVideos]">ReplaceWindow(Videos,musicvideos,return)</onclick>
-							<onclick condition="Window.IsActive(games)">ReplaceWindow(Games)</onclick>
-							<onclick condition="$EXP[NextRailPagePictures]">ReplaceWindow(Pictures)</onclick>
-							<onclick condition="$EXP[NextRailPageFiles]">ReplaceWindow(Videos,root)</onclick>
-							<onclick condition="Window.IsActive(favouritesbrowser)">ReplaceWindow(favouritesbrowser)</onclick>
-						</control>
-						<!-- Radio, or the page opened from More while it is open; Radio
-						     then waits in the More list. -->
-						<include content="NextRailRowFront">
-							<param name="id" value="9007" />
-							<param name="glyph" value="$VAR[NextRailFifthGlyph]" />
-							<param name="label" value="$VAR[NextRailFifthLabel]" />
-							<param name="current" value="$EXP[NextRailRadio] | $EXP[NextRailMorePage]" />
-						</include>
-					</control>
+					<!-- Home's sections, in our skin settings' order, and the guest
+					     row (NextRailSections, generated in Includes_NextBar.xml). The
+					     rail and its More list switch areas with ReplaceWindow, so
+					     Kodi's history holds only Home and Esc (Kodi's PreviousMenu)
+					     leads there rather than to the area before. -->
+					<include content="NextRailSections"><param name="view" value="$PARAM[view]" /></include>
 					<!-- More: Home's More list, hanging beside the row. -->
 					<control type="group">
 						<width>440</width>
@@ -800,36 +709,17 @@
 	<expression name="NextRailPVR">$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | $EXP[NextPVRLists]</expression>
 	<expression name="NextRailTV">$EXP[NextRailPVR] + String.IsEmpty(Window.Property(IsRadio))</expression>
 	<expression name="NextRailRadio">$EXP[NextRailPVR] + !String.IsEmpty(Window.Property(IsRadio))</expression>
-	<!-- The pages of the More list, which the rail's fifth row shows while
-	     one is open. Programs opens from the add-on launcher, so it counts
-	     as Add-ons; Videos is the rest of the videos window (its root, the
-	     sources and files). -->
+	<!-- The pages past Home's sections, which the rail's guest row shows
+	     while one is open and unticked in our skin settings. Programs opens
+	     from the add-on launcher, so it counts as Add-ons; Videos is the rest
+	     of the videos window (its root, the sources and files). -->
 	<expression name="NextRailPageAddons">$EXP[NextRailAddons] | Window.IsActive(programs)</expression>
 	<expression name="NextRailPageMusicVideos">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(musicvideos) | String.StartsWith(Container.FolderPath,videodb://musicvideos/) | String.StartsWith(Container.FolderPath,library://video/musicvideos/)]</expression>
 	<expression name="NextRailPageFiles">Window.IsActive(videos) + !$EXP[NextRailAddons] + !$EXP[NextRailMovies] + !$EXP[NextRailTVShows] + !$EXP[NextRailPageMusicVideos]</expression>
 	<expression name="NextRailPagePictures">Window.IsActive(pictures) + !$EXP[NextRailPageAddons]</expression>
-	<expression name="NextRailMorePage">$EXP[NextRailPageAddons] | $EXP[NextRailPageMusicVideos] | $EXP[NextRailPageFiles] | Window.IsActive(games) | $EXP[NextRailPagePictures] | Window.IsActive(favouritesbrowser)</expression>
 	<!-- The rail's stored row is this view's: same window, same folder. -->
 	<expression name="NextRailSameView">!String.IsEmpty(Window(Home).Property(Next.Rail.Row)) + String.IsEqual(System.CurrentWindow,Window(Home).Property(Next.Rail.Window)) + String.IsEqual(Container.FolderPath,Window(Home).Property(Next.Rail.Path))</expression>
-	<expression name="NextRailHasSection">$EXP[NextRailMovies] | $EXP[NextRailTVShows] | $EXP[NextRailMusic] | $EXP[NextRailPVR] | $EXP[NextRailMorePage]</expression>
-	<variable name="NextRailFifthGlyph">
-		<value condition="$EXP[NextRailPageAddons]">&#xE596;</value>
-		<value condition="$EXP[NextRailPageMusicVideos]">&#xE740;</value>
-		<value condition="Window.IsActive(games)">&#xE26E;</value>
-		<value condition="Window.IsActive(pictures)">&#xE2CA;</value>
-		<value condition="$EXP[NextRailPageFiles]">&#xE24A;</value>
-		<value condition="Window.IsActive(favouritesbrowser)">&#xE46A;</value>
-		<value>&#xE77E;</value>
-	</variable>
-	<variable name="NextRailFifthLabel">
-		<value condition="$EXP[NextRailPageAddons]">$LOCALIZE[24001]</value>
-		<value condition="$EXP[NextRailPageMusicVideos]">$LOCALIZE[20389]</value>
-		<value condition="Window.IsActive(games)">$LOCALIZE[15016]</value>
-		<value condition="Window.IsActive(pictures)">$LOCALIZE[1]</value>
-		<value condition="$EXP[NextRailPageFiles]">$LOCALIZE[3]</value>
-		<value condition="Window.IsActive(favouritesbrowser)">$LOCALIZE[10134]</value>
-		<value>$LOCALIZE[19021]</value>
-	</variable>
+	<expression name="NextRailHasSection">$EXP[NextRailMovies] | $EXP[NextRailTVShows] | $EXP[NextRailMusic] | $EXP[NextRailPVR] | $EXP[NextRailPageAddons] | $EXP[NextRailPageMusicVideos] | $EXP[NextRailPageFiles] | Window.IsActive(games) | $EXP[NextRailPagePictures] | Window.IsActive(favouritesbrowser)</expression>
 	<!-- The windows with no library to update or queue from. -->
 	<expression name="NextRailLibraryless">Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(games) | Window.IsActive(favouritesbrowser)</expression>
 	<expression name="NextRailLiveTV">Window.IsActive(tvchannels) | Window.IsActive(radiochannels)</expression>
@@ -879,6 +769,31 @@
 			<label />
 			<onleft>noop</onleft>
 			<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
+		</definition>
+	</include>
+	<!-- One of the rail's section rows (NextRailSections): its button, with
+	     the caller's onclicks, and its front. Hidden, it drops out of the
+	     rail, and Kodi passes over it along its own up or down. -->
+	<include name="NextRailSectionRow">
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="button" id="$PARAM[id]">
+					<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+					<onup>$PARAM[up]</onup>
+					<ondown>$PARAM[down]</ondown>
+					<nested />
+				</control>
+				<include content="NextRailRowFront">
+					<param name="id" value="$PARAM[id]" />
+					<param name="glyph" value="$PARAM[glyph]" />
+					<param name="label" value="$PARAM[label]" />
+					<param name="current" value="$PARAM[current]" />
+				</include>
+			</control>
 		</definition>
 	</include>
 	<include name="NextRailGap">
@@ -1039,18 +954,59 @@
 	</include>
 
 	<!-- The rail's More list: Home's rows and entries on a seat panel beside
-	     the open rail, its first row level with More. Left and Back return to
-	     More, Right to the view. -->
+	     the open rail, its first row level with More. The panel takes the
+	     list's rows, up to seven; past those the list scrolls. Left and Back
+	     return to More, Right to the view. -->
 	<include name="NextRailMore">
 		<definition>
 		<control type="image">
 			<left>456</left>
 			<top>-26</top>
 			<width>400</width>
-			<height>592</height>
+			<height>112</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + System.GetBool(gamesgeneral.enable)</visible>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,1)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>192</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,2)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>272</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,3)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>352</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,4)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>432</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,5)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -1060,7 +1016,17 @@
 			<height>512</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + !System.GetBool(gamesgeneral.enable)</visible>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,6)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>592</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsGreater(Container(9310).NumItems,6)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="list" id="9310">
@@ -1078,7 +1044,6 @@
 			<onback>9008</onback>
 			<include content="NextMoreList">
 				<param name="back" value="SetFocus(9008)" />
-				<param name="radio" value="$EXP[NextRailMorePage]" />
 				<param name="rail" value="true" />
 			</include>
 		</control>

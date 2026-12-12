@@ -1466,17 +1466,6 @@
 	     content where the caller's grouplist can't place it; visible adds the
 	     caller's own condition. -->
 	<expression name="NextMiniPlayerShown">Player.HasMedia + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(fullscreengame) + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
-	<!-- Whether a section pill fits on Home's bar, from the probes that lay
-	     the bar out with it (NextHomeBarProbes); the pills collapse into More
-	     from the end. While the More dialog (1109) is open, from the count
-	     More's select left in Next.Bar.Fits: the dialog's list would take its
-	     first entry before probes of its own had laid out. Opened some other
-	     way, with the property unset, the dialog takes every pill as fitting. -->
-	<expression name="NextBarFitsSeries">[!Window.IsVisible(1109) + !Container(9175).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),0)]]</expression>
-	<expression name="NextBarFitsMusic">[!Window.IsVisible(1109) + !Container(9174).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),1)]]</expression>
-	<expression name="NextBarFitsTV">[!Window.IsVisible(1109) + !Container(9173).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),2)]]</expression>
-	<expression name="NextBarFitsRadio">[!Window.IsVisible(1109) + !Container(9172).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),3)]]</expression>
-	<expression name="NextBarFitsAddons">[!Window.IsVisible(1109) + !Container(9171).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),4)]]</expression>
 	<!-- Home's weather chip takes the miniplayer's seat while nothing plays,
 	     with a weather add-on set; the skin setting is stored inverted, so it
 	     starts on. -->
@@ -1707,86 +1696,42 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
-	<!-- Home's section pills, Movies to More, for Home's bar and the More
-	     dialog (1109). ghost keeps their layout but draws nothing and takes
-	     no focus, so the dialog's list hangs from where More is on Home.
-	     Movies and More always show; Series to Add-ons show while they fit
-	     (NextBarFits*), so the bar keeps NextBarGap (NextBarGapPlaying beside
-	     the miniplayer) before its right side, and the rest move into More.
-	     A pill that has focus when it stops fitting (playback starts) stays
-	     until focus leaves, so focus isn't dropped on the hero. -->
-	<include name="NextHomeBarPills">
-		<param name="ghost">false</param>
+	<!-- Home's section pills (NextHomeBarPills, generated in
+	     Includes_NextBar.xml from our skin settings' order), for Home's bar and
+	     the More dialog (1109). ghost keeps their layout but draws nothing and
+	     takes no focus, so the dialog's list hangs from where More is on Home.
+	     The first pill and More always show; the others show while they fit
+	     (NextBarFits_<key>), so the bar keeps NextBarGap (NextBarGapPlaying
+	     beside the miniplayer) before its right side, and the rest move into
+	     More. A pill that has focus when it stops fitting (playback starts)
+	     stays until focus leaves, so focus isn't dropped on the hero. The
+	     caller's onclicks are the pill's. -->
+	<include name="NextBarEntryPill">
+		<param name="visible">true</param>
 		<definition>
-			<control type="button" id="9103">
+			<control type="button" id="$PARAM[id]">
 				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[342]" />
+					<param name="label" value="$PARAM[label]" />
 				</include>
 				<enable>!$PARAM[ghost]</enable>
 				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
-				<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
+				<nested />
+				<visible>$PARAM[visible]</visible>
 			</control>
-			<control type="button" id="9104">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[31861]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-				<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
-				<visible>$EXP[NextBarFitsSeries] | Control.HasFocus(9104)</visible>
-			</control>
-			<control type="button" id="9105">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[2]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(Music,root,return)</onclick>
-				<visible>$EXP[NextBarFitsMusic] | Control.HasFocus(9105)</visible>
-			</control>
-			<control type="button" id="9106">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[31862]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(TVChannels)</onclick>
-				<visible>$EXP[NextBarFitsTV] | Control.HasFocus(9106)</visible>
-			</control>
-			<control type="button" id="9107">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[19021]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(RadioChannels)</onclick>
-				<visible>$EXP[NextBarFitsRadio] | Control.HasFocus(9107)</visible>
-			</control>
-			<control type="button" id="9109">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[24001]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(1100)</onclick>
-				<visible>$EXP[NextBarFitsAddons] | Control.HasFocus(9109)</visible>
-			</control>
-			<!-- Select opens the More list, a dialog so that Back and Esc reach
-			     it while something plays: Home sends Back to the player first. -->
+		</definition>
+	</include>
+	<!-- More: Select notes how many pills fit (the caller's onclicks), then
+	     opens the More list, a dialog so that Back and Esc reach it while
+	     something plays: Home sends Back to the player first. -->
+	<include name="NextBarMorePill">
+		<definition>
 			<control type="button" id="9108">
 				<include content="NextBarPill">
 					<param name="label" value="$LOCALIZE[31850]" />
 				</include>
 				<enable>!$PARAM[ghost]</enable>
 				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>SetProperty(Next.Bar.Fits,0,home)</onclick>
-				<onclick condition="!Container(9175).HasNext">SetProperty(Next.Bar.Fits,1,home)</onclick>
-				<onclick condition="!Container(9174).HasNext">SetProperty(Next.Bar.Fits,2,home)</onclick>
-				<onclick condition="!Container(9173).HasNext">SetProperty(Next.Bar.Fits,3,home)</onclick>
-				<onclick condition="!Container(9172).HasNext">SetProperty(Next.Bar.Fits,4,home)</onclick>
-				<onclick condition="!Container(9171).HasNext">SetProperty(Next.Bar.Fits,5,home)</onclick>
+				<nested />
 				<onclick>ActivateWindow(1109)</onclick>
 			</control>
 		</definition>
@@ -1805,44 +1750,14 @@
 		<value condition="Skin.HasSetting(Next.Clock12)">08:00 $INFO[System.Time(xx)]</value>
 		<value>00:00</value>
 	</variable>
-	<!-- Probes for Home's bar (NextBarFits*), in Home. Each lays
-	     out Movies, the pills up to the one it decides, More, the gap and
-	     the right side as Home shows it, and scrolls (HasNext) when that is
-	     wider than the bar. They span the bar from 9102's left edge to the
-	     right margin, plus the two item gaps around the gap's spacer. -->
-	<include name="NextHomeBarProbes">
-		<include content="NextHomeBarProbe">
-			<param name="id" value="9175" />
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31861]" /></include>
-		</include>
-		<include content="NextHomeBarProbe">
-			<param name="id" value="9174" />
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31861]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[2]" /></include>
-		</include>
-		<include content="NextHomeBarProbe">
-			<param name="id" value="9173" />
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31861]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[2]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31862]" /></include>
-		</include>
-		<include content="NextHomeBarProbe">
-			<param name="id" value="9172" />
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31861]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[2]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31862]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[19021]" /></include>
-		</include>
-		<include content="NextHomeBarProbe">
-			<param name="id" value="9171" />
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31861]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[2]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31862]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[19021]" /></include>
-			<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[24001]" /></include>
-		</include>
-	</include>
+	<!-- Probes for Home's bar (NextBarFits_<key>), in Home; the generated
+	     NextHomeBarProbes holds one per pill that can collapse. Each lays
+	     out the pills up to the one it decides, More, the gap and the right
+	     side as Home shows it, and scrolls (HasNext) when that is wider than
+	     the bar. They span the bar from 9102's left edge to the right margin,
+	     plus the two item gaps around the gap's spacer. -->
 	<include name="NextHomeBarProbePill">
+		<param name="visible">true</param>
 		<definition>
 			<control type="button">
 				<include content="NextBarPill">
@@ -1850,6 +1765,7 @@
 				</include>
 				<enable>false</enable>
 				<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>
@@ -1866,7 +1782,6 @@
 				<height>1</height>
 				<orientation>horizontal</orientation>
 				<itemgap>8</itemgap>
-				<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[342]" /></include>
 				<nested />
 				<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31850]" /></include>
 				<control type="image">
@@ -1925,20 +1840,13 @@
 		</definition>
 	</include>
 	<!-- The More list's rows and entries (Home's More dialog, the library
-	     rail's More row): the sections Home's bar has no room for. Each entry
-	     first runs back, which closes the list or moves focus off it, so
-	     returning finds it closed. series, music, tv, radio and addons show
-	     the entries for the pills Home's bar has collapsed, in the bar's
-	     order; radio also serves a rail whose fifth row shows a page from
-	     this list. rail is true in the library rail, whose list starts with
-	     Add-ons and leaves out the page its fifth row shows (NextRailPage*,
-	     Includes_NextLibrary.xml). -->
+	     rail's More row). The entries (NextMoreListItems, generated in
+	     Includes_NextBar.xml) are our skin settings' unticked ones in their
+	     order, with on Home the pills the bar has collapsed, and in the rail
+	     less the page the rail's guest row shows. Each entry first runs back,
+	     which closes the list or moves focus off it, so returning finds it
+	     closed. rail is true in the library rail. -->
 	<include name="NextMoreList">
-		<param name="series">false</param>
-		<param name="music">false</param>
-		<param name="tv">false</param>
-		<param name="radio">false</param>
-		<param name="addons">false</param>
 		<param name="rail">false</param>
 		<definition>
 			<itemlayout width="368" height="80">
@@ -1978,79 +1886,10 @@
 				</control>
 			</focusedlayout>
 			<content>
-				<item>
-					<label>$LOCALIZE[24001]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(1100)</onclick>
-					<visible>$PARAM[rail] + !$EXP[NextRailPageAddons]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[31861]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-					<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
-					<visible>$PARAM[series]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[2]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(Music,root,return)</onclick>
-					<visible>$PARAM[music]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[31862]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(TVChannels)</onclick>
-					<visible>$PARAM[tv]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[19021]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(RadioChannels)</onclick>
-					<visible>$PARAM[radio]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[24001]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(1100)</onclick>
-					<visible>$PARAM[addons]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[20389]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Videos,musicvideos,return)</onclick>
-					<visible>!$PARAM[rail] | !$EXP[NextRailPageMusicVideos]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[15016]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Games)</onclick>
-					<visible>System.GetBool(gamesgeneral.enable) + [!$PARAM[rail] | !Window.IsActive(games)]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[1]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Pictures)</onclick>
-					<visible>!$PARAM[rail] | !$EXP[NextRailPagePictures]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[3]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Videos,root)</onclick>
-					<visible>!$PARAM[rail] | !$EXP[NextRailPageFiles]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[10134]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(favouritesbrowser)</onclick>
-					<visible>!$PARAM[rail] | !Window.IsActive(favouritesbrowser)</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[8]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick condition="!String.IsEmpty(Weather.Plugin)">ReplaceWindow(Weather)</onclick>
-					<onclick condition="String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
-				</item>
+				<include content="NextMoreListItems">
+					<param name="back" value="$PARAM[back]" />
+					<param name="rail" value="$PARAM[rail]" />
+				</include>
 			</content>
 		</definition>
 	</include>

@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.72.2] - 2026-12-12
+
+### Changed
+
+- Home's bar, its collapse probes, More's list and the rail's section rows
+  now come from one generated include, `Includes_NextBar.xml`, rendered
+  from an order by the helper's `bar.py`; the repo tracks it for the
+  default order, and `tools/dev/gen-bar.sh` checks it hasn't drifted. This
+  is the groundwork for choosing and ordering the entries; the default
+  renders Home exactly as before.
+- The rail follows the bar's entries, so Add-ons is a row of its own after
+  Radio. A page opened from More shows in a guest row after the section
+  rows, rather than taking the fifth row's place, and the rail's More
+  panel sizes to its list.
+
 ## [0.72.1] - 2026-12-12
 
 ### Changed

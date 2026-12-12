@@ -91,11 +91,6 @@
 						<onright>9110</onright>
 						<include content="NextMoreList">
 							<param name="back" value="Dialog.Close(1109)" />
-							<param name="series" value="!$EXP[NextBarFitsSeries]" />
-							<param name="music" value="!$EXP[NextBarFitsMusic]" />
-							<param name="tv" value="!$EXP[NextBarFitsTV]" />
-							<param name="radio" value="!$EXP[NextBarFitsRadio]" />
-							<param name="addons" value="!$EXP[NextBarFitsAddons]" />
 						</include>
 					</control>
 				</include>

@@ -10,6 +10,7 @@
 	<include file="Includes_DialogSelect.xml" />
 	<include file="Includes_PVR.xml" />
 	<include file="Includes_Next.xml" />
+	<include file="Includes_NextBar.xml" />
 	<include file="Includes_NextSwatches.xml" />
 	<include file="Includes_NextPlayer.xml" />
 	<include file="Includes_NextSeekOffset.xml" />
