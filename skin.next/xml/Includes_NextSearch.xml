@@ -122,12 +122,15 @@
 	     loader has nothing, and with no query, as Kodi keeps a list's items
 	     when its path empties; Kodi's own items, capped at the row's limit,
 	     with its "See all" item after them when there are more. Every card
-	     is labelled, as in the library: a hit is found by its name. -->
+	     is labelled, as in the library: a hit is found by its name. While
+	     the row loads with nothing yet, skeletons fill it; icon is their
+	     glyph. -->
 	<include name="NextSearchRow">
 		<param name="has_onclick">false</param>
 		<param name="onclick"></param>
 		<param name="fallback"></param>
 		<param name="ondown"></param>
+		<param name="icon">DefaultMovies.png</param>
 		<definition>
 			<control type="group" id="$PARAM[n]10">
 				<height>$PARAM[height]</height>
@@ -142,11 +145,20 @@
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$PARAM[title]</label>
 				</control>
+				<include content="NextSkeletonStrip">
+					<param name="visible" value="Integer.IsEqual(Container($PARAM[n]00).NumItems,0) + [Container($PARAM[n]00).IsUpdating | Container($PARAM[n]01).IsUpdating]" />
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+				</include>
 				<control type="list" id="$PARAM[n]00">
 					<left>96</left>
 					<top>48</top>
 					<width>1824</width>
 					<height>$PARAM[list_height]</height>
+					<!-- Cards fade in as they arrive in an empty row, as on Home. -->
+					<animation effect="fade" start="0" end="100" time="300" condition="Integer.IsGreater(Container($PARAM[n]00).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>

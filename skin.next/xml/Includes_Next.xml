@@ -417,12 +417,14 @@
 		</definition>
 	</include>
 	<!-- Each card shape's skeleton, named after its card, so a caller holding
-	     a card's include name adds Skeleton to it. -->
+	     a card's include name adds Skeleton to it. tone Dialog takes the
+	     Dialog colours. -->
 	<include name="NextPosterCardSkeleton">
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="icon">DefaultMovies.png</param>
 		<param name="animate">true</param>
+		<param name="tone"></param>
 		<definition>
 			<include content="NextCardSkeleton">
 				<param name="mask" value="poster216" />
@@ -432,6 +434,9 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="icon" value="$PARAM[icon]" />
 				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
 			</include>
 		</definition>
 	</include>
@@ -440,6 +445,7 @@
 		<param name="top">0</param>
 		<param name="icon">DefaultMovies.png</param>
 		<param name="animate">true</param>
+		<param name="tone"></param>
 		<definition>
 			<include content="NextCardSkeleton">
 				<param name="mask" value="landscape" />
@@ -449,6 +455,9 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="icon" value="$PARAM[icon]" />
 				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
 			</include>
 		</definition>
 	</include>
@@ -457,6 +466,7 @@
 		<param name="top">0</param>
 		<param name="icon">DefaultFolder.png</param>
 		<param name="animate">true</param>
+		<param name="tone"></param>
 		<definition>
 			<include content="NextCardSkeleton">
 				<param name="mask" value="square" />
@@ -466,6 +476,9 @@
 				<param name="top" value="$PARAM[top]" />
 				<param name="icon" value="$PARAM[icon]" />
 				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
 			</include>
 		</definition>
 	</include>
@@ -473,9 +486,7 @@
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="animate">true</param>
-		<param name="seat">$VAR[NextSeatDialog]</param>
-		<param name="line">$VAR[NextLineDialog]</param>
-		<param name="dim">$VAR[NextDimDialog]</param>
+		<param name="tone">Dialog</param>
 		<definition>
 			<include content="NextCardSkeleton">
 				<param name="mask" value="cast" />
@@ -486,10 +497,114 @@
 				<param name="icon" value="DefaultActor.png" />
 				<param name="icon_size" value="56" />
 				<param name="animate" value="$PARAM[animate]" />
-				<param name="seat" value="$PARAM[seat]" />
-				<param name="line" value="$PARAM[line]" />
-				<param name="dim" value="$PARAM[dim]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
 			</include>
+		</definition>
+	</include>
+	<!-- A row's strip of skeletons, for a list that loads its content while
+	     it shows (Search's rows, video info's seasons and show cast), placed
+	     as its list places cards, while visible holds. Nine cards, enough to
+	     run past the row at the narrowest card's width, the cast's. A cast
+	     strip passes tone Dialog: the strip's empty tone would override the
+	     cast skeleton's own.
+	     Home's rows have their own, sized by the count the helper keeps
+	     (NextHomeRow). -->
+	<include name="NextSkeletonStrip">
+		<param name="icon">DefaultMovies.png</param>
+		<param name="tone"></param>
+		<param name="fade">300</param>
+		<definition>
+			<control type="grouplist">
+				<left>96</left>
+				<top>48</top>
+				<width>1824</width>
+				<height>$PARAM[list_height]</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<visible>$PARAM[visible]</visible>
+				<include>NextSkeletonDelay</include>
+				<!-- Crossfades with the cards as they arrive. -->
+				<animation effect="fade" start="100" end="0" time="$PARAM[fade]" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="NextSkeletonStripCard">
+		<definition>
+			<control type="group">
+				<width>$PARAM[item_width]</width>
+				<height>$PARAM[list_height]</height>
+				<include content="$PARAM[card]Skeleton">
+					<param name="left" value="24" />
+					<param name="top" value="24" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+			</control>
 		</definition>
 	</include>
 	<!-- When a skeleton strip appears once its condition holds: every strip

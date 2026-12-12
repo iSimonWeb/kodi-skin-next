@@ -190,6 +190,7 @@
 						<param name="n" value="42" />
 						<param name="row" value="2" />
 						<param name="kind" value="TVShows" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="title" value="$LOCALIZE[20343]" />
 						<param name="card" value="NextPosterCard" />
 						<param name="item_width" value="264" />
@@ -206,6 +207,7 @@
 						<param name="n" value="43" />
 						<param name="row" value="3" />
 						<param name="kind" value="Episodes" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="title" value="$LOCALIZE[20360]" />
 						<param name="card" value="NextLandscapeCard" />
 						<param name="item_width" value="448" />
@@ -220,6 +222,7 @@
 						<param name="n" value="44" />
 						<param name="row" value="4" />
 						<param name="kind" value="MusicVideos" />
+						<param name="icon" value="DefaultMusicVideos.png" />
 						<param name="title" value="$LOCALIZE[20389]" />
 						<param name="card" value="NextLandscapeCard" />
 						<param name="item_width" value="448" />
@@ -234,6 +237,7 @@
 						<param name="n" value="45" />
 						<param name="row" value="5" />
 						<param name="kind" value="Artists" />
+						<param name="icon" value="DefaultMusicArtists.png" />
 						<param name="title" value="$LOCALIZE[133]" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
@@ -249,6 +253,7 @@
 						<param name="n" value="46" />
 						<param name="row" value="6" />
 						<param name="kind" value="Albums" />
+						<param name="icon" value="DefaultMusicAlbums.png" />
 						<param name="title" value="$LOCALIZE[132]" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
@@ -266,6 +271,7 @@
 						<param name="n" value="47" />
 						<param name="row" value="7" />
 						<param name="kind" value="Songs" />
+						<param name="icon" value="DefaultMusicSongs.png" />
 						<param name="title" value="$LOCALIZE[134]" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />

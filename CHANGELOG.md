@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-13
+
+### Added
+
+- Search's rows and the video info dialog's seasons and show cast show a
+  strip of skeleton cards in their row's shape while they load with nothing
+  in them yet, as Home's rows do, and the cards fade in over them as they
+  arrive. Search's rows have no stored count, so their skeletons fill the
+  row, each with the icon of what the row holds. The info dialog's strips
+  take the Dialog colours, so they hold up over the player. Kodi's own cast
+  list is filled before it shows and gets none.
+- The skeleton shapes take a `tone`, so a caller picks the Dialog colours
+  with one parameter, as the buttons do.
+
+In light mode the sweep reads clearly over the white seat; an earlier blank
+still had caught the hold between passes. We dropped the label bars we had
+planned under skeleton cards: labels arrive almost with the cards.
+
 ## [0.76.1] - 2026-12-13
 
 ### Changed
