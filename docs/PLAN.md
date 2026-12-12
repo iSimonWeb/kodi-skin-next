@@ -975,7 +975,9 @@ Home and the rail:
   entry's toggle disables itself. The bar, the rail and the collapse's
   ghost probes are static XML today, so the helper writes them as a
   generated include from the saved order and reloads the skin (the way
-  Skin Shortcuts serves Estuary-style skins).
+  Skin Shortcuts serves Estuary-style skins). Done in 0.73.0 (helper
+  0.31.0): at most six entries are selected besides More, Back cancels a
+  move, and a page opened from More gets a guest row in the rail.
 - The pill around Kodi's logo, on Home and in the rail, grows a little
   taller at the same width, keeping fully round ends. Done in 0.72.1: 72
   px tall on both; Home's also widened to 36 px either side of the logo.

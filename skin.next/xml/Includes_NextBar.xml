@@ -10,7 +10,8 @@
 	     count More's select left in Next.Bar.Fits, as the dialog's list
 	     would take its first entry before probes of its own had laid out;
 	     opened some other way, the dialog takes every pill as fitting.
-	     The first pill always fits, and the unticked never show. -->
+	     The first pill that always shows always fits, and the unticked
+	     never show. -->
 	<expression name="NextBarFits_movies">true</expression>
 	<expression name="NextBarFits_tvshows">[!Window.IsVisible(1109) + !Container(9175).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),0)]]</expression>
 	<expression name="NextBarFits_music">[!Window.IsVisible(1109) + !Container(9174).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),1)]]</expression>
@@ -339,7 +340,8 @@
 		<value condition="$EXP[NextRailPagePictures]">&#xE2CA;</value>
 		<value condition="$EXP[NextRailPageFiles]">&#xE24A;</value>
 		<value condition="Window.IsActive(favouritesbrowser)">&#xE46A;</value>
-		<value condition="Window.IsActive(weather)">&#xE58E;</value>
+		<value condition="Window.IsActive(weather)">&#xE540;</value>
+		<value></value>
 	</variable>
 	<variable name="NextRailGuestLabel">
 		<value condition="$EXP[NextRailPageMusicVideos]">$LOCALIZE[20389]</value>
@@ -348,5 +350,12 @@
 		<value condition="$EXP[NextRailPageFiles]">$LOCALIZE[3]</value>
 		<value condition="Window.IsActive(favouritesbrowser)">$LOCALIZE[10134]</value>
 		<value condition="Window.IsActive(weather)">$LOCALIZE[8]</value>
+		<value></value>
 	</variable>
+	<!-- The rail opens on its default row on a page none of the entries
+	     names. -->
+	<expression name="NextRailHasSection">[$EXP[NextRailMovies]] | [$EXP[NextRailTVShows]] | [$EXP[NextRailMusic]] | [$EXP[NextRailTV]] | [$EXP[NextRailRadio]] | [$EXP[NextRailPageAddons]] | [$EXP[NextRailPageMusicVideos]] | [Window.IsActive(games)] | [$EXP[NextRailPagePictures]] | [$EXP[NextRailPageFiles]] | [Window.IsActive(favouritesbrowser)] | [Window.IsActive(weather)]</expression>
+	<!-- The rail's More list opens upward from More when it would pass
+	     the safe bottom, from the rows on show above More and its own. -->
+	<expression name="NextRailMoreUp">[!$EXP[NextRailGuest] + Integer.IsGreater(Container(9310).NumItems,6)] | [$EXP[NextRailGuest] + Integer.IsGreater(Container(9310).NumItems,5)]</expression>
 </includes>

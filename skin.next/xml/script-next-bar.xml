@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home's bar and the rail: the helper's dialog (resources/lib/bar_ui.py)
+     over the skin settings, beside the row that opens it. Python owns the
+     list, so an entry moves for real: Right picks the focused one up, Up and
+     Down carry it, and the focused row reads the carried entry from the
+     window's properties, as Kodi moves the cursor before Python moves the
+     entry. Its items' state property is on, off, locked (the last one on
+     that always shows) or capped (off, with the bar full). The panel is as
+     tall as every entry: the list never scrolls. -->
+<window type="dialog">
+	<controls>
+		<control type="group">
+			<left>856</left>
+			<top>48</top>
+			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<control type="image">
+				<width>680</width>
+				<height>968</height>
+				<texture border="28">next/disc56.png</texture>
+				<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>28</top>
+				<width>568</width>
+				<height>48</height>
+				<font>next_display40</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$LOCALIZE[31951]</label>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>76</top>
+				<width>568</width>
+				<height>28</height>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$INFO[Window.Property(Next.Bar.Count)]</label>
+			</control>
+			<control type="list" id="100">
+				<left>16</left>
+				<top>120</top>
+				<width>648</width>
+				<height>720</height>
+				<onup>100</onup>
+				<ondown>100</ondown>
+				<onleft>100</onleft>
+				<onright>100</onright>
+				<scrolltime>0</scrolltime>
+				<itemlayout width="648" height="60">
+					<include content="NextBarDialogRow">
+						<param name="glyph" value="$INFO[ListItem.Property(glyph)]" />
+						<param name="label" value="$INFO[ListItem.Label]" />
+						<param name="state" value="ListItem.Property(state)" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="648" height="60">
+					<control type="group">
+						<visible>String.IsEmpty(Window.Property(Next.Bar.Carry))</visible>
+						<control type="image">
+							<width>648</width>
+							<height>60</height>
+							<texture border="12">next/disc24.png</texture>
+							<colordiffuse>$VAR[NextLine]</colordiffuse>
+						</control>
+						<control type="image">
+							<top>10</top>
+							<width>6</width>
+							<height>40</height>
+							<texture border="3">next/disc6.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						</control>
+						<include content="NextBarDialogRow">
+							<param name="glyph" value="$INFO[ListItem.Property(glyph)]" />
+							<param name="label" value="$INFO[ListItem.Label]" />
+							<param name="state" value="ListItem.Property(state)" />
+						</include>
+					</control>
+					<!-- Carried: the row lifts into the accent, with the way it can
+					     go in place of its toggle. -->
+					<control type="group">
+						<visible>!String.IsEmpty(Window.Property(Next.Bar.Carry))</visible>
+						<animation effect="zoom" start="100" end="103" center="auto" time="160" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion)">Visible</animation>
+						<control type="image">
+							<width>648</width>
+							<height>60</height>
+							<texture border="30">next/disc60.png</texture>
+							<colordiffuse>$VAR[NextAccent]</colordiffuse>
+						</control>
+						<control type="label">
+							<left>24</left>
+							<width>40</width>
+							<height>60</height>
+							<align>center</align>
+							<aligny>center</aligny>
+							<font>next_icon_fill32</font>
+							<textcolor>$VAR[NextRoom]</textcolor>
+							<label>$INFO[Window.Property(Next.Bar.CarryGlyph)]</label>
+						</control>
+						<control type="label">
+							<left>88</left>
+							<width>460</width>
+							<height>60</height>
+							<aligny>center</aligny>
+							<font>next_body_medium32</font>
+							<textcolor>$VAR[NextRoom]</textcolor>
+							<label>$INFO[Window.Property(Next.Bar.CarryLabel)]</label>
+						</control>
+						<control type="image">
+							<left>584</left>
+							<top>3</top>
+							<width>28</width>
+							<height>28</height>
+							<texture>next/caret_up.png</texture>
+							<colordiffuse>$VAR[NextRoom]</colordiffuse>
+							<visible>!String.IsEmpty(Window.Property(Next.Bar.CarryUp))</visible>
+						</control>
+						<control type="image">
+							<left>584</left>
+							<top>29</top>
+							<width>28</width>
+							<height>28</height>
+							<texture>next/caret_down.png</texture>
+							<colordiffuse>$VAR[NextRoom]</colordiffuse>
+							<visible>!String.IsEmpty(Window.Property(Next.Bar.CarryDown))</visible>
+						</control>
+					</control>
+				</focusedlayout>
+			</control>
+			<!-- More: always last, so outside the list and never focused. -->
+			<control type="group">
+				<left>16</left>
+				<top>840</top>
+				<control type="label">
+					<left>24</left>
+					<width>40</width>
+					<height>60</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>&#xE1FC;</label>
+				</control>
+				<control type="label">
+					<left>88</left>
+					<width>240</width>
+					<height>60</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31850]</label>
+				</control>
+				<control type="label">
+					<left>304</left>
+					<width>300</width>
+					<height>60</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>next_body22</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$LOCALIZE[31956]</label>
+				</control>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>912</top>
+				<width>568</width>
+				<height>28</height>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>$LOCALIZE[31954]</label>
+				<visible>String.IsEmpty(Window.Property(Next.Bar.Carry))</visible>
+			</control>
+			<control type="label">
+				<left>56</left>
+				<top>912</top>
+				<width>568</width>
+				<height>28</height>
+				<font>next_body22</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$LOCALIZE[31955]</label>
+				<visible>!String.IsEmpty(Window.Property(Next.Bar.Carry))</visible>
+			</control>
+		</control>
+	</controls>
+</window>

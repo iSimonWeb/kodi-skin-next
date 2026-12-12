@@ -175,6 +175,12 @@ def choose_skin():
     look.choose_skin()
 
 
+def choose_bar():
+    """The skin settings' Home's bar and the rail (resources/lib/bar_ui.py)."""
+    from resources.lib import bar_ui
+    bar_ui.choose()
+
+
 def search():
     """Home's search and the results window's query pill: the keyboard, then
     the results (resources/lib/search.py)."""
@@ -193,6 +199,7 @@ def search_action(name):
 
 ACTIONS = {
     "accent_input": input_accent,
+    "bar": choose_bar,
     "browse_subtitle": browse_subtitle,
     "contextmenu": context_menu,
     "location": choose_location,

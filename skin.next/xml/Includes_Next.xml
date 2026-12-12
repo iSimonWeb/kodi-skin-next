@@ -2842,6 +2842,7 @@
 	<variable name="NextSettingsHelp">
 		<value condition="Control.HasFocus(100)">$LOCALIZE[31811]</value>
 		<value condition="Control.HasFocus(105)">$LOCALIZE[31847]</value>
+		<value condition="Control.HasFocus(112)">$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(102)">$LOCALIZE[31813]</value>
 		<value condition="Control.HasFocus(103)">$LOCALIZE[31814]</value>
 		<value condition="Control.HasFocus(104)">$LOCALIZE[31815]</value>
@@ -2857,11 +2858,28 @@
 	     1080-high canvases only: the taller ones (4:3, 3:2, 16:10) fit
 	     every row. -->
 	<expression name="NextSettingsShort">!String.IsEqual(Skin.AspectRatio,4:3) + !String.IsEqual(Skin.AspectRatio,3:2) + !String.IsEqual(Skin.AspectRatio,16:10)</expression>
-	<expression name="NextSettingsScroll1">Control.HasFocus(111) + $EXP[NextSettingsShort]</expression>
+	<expression name="NextSettingsScroll1">[Control.HasFocus(109) | Control.HasFocus(111)] + $EXP[NextSettingsShort]</expression>
+	<expression name="NextSettingsScroll2">Control.HasFocus(111) + $EXP[NextSettingsShort]</expression>
 	<include name="NextSettingsScrolledPast">
 		<visible>!$EXP[NextSettingsScroll1]</visible>
 		<animation effect="fade" time="200">VisibleChange</animation>
 	</include>
+	<!-- The preview and the help, which would peek out beside the bar
+	     dialog's panel (script-next-bar.xml): hidden while it is open. -->
+	<include name="NextSettingsUnderBarDialog">
+		<visible>!Window.IsVisible(script-next-bar.xml)</visible>
+		<animation effect="fade" time="200">VisibleChange</animation>
+	</include>
+	<include name="NextSettingsScrolledPast2">
+		<visible>!$EXP[NextSettingsScroll2]</visible>
+		<animation effect="fade" time="200">VisibleChange</animation>
+	</include>
+	<!-- Home's bar and the rail: how many entries are selected, which the
+	     helper words in Next.Bar.Summary, or why the order can't change. -->
+	<variable name="NextBarRowValue">
+		<value condition="Skin.HasSetting(Next.Bar.ReadOnly)">$LOCALIZE[31958]</value>
+		<value>$INFO[Skin.String(Next.Bar.Summary)]</value>
+	</variable>
 	<!-- Recent searches to clear: the helper's list, as read when the page
 	     opened, unless Clear recent searches has run since. -->
 	<expression name="NextSettingsHasRecents">Integer.IsGreater(Container(303).NumItems,0) + String.IsEmpty(Window(Home).Property(Next.Search.Cleared))</expression>
@@ -3013,6 +3031,105 @@
 					<texture>next/disc28.png</texture>
 					<colordiffuse>$VAR[NextDim]</colordiffuse>
 					<visible>![$PARAM[on]]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A row of the bar dialog (script-next-bar.xml): the entry's glyph and
+	     label, and its toggle. state is the condition-free infolabel of
+	     on, off, locked (on, and the last that always shows) or capped (off,
+	     with the bar full), which draw the toggle as on, off, on in dim,
+	     and off faded with a dim label. -->
+	<include name="NextBarDialogRow">
+		<definition>
+			<control type="label">
+				<left>24</left>
+				<width>40</width>
+				<height>60</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[glyph]</label>
+				<visible>!String.IsEqual($PARAM[state],capped)</visible>
+			</control>
+			<control type="label">
+				<left>88</left>
+				<width>440</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>!String.IsEqual($PARAM[state],capped)</visible>
+			</control>
+			<control type="group">
+				<visible>String.IsEqual($PARAM[state],capped)</visible>
+				<control type="label">
+					<left>24</left>
+					<width>40</width>
+					<height>60</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$PARAM[glyph]</label>
+				</control>
+				<control type="label">
+					<left>88</left>
+					<width>440</width>
+					<height>60</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>560</left>
+				<control type="image">
+					<top>12</top>
+					<width>64</width>
+					<height>36</height>
+					<texture border="18">next/disc36.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<visible>String.IsEqual($PARAM[state],on)</visible>
+				</control>
+				<control type="image">
+					<top>12</top>
+					<width>64</width>
+					<height>36</height>
+					<texture border="18">next/disc36.png</texture>
+					<colordiffuse>$VAR[NextDim]</colordiffuse>
+					<visible>String.IsEqual($PARAM[state],locked)</visible>
+				</control>
+				<control type="image">
+					<left>32</left>
+					<top>16</top>
+					<width>28</width>
+					<height>28</height>
+					<texture>next/disc28.png</texture>
+					<colordiffuse>$VAR[NextRoom]</colordiffuse>
+					<visible>String.IsEqual($PARAM[state],on) | String.IsEqual($PARAM[state],locked)</visible>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual($PARAM[state],off) | String.IsEqual($PARAM[state],capped)</visible>
+					<animation effect="fade" start="40" end="40" time="0" condition="String.IsEqual($PARAM[state],capped)">Conditional</animation>
+					<control type="image">
+						<top>12</top>
+						<width>64</width>
+						<height>36</height>
+						<texture border="18">next/disc36.png</texture>
+						<colordiffuse>$VAR[NextLine]</colordiffuse>
+					</control>
+					<control type="image">
+						<left>4</left>
+						<top>16</top>
+						<width>28</width>
+						<height>28</height>
+						<texture>next/disc28.png</texture>
+						<colordiffuse>$VAR[NextDim]</colordiffuse>
+					</control>
 				</control>
 			</control>
 		</definition>

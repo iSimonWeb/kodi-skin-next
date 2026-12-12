@@ -12,6 +12,7 @@ No Kodi imports, so the host can run it:
   python3 bar.py --write PATH   render the default order into PATH
   python3 bar.py --check PATH   fail when PATH differs from that render
 """
+import itertools
 import re
 import sys
 
@@ -25,6 +26,17 @@ LOGO_ROW = 9010
 # Probe j (1-based, j-th collapsible pill) is 9176 - j: Series's 9175 when
 # the default order collapses Series last.
 PROBE_BASE = 9176
+# The rail's More list (Includes_NextLibrary.xml, NextRailMore) opens upward
+# when it would pass the safe bottom: More's top in the rail with no section
+# row above it, a row's step, and the list's panel, which starts above More's
+# top and holds its padding and a row of 80 for each of up to seven rows.
+RAIL_MORE_TOP = 146
+RAIL_ROW_STEP = 64
+RAIL_MORE_ROWS = 7
+RAIL_MORE_PANEL_RISE = 26     # the panel's top above More's
+RAIL_MORE_PANEL_PAD = 32      # the panel's height past its rows
+RAIL_MORE_ROW = 80
+SAFE_BOTTOM = 1032
 
 _WEATHER_ON = "!String.IsEmpty(Weather.Plugin)"
 _WEATHER_OFF = "String.IsEmpty(Weather.Plugin)"
@@ -90,8 +102,7 @@ ENTRIES = [
     Entry("favourites", 9115, 9037, "$LOCALIZE[10134]", "&#xE46A;",
           [("", "favouritesbrowser")], "Window.IsActive(favouritesbrowser)",
           more="ReplaceWindow"),
-    # Our icon font has no weather glyph yet: moon-stars stands in.
-    Entry("weather", 9116, 9038, "$LOCALIZE[8]", "&#xE58E;",
+    Entry("weather", 9116, 9038, "$LOCALIZE[8]", "&#xE540;",
           [(_WEATHER_ON, "Weather"), (_WEATHER_OFF, "servicesettings,weather")],
           "Window.IsActive(weather)", more="ReplaceWindow"),
 ]
@@ -102,7 +113,8 @@ DEFAULT = "movies,tvshows,music,livetv,radio,addons,-musicvideos,-games,-picture
 def parse(text):
     """The saved string as [(key, ticked)], every entry once: unknown and
     repeated keys drop out, missing ones join at the end unticked, ticks past
-    MAX_TICKED come off, and an order with none ticked is the default."""
+    MAX_TICKED come off, and an order with no ticked entry that always shows
+    (not Games alone) is the default."""
     order, seen = [], set()
     for part in (text or "").split(","):
         part = part.strip()
@@ -118,7 +130,7 @@ def parse(text):
             count += 1
             if count > MAX_TICKED:
                 order[i] = (key, False)
-    if not count:
+    if not any(t and not BY_KEY[k].shown for k, t in order):
         return parse(DEFAULT)
     return order
 
@@ -127,8 +139,19 @@ def serialise(order):
     return ",".join(key if ticked else f"-{key}" for key, ticked in order)
 
 
+def _anchor(ticked):
+    """The pill that always shows: the first ticked entry with no condition
+    of its own, so a bar led by Games still has one with games off."""
+    return next(e for e in ticked if not e.shown)
+
+
 def first_pill(order):
-    return next(BY_KEY[k].pill for k, t in order if t)
+    return _anchor([BY_KEY[k] for k, t in order if t]).pill
+
+
+def locked(order, key):
+    """Whether unticking key would leave no ticked entry that always shows."""
+    return not any(t and k != key and not BY_KEY[k].shown for k, t in order)
 
 
 def _esc(text):
@@ -161,7 +184,8 @@ def render(order):
     order = parse(serialise(order))
     ticked = [BY_KEY[k] for k, t in order if t]
     unticked = [BY_KEY[k] for k, t in order if not t]
-    collapsible = ticked[1:]
+    anchor = _anchor(ticked)
+    collapsible = [e for e in ticked if e is not anchor]
     o = ['<?xml version="1.0" encoding="utf-8"?>',
          f"<!-- next-bar: {serialise(order)} -->",
          "<!-- Written by script.next.helper (resources/lib/bar.py) from our skin",
@@ -175,9 +199,10 @@ def render(order):
           "\t     count More's select left in Next.Bar.Fits, as the dialog's list",
           "\t     would take its first entry before probes of its own had laid out;",
           "\t     opened some other way, the dialog takes every pill as fitting.",
-          "\t     The first pill always fits, and the unticked never show. -->"]
+          "\t     The first pill that always shows always fits, and the unticked",
+          "\t     never show. -->"]
     for e in ENTRIES:
-        if e is ticked[0]:
+        if e is anchor:
             expr = "true"
         elif e in collapsible:
             j = collapsible.index(e) + 1
@@ -200,7 +225,7 @@ def render(order):
         _param(o, "\t\t\t\t", "label", e.label)
         _param(o, "\t\t\t\t", "ghost", "$PARAM[ghost]")
         visible = e.shown
-        if e is not ticked[0]:
+        if e is not anchor:
             visible = _both(e.shown, f"{_fits(e.key)} | Control.HasFocus({e.pill})")
         if visible:
             _param(o, "\t\t\t\t", "visible", visible)
@@ -213,16 +238,26 @@ def render(order):
         o.append(f'\t\t\t\t<onclick condition="!Container({PROBE_BASE - j}).HasNext">'
                  f"SetProperty(Next.Bar.Fits,{j},home)</onclick>")
     o += ["\t\t\t</include>", "\t\t</definition>", "\t</include>"]
-    o += ['\t<include name="NextBarLogoRight">',
-          f"\t\t<onright>{ticked[0].pill}</onright>",
-          "\t</include>"]
+    # Right from the logo: the first pill on show.
+    o.append('\t<include name="NextBarLogoRight">')
+    skipped = []
+    for e in ticked[:ticked.index(anchor)]:
+        o.append(f'\t\t<onright condition="{_esc(_both(*skipped, e.shown))}">{e.pill}</onright>')
+        skipped.append(f"![{e.shown}]")
+    if skipped:
+        o.append(f'\t\t<onright condition="{_esc(_both(*skipped))}">{anchor.pill}</onright>')
+    else:
+        o.append(f"\t\t<onright>{anchor.pill}</onright>")
+    o.append("\t</include>")
 
     # Probes: probe j lays out the pills up to the j-th collapsible one.
     o.append('\t<include name="NextHomeBarProbes">')
     for j in range(1, len(collapsible) + 1):
         o.append('\t\t<include content="NextHomeBarProbe">')
         _param(o, "\t\t\t", "id", str(PROBE_BASE - j))
-        for e in ticked[:j + 1]:
+        for e in ticked:
+            if e is not anchor and e not in collapsible[:j]:
+                continue
             o.append('\t\t\t<include content="NextHomeBarProbePill">')
             _param(o, "\t\t\t\t", "label", e.label)
             if e.shown:
@@ -239,7 +274,7 @@ def render(order):
           "\t\t<definition>"]
     for key, t in order:
         e = BY_KEY[key]
-        if e is ticked[0]:
+        if e is anchor:
             continue
         if t:
             visible = _both(e.shown, "!$PARAM[rail]", f"!{_fits(e.key)}")
@@ -300,9 +335,36 @@ def render(order):
         o.append(f'\t<variable name="{name}">')
         for e in unticked:
             o.append(f'\t\t<value condition="{_esc(e.current)}">{getattr(e, attr)}</value>')
+        o.append("\t\t<value></value>")
         o.append("\t</variable>")
+    o += ["\t<!-- The rail opens on its default row on a page none of the entries",
+          "\t     names. -->"]
+    sections = " | ".join(f"[{e.current}]" for e in ENTRIES)
+    o.append(f'\t<expression name="NextRailHasSection">{_esc(sections)}</expression>')
+    o += ["\t<!-- The rail's More list opens upward from More when it would pass",
+          "\t     the safe bottom, from the rows on show above More and its own. -->"]
+    o.append(f'\t<expression name="NextRailMoreUp">{_esc(_rail_more_up(ticked))}</expression>')
     o.append("</includes>")
     return "\n".join(o) + "\n"
+
+
+def _rail_more_up(ticked):
+    """When the rail's More list would pass SAFE_BOTTOM, for each mix of
+    the guest row and the ticked rows that show only on a condition."""
+    conditional = [e for e in ticked if e.shown]
+    terms = []
+    for guest, *states in itertools.product((False, True), *[(False, True)] * len(conditional)):
+        rows = len(ticked) - states.count(False) + guest
+        bottom = RAIL_MORE_TOP + RAIL_ROW_STEP * rows - RAIL_MORE_PANEL_RISE + RAIL_MORE_PANEL_PAD
+        need = next((n for n in range(1, RAIL_MORE_ROWS + 1)
+                     if bottom + RAIL_MORE_ROW * n > SAFE_BOTTOM), None)
+        if need is None:
+            continue
+        conds = ["$EXP[NextRailGuest]" if guest else "!$EXP[NextRailGuest]"]
+        conds += [e.shown if on else f"![{e.shown}]" for e, on in zip(conditional, states)]
+        conds.append(f"Integer.IsGreater(Container(9310).NumItems,{need - 1})")
+        terms.append(_both(*conds))
+    return " | ".join(f"[{t}]" for t in terms) or "false"
 
 
 def _rail_builtin(e):

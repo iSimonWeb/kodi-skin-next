@@ -80,3 +80,4 @@ paint-brush e6f0
 users e4d6
 cpu e610
 linux-logo eb02
+cloud-sun e540

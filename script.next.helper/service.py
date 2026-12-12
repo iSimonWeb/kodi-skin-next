@@ -46,6 +46,8 @@ import xbmcvfs  # noqa: E402
 
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
+from resources.lib import bar  # noqa: E402
+from resources.lib import bar_ui  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
@@ -74,7 +76,7 @@ ROW_LISTS = (*range(2100, 2800, 100), *range(2101, 2801, 100))
 # them once the feed proves empty and the hero stays hidden, so after this long
 # with no slides and nothing on Home still loading we move it on: to the button
 # of the hint Home shows when it has nothing at all, or else to the bar's first
-# section, Movies, above the rows. The rows count too, as the hero's feed can
+# section above the rows (bar.first_pill). The rows count too, as the hero's feed can
 # prove empty before theirs and the hint shows only once every row has.
 HERO_IDLE_EMPTY = "!Integer.IsGreater(Container(3001).NumItems,0) + !Container(3001).IsUpdating"
 HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus + {HERO_IDLE_EMPTY}"
@@ -82,15 +84,14 @@ HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus + {HERO_IDLE_EMPTY}"
 HERO_EMPTY_S = 1.0
 HOME_HINT = 3210            # the hint's group, visible only when Home is empty
 HINT_BUTTON = 3201          # its call to action, to add a video source
-MOVIES_PILL = 9103
 # Content can arrive with focus on the hint's button, which then hides with
-# Kodi's focus left on it unseen; we hand focus to Movies.
+# Kodi's focus left on it unseen; we hand focus to the bar's first section.
 HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
 OFF_MESSAGE = 3310          # Home's message while we are disabled or missing
 OFF_BUTTON = 3301           # its button, which turns us back on
 # That button keeps focus once it turns us on and the message hides. We hand
 # focus to the hero once it has slides, or, once Home's feeds settle without
-# any, to the hint's button or Movies, as for HERO_EMPTY.
+# any, to the hint's button or the first section, as for HERO_EMPTY.
 OFF_STRANDED = f"Control.HasFocus({OFF_BUTTON}) + !Control.IsVisible({OFF_MESSAGE})"
 HERO_HAS_SLIDES = "Integer.IsGreater(Container(3001).NumItems,0)"
 HOME_SETTLED = HERO_IDLE_EMPTY + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS)
@@ -687,6 +688,11 @@ class InfoShowCast:
             win.setProperty(PROP_INFO_SHOW_CAST_FOR, dbid)
 
 
+def first_pill():
+    """The bar's first section that always shows, in our skin settings' order."""
+    return bar.first_pill(bar_ui.saved())
+
+
 def bump_recent(monitor):
     """Bumps the recent stamp once library events go quiet; True when one of
     them can have changed the titles the keyboard suggests."""
@@ -748,6 +754,11 @@ def main():
             win.setProperty(PROP_RECENT, str(int(time.time() * 1000)))
             log("started again or on an empty hero, recent feeds reload")
     win.setProperty(PROP_STARTED, "1")
+    if xbmc.getSkinDir() == SKIN:
+        try:
+            bar_ui.sync()   # the installed bar include holds the saved order
+        except Exception as e:
+            log(f"bar sync failed: {e}", xbmc.LOGWARNING)
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
@@ -798,7 +809,7 @@ def main():
                     hero_empty_at = now
                 elif now - hero_empty_at >= HERO_EMPTY_S:
                     hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
-                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else first_pill()})")
                     hero_empty_at = None
             else:
                 hero_empty_at = None
@@ -811,7 +822,7 @@ def main():
                     view = LIBRARY_VIEW
                 xbmc.executebuiltin(f"SetFocus({SEARCH if home else view})")
             if home and xbmc.getCondVisibility(HINT_STRANDED):
-                xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
+                xbmc.executebuiltin(f"SetFocus({first_pill()})")
             if home and xbmc.getCondVisibility(OFF_STRANDED):
                 if xbmc.getCondVisibility(HERO_HAS_SLIDES):
                     xbmc.executebuiltin(f"SetFocus({HERO_GROUP})")
@@ -822,7 +833,7 @@ def main():
                     off_stranded_at = now
                 elif now - off_stranded_at >= HERO_EMPTY_S:
                     hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
-                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else first_pill()})")
                     off_stranded_at = None
             else:
                 off_stranded_at = None

@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-12
+
+### Added
+
+- Home's bar and the rail can be chosen and ordered: a new row in our skin
+  settings, "Home's bar and the rail", opens a dialog beside it with every
+  entry in one list. Select shows or hides an entry, Right picks it up so
+  up and down move it, Select puts it down and Back undoes the move. At
+  most six entries are selected besides More, which stays last; at the cap
+  the other toggles grey out, and the last selected entry can't be
+  cleared. The row reads how many are selected.
+- One order drives both places: the bar shows the selected entries and
+  collapses from the bottom of the list, More lists the rest in list
+  order, and the rail shows the selected entries as rows, with a guest row
+  for a page opened from More.
+- The helper (0.31.0) saves the order in a skin string, renders
+  `Includes_NextBar.xml` into the installed skin and reloads it once when
+  the dialog closes with a change. At every start it checks the installed
+  file against the saved order, so a skin update that brings back the
+  default costs one reload. Where the skin's folder can't be written, the
+  row turns itself off.
+
+### Changed
+
+- The bar's first pill is the first selected entry that always shows, so
+  Games leading with games turned off leaves a pill to land on.
+- The rail's More list opens upward when it would pass the safe bottom.
+- Weather has its own cloud-sun glyph; the icon font was rebuilt for it.
+
 ## [0.72.2] - 2026-12-12
 
 ### Changed

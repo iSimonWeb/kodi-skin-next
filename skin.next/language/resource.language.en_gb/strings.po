@@ -1611,3 +1611,51 @@ msgstr ""
 msgctxt "#31950"
 msgid "Game"
 msgstr ""
+
+#: /xml/SkinSettings.xml
+#. The skin settings row that opens the dialog ordering Home's bar and the library rail, and that dialog's heading
+msgctxt "#31951"
+msgid "Home's bar and the rail"
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The skin settings' help for "Home's bar and the rail"
+msgctxt "#31952"
+msgid "Picks what Home's bar and the library rail show, and in what order. The rest wait in More."
+msgstr ""
+
+#: /resources/lib/bar_ui.py
+#. The value of "Home's bar and the rail": how many entries are on the bar and the rail ("6 selected")
+msgctxt "#31953"
+msgid "%s selected"
+msgstr ""
+
+#: /xml/script-next-bar.xml
+#. The bar dialog's hint while no entry is picked up
+msgctxt "#31954"
+msgid "Select shows or hides it. Right picks it up."
+msgstr ""
+
+#: /xml/script-next-bar.xml
+#. The bar dialog's hint while an entry is picked up
+msgctxt "#31955"
+msgid "Up and down move it. Select puts it down, Back undoes."
+msgstr ""
+
+#: /xml/script-next-bar.xml
+#. The bar dialog's More row, which can't move
+msgctxt "#31956"
+msgid "Always last"
+msgstr ""
+
+#: /resources/lib/bar_ui.py
+#. The bar dialog's count of selected entries, of the most it holds ("4 of 6 selected")
+msgctxt "#31957"
+msgid "%s of %s selected"
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The value of "Home's bar and the rail" where the skin's folder can't be written
+msgctxt "#31958"
+msgid "Can't change here"
+msgstr ""

@@ -719,7 +719,8 @@
 	<expression name="NextRailPagePictures">Window.IsActive(pictures) + !$EXP[NextRailPageAddons]</expression>
 	<!-- The rail's stored row is this view's: same window, same folder. -->
 	<expression name="NextRailSameView">!String.IsEmpty(Window(Home).Property(Next.Rail.Row)) + String.IsEqual(System.CurrentWindow,Window(Home).Property(Next.Rail.Window)) + String.IsEqual(Container.FolderPath,Window(Home).Property(Next.Rail.Path))</expression>
-	<expression name="NextRailHasSection">$EXP[NextRailMovies] | $EXP[NextRailTVShows] | $EXP[NextRailMusic] | $EXP[NextRailPVR] | $EXP[NextRailPageAddons] | $EXP[NextRailPageMusicVideos] | $EXP[NextRailPageFiles] | Window.IsActive(games) | $EXP[NextRailPagePictures] | Window.IsActive(favouritesbrowser)</expression>
+	<!-- NextRailHasSection, whether the page is one of our entries', is
+	     generated with them, in Includes_NextBar.xml. -->
 	<!-- The windows with no library to update or queue from. -->
 	<expression name="NextRailLibraryless">Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(games) | Window.IsActive(favouritesbrowser)</expression>
 	<expression name="NextRailLiveTV">Window.IsActive(tvchannels) | Window.IsActive(radiochannels)</expression>
@@ -954,11 +955,20 @@
 	</include>
 
 	<!-- The rail's More list: Home's rows and entries on a seat panel beside
-	     the open rail, its first row level with More. The panel takes the
-	     list's rows, up to seven; past those the list scrolls. Left and Back
-	     return to More, Right to the view. -->
+	     the open rail, its first row level with More, or its last when it
+	     would pass the safe bottom (NextRailMoreUp, generated with the rows
+	     above More). The panel takes the list's rows, up to seven; past
+	     those the list scrolls. Left and Back return to More, Right to the
+	     view. -->
 	<include name="NextRailMore">
 		<definition>
+		<control type="group">
+		<animation effect="slide" end="0,-80" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,2)">Conditional</animation>
+		<animation effect="slide" end="0,-160" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,3)">Conditional</animation>
+		<animation effect="slide" end="0,-240" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,4)">Conditional</animation>
+		<animation effect="slide" end="0,-320" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,5)">Conditional</animation>
+		<animation effect="slide" end="0,-400" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,6)">Conditional</animation>
+		<animation effect="slide" end="0,-480" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsGreater(Container(9310).NumItems,6)">Conditional</animation>
 		<control type="image">
 			<left>456</left>
 			<top>-26</top>
@@ -1046,6 +1056,7 @@
 				<param name="back" value="SetFocus(9008)" />
 				<param name="rail" value="true" />
 			</include>
+		</control>
 		</control>
 		</definition>
 	</include>
