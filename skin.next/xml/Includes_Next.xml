@@ -63,12 +63,24 @@
 		</include>
 		<include>NextLibraryGlows</include>
 	</include>
+	<!-- The glows' drift while Next.Fanart.Pending is set: a slow swell
+	     anchored at center, a corner of the glow's own rect, so the image only
+	     grows over where it was and no edge shows. Kodi reads center in the
+	     parent's space, with "r" and "%" taken from the control's own size, so
+	     "0r" is the far edge of a glow that starts at 0 on every resolution.
+	     Clearing the flag reverses it from where it is. -->
+	<include name="NextFanartPendingDrift">
+		<definition>
+			<animation effect="zoom" start="100" end="112" time="8000" tween="sine" easing="inout" center="$PARAM[center]" pulse="true" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		</definition>
+	</include>
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
 	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
 	     pair from the helper (no art) draws the accent's default glow. A flip
 	     crossfades the two slots over 400 ms (the prototype's FLIP_MS), glows
 	     and fanart together, so nothing dips. Lite mode drops the glows and
-	     swaps the slots at once. -->
+	     swaps the slots at once. The glows drift while the fanart
+	     downloads. -->
 	<include name="NextBiasSlot">
 		<definition>
 			<control type="group">
@@ -81,11 +93,13 @@
 					<control type="image">
 						<include>FullScreenDimensions</include>
 						<aspectratio>scale</aspectratio>
+						<include content="NextFanartPendingDrift"><param name="center" value="0r,0" /></include>
 						<texture colordiffuse="$VAR[NextBias$PARAM[slot]]">next/bias_glow_tr.png</texture>
 					</control>
 					<control type="image">
 						<include>FullScreenDimensions</include>
 						<aspectratio>scale</aspectratio>
+						<include content="NextFanartPendingDrift"><param name="center" value="0,0r" /></include>
 						<texture colordiffuse="$VAR[NextBias2$PARAM[slot]]">next/bias_glow_bl.png</texture>
 					</control>
 				</control>

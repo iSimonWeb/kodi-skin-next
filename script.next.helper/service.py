@@ -67,6 +67,7 @@ from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
+from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
@@ -739,6 +740,7 @@ def main():
     next_try = 0.0
     done = True
     shown = None         # the pair and fanart in the active slot
+    pending = FanartPending()
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
@@ -929,7 +931,15 @@ def main():
                     publish(pair, ms, fanart)
                     shown = (pair, fanart)
                     last_pub = time.monotonic()
+                    pending.shown(win, fanart, last_pub)
 
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                pending.tick(win, time.monotonic())
+            else:
+                pending.clear(win)   # another skin: nothing drifts, and nothing to look for
+        except Exception as e:
+            log(f"fanart pending failed: {e}", xbmc.LOGWARNING)
         run_actions(monitor)
         if bump_recent(monitor):
             titles.refresh()
@@ -958,8 +968,8 @@ def run():
     try:
         main()
     finally:
-        for prop in (PROP_RUNNING, PROP_INFO_LOGO, PROP_INFO_LOGO_INK,
-                     PROP_INFO_LOGO_SHADOW, PROP_INFO_LOGO_SIZE):
+        for prop in (PROP_RUNNING, PROP_FANART_PENDING, PROP_INFO_LOGO,
+                     PROP_INFO_LOGO_INK, PROP_INFO_LOGO_SHADOW, PROP_INFO_LOGO_SIZE):
             win.clearProperty(prop)
 
 

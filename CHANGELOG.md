@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-12
+
+### Added
+
+- While a fanart is still downloading, the room's glows drift: each zooms
+  slowly from its own corner and back, on Home, in the hero and in the
+  library, and eases back to rest from wherever it is once the fanart
+  lands. Lite and Reduce motion keep them still.
+- The helper (0.32.0) flags a fanart it publishes before Kodi has cached
+  it, looks again each second, and clears the flag when the fanart is
+  cached, replaced, or after a minute, so a fanart that never arrives
+  doesn't drift forever, nor again until another fanart has been shown.
+  Nothing runs while no fanart is pending, and the flag clears when Kodi
+  switches to another skin.
+- Each glow swells from a corner of its own box. Kodi reads an animation's
+  centre in the parent's space, with `r` measured against the control's
+  own size, so `0r` pivots hold on every canvas the skin declares, not only
+  1920 x 1080.
+
 ## [0.74.2] - 2026-12-12
 
 ### Changed
