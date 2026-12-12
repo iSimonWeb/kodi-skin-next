@@ -981,6 +981,14 @@ Home and the rail:
 - The pill around Kodi's logo, on Home and in the rail, grows a little
   taller at the same width, keeping fully round ends. Done in 0.72.1: 72
   px tall on both; Home's also widened to 36 px either side of the logo.
+- Home's bar wraps focus: Right from its last item on the right side (the
+  settings icon, or the profile avatar with two or more profiles) goes to
+  Kodi's logo pill, and Left from the logo goes back to it. The avatar
+  becomes focusable and opens the profiles page of Kodi's settings.
+- The 12-hour clock's AM or PM becomes a smaller label beside the time, at
+  half its size: AM in the top half of the time's height and PM in the
+  bottom half, only the current one showing. The bar's ghost clock
+  (`NextClockWidest`) follows, so the collapse measures the new width.
 - Skeleton loading, part of the first design but never built: rows that
   take a moment to fill, such as Continue watching, show skeleton cards
   meanwhile. Artwork still downloading (a library's first start on a new
