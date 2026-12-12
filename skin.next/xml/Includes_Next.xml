@@ -547,6 +547,16 @@
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
 							<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | [$PARAM[glyph]]</visible>
 						</control>
+						<!-- While the helper sees art on screen still downloading, the
+						     skeleton's sweep runs under the art, which covers it once it
+						     lands. No icon: it would show through transparent art. -->
+						<control type="image">
+							<width>$PARAM[width]</width>
+							<height>$PARAM[height]</height>
+							<texture>next/$PARAM[mask]_sweep.apng</texture>
+							<colordiffuse>$VAR[NextLine]</colordiffuse>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + String.IsEqual(Window(Home).Property(Next.Art.Pending),1) + !Skin.HasSetting(Next.Lite) + !Skin.HasSetting(Next.ReduceMotion)</visible>
+						</control>
 						<!-- Stretched by default. The cast card scales, cropping a portrait
 						     to fill its disc: scalediffuse="false" fits the mask to the
 						     control, not to the cropped image, which shrank the shape. -->

@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-13
+
+### Added
+
+- A card whose art is still downloading shows its shape's sweep under the
+  art, which covers it once the art lands. It runs on Home's rows and in the
+  library grid, not on logo or glyph cards, and Lite and Reduce motion keep
+  the seat still. No icon sits under the art, as it would show through
+  transparent art.
+- The helper (0.33.0) sets `Next.Art.Pending` while a card on screen in the
+  focused container has art Kodi hasn't cached. It works out the art each
+  card shows as the skin's variables pick it, counts only the cards the
+  container draws, since Kodi fetches art for nothing else, and looks again
+  each second until it is all cached. Art that hasn't landed within a minute
+  stops being waited for. Nothing is looked at while the container scrolls,
+  nor while nothing could be pending and nothing on screen changed, and the
+  flag clears when focus leaves Home's rows or the grid, outside the windows
+  the helper follows, and for another skin. Over a slow test server the flag
+  stayed up until both posters landed (8 s and 12 s) and cleared within the
+  next look; rows of cached art never set it.
+
 ## [0.75.1] - 2026-12-13
 
 ### Fixed

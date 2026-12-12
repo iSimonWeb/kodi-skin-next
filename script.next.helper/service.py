@@ -68,6 +68,7 @@ from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
+from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
@@ -741,6 +742,7 @@ def main():
     done = True
     shown = None         # the pair and fanart in the active slot
     pending = FanartPending()
+    art_pending = ArtPending()
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
@@ -807,8 +809,10 @@ def main():
             log(f"keymap failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
+            art_pending.clear(win)
         elif not xbmc.getCondVisibility(FOLLOWED):
             wait = AWAY_S
+            art_pending.clear(win)
             if xbmc.getCondVisibility(f"{LAUNCHER} + {MINI_STRANDED}"):
                 xbmc.executebuiltin(f"SetFocus({MY_ADDONS})")
         else:
@@ -868,6 +872,10 @@ def main():
                 groups.tick(now)
             except Exception as e:
                 log(f"group follower failed: {e}", xbmc.LOGWARNING)
+            try:
+                art_pending.tick(win, now)
+            except Exception as e:
+                log(f"art pending failed: {e}", xbmc.LOGWARNING)
             # The focused item reads empty under a modal dialog (KEEP_ART), and
             # the guide's plain ListItem can read a dialog's own list, so the
             # backdrop keeps the item it shows; the other reads in
@@ -975,8 +983,9 @@ def run():
     try:
         main()
     finally:
-        for prop in (PROP_RUNNING, PROP_FANART_PENDING, PROP_INFO_LOGO,
-                     PROP_INFO_LOGO_INK, PROP_INFO_LOGO_SHADOW, PROP_INFO_LOGO_SIZE):
+        for prop in (PROP_RUNNING, PROP_FANART_PENDING, PROP_ART_PENDING,
+                     PROP_INFO_LOGO, PROP_INFO_LOGO_INK, PROP_INFO_LOGO_SHADOW,
+                     PROP_INFO_LOGO_SIZE):
             win.clearProperty(prop)
 
 
