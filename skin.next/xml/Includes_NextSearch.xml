@@ -121,7 +121,8 @@
 	     group 4N10, list 4N00, loader 4N01 for row N. Hidden while its
 	     loader has nothing, and with no query, as Kodi keeps a list's items
 	     when its path empties; Kodi's own items, capped at the row's limit,
-	     with its "See all" item after them when there are more. -->
+	     with its "See all" item after them when there are more. Every card
+	     is labelled, as in the library: a hit is found by its name. -->
 	<include name="NextSearchRow">
 		<param name="has_onclick">false</param>
 		<param name="onclick"></param>
@@ -158,6 +159,7 @@
 							<param name="top" value="24" />
 							<param name="fallback" value="$PARAM[fallback]" />
 							<param name="title" value="$VAR[NextSearchCardTitle]" />
+							<param name="labelled" value="true" />
 						</include>
 					</itemlayout>
 					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
@@ -166,6 +168,7 @@
 							<param name="top" value="24" />
 							<param name="fallback" value="$PARAM[fallback]" />
 							<param name="title" value="$VAR[NextSearchCardTitle]" />
+							<param name="labelled" value="true" />
 							<param name="focused" value="true" />
 							<param name="has_focus" value="Control.HasFocus($PARAM[n]00)" />
 							<param name="menu_id" value="$PARAM[n]00" />

@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.76.1] - 2026-12-13
+
+### Changed
+
+- Search's results label every card under it, as the library does, rather
+  than only the focused one: a hit is found by its name, and a row of
+  posters alone made that a hunt. The resting labels sit in the dim colour
+  and the focused card's drop below its zoom, in the space the rows already
+  kept for the focused label, so the page's spacing is unchanged.
+
 ## [0.76.0] - 2026-12-13
 
 ### Added
