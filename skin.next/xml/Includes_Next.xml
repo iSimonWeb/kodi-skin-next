@@ -110,6 +110,8 @@
 					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
 					<visible>$PARAM[fanart_shown]</visible>
 					<include>NextHandoffFadeIn</include>
+					<!-- Hides the slot's last picture while the new one loads; alpha still loads it. -->
+					<animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending))">Conditional</animation>
 				</control>
 			</control>
 		</definition>

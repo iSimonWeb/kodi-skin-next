@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.75.1] - 2026-12-13
+
+### Fixed
+
+- While a new fanart downloads, its backdrop slot no longer shows the
+  picture it held before: Kodi keeps a slot's last texture until the new
+  one loads, so the slot's fanart fades out while the pending flag is set
+  and fades in once the fanart lands, leaving only the drifting glows in
+  between. The fade works by alpha, which still lets Kodi load the image.
+  The helper (0.32.1) raises the flag before it flips the slot.
+- A fanart that lands after the helper's short retries is measured once it
+  is cached, so the glows take its colours instead of keeping the poster's.
+  One that takes longer than the pending flag's minute keeps the colours it
+  had.
+
 ## [0.75.0] - 2026-12-12
 
 ### Added

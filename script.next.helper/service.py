@@ -928,14 +928,21 @@ def main():
                     next_try = now + RETRY_S
                 pair, ms = found or (DEFAULT_PAIR, "default")
                 if (pair, fanart) != shown:
+                    # The flag first: it fades the slot's fanart out, so the
+                    # flip never shows the slot's last picture.
+                    pending.shown(win, fanart, time.monotonic())
                     publish(pair, ms, fanart)
                     shown = (pair, fanart)
                     last_pub = time.monotonic()
-                    pending.shown(win, fanart, last_pub)
 
         try:
             if xbmc.getSkinDir() == SKIN:
-                pending.tick(win, time.monotonic())
+                landed = pending.tick(win, time.monotonic())
+                # A fanart that landed after our retries was never measured:
+                # look again, so the glows take its colours.
+                if (landed and done and shown is not None
+                        and seen and seen[0] == landed):
+                    tries, next_try, done = 0, 0.0, False
             else:
                 pending.clear(win)   # another skin: nothing drifts, and nothing to look for
         except Exception as e:

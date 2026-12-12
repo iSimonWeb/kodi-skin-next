@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Whether the backdrop's fanart is still downloading. The skin's glows drift
 while Next.Fanart.Pending is set (skin NextFanartPendingDrift). Kodi has no
-signal for an image landing, so we look in its texture cache."""
+signal for an image landing, so we look in its texture cache. The slot's
+fanart is faded out meanwhile, as Kodi keeps the slot's last picture until the
+new one loads."""
 from resources.lib import textures
 
 PROP_FANART_PENDING = "Next.Fanart.Pending"
@@ -38,11 +40,15 @@ class FanartPending:
             win.clearProperty(PROP_FANART_PENDING)
 
     def tick(self, win, now):
+        """The fanart that just landed in the cache, else None."""
         if self.url is None or now < self.next_look:
-            return
+            return None
         self.next_look = now + PENDING_S
         if now - self.since >= PENDING_MAX_S:
             self.given_up = self.url
             self.clear(win)
         elif textures.cached_path(self.url):
+            landed = self.url
             self.clear(win)
+            return landed
+        return None

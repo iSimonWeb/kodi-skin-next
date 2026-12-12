@@ -2,7 +2,8 @@
 """Checks the helper's Next.Fanart.Pending flag (script.next.helper's
 fanart_pending) on the host, without Kodi: it is set for an uncached fanart,
 cleared once it is cached, replaced or timed out, and a fanart that timed out
-isn't flagged again until another one is shown.
+isn't flagged again until another one is shown. tick names a fanart that just
+landed, so the service measures it, and nothing else.
 Run: python3 -I tools/dev/check_fanart_pending.py
 """
 import sys
@@ -38,6 +39,11 @@ class Window:
 failures = []
 
 
+def expect_landed(what, got, want):
+    if got != want:
+        failures.append(f"{what}: tick gave {got!r}, not {want!r}")
+
+
 def expect(what, win, flagged):
     got = win.getProperty(PROP_FANART_PENDING) == "1"
     if got != flagged:
@@ -49,17 +55,19 @@ def run():
 
     p.shown(win, "a", 0.0)
     expect("uncached fanart shown", win, True)
-    p.tick(win, PENDING_S / 2)
+    expect_landed("before the next look", p.tick(win, PENDING_S / 2), None)
     expect("before the next look", win, True)
+    expect_landed("still uncached", p.tick(win, PENDING_S), None)
     CACHED.add("a")
-    p.tick(win, PENDING_S / 2 + 0.01)
+    expect_landed("cached between looks", p.tick(win, PENDING_S + 0.01), None)
     expect("cached between looks, not looked yet", win, True)
-    p.tick(win, PENDING_S)
+    expect_landed("cached, looked again", p.tick(win, 2 * PENDING_S), "a")
     expect("cached, looked again", win, False)
+    expect_landed("after it landed", p.tick(win, 3 * PENDING_S), None)
 
-    p.shown(win, "a", 2.0)
+    p.shown(win, "a", 3.0)
     expect("cached fanart shown", win, False)
-    p.shown(win, "", 2.0)
+    p.shown(win, "", 3.0)
     expect("no fanart", win, False)
 
     p.shown(win, "b", 3.0)
@@ -74,7 +82,7 @@ def run():
     p.shown(win, "d", t + PENDING_MAX_S / 2)   # republished: keeps its start
     p.tick(win, t + PENDING_MAX_S - PENDING_S)
     expect("just before the timeout", win, True)
-    p.tick(win, t + PENDING_MAX_S)
+    expect_landed("timed out", p.tick(win, t + PENDING_MAX_S), None)
     expect("timed out", win, False)
     p.tick(win, t + PENDING_MAX_S + 5)
     expect("after the timeout", win, False)
