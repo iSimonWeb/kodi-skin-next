@@ -24,6 +24,7 @@ and runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions
 import xbmc
 
 from resources.lib.auto_mode import AutoMode
+from resources.lib.row_counts import RowCounts
 
 # The first mode check runs before the slower imports below (PIL among them),
 # so a mode that went stale while Kodi was off leaves Home sooner.
@@ -32,6 +33,9 @@ try:
     AUTO.tick()
 except Exception as e:
     xbmc.log(f"script.next.helper: auto mode failed: {e}", xbmc.LOGWARNING)
+# Home's row counts too, so the rows' skeletons find them as they load.
+ROWS = RowCounts()
+ROWS.publish()
 
 import importlib  # noqa: E402
 import json  # noqa: E402
@@ -782,6 +786,11 @@ def main():
                 channels.tick()
         except Exception as e:
             log(f"channels failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                ROWS.tick(win, time.monotonic())
+        except Exception as e:
+            log(f"row counts failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:
                 games.tick()

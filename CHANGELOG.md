@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.74.2] - 2026-12-12
+
+### Changed
+
+- A loading Home row shows as many skeleton cards as it held last time,
+  and a row that was empty last time stays hidden while it loads, instead
+  of flashing its title. The helper (0.31.2) records each row's count once
+  its lists settle, keeps them in its `rows.json` and publishes them at
+  start, ahead of the slow imports, so the rows find them on the first
+  load. Rows with no stored count still fill the row.
+- We found that a list hidden while it loads keeps reporting that it's
+  updating, so a row's list counts as loading only while its row shows.
+- A row's loader reads 0 items before it has run, so the helper trusts a
+  0 only from a loader it saw update; a row stored empty that now has items
+  fills with skeletons while its list loads.
+
 ## [0.74.1] - 2026-12-12
 
 ### Changed

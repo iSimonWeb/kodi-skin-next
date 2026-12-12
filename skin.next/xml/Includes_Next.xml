@@ -2050,6 +2050,8 @@
 	     list_height its height plus 120, height its height plus 168. A row
 	     whose loader (NextHomeRowLoader) has no items hides, and navigation
 	     passes over it: a hidden list never reloads, so it can't decide.
+	     A row the helper last saw empty (Next.Row.<list_id>.Count 0)
+	     stays hidden while it loads, and shows if items arrive.
 	     Focus animates only after input: the helper moves the rows' stamp
 	     after library changes, and Kodi replays Focus on the rebound card.
 	     Under the list, a strip of skeleton cards that never takes focus
@@ -2069,7 +2071,7 @@
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
-				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | Container($PARAM[loader_id]).IsUpdating]</visible>
+				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | [Container($PARAM[loader_id]).IsUpdating + !String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0)]]</visible>
 				<!-- Rows above the focused one fade, so they don't run under the bar. -->
 				<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[above]">Conditional</animation>
 				<control type="label">
@@ -2220,7 +2222,7 @@
 					<top>48</top>
 					<width>1824</width>
 					<height>$PARAM[list_height]</height>
-					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | Container($PARAM[loader_id]).IsUpdating]</visible>
+					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | [Container($PARAM[loader_id]).IsUpdating + !String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0)]]</visible>
 					<!-- Cards fade in as they arrive in an empty row. A row already
 					     filled when Home opens takes the end state at once, and a
 					     reload keeps its items, so neither fades. -->
@@ -2263,13 +2265,14 @@
 
 	<!-- One skeleton in a Home row's strip, at a card's place in the list.
 	     The skeletons fill the row unless the row's count is known: then only
-	     the first Next.Row.<list_id>.Count of them show. -->
+	     the first Next.Row.<list_id>.Count of them show. A row stored empty
+	     that now has items fills too. -->
 	<include name="NextHomeRowSkeletonCard">
 		<definition>
 			<control type="group">
 				<width>$PARAM[item_width]</width>
 				<height>$PARAM[list_height]</height>
-				<visible>String.IsEmpty(Window(Home).Property(Next.Row.$PARAM[list_id].Count)) | Integer.IsGreater(Window(Home).Property(Next.Row.$PARAM[list_id].Count),$PARAM[index])</visible>
+				<visible>String.IsEmpty(Window(Home).Property(Next.Row.$PARAM[list_id].Count)) | String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0) | Integer.IsGreater(Window(Home).Property(Next.Row.$PARAM[list_id].Count),$PARAM[index])</visible>
 				<include content="$PARAM[card]Skeleton">
 					<param name="left" value="24" />
 					<param name="top" value="24" />
