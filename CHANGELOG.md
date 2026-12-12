@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.74.1] - 2026-12-12
+
+### Changed
+
+- A Home row's cards fade in over 300 ms when they arrive, as its skeleton
+  fades out, instead of appearing at once. A row already filled when Home
+  opens, or one reloading after a library change, doesn't fade; Lite skips
+  the fade. Watching rows load on a laptop, no fast row flashed its
+  skeleton, so skeletons keep showing from the first frame.
+
 ## [0.74.0] - 2026-12-12
 
 ### Added

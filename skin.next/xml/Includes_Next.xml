@@ -2065,6 +2065,7 @@
 		<param name="onup_alt"></param>
 		<param name="onup_alt_when">false</param>
 		<param name="icon">DefaultMovies.png</param>
+		<param name="fade">300</param>
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
@@ -2091,6 +2092,8 @@
 					<itemgap>0</itemgap>
 					<visible>Integer.IsEqual(Container($PARAM[list_id]).NumItems,0) + [Container($PARAM[list_id]).IsUpdating | Container($PARAM[loader_id]).IsUpdating]</visible>
 					<include>NextSkeletonDelay</include>
+					<!-- Crossfades with the cards as they arrive. -->
+					<animation effect="fade" start="100" end="0" time="$PARAM[fade]" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
 					<include content="NextHomeRowSkeletonCard">
 						<param name="index" value="0" />
 						<param name="list_id" value="$PARAM[list_id]" />
@@ -2218,6 +2221,10 @@
 					<width>1824</width>
 					<height>$PARAM[list_height]</height>
 					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | Container($PARAM[loader_id]).IsUpdating]</visible>
+					<!-- Cards fade in as they arrive in an empty row. A row already
+					     filled when Home opens takes the end state at once, and a
+					     reload keeps its items, so neither fades. -->
+					<animation effect="fade" start="0" end="100" time="$PARAM[fade]" condition="Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>
