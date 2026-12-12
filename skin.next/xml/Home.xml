@@ -439,7 +439,7 @@
 				<defaultcontrol always="false">9102</defaultcontrol>
 				<!-- The logo is the power menu. Its pill stands taller than the
 				     bar's, centred on the same line, with 36 px either side of the
-				     logo. -->
+				     logo. Left wraps to the right side's last item. -->
 				<control type="button" id="9101">
 					<left>-12</left>
 					<top>-6</top>
@@ -450,6 +450,8 @@
 					<label />
 					<onclick>ActivateWindow(shutdownmenu)</onclick>
 					<include>NextBarLogoRight</include>
+					<onleft condition="Integer.IsGreater(System.ProfileCount,1)">9153</onleft>
+					<onleft condition="!Integer.IsGreater(System.ProfileCount,1)">9152</onleft>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
@@ -518,7 +520,8 @@
 				<align>right</align>
 				<itemgap>8</itemgap>
 				<onleft>9108</onleft>
-				<onright>9152</onright>
+				<!-- Right from the last item wraps to the logo. -->
+				<onright>9101</onright>
 				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 				<ondown condition="$EXP[NextHelperOff]">3300</ondown>
@@ -584,12 +587,29 @@
 				</control>
 				<!-- With more than one profile, the active one's avatar between the
 				     cog and the clock: a disc, or Kodi's default icon in dim on seat,
-				     with the air a bar icon's glyph has on its left. Its width is
+				     with the air a bar icon's glyph has on its left. It opens the
+				     profiles page, and focus rings it in accent. Its width is
 				     copied in NextHomeBarProbe. -->
-				<control type="group">
+				<control type="group" id="9154">
 					<width>62</width>
 					<height>60</height>
 					<visible>Integer.IsGreater(System.ProfileCount,1)</visible>
+					<control type="button" id="9153">
+						<left>8</left>
+						<width>60</width>
+						<height>60</height>
+						<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+						<texturenofocus />
+						<label />
+						<onclick>ActivateWindow(Profiles)</onclick>
+						<!-- A group in a grouplist leaves its button no navigation. -->
+						<onleft>9152</onleft>
+						<onright>9101</onright>
+						<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+						<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+						<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
+					</control>
 					<control type="image">
 						<left>14</left>
 						<top>6</top>
@@ -619,13 +639,15 @@
 					</control>
 				</control>
 				<!-- With the item gaps, the prototype's 32 px before the clock;
-				     copied in NextHomeBarProbe, as is the clock's font. -->
-				<control type="image">
+				     copied in NextHomeBarProbe, as is the clock's font. The
+				     grouplist links its items' moves by id, so the spacer and the
+				     clock carry one: Right passes through them to the logo. -->
+				<control type="image" id="9155">
 					<width>16</width>
 					<height>60</height>
 					<texture />
 				</control>
-				<control type="label">
+				<control type="label" id="9156">
 					<width>auto</width>
 					<height>60</height>
 					<aligny>center</aligny>

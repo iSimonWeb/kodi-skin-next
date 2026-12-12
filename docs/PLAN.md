@@ -985,6 +985,7 @@ Home and the rail:
   settings icon, or the profile avatar with two or more profiles) goes to
   Kodi's logo pill, and Left from the logo goes back to it. The avatar
   becomes focusable and opens the profiles page of Kodi's settings.
+  Done in 0.73.1: the avatar's focus is an accent ring around it.
 - The 12-hour clock's AM or PM becomes a smaller label beside the time, at
   half its size: AM in the top half of the time's height and PM in the
   bottom half, only the current one showing. The bar's ghost clock

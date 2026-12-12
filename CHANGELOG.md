@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.73.1] - 2026-12-12
+
+### Changed
+
+- Home's bar wraps focus: Right from its last item on the right goes to
+  Kodi's logo, and Left from the logo comes back. With two or more
+  profiles that item is the profile avatar, which now takes focus, rings
+  itself in accent and opens the profiles page of Kodi's settings.
+- We found why Right from the settings icon had stopped there: a grouplist
+  overwrites its items' Left and Right with their neighbours' ids, so an
+  item without an id ends the chain. The avatar's group, the spacer and
+  the clock now carry ids, and the move passes through them when the
+  avatar is hidden.
+
 ## [0.73.0] - 2026-12-12
 
 ### Added
