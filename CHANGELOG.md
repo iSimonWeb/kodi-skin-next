@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.70.13] - 2026-12-12
+
+### Fixed
+
+- A card's label now runs exactly the card's width. Home's rows, Search's
+  rows, the info screen's poster rows and the spotlight's copy of a card
+  beside an open context menu passed no width and took a page-wide default,
+  so the focused title ran out over the neighbouring cards and scrolled only
+  when it was longer than that. The library grid, the music and add-on
+  cards and the launcher set the card's width plus the zoom's margin, all
+  of it on the right, so a label sat flush with the card's left edge but
+  overshot its right. Every card shape now takes its own width as the
+  default, and a longer title clips at both edges and scrolls when focused.
+
 ## [0.70.12] - 2026-12-12
 
 ### Fixed

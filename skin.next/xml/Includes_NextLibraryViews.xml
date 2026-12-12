@@ -90,7 +90,7 @@
 						<param name="top" value="24" />
 						<param name="art" value="$VAR[NextGridPosterArt]" />
 						<param name="labelled" value="true" />
-						<param name="label_width" value="240" />
+						<param name="label_width" value="216" />
 					</include>
 				</itemlayout>
 				<focusedlayout width="264" height="444" condition="!$EXP[NextGridLandscape]">
@@ -103,7 +103,7 @@
 						<param name="menu_id" value="5100" />
 						<param name="focus_motion" value="!System.IdleTime(1)" />
 						<param name="labelled" value="true" />
-						<param name="label_width" value="240" />
+						<param name="label_width" value="216" />
 					</include>
 				</focusedlayout>
 				<itemlayout width="448" height="345" condition="$EXP[NextGridLandscape]">
@@ -113,7 +113,7 @@
 						<param name="art" value="$VAR[NextGridLandscapeArt]" />
 						<param name="logo" value="false" />
 						<param name="labelled" value="true" />
-						<param name="label_width" value="424" />
+						<param name="label_width" value="400" />
 					</include>
 				</itemlayout>
 				<focusedlayout width="448" height="345" condition="$EXP[NextGridLandscape]">
@@ -127,7 +127,7 @@
 						<param name="menu_id" value="5100" />
 						<param name="focus_motion" value="!System.IdleTime(1)" />
 						<param name="labelled" value="true" />
-						<param name="label_width" value="424" />
+						<param name="label_width" value="400" />
 					</include>
 				</focusedlayout>
 			</control>
@@ -194,7 +194,7 @@
 				<param name="progress" value="ListItem.PercentPlayed" />
 				<param name="has_progress" value="false" />
 				<param name="accent" value="$VAR[NextAccent]" />
-				<param name="label_width" value="240" />
+				<param name="label_width" value="216" />
 				<param name="logo" value="String.StartsWith(ListItem.Icon,Default)" />
 				<param name="labelled" value="true" />
 				<param name="glyph" value="$PARAM[glyph]" />
@@ -253,7 +253,7 @@
 				<param name="progress" value="ListItem.PercentPlayed" />
 				<param name="has_progress" value="false" />
 				<param name="accent" value="$VAR[NextAccent]" />
-				<param name="label_width" value="240" />
+				<param name="label_width" value="216" />
 				<param name="logo" value="false" />
 				<param name="labelled" value="true" />
 				<param name="glyph" value="$PARAM[glyph]" />
@@ -315,7 +315,7 @@
 				<param name="progress" value="ListItem.PercentPlayed" />
 				<param name="has_progress" value="false" />
 				<param name="accent" value="$VAR[NextAccent]" />
-				<param name="label_width" value="424" />
+				<param name="label_width" value="400" />
 				<param name="logo" value="$PARAM[logo]" />
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />

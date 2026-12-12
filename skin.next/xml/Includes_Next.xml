@@ -112,7 +112,9 @@
 	     takes the list's focus condition, and only then do the ring and the
 	     label show. menu_id is that list's id: while a context menu the
 	     helper anchored to it is open (DialogContextMenu.xml), the card stays
-	     lit. focus_motion passes through to NextCard. -->
+	     lit. focus_motion passes through to NextCard. label_width is the
+	     card's own width, so the label lines up with both its edges: a
+	     longer title clips there, and scrolls on the focused card. -->
 	<include name="NextPosterCard">
 		<param name="left">0</param>
 		<param name="top">0</param>
@@ -128,7 +130,7 @@
 		<param name="progress">ListItem.PercentPlayed</param>
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
-		<param name="label_width">640</param>
+		<param name="label_width">216</param>
 		<param name="logo">false</param>
 		<param name="labelled">false</param>
 		<param name="focus_motion">true</param>
@@ -193,7 +195,7 @@
 		<param name="progress">ListItem.PercentPlayed</param>
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
-		<param name="label_width">640</param>
+		<param name="label_width">400</param>
 		<!-- A channel logo, which the helper marks: shown whole, centred on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<param name="labelled">false</param>
@@ -259,7 +261,7 @@
 		<param name="progress">ListItem.PercentPlayed</param>
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
-		<param name="label_width">640</param>
+		<param name="label_width">250</param>
 		<!-- A channel logo, which the helper marks: shown whole, inset on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<param name="labelled">false</param>
