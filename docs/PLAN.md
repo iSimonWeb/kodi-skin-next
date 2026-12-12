@@ -764,7 +764,7 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    only when Kodi has fetched any. Labels read 21's `Window(weather).Property`
    names, which 22 still fills, with `$VAR`s for the two temperatures' unit
    and 22's `Weather.LastUpdated` and `Weather.IsUpdating`. Icons come from
-   Kodi's weathericons resource; Phosphor joins Phase 6's sweep. Button 20
+   Kodi's weathericons resource; Phosphor joins the icon sweep. Button 20
    stays one "Next location" pill, shown only when the add-on has more than
    one location. The backdrop is our room with its glows tinted by the
    current condition's family (clear, cloud, rain, storm, snow, fog, night)
@@ -820,21 +820,10 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
 The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
 would need a screensaver extension in the helper (decided 2026-12-03).
 
-### Phase 6: polish and release
+### Phase 6: polish
 
-Text-size setting, translations (`strings.po`), a full Kodi 21 pass, XBT
-packaging, screenshots, icon and fanart, and releases from our own GitHub
-repository (a Kodi repository add-on so installs update themselves). The
-official repository comes later (§10).
-
-An icon sweep (noted 2026-12-05): the `Default*.png` images Kodi picks by
-name from `skin.next/media` (folders, add-on types, genres, sources) are
-still Estuary's. They become Phosphor glyphs drawn to PNG under the same
-names by a build script with a name-to-glyph table, as
-`tools/brand/build_channel_glyphs.sh` draws the channel stand-ins, in one
-pass over the whole skin rather than window by window. The glyphs are drawn
-white: cards ink Kodi's `Default*` icons in `NextDim` on a light seat
-(`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
+The backlog below, worked through in its order; the release follows as
+Phase 7.
 
 #### Polish backlog (noted 2026-12-10)
 
@@ -999,6 +988,14 @@ Home and the rail:
 
 The rest:
 
+- Icon sweep (noted 2026-12-05): the `Default*.png` images Kodi picks by
+  name from `skin.next/media` (folders, add-on types, genres, sources) are
+  still Estuary's. They become Phosphor glyphs drawn to PNG under the same
+  names by a build script with a name-to-glyph table, as
+  `tools/brand/build_channel_glyphs.sh` draws the channel stand-ins, in one
+  pass over the whole skin rather than window by window. The glyphs are
+  drawn white: cards ink Kodi's `Default*` icons in `NextDim` on a light
+  seat (`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have, and Noto replaces Arial as the fallback fontset.
 - Some add-ons' backdrops fit the screen's width without filling its
@@ -1021,6 +1018,18 @@ The rest:
   are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
   short-loop backdrop shows the weather of the focused day or hour (the
   clips and their licences come first).
+
+### Phase 7: release
+
+What stands between the polished skin and a first release:
+
+- A text-size setting.
+- Translations: the strings we added (`strings.po`) exist in en_gb only.
+- A full Kodi 21 pass over everything since the last one (2026-12-11).
+- Our own icon and fanart: `skin.next/resources/` still holds Estuary's.
+- XBT packaging of the media, and screenshots for the add-on's listing.
+- Releases from our own GitHub repository, with a Kodi repository add-on so
+  installs update themselves. The official repository comes later (§10).
 
 ### Side task: Home's visual polish
 
