@@ -29,7 +29,7 @@
 						<height>592</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
+						<visible>System.GetBool(gamesgeneral.enable) + !$EXP[NextRadioInMore]</visible>
 					</control>
 					<control type="image">
 						<left>-408</left>
@@ -38,9 +38,9 @@
 						<height>512</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!System.GetBool(gamesgeneral.enable) + !$EXP[NextAddonsInMore]</visible>
+						<visible>!System.GetBool(gamesgeneral.enable) + !$EXP[NextRadioInMore]</visible>
 					</control>
-					<!-- One row more with Add-ons in the list. -->
+					<!-- One row more with Radio in the list. -->
 					<control type="image">
 						<left>-408</left>
 						<top>84</top>
@@ -48,7 +48,7 @@
 						<height>672</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
+						<visible>System.GetBool(gamesgeneral.enable) + $EXP[NextRadioInMore]</visible>
 					</control>
 					<control type="image">
 						<left>-408</left>
@@ -57,7 +57,7 @@
 						<height>592</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!System.GetBool(gamesgeneral.enable) + $EXP[NextAddonsInMore]</visible>
+						<visible>!System.GetBool(gamesgeneral.enable) + $EXP[NextRadioInMore]</visible>
 					</control>
 					<control type="list" id="9110">
 						<left>-392</left>
@@ -70,7 +70,7 @@
 						<onright>9110</onright>
 						<include content="NextMoreList">
 							<param name="back" value="Dialog.Close(1109)" />
-							<param name="addons" value="$EXP[NextAddonsInMore]" />
+							<param name="radio" value="$EXP[NextRadioInMore]" />
 						</include>
 					</control>
 				</include>

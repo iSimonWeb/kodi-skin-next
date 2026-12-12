@@ -1466,8 +1466,8 @@
 	     caller's own condition. -->
 	<expression name="NextMiniPlayerShown">Player.HasMedia + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(fullscreengame) + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
 	<!-- Home's bar is full with the avatar and the miniplayer both in it, so
-	     Add-ons moves from the top row into the More list. -->
-	<expression name="NextAddonsInMore">Integer.IsGreater(System.ProfileCount,1) + $EXP[NextMiniPlayerShown]</expression>
+	     Radio moves from the top row into the More list. -->
+	<expression name="NextRadioInMore">Integer.IsGreater(System.ProfileCount,1) + $EXP[NextMiniPlayerShown]</expression>
 	<!-- Home's weather chip takes the miniplayer's seat while nothing plays,
 	     with a weather add-on set; the skin setting is stored inverted, so it
 	     starts on. -->
@@ -1739,15 +1739,15 @@
 			</control>
 			<control type="button" id="9107">
 				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[24001]" />
+					<param name="label" value="$LOCALIZE[19021]" />
 				</include>
 				<enable>!$PARAM[ghost]</enable>
 				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(1100)</onclick>
-				<!-- When the miniplayer would reach More, Add-ons moves into the
+				<onclick>ActivateWindow(RadioChannels)</onclick>
+				<!-- When the miniplayer would reach More, Radio moves into the
 				     More list. A pill that has focus when playback starts stays
 				     until focus leaves, so focus isn't dropped on the hero. -->
-				<visible>!$EXP[NextAddonsInMore] | Control.HasFocus(9107)</visible>
+				<visible>!$EXP[NextRadioInMore] | Control.HasFocus(9107)</visible>
 			</control>
 			<!-- Select opens the More list, a dialog so that Back and Esc reach
 			     it while something plays: Home sends Back to the player first. -->
@@ -1764,10 +1764,13 @@
 	<!-- The More list's rows and entries (Home's More dialog, the library
 	     rail's More row): the sections Home's bar has no room for. Each entry
 	     first runs back, which closes the list or moves focus off it, so
-	     returning finds it closed. addons shows an Add-ons entry, for a bar
-	     that hides its pill (the rail has its own row). -->
+	     returning finds it closed. radio shows a Radio entry, for a bar that
+	     hides its pill or a rail whose fifth row shows a page from this list.
+	     rail is true in the library rail, whose list leaves out the page its
+	     fifth row shows (NextRailPage*, Includes_NextLibrary.xml). -->
 	<include name="NextMoreList">
-		<param name="addons">false</param>
+		<param name="radio">false</param>
+		<param name="rail">false</param>
 		<definition>
 			<itemlayout width="368" height="80">
 				<control type="label">
@@ -1810,38 +1813,43 @@
 					<label>$LOCALIZE[24001]</label>
 					<onclick>$PARAM[back]</onclick>
 					<onclick>ActivateWindow(1100)</onclick>
-					<visible>$PARAM[addons]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[20389]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Videos,musicvideos,return)</onclick>
+					<visible>!$PARAM[rail] | !$EXP[NextRailPageAddons]</visible>
 				</item>
 				<item>
 					<label>$LOCALIZE[19021]</label>
 					<onclick>$PARAM[back]</onclick>
 					<onclick>ReplaceWindow(RadioChannels)</onclick>
+					<visible>$PARAM[radio]</visible>
+				</item>
+				<item>
+					<label>$LOCALIZE[20389]</label>
+					<onclick>$PARAM[back]</onclick>
+					<onclick>ReplaceWindow(Videos,musicvideos,return)</onclick>
+					<visible>!$PARAM[rail] | !$EXP[NextRailPageMusicVideos]</visible>
 				</item>
 				<item>
 					<label>$LOCALIZE[15016]</label>
 					<onclick>$PARAM[back]</onclick>
 					<onclick>ReplaceWindow(Games)</onclick>
-					<visible>System.GetBool(gamesgeneral.enable)</visible>
+					<visible>System.GetBool(gamesgeneral.enable) + [!$PARAM[rail] | !Window.IsActive(games)]</visible>
 				</item>
 				<item>
 					<label>$LOCALIZE[1]</label>
 					<onclick>$PARAM[back]</onclick>
 					<onclick>ReplaceWindow(Pictures)</onclick>
+					<visible>!$PARAM[rail] | !$EXP[NextRailPagePictures]</visible>
 				</item>
 				<item>
 					<label>$LOCALIZE[3]</label>
 					<onclick>$PARAM[back]</onclick>
 					<onclick>ReplaceWindow(Videos,root)</onclick>
+					<visible>!$PARAM[rail] | !$EXP[NextRailPageFiles]</visible>
 				</item>
 				<item>
 					<label>$LOCALIZE[10134]</label>
 					<onclick>$PARAM[back]</onclick>
 					<onclick>ReplaceWindow(favouritesbrowser)</onclick>
+					<visible>!$PARAM[rail] | !Window.IsActive(favouritesbrowser)</visible>
 				</item>
 				<item>
 					<label>$LOCALIZE[8]</label>

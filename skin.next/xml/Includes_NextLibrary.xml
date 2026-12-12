@@ -20,10 +20,11 @@
      26, save 21, clear 22). eventlog is true in the event log, whose
      buttons are rows there too (level 21, the show higher levels radio 22,
      clear_events 20), with sort_order clicking Kodi's order button (4) and
-     logging opening the logging settings. rail_default is the row the
-     rail opens on: Search, so a caller that moves search passes it too, or
-     Filter where the window has no search (Pictures, Programs, Games,
-     Favourites, the playlists, the event log). -->
+     logging opening the logging settings. The rail opens on the row focus
+     last left it on in this view (window and folder), else on the view's
+     section row; rail_default is the row it opens on where no section row
+     is current (the event log): Search, so a caller that moves search
+     passes it too, or Filter where the window has no search. -->
 <includes>
 	<!-- The frame over the views: header, the scrim while the rail is open,
 	     then the rail. library is video or music, for its actions. -->
@@ -315,7 +316,7 @@
 		<definition>
 			<control type="group" id="9000">
 				<depth>DepthSideBlade</depth>
-				<defaultcontrol always="false">$PARAM[rail_default]</defaultcontrol>
+				<defaultcontrol always="true">9009</defaultcontrol>
 				<control type="image">
 					<left>-40</left>
 					<width>480</width>
@@ -324,6 +325,21 @@
 					<colordiffuse>$VAR[NextSeat]</colordiffuse>
 					<visible>ControlGroup(9000).HasFocus</visible>
 					<include>NextRailSlide</include>
+				</control>
+				<!-- Where the rail opens, every time: this hands focus on to the
+				     view's section row, then to the row the rail last had in this
+				     view (NextRailButton keeps it), which wins where it can take
+				     focus. Kodi reads the conditions and the row before either
+				     move runs. -->
+				<control type="button" id="9009">
+					<include>HiddenObject</include>
+					<onfocus condition="$EXP[NextRailMovies]">SetFocus(9003)</onfocus>
+					<onfocus condition="$EXP[NextRailTVShows]">SetFocus(9004)</onfocus>
+					<onfocus condition="$EXP[NextRailMusic]">SetFocus(9005)</onfocus>
+					<onfocus condition="$EXP[NextRailTV]">SetFocus(9006)</onfocus>
+					<onfocus condition="$EXP[NextRailRadio] | $EXP[NextRailMorePage]">SetFocus(9007)</onfocus>
+					<onfocus condition="!$EXP[NextRailHasSection]">SetFocus($PARAM[rail_default])</onfocus>
+					<onfocus condition="$EXP[NextRailSameView]">SetFocus($INFO[Window(Home).Property(Next.Rail.Row)])</onfocus>
 				</control>
 				<!-- Kodi's sort and order buttons, clicked by the rail's rows. -->
 				<control type="button" id="3">
@@ -437,7 +453,7 @@
 							<param name="id" value="9006" />
 							<param name="glyph" value="&#xE0F2;" />
 							<param name="label" value="$LOCALIZE[31862]" />
-							<param name="current" value="[$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | $EXP[NextPVRLists]]" />
+							<param name="current" value="$EXP[NextRailTV]" />
 						</include>
 					</control>
 					<control type="group">
@@ -447,13 +463,21 @@
 							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
 							<onup>9006</onup>
 							<ondown>9008</ondown>
-							<onclick>ActivateWindow(1100)</onclick>
+							<onclick condition="!$EXP[NextRailMorePage]">ReplaceWindow(RadioChannels)</onclick>
+							<onclick condition="$EXP[NextRailPageAddons]">ActivateWindow(1100)</onclick>
+							<onclick condition="$EXP[NextRailPageMusicVideos]">ReplaceWindow(Videos,musicvideos,return)</onclick>
+							<onclick condition="Window.IsActive(games)">ReplaceWindow(Games)</onclick>
+							<onclick condition="$EXP[NextRailPagePictures]">ReplaceWindow(Pictures)</onclick>
+							<onclick condition="$EXP[NextRailPageFiles]">ReplaceWindow(Videos,root)</onclick>
+							<onclick condition="Window.IsActive(favouritesbrowser)">ReplaceWindow(favouritesbrowser)</onclick>
 						</control>
+						<!-- Radio, or the page opened from More while it is open; Radio
+						     then waits in the More list. -->
 						<include content="NextRailRowFront">
 							<param name="id" value="9007" />
-							<param name="glyph" value="&#xE596;" />
-							<param name="label" value="$LOCALIZE[24001]" />
-							<param name="current" value="$EXP[NextRailAddons]" />
+							<param name="glyph" value="$VAR[NextRailFifthGlyph]" />
+							<param name="label" value="$VAR[NextRailFifthLabel]" />
+							<param name="current" value="$EXP[NextRailRadio] | $EXP[NextRailMorePage]" />
 						</include>
 					</control>
 					<!-- More: Home's More list, hanging beside the row. -->
@@ -470,7 +494,6 @@
 							<param name="id" value="9008" />
 							<param name="glyph" value="&#xE1FC;" />
 							<param name="label" value="$LOCALIZE[31850]" />
-							<param name="current" value="$EXP[NextRailMoreWindow]" />
 							<param name="lit" value="Control.HasFocus(9310)" />
 						</include>
 						<include content="NextRailMore"><param name="view" value="$PARAM[view]" /></include>
@@ -772,8 +795,40 @@
 	<!-- Kodi calls the video playlist's content files, whatever it holds:
 	     it is TV shows' when its first item is an episode. -->
 	<expression name="NextPlaylistEpisodes">String.IsEqual(Container(5200).ListItemAbsolute(0).DBType,episode)</expression>
-	<!-- The windows reached from the More list. -->
-	<expression name="NextRailMoreWindow">$EXP[NextRailLibraryless] + !$EXP[NextRailAddons]</expression>
+	<!-- Live TV's windows or Radio's, as Kodi's IsRadio says. -->
+	<expression name="NextRailPVR">$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | $EXP[NextPVRLists]</expression>
+	<expression name="NextRailTV">$EXP[NextRailPVR] + String.IsEmpty(Window.Property(IsRadio))</expression>
+	<expression name="NextRailRadio">$EXP[NextRailPVR] + !String.IsEmpty(Window.Property(IsRadio))</expression>
+	<!-- The pages of the More list, which the rail's fifth row shows while
+	     one is open. Programs opens from the add-on launcher, so it counts
+	     as Add-ons; Videos is the rest of the videos window (its root, the
+	     sources and files). -->
+	<expression name="NextRailPageAddons">$EXP[NextRailAddons] | Window.IsActive(programs)</expression>
+	<expression name="NextRailPageMusicVideos">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(musicvideos) | String.StartsWith(Container.FolderPath,videodb://musicvideos/) | String.StartsWith(Container.FolderPath,library://video/musicvideos/)]</expression>
+	<expression name="NextRailPageFiles">Window.IsActive(videos) + !$EXP[NextRailAddons] + !$EXP[NextRailMovies] + !$EXP[NextRailTVShows] + !$EXP[NextRailPageMusicVideos]</expression>
+	<expression name="NextRailPagePictures">Window.IsActive(pictures) + !$EXP[NextRailPageAddons]</expression>
+	<expression name="NextRailMorePage">$EXP[NextRailPageAddons] | $EXP[NextRailPageMusicVideos] | $EXP[NextRailPageFiles] | Window.IsActive(games) | $EXP[NextRailPagePictures] | Window.IsActive(favouritesbrowser)</expression>
+	<!-- The rail's stored row is this view's: same window, same folder. -->
+	<expression name="NextRailSameView">!String.IsEmpty(Window(Home).Property(Next.Rail.Row)) + String.IsEqual(System.CurrentWindow,Window(Home).Property(Next.Rail.Window)) + String.IsEqual(Container.FolderPath,Window(Home).Property(Next.Rail.Path))</expression>
+	<expression name="NextRailHasSection">$EXP[NextRailMovies] | $EXP[NextRailTVShows] | $EXP[NextRailMusic] | $EXP[NextRailPVR] | $EXP[NextRailMorePage]</expression>
+	<variable name="NextRailFifthGlyph">
+		<value condition="$EXP[NextRailPageAddons]">&#xE596;</value>
+		<value condition="$EXP[NextRailPageMusicVideos]">&#xE740;</value>
+		<value condition="Window.IsActive(games)">&#xE26E;</value>
+		<value condition="Window.IsActive(pictures)">&#xE2CA;</value>
+		<value condition="$EXP[NextRailPageFiles]">&#xE24A;</value>
+		<value condition="Window.IsActive(favouritesbrowser)">&#xE46A;</value>
+		<value>&#xE77E;</value>
+	</variable>
+	<variable name="NextRailFifthLabel">
+		<value condition="$EXP[NextRailPageAddons]">$LOCALIZE[24001]</value>
+		<value condition="$EXP[NextRailPageMusicVideos]">$LOCALIZE[20389]</value>
+		<value condition="Window.IsActive(games)">$LOCALIZE[15016]</value>
+		<value condition="Window.IsActive(pictures)">$LOCALIZE[1]</value>
+		<value condition="$EXP[NextRailPageFiles]">$LOCALIZE[3]</value>
+		<value condition="Window.IsActive(favouritesbrowser)">$LOCALIZE[10134]</value>
+		<value>$LOCALIZE[19021]</value>
+	</variable>
 	<!-- The windows with no library to update or queue from. -->
 	<expression name="NextRailLibraryless">Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(games) | Window.IsActive(favouritesbrowser)</expression>
 	<expression name="NextRailLiveTV">Window.IsActive(tvchannels) | Window.IsActive(radiochannels)</expression>
@@ -806,9 +861,13 @@
 		</definition>
 	</include>
 	<!-- A row's button: no fill at rest, the accent pill when focused, which
-	     only happens with the rail open. Its text is drawn by the row. -->
+	     only happens with the rail open. Its text is drawn by the row. Focus
+	     stores the row with its view, for the rail's next opening (9009). -->
 	<include name="NextRailButton">
 		<definition>
+			<onfocus>SetProperty(Next.Rail.Row,$INFO[System.CurrentControlId],home)</onfocus>
+			<onfocus>SetProperty(Next.Rail.Window,"$INFO[System.CurrentWindow]",home)</onfocus>
+			<onfocus>SetProperty(Next.Rail.Path,"$INFO[Container.FolderPath]",home)</onfocus>
 			<left>16</left>
 			<width>408</width>
 			<height>60</height>
@@ -1016,6 +1075,8 @@
 			<onback>9008</onback>
 			<include content="NextMoreList">
 				<param name="back" value="SetFocus(9008)" />
+				<param name="radio" value="$EXP[NextRailMorePage]" />
+				<param name="rail" value="true" />
 			</include>
 		</control>
 		</definition>

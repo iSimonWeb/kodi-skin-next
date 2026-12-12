@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-12
+
+### Changed
+
+- Radio is the fifth item of Home's bar and of the library rail, and
+  Add-ons moves to the top of More. When Home's bar collapses, Radio is
+  the pill that goes into More, as Add-ons did before.
+- In the rail, the fifth slot shows the page opened from More while it is
+  open (Add-ons, Music videos, Games, Pictures, Videos or Favourites), and
+  Radio moves into the rail's More list meanwhile. The slot is worked out
+  from the open window and folder path, so it can't go stale.
+- The rail opens on the open view's entry, or on the row focus last left
+  it on in that same view; this replaces the Search or Filter default from
+  0.67.7, which only the event log keeps. We first leaned on Kodi's own
+  focus memory, but it lasts until the skin reloads, and Movies, TV and
+  Music videos share one window, so Movies could reopen the rail on a row
+  left in TV. The rail now keeps its
+  row in a Home property keyed on the window and folder path, and Home
+  clears it.
+- Pictures has its own image glyph; the icon font was rebuilt for it.
+
 ## [0.70.14] - 2026-12-12
 
 ### Fixed

@@ -13,6 +13,9 @@
 <window>
 	<defaultcontrol>3100</defaultcontrol>
 	<onload condition="$EXP[NextHelperOff]">SetFocus(3300)</onload>
+	<!-- Back at Home, the library rail forgets its row: an area opened
+	     again starts on its section (NextLibrary's 9009). -->
+	<onload>ClearProperty(Next.Rail.Row,home)</onload>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<include>DefaultBackground</include>

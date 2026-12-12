@@ -966,7 +966,10 @@ Home and the rail:
   the first item of More. In the rail the fifth item shows the page opened
   from More while it is open, with Radio moving into More. The rail opens
   on the open view's entry, or on the row focus last left it on; this
-  replaces today's Search or Filter default (0.67.7).
+  replaces today's Search or Filter default (0.67.7). Done in 0.71.0: the
+  rail remembers its row per view (window and folder path), since Kodi's
+  own focus memory outlives the visit and Movies, TV and Music videos
+  share a window.
 - Home's bar collapses pills into More by itself when the left pills would
   run into the right side, in place of the settings that pick which pills
   show.
