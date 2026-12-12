@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-12
+
+### Added
+
+- Skeleton loading, its first part: while one of Home's rows loads and has
+  nothing yet, it shows skeleton cards in its own shape, enough to run off
+  the screen's edge, each with the row's kind of icon at its centre and a
+  light sweep passing over it. A row that reloads keeps its cards and shows
+  no skeleton. With Lite or Reduce motion the skeletons stay still.
+- The sweep is a looping APNG per card shape (poster, landscape, square,
+  cast), white on alpha and tinted with our line colour, written by
+  `tools/brand/build_skeletons.py`. Each decodes to between 1.3 and 4.7 MB
+  of frames, shared by every card of its shape. Animated WebP draws nothing
+  in Kodi and GIF has no soft edges, so we chose APNG; we wrote its chunks
+  ourselves because ffmpeg's muxer rounds frame delays to 1/25 s.
+- Skeletons show from the first frame. The delay lives in one place
+  (`NextSkeletonDelay`) in case a fast row's flash says otherwise.
+
 ## [0.73.2] - 2026-12-12
 
 ### Changed

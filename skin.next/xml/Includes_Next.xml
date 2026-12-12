@@ -359,6 +359,133 @@
 			</include>
 		</definition>
 	</include>
+	<!-- A card that hasn't loaded yet: the seat in the card's shape, a sweep
+	     crossing it (tools/brand/build_skeletons.py, one per mask), and the
+	     no-image icon centred in the dim colour. Lite and Reduce motion keep
+	     the seat still. animate is when the sweep runs; the colours take the
+	     Dialog variants over the player. Use the shapes below. -->
+	<include name="NextCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultMovies.png</param>
+		<param name="icon_size">72</param>
+		<param name="animate">true</param>
+		<param name="seat">$VAR[NextSeat]</param>
+		<param name="line">$VAR[NextLine]</param>
+		<param name="dim">$VAR[NextDim]</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<control type="image">
+					<texture>next/$PARAM[mask]_mask.png</texture>
+					<colordiffuse>$PARAM[seat]</colordiffuse>
+				</control>
+				<control type="image">
+					<texture>next/$PARAM[mask]_sweep.apng</texture>
+					<colordiffuse>$PARAM[line]</colordiffuse>
+					<visible>[$PARAM[animate]] + !Skin.HasSetting(Next.Lite) + !Skin.HasSetting(Next.ReduceMotion)</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<aspectratio>keep</aspectratio>
+					<texture>$PARAM[icon]</texture>
+					<colordiffuse>$PARAM[dim]</colordiffuse>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- Each card shape's skeleton, named after its card, so a caller holding
+	     a card's include name adds Skeleton to it. -->
+	<include name="NextPosterCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultMovies.png</param>
+		<param name="animate">true</param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="poster216" />
+				<param name="width" value="216" />
+				<param name="height" value="324" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="$PARAM[icon]" />
+				<param name="animate" value="$PARAM[animate]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextLandscapeCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultMovies.png</param>
+		<param name="animate">true</param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="landscape" />
+				<param name="width" value="400" />
+				<param name="height" value="225" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="$PARAM[icon]" />
+				<param name="animate" value="$PARAM[animate]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextSquareCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultFolder.png</param>
+		<param name="animate">true</param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="square" />
+				<param name="width" value="250" />
+				<param name="height" value="250" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="$PARAM[icon]" />
+				<param name="animate" value="$PARAM[animate]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextCastCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="animate">true</param>
+		<param name="seat">$VAR[NextSeatDialog]</param>
+		<param name="line">$VAR[NextLineDialog]</param>
+		<param name="dim">$VAR[NextDimDialog]</param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="cast" />
+				<param name="width" value="160" />
+				<param name="height" value="160" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="DefaultActor.png" />
+				<param name="icon_size" value="56" />
+				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$PARAM[seat]" />
+				<param name="line" value="$PARAM[line]" />
+				<param name="dim" value="$PARAM[dim]" />
+			</include>
+		</definition>
+	</include>
+	<!-- When a skeleton strip appears once its condition holds: every strip
+	     includes this, so the wait is set here alone. -->
+	<include name="NextSkeletonDelay">
+		<param name="delay">0</param>
+		<definition>
+			<animation effect="fade" start="0" end="100" time="0" delay="$PARAM[delay]">Visible</animation>
+			<animation effect="fade" start="0" end="100" time="0" delay="$PARAM[delay]">WindowOpen</animation>
+		</definition>
+	</include>
+
 	<!-- The card itself; use the shapes above. The zoom group holds the art and
 	     the ring, so they can't drift apart. The bar sits 24 px in from the sides
 	     and bottom, clear of the corners, as its own controls: a progress control
@@ -1924,7 +2051,9 @@
 	     whose loader (NextHomeRowLoader) has no items hides, and navigation
 	     passes over it: a hidden list never reloads, so it can't decide.
 	     Focus animates only after input: the helper moves the rows' stamp
-	     after library changes, and Kodi replays Focus on the rebound card. -->
+	     after library changes, and Kodi replays Focus on the rebound card.
+	     Under the list, a strip of skeleton cards that never takes focus
+	     shows while the row loads with nothing yet; icon is their glyph. -->
 	<include name="NextHomeRow">
 		<param name="visible">true</param>
 		<param name="sortby"></param>
@@ -1935,6 +2064,7 @@
 		<param name="ondown"></param>
 		<param name="onup_alt"></param>
 		<param name="onup_alt_when">false</param>
+		<param name="icon">DefaultMovies.png</param>
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
@@ -1949,6 +2079,138 @@
 					<font>next_display40</font>
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$PARAM[title]</label>
+				</control>
+				<!-- While the row loads with nothing in it yet, skeletons of its
+				     card stand where its cards will, as many as fill the row. -->
+				<control type="grouplist">
+					<left>96</left>
+					<top>48</top>
+					<width>1824</width>
+					<height>$PARAM[list_height]</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<visible>Integer.IsEqual(Container($PARAM[list_id]).NumItems,0) + [Container($PARAM[list_id]).IsUpdating | Container($PARAM[loader_id]).IsUpdating]</visible>
+					<include>NextSkeletonDelay</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="0" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="1" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="2" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="3" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="4" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="5" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="6" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="7" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="8" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="9" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="10" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="11" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="12" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="13" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="14" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
 				</control>
 				<control type="list" id="$PARAM[list_id]">
 					<left>96</left>
@@ -1988,6 +2250,24 @@
 					</focusedlayout>
 					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="15">$PARAM[content]</content>
 				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- One skeleton in a Home row's strip, at a card's place in the list.
+	     The skeletons fill the row unless the row's count is known: then only
+	     the first Next.Row.<list_id>.Count of them show. -->
+	<include name="NextHomeRowSkeletonCard">
+		<definition>
+			<control type="group">
+				<width>$PARAM[item_width]</width>
+				<height>$PARAM[list_height]</height>
+				<visible>String.IsEmpty(Window(Home).Property(Next.Row.$PARAM[list_id].Count)) | Integer.IsGreater(Window(Home).Property(Next.Row.$PARAM[list_id].Count),$PARAM[index])</visible>
+				<include content="$PARAM[card]Skeleton">
+					<param name="left" value="24" />
+					<param name="top" value="24" />
+					<param name="icon" value="$PARAM[icon]" />
+				</include>
 			</control>
 		</definition>
 	</include>

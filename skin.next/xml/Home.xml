@@ -188,6 +188,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2310" />
 						<param name="list_id" value="2300" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2301" />
 						<param name="title" value="$LOCALIZE[20387]" />
 						<param name="section" value="tvshows" />
@@ -205,6 +206,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2410" />
 						<param name="list_id" value="2400" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2401" />
 						<param name="title" value="$LOCALIZE[20343]" />
 						<param name="section" value="tvshows" />
@@ -224,6 +226,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2510" />
 						<param name="list_id" value="2500" />
+						<param name="icon" value="DefaultMusicAlbums.png" />
 						<param name="loader_id" value="2501" />
 						<param name="title" value="$LOCALIZE[359]" />
 						<param name="section" value="music" />
@@ -247,6 +250,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2610" />
 						<param name="list_id" value="2600" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2601" />
 						<param name="title" value="$LOCALIZE[31851]" />
 						<param name="section" value="livetv" />
@@ -264,6 +268,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2710" />
 						<param name="list_id" value="2700" />
+						<param name="icon" value="DefaultMusicSongs.png" />
 						<param name="loader_id" value="2701" />
 						<param name="title" value="$LOCALIZE[19021]" />
 						<param name="section" value="radio" />
