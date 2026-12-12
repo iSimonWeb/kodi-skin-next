@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.72.1] - 2026-12-12
+
+### Changed
+
+- The pill around Kodi's logo stands taller than the bar's, 72 px against
+  60, on Home and in the rail, with fully round ends and centred on the same
+  line. On Home it also widens to 36 px either side of the logo, from 24;
+  in the rail it keeps the rows' width and the rows below don't move.
+
 ## [0.72.0] - 2026-12-12
 
 ### Changed

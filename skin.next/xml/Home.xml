@@ -425,7 +425,7 @@
 			</control>
 
 			<!-- The top bar, 96 px high at y=48, from the left to the right safe
-			     margin. The logo's button reaches 24 px left of the margin, so the
+			     margin. The logo's button reaches 36 px left of the margin, so the
 			     mark itself sits on it, and its focus fill pads it like a pill.
 			     The logo sits beside the sections' grouplist, not in it: a grouplist
 			     never focused before ignores its defaultcontrol and takes its first
@@ -437,11 +437,15 @@
 				<top>66</top>
 				<right>120</right>
 				<defaultcontrol always="false">9102</defaultcontrol>
-				<!-- The logo is the power menu. -->
+				<!-- The logo is the power menu. Its pill stands taller than the
+				     bar's, centred on the same line, with 36 px either side of the
+				     logo. -->
 				<control type="button" id="9101">
-					<width>238</width>
-					<height>60</height>
-					<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+					<left>-12</left>
+					<top>-6</top>
+					<width>262</width>
+					<height>72</height>
+					<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
 					<texturenofocus />
 					<label />
 					<onclick>ActivateWindow(shutdownmenu)</onclick>

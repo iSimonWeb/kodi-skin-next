@@ -351,25 +351,26 @@
 				<!-- Wide and tall enough not to clip the More list and the
 				     three-dot menu. -->
 				<control type="grouplist" id="9001">
-					<top>66</top>
+					<top>60</top>
 					<width>1500</width>
 					<height>1014</height>
 					<orientation>vertical</orientation>
 					<itemgap>4</itemgap>
 					<!-- The logo: the mark alone, and the logotype beside it once the
-					     rail opens. -->
+					     rail opens. Its pill stands taller than the rows', on the
+					     line of Home's logo. -->
 					<control type="group">
 						<width>440</width>
-						<height>60</height>
+						<height>72</height>
 						<control type="button" id="9010">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /><param name="height" value="72" /><param name="radius" value="36" /></include>
 							<onup>noop</onup>
 							<ondown>9003</ondown>
 							<onclick>ActivateWindow(home)</onclick>
 						</control>
 						<control type="image">
 							<left>34</left>
-							<top>4</top>
+							<top>10</top>
 							<width>190</width>
 							<height>52</height>
 							<texture>logo/logo-horizontal-icon.png</texture>
@@ -377,7 +378,7 @@
 						</control>
 						<control type="image">
 							<left>34</left>
-							<top>4</top>
+							<top>10</top>
 							<width>190</width>
 							<height>52</height>
 							<texture>logo/logo-horizontal-type.png</texture>
@@ -386,7 +387,7 @@
 							<include>NextRailReveal</include>
 						</control>
 					</control>
-					<include content="NextRailGap"><param name="height" value="12" /></include>
+					<include content="NextRailGap"><param name="height" value="6" /></include>
 					<!-- Home's sections. The rail and its More list switch areas with
 					     ReplaceWindow, so Kodi's history holds only Home and Esc (Kodi's
 					     PreviousMenu) leads there rather than to the area before. -->
@@ -864,14 +865,16 @@
 	     only happens with the rail open. Its text is drawn by the row. Focus
 	     stores the row with its view, for the rail's next opening (9009). -->
 	<include name="NextRailButton">
+		<param name="height">60</param>
+		<param name="radius">30</param>
 		<definition>
 			<onfocus>SetProperty(Next.Rail.Row,$INFO[System.CurrentControlId],home)</onfocus>
 			<onfocus>SetProperty(Next.Rail.Window,"$INFO[System.CurrentWindow]",home)</onfocus>
 			<onfocus>SetProperty(Next.Rail.Path,"$INFO[Container.FolderPath]",home)</onfocus>
 			<left>16</left>
 			<width>408</width>
-			<height>60</height>
-			<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+			<height>$PARAM[height]</height>
+			<texturefocus border="$PARAM[radius]" colordiffuse="$VAR[NextAccent]">next/disc$PARAM[height].png</texturefocus>
 			<texturenofocus />
 			<label />
 			<onleft>noop</onleft>

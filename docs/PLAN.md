@@ -988,7 +988,8 @@ Home and the rail:
   generated include from the saved order and reloads the skin (the way
   Skin Shortcuts serves Estuary-style skins).
 - The pill around Kodi's logo, on Home and in the rail, grows a little
-  taller at the same width, keeping fully round ends.
+  taller at the same width, keeping fully round ends. Done in 0.72.1: 72
+  px tall on both; Home's also widened to 36 px either side of the logo.
 - Skeleton loading, part of the first design but never built: rows that
   take a moment to fill, such as Continue watching, show skeleton cards
   meanwhile. Artwork still downloading (a library's first start on a new
