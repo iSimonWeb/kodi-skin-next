@@ -973,6 +973,18 @@ Home and the rail:
 - Home's bar collapses pills into More by itself when the left pills would
   run into the right side, in place of the settings that pick which pills
   show.
+- Home's bar and the rail become customisable: a new row in our skin
+  settings opens a dialog beside it, with one list of every entry in its
+  order. Select toggles an entry's place on the bar; a second action picks
+  it up so up and down move it, and Select drops it. One list drives both
+  Home's bar and the rail, so More holds the same pages in both. Unticked
+  entries go into More, which stays last and can't be removed. The order is
+  also the collapse order: the bottom of the list goes into More first. At
+  least one entry stays on the bar besides More, so the last ticked
+  entry's toggle disables itself. The bar, the rail and the collapse's
+  ghost probes are static XML today, so the helper writes them as a
+  generated include from the saved order and reloads the skin (the way
+  Skin Shortcuts serves Estuary-style skins).
 - The pill around Kodi's logo, on Home and in the rail, grows a little
   taller at the same width, keeping fully round ends.
 - Skeleton loading, part of the first design but never built: rows that
