@@ -435,6 +435,7 @@
 			<control type="group" id="9100">
 				<left>96</left>
 				<top>66</top>
+				<right>120</right>
 				<defaultcontrol always="false">9102</defaultcontrol>
 				<!-- The logo is the power menu. -->
 				<control type="button" id="9101">
@@ -450,10 +451,12 @@
 					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				</control>
-				<!-- The sections, the prototype's 56 px from the logo mark. -->
+				<!-- The sections, the prototype's 56 px from the logo mark, up to
+				     the right margin: the probes (NextHomeBarProbes) keep them
+				     clear of the right side, whatever the canvas's width. -->
 				<control type="grouplist" id="9102">
 					<left>270</left>
-					<width>1130</width>
+					<right>0</right>
 					<height>60</height>
 					<orientation>horizontal</orientation>
 					<itemgap>8</itemgap>
@@ -500,9 +503,10 @@
 			</control>
 			<!-- Pushed right: the miniplayer or the weather chip, search, settings
 			     and the clock; the miniplayer, the chip and the clock stay in the
-			     compact bar. -->
+			     compact bar. NextHomeBarProbe copies its items' widths and the
+			     clock's font: change them together. -->
 			<control type="grouplist" id="9150">
-				<left>1000</left>
+				<right>120</right>
 				<top>66</top>
 				<width>800</width>
 				<height>60</height>
@@ -518,7 +522,8 @@
 				<include>NextMiniPlayer</include>
 				<!-- The weather chip: the condition's icon and the temperature on a
 				     bar pill, which opens Weather. It slides into the compact bar as
-				     the miniplayer does; dimmed while Kodi fetches. -->
+				     the miniplayer does; dimmed while Kodi fetches. Its width is
+				     copied in NextHomeBarProbe. -->
 				<control type="group" id="9187">
 					<width>148</width>
 					<height>60</height>
@@ -575,7 +580,8 @@
 				</control>
 				<!-- With more than one profile, the active one's avatar between the
 				     cog and the clock: a disc, or Kodi's default icon in dim on seat,
-				     with the air a bar icon's glyph has on its left. -->
+				     with the air a bar icon's glyph has on its left. Its width is
+				     copied in NextHomeBarProbe. -->
 				<control type="group">
 					<width>62</width>
 					<height>60</height>
@@ -608,7 +614,8 @@
 						<visible>$EXP[NextProfileNoThumb]</visible>
 					</control>
 				</control>
-				<!-- With the item gaps, the prototype's 32 px before the clock. -->
+				<!-- With the item gaps, the prototype's 32 px before the clock;
+				     copied in NextHomeBarProbe, as is the clock's font. -->
 				<control type="image">
 					<width>16</width>
 					<height>60</height>
@@ -624,5 +631,7 @@
 				</control>
 			</control>
 		</control>
+		<!-- Outside the group above, whose fades would stop them laying out. -->
+		<include>NextHomeBarProbes</include>
 	</controls>
 </window>

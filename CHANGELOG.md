@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-12
+
+### Changed
+
+- Home's bar collapses pills into More by itself when they would run into
+  the right side, from the end: Add-ons, Radio, TV, Music, then Series.
+  Movies and More always stay. Add-ons is a pill again, the one before
+  More, whenever it fits, and collapsed pills head More's list in bar
+  order.
+- Hidden copies of the bar measure each pill set against the real right
+  side (miniplayer, weather, profile avatar, the clock at its widest
+  form), so translated labels and canvases wider than 1920 measure
+  themselves. The right side is now anchored to the right margin.
+- The gap kept between the pills and the right side is 67 px, today's
+  tightest. While the miniplayer shows it is 54 px, so Radio still fits
+  beside it with the 24 h clock; with the 12 h clock, which is about 50 px
+  wider, Radio goes into More.
+- Home's More panel grows with its list and stops at the safe bottom, where
+  the list scrolls.
+
 ## [0.71.0] - 2026-12-12
 
 ### Changed

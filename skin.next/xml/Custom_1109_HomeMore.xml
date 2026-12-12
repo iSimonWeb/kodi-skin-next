@@ -10,26 +10,30 @@
 			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
 			<!-- The list drops from More (NextMenuRow below), its right edge
-			     on More's: Home's 9100 at 96 plus its grouplist's 270. -->
+			     on More's: Home's 9100 at 96 plus its grouplist's 270. The row
+			     is as wide as the bar on the widest canvas in addon.xml, so the
+			     ghost pills never scroll. -->
 			<include content="NextMenuRow">
 				<param name="placement" value="below" />
 				<param name="pills" value="NextHomeBarPills" />
 				<param name="left" value="366" />
 				<param name="top" value="66" />
-				<param name="width" value="1130" />
-				<param name="height" value="760" />
+				<param name="width" value="2074" />
+				<param name="height" value="920" />
 				<param name="gap" value="8" />
 				<include content="NextMenuAnchor">
 					<param name="placement" value="below" />
-					<param name="height" value="760" />
+					<param name="height" value="920" />
+					<!-- The panel takes the list's rows, up to the ones that fit above
+					     the safe bottom; past those the list scrolls. -->
 					<control type="image">
 						<left>-408</left>
 						<top>84</top>
 						<width>400</width>
-						<height>592</height>
+						<height>432</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>System.GetBool(gamesgeneral.enable) + !$EXP[NextRadioInMore]</visible>
+						<visible>Integer.IsEqual(Container(9110).NumItems,5)</visible>
 					</control>
 					<control type="image">
 						<left>-408</left>
@@ -38,17 +42,7 @@
 						<height>512</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!System.GetBool(gamesgeneral.enable) + !$EXP[NextRadioInMore]</visible>
-					</control>
-					<!-- One row more with Radio in the list. -->
-					<control type="image">
-						<left>-408</left>
-						<top>84</top>
-						<width>400</width>
-						<height>672</height>
-						<texture border="28">next/disc56.png</texture>
-						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>System.GetBool(gamesgeneral.enable) + $EXP[NextRadioInMore]</visible>
+						<visible>Integer.IsEqual(Container(9110).NumItems,6)</visible>
 					</control>
 					<control type="image">
 						<left>-408</left>
@@ -57,20 +51,51 @@
 						<height>592</height>
 						<texture border="28">next/disc56.png</texture>
 						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-						<visible>!System.GetBool(gamesgeneral.enable) + $EXP[NextRadioInMore]</visible>
+						<visible>Integer.IsEqual(Container(9110).NumItems,7)</visible>
+					</control>
+					<control type="image">
+						<left>-408</left>
+						<top>84</top>
+						<width>400</width>
+						<height>672</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>Integer.IsEqual(Container(9110).NumItems,8)</visible>
+					</control>
+					<control type="image">
+						<left>-408</left>
+						<top>84</top>
+						<width>400</width>
+						<height>752</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>Integer.IsEqual(Container(9110).NumItems,9)</visible>
+					</control>
+					<control type="image">
+						<left>-408</left>
+						<top>84</top>
+						<width>400</width>
+						<height>832</height>
+						<texture border="28">next/disc56.png</texture>
+						<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						<visible>Integer.IsGreater(Container(9110).NumItems,9)</visible>
 					</control>
 					<control type="list" id="9110">
 						<left>-392</left>
 						<top>100</top>
 						<width>368</width>
-						<height>640</height>
+						<height>800</height>
 						<onup>Dialog.Close(1109)</onup>
 						<ondown>9110</ondown>
 						<onleft>9110</onleft>
 						<onright>9110</onright>
 						<include content="NextMoreList">
 							<param name="back" value="Dialog.Close(1109)" />
-							<param name="radio" value="$EXP[NextRadioInMore]" />
+							<param name="series" value="!$EXP[NextBarFitsSeries]" />
+							<param name="music" value="!$EXP[NextBarFitsMusic]" />
+							<param name="tv" value="!$EXP[NextBarFitsTV]" />
+							<param name="radio" value="!$EXP[NextBarFitsRadio]" />
+							<param name="addons" value="!$EXP[NextBarFitsAddons]" />
 						</include>
 					</control>
 				</include>

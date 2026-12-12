@@ -972,7 +972,9 @@ Home and the rail:
   share a window.
 - Home's bar collapses pills into More by itself when the left pills would
   run into the right side, in place of the settings that pick which pills
-  show.
+  show. Done in 0.72.0: there were no such settings, only an expression;
+  ghost grouplists measure the bar per canvas, and the gap is shorter
+  while the miniplayer shows, so Radio still fits beside it.
 - Home's bar and the rail become customisable: a new row in our skin
   settings opens a dialog beside it, with one list of every entry in its
   order. Select toggles an entry's place on the bar; a second action picks
