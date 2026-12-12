@@ -948,7 +948,9 @@ Fixes:
 - An anchored context menu (beside a card or row) moves a few px toward
   the focused item: in grid views the next or previous card peeks out
   from under the menu. Clearest in light mode. Offsets in
-  `tools/dev/build_menu_placement.py`.
+  `tools/dev/build_menu_placement.py`. Done in 0.70.12: it was a side
+  overlap, not a vertical one; landscape rows moved closer, poster-width
+  rows a few px further out, so no card shows as a sliver.
 - Home's cards clip and scroll their text as every other grid's do (the
   focused label scrolls), and so does the spot's repaint beside an open
   context menu (`Custom_1111_MenuSpot.xml`).

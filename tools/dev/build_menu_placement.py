@@ -9,10 +9,14 @@ the old blocks.
 Geometry is the skin's (Home.xml rows, Includes_NextLibraryViews.xml views,
 NextLauncherGrid, Custom_1107_Search.xml's rows, which are Home's and take
 its home_* cells). Cards zoom to 108 % with a 4 px ring; the menu clears the
-zoomed ring by GAP, or the list row's seat by GAP.
+zoomed ring by GAP, or the list row's seat by GAP, but never past the
+neighbouring card's edge, so no sliver of it peeks between the menu and the
+card. Where the far end would leave less than PEEK of the next card
+showing, the panel reaches that card's edge instead.
 """
 PANEL_W = 480
 GAP = 32
+PEEK = 48
 SAFE = 120
 ZOOM = 1.08
 SCREENS = (1080, 1200)
@@ -39,11 +43,21 @@ def num(v):
     return str(int(v)) if v == int(v) else str(v)
 
 
-def panel_left(card_cx, ring_half):
-    right = card_cx + ring_half + GAP
+def panel_left(card_cx, ring_half, slot=None, card=None):
+    # slot, card: the row's pitch and card width, so the edge can stop at the
+    # next card's near edge and the panel's far end leave no sliver of the
+    # card it ends over (a peek under PEEK is a sliver).
+    edge = ring_half + GAP
+    if slot:
+        edge = min(edge, slot - card / 2)
+        far = edge + PANEL_W
+        over = round(far / slot) * slot + card / 2 - far
+        if 0 < over < PEEK and edge + over <= slot - card / 2:
+            edge += over
+    right = card_cx + edge
     if right + PANEL_W <= 1920 - SAFE:
         return right
-    return card_cx - ring_half - GAP - PANEL_W
+    return card_cx - edge - PANEL_W
 
 
 def ring_half(ring_w, zoom=True):
@@ -70,7 +84,7 @@ for name, iw, cw, ch, rw, slots in HOME:
     for p in range(slots):
         cx = 96 + 24 + p * iw + cw / 2
         lefts.append((f"{cell(name)} + {eq('Position', p)}",
-                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw)))))
+                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw), iw, cw))))
         spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
     for t in HOME_TOPS:
         spot_y.append((f"{cell(name)} + {eq('RowTop', t)}", t + 48 + 24 + ch / 2))
@@ -84,7 +98,7 @@ for name, iw, ih, cw, ch, rw in GRID:
     for c in range(1080 // iw):
         cx = 124 + c * iw + 24 + cw / 2
         lefts.append((f"{cell(name)} + {eq('Column', c)}",
-                      kodi_x(124 + 540, panel_left(cx, ring_half(rw)))))
+                      kodi_x(124 + 540, panel_left(cx, ring_half(rw), iw, cw))))
         spot_x.append((f"{cell(name)} + {eq('Column', c)}", cx))
     for s in SCREENS:
         for r in range((s - 152) // ih):
@@ -97,7 +111,7 @@ for name, iw, ih, cw, ch, rw in GRID:
 for c in range(1608 // 264):
     cx = 96 + c * 264 + 24 + 108
     lefts.append((f"{cell('launcher')} + {eq('Column', c)}",
-                  kodi_x(96 + 804, panel_left(cx, ring_half(224)))))
+                  kodi_x(96 + 804, panel_left(cx, ring_half(224), 264, 216))))
     spot_x.append((f"{cell('launcher')} + {eq('Column', c)}", cx))
 for s in SCREENS:
     for r in range((s - 296) // 360):

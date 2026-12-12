@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.70.12] - 2026-12-12
+
+### Fixed
+
+- A context menu anchored beside a card no longer leaves a sliver of
+  another card showing at its edge. On landscape rows the menu reached a
+  few px past the next card's edge, so a thin strip of it showed between
+  the menu and the spotlight; the menu now stops at that edge. On poster,
+  square and launcher rows the near side was clean but the menu's far end
+  stopped just short of the card after next; there the menu moves a few px
+  outward to that card's edge. The placement script now takes each
+  container's slot and card widths, and past the menu's far end it shows
+  either a usable part of a card or none of it. Both sides, light and
+  dark.
+
 ## [0.70.11] - 2026-12-12
 
 ### Added
