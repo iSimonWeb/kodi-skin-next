@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.70.14] - 2026-12-12
+
+### Fixed
+
+- The library rail's focused entry no longer slides in again the first
+  time focus leaves it. Its resting labels revealed with the rail from
+  inside a group that hides while the entry has focus, and Kodi doesn't
+  process a hidden group's children: on the entry that held focus as the
+  rail opened, the reveal waited and played once focus moved away. The
+  reveal now sits on the whole entry, and only the labels hide while it
+  has focus.
+
 ## [0.70.13] - 2026-12-12
 
 ### Fixed

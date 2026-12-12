@@ -956,7 +956,9 @@ Fixes:
   context menu (`Custom_1111_MenuSpot.xml`). Done in 0.70.13: the label
   takes the card's own width everywhere, so it lines up with both edges.
 - The library rail: once expanded, its focused entry replays the entrance
-  (fade in from the left) the first time it loses focus.
+  (fade in from the left) the first time it loses focus. Done in 0.70.14:
+  the reveal sat inside a group hidden while the entry has focus, so Kodi
+  held it back until focus left.
 
 Home and the rail:
 

@@ -902,9 +902,15 @@
 					<label>$PARAM[glyph]</label>
 					<visible>!$PARAM[current]</visible>
 				</control>
+			</control>
+			<!-- The resting labels reveal with the rail at row level: inside the
+			     unfocused glyph group above, Kodi skips their visibility while the row has focus
+			     and plays the reveal late, when focus leaves it. -->
+			<control type="group">
+				<visible>ControlGroup(9000).HasFocus</visible>
+				<include>NextRailReveal</include>
 				<control type="group">
-					<visible>ControlGroup(9000).HasFocus</visible>
-					<include>NextRailReveal</include>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
 					<control type="label">
 						<left>104</left>
 						<width>300</width>
