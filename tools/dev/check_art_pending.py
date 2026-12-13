@@ -69,7 +69,7 @@ from resources.lib import art_pending, textures  # noqa: E402
 from resources.lib.art_pending import (  # noqa: E402
     ArtPending, BLANK_S, GRID, GRID_LANDSCAPE_SHOWN, PENDING_MAX_S, PENDING_S, PROP_ART_PENDING)
 from resources.lib.art_settled import (  # noqa: E402
-    ArtSettled, PROP_SETTLED, PROP_SETTLED_PATH, SETTLE_S)
+    ArtSettled, PROP_SETTLED, PROP_SETTLED_PATH, SETTLE_S, WINDOW_KEY)
 from resources.lib.art_pending import (  # noqa: E402
     GRID_HEIGHT, GRID_LAYOUTS, GRID_POSTER, GRID_WIDTH, HOME_ROW_WIDTH, HOME_ROWS, LANDSCAPE,
     POSTER, SQUARE, card_art, cacheable)
@@ -96,7 +96,10 @@ class Window:
         return self.props.get(key, "")
 
     def setProperty(self, key, value):
-        self.props[key] = value
+        if value:
+            self.props[key] = value
+        else:                            # Kodi stores an empty value as none
+            self.props.pop(key, None)
 
     def clearProperty(self, key):
         self.props.pop(key, None)
@@ -390,14 +393,15 @@ def run_blank_and_home():
 def run_settled():
     """ArtSettled names the window and folder SETTLE_S after they stop
     changing and being busy, unnames them at once on a change, and waits
-    again after a skin reload wipes them."""
+    again after a skin reload wipes them. A window without a key is never
+    named, and a window without a folder (Search) is named once."""
     win, s = Window(), ArtSettled()
     labels = STATE["labels"]
-    labels.update({"System.CurrentWindow": "Videos", "Container.FolderPath": "videodb://a/"})
+    labels.update({WINDOW_KEY: "MyVideoNav.xml", "Container.FolderPath": "videodb://a/"})
 
     def named(what, want):
         got = (win.getProperty(PROP_SETTLED), win.getProperty(PROP_SETTLED_PATH))
-        if (got[0] != "") != want or (want and got != ("Videos", labels["Container.FolderPath"])):
+        if (got[0] != "") != want or (want and got != (labels[WINDOW_KEY], labels["Container.FolderPath"])):
             failures.append(f"settled, {what}: {got}")
 
     s.tick(win, 0.0, False)
@@ -422,8 +426,37 @@ def run_settled():
     named("just after a reload", False)
     s.tick(win, 2.0 + SETTLE_S, False)
     named("after a reload", True)
+    labels.update({WINDOW_KEY: "Custom_1107_Search.xml", "Container.FolderPath": ""})
+    s.tick(win, 3.0, False)
+    named("no folder", False)
+    s.tick(win, 3.0 + SETTLE_S, False)
+    named("no folder settled", True)
+    sets = []
+    real_set = win.setProperty
+    win.setProperty = lambda k, v: (sets.append(k), real_set(k, v))
+    s.tick(win, 4.0, False)
+    s.tick(win, 4.0 + SETTLE_S, False)
+    named("no folder stays named", True)
+    if sets:
+        failures.append(f"settled, no folder named again: {sets}")
+    labels[WINDOW_KEY] = ""
+    s.tick(win, 5.0, False)
+    named("no window key", False)
+    sets.clear()
+    for n in range(1, 5):
+        s.tick(win, 5.0 + SETTLE_S * n, False)
+    named("no window key, later", False)
+    if sets:
+        failures.append(f"settled, no window key named: {sets}")
+    win.setProperty = real_set
+    labels.update({WINDOW_KEY: "MyVideoNav.xml", "Container.FolderPath": "videodb://a/"})
+    s.tick(win, 6.0, False)
+    s.tick(win, 6.0 + SETTLE_S, False)
+    named("a key again", True)
     s.clear(win)
     named("cleared for another skin", False)
+    if win.props:
+        failures.append(f"settled, clear left {win.props}")
     labels.clear()
 
 

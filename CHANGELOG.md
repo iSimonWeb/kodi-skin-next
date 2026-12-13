@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.78.2] - 2026-12-13
+
+### Fixed
+
+- Search's cards fade their art in as it lands, as Home and the library
+  already did. The helper (0.34.1) named the settled window by
+  System.CurrentWindow, which Kodi leaves empty in custom windows such as
+  Search: an empty name matched from the first frame, so the art never
+  faded, and since Kodi stores an empty property as none, the helper took
+  it for a skin reload and named it again on every tick. We now name the
+  window by its xml file, which every window has, dialogs included, and
+  never name a window without one. Art Search downloads still pops in
+  without a fade: the helper doesn't follow Search's rows for pending art,
+  so it names the window before a slow download lands.
+
 ## [0.78.1] - 2026-12-13
 
 ### Changed

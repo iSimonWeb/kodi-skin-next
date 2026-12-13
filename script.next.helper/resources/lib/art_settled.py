@@ -7,11 +7,17 @@ stopped loading, no art on screen is pending (art_pending), and SETTLE_S
 more has passed for cached art to decode. A new window or folder doesn't
 match the names from its first frame, so its art fades in as it lands;
 cards drawn after that, as they scroll in or take focus, show theirs at
-once."""
+once.
+
+The window goes by its xml file: System.CurrentWindow is empty in custom
+windows such as Search, and an empty name would match before anything
+settled. We read the focused window's, and the skin its own, which agree
+for the cards that matter, the ones in the focused window."""
 import xbmc
 
-PROP_SETTLED = "Next.Art.Settled"            # System.CurrentWindow, as the skin reads it
+PROP_SETTLED = "Next.Art.Settled"            # WINDOW_KEY, as the skin reads it
 PROP_SETTLED_PATH = "Next.Art.SettledPath"   # Container.FolderPath, likewise
+WINDOW_KEY = "Window.Property(xmlfile)"
 SETTLE_S = 0.25
 
 
@@ -27,7 +33,8 @@ class ArtSettled:
     def _name(self, win, target):
         if target is None:
             if self.named is not None:
-                win.clearProperty(PROP_SETTLED)
+                win.clearProperty(PROP_SETTLED)          # the window first: it gates
+                win.clearProperty(PROP_SETTLED_PATH)
             self.named = None
             return
         win.setProperty(PROP_SETTLED_PATH, target[1])   # the path first: the window gates
@@ -42,11 +49,15 @@ class ArtSettled:
         """busy: the window is still loading what it shows, or art on screen
         is pending. Once named, busy no longer unnames: art landing later
         shows without a fade."""
-        target = (xbmc.getInfoLabel("System.CurrentWindow"),
-                  xbmc.getInfoLabel("Container.FolderPath"))
+        key = xbmc.getInfoLabel(WINDOW_KEY)
+        # No key, no name: Kodi stores an empty property as none, so it would
+        # read as wiped by a skin reload on every tick.
+        target = (key, xbmc.getInfoLabel("Container.FolderPath")) if key else None
         if target != self.target:
             self.target, self.since = target, now
             self._name(win, None)
+            return
+        if target is None:
             return
         if busy:
             self.since = now

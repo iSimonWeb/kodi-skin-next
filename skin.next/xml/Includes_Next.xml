@@ -838,10 +838,12 @@
 	<!-- A card's art fades in only while its window settles: Kodi has no signal
 	     for an image landing. The helper names the window and folder once what
 	     they show has loaded, its art included, and a beat more for decoding
-	     (art_settled.py); a new window or folder doesn't match from its first
-	     frame. A layout drawn with the condition already true shows its art at
-	     once, so scrolling and focus don't fade it again. -->
-	<expression name="NextCardSettled">$EXP[NextHelperOff] | Skin.HasSetting(Next.Lite) | [String.IsEqual(Window(Home).Property(Next.Art.Settled),System.CurrentWindow) + String.IsEqual(Window(Home).Property(Next.Art.SettledPath),Container.FolderPath)]</expression>
+	     (art_settled.py), the window by its xml file, which custom windows
+	     have and System.CurrentWindow lacks; a new window or folder doesn't
+	     match from its first frame. A layout drawn with the condition already
+	     true shows its art at once, so scrolling and focus don't fade it
+	     again. -->
+	<expression name="NextCardSettled">$EXP[NextHelperOff] | Skin.HasSetting(Next.Lite) | [String.IsEqual(Window(Home).Property(Next.Art.Settled),Window.Property(xmlfile)) + String.IsEqual(Window(Home).Property(Next.Art.SettledPath),Container.FolderPath)]</expression>
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->
 	<expression name="NextCardMore">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>
