@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.78.1] - 2026-12-13
+
+### Changed
+
+- A card's progress bar shows from the card's first frame again, over its
+  seat while the art loads, since the progress comes with the item and not
+  with the art. In 0.78.0 every bar on screen waited while any art in the
+  focused row was pending, so scrolling onto a card still downloading its
+  art blinked off the bars of the cards that had theirs. The art still fades
+  in only while its window settles.
+
 ## [0.78.0] - 2026-12-13
 
 ### Added

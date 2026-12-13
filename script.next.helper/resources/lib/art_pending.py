@@ -4,7 +4,7 @@ the art of every card while Next.Art.Pending is set (skin NextCard), and the
 art covers it once it lands. Kodi has no signal for an image landing, so we
 look in its texture cache for the art each visible card of the focused
 container shows, as the skin picks it (NextPosterArt and its siblings). The
-flag also holds back the cards' progress bars (art_settled)."""
+flag also holds back naming the window settled (art_settled)."""
 import xbmc
 
 from resources.lib import textures

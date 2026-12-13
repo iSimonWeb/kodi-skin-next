@@ -9,7 +9,7 @@ when art_pending's copies of the skin drift from it: the art variables
 (evaluated on every mix of art against the Python), Home's row shapes and
 item widths, and the library grid's layouts and size. And it checks
 art_settled, which names the window and folder once they settle, so the
-skin's cards show their progress bars.
+skin's cards stop fading their art in.
 Run: python3 -I tools/dev/check_art_pending.py
 """
 import itertools

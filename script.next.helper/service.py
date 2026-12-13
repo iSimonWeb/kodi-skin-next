@@ -166,7 +166,7 @@ HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
 # With no art, or none with a hue, the skin draws its default glow.
 DEFAULT_PAIR = NO_HUE
 
-# What a window shows is still loading, so the cards' bars wait (art_settled).
+# What a window shows is still loading, so its art still fades (art_settled).
 # Kodi's own views load before their window shows; content lists report it.
 LOADING = (f"[Window.IsActive(home) + [{HOME_ROWS_LOADING}]]"
            f" | [{SEARCH_RESULTS} + [{SEARCH_LOADING}]] | Container.IsUpdating")

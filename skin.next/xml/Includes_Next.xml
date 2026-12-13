@@ -676,11 +676,11 @@
 						<!-- Stretched by default. The cast card scales, cropping a portrait
 						     to fill its disc: scalediffuse="false" fits the mask to the
 						     control, not to the cropped image, which shrank the shape.
-						     While the window settles the art fades in as it lands, ahead of
-						     the bar (NextCardBarShown). A fresh image always fades, and Kodi
-						     draws a card's focused and resting looks apart, each made the
-						     first time it shows: so once settled, and in Lite, a twin that
-						     doesn't fade takes over, or each card would fade on first focus. -->
+						     While the window settles the art fades in as it lands. A fresh
+						     image always fades, and Kodi draws a card's focused and resting
+						     looks apart, each made the first time it shows: so once settled,
+						     and in Lite, a twin that doesn't fade takes over, or each card
+						     would fade on first focus. -->
 						<control type="image">
 							<width>$PARAM[width]</width>
 							<height>$PARAM[height]</height>
@@ -736,8 +736,9 @@
 						<control type="group">
 							<left>24</left>
 							<top>$PARAM[bar_top]</top>
-							<visible>$PARAM[has_progress] + [$PARAM[preview] | $EXP[NextCardBarShown]]</visible>
-							<animation effect="fade" start="0" end="100" time="$PARAM[art_fade]" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+							<!-- With the card from its first frame, over the seat while the
+							     art loads: the progress comes with the item, not the art. -->
+							<visible>$PARAM[has_progress]</visible>
 							<control type="image">
 								<width>$PARAM[inner_width]</width>
 								<height>6</height>
@@ -834,14 +835,13 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A card's bar waits for its art, which loads in the background and fades
-	     in: Kodi has no signal for an image landing. The helper names the window
-	     and folder once what they show has loaded, its art included, and a beat
-	     more for decoding (art_settled.py); a new window or folder doesn't match
-	     from its first frame. A layout drawn with the condition already true
-	     shows its bar at once, so scrolling and focus don't fade it again. -->
+	<!-- A card's art fades in only while its window settles: Kodi has no signal
+	     for an image landing. The helper names the window and folder once what
+	     they show has loaded, its art included, and a beat more for decoding
+	     (art_settled.py); a new window or folder doesn't match from its first
+	     frame. A layout drawn with the condition already true shows its art at
+	     once, so scrolling and focus don't fade it again. -->
 	<expression name="NextCardSettled">$EXP[NextHelperOff] | Skin.HasSetting(Next.Lite) | [String.IsEqual(Window(Home).Property(Next.Art.Settled),System.CurrentWindow) + String.IsEqual(Window(Home).Property(Next.Art.SettledPath),Container.FolderPath)]</expression>
-	<expression name="NextCardBarShown">$EXP[NextCardSettled] + [!String.IsEqual(Window(Home).Property(Next.Art.Pending),1) | Skin.HasSetting(Next.Lite) | $EXP[NextHelperOff]]</expression>
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->
 	<expression name="NextCardMore">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>
