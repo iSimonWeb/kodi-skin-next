@@ -1,6 +1,8 @@
 # Kodi's Default* images, drawn from Phosphor Bold by build_default_icons.sh.
 # name glyph: the name is the image in skin.next/media without .png, the
-# glyph is Phosphor's name for it. Each image keeps its canvas.
+# glyph is Phosphor's name for it. Each image keeps its canvas. An optional
+# third column inks a fallback the skin can't tint (white otherwise), in the
+# channel stand-ins' dim grey.
 DefaultActor user
 DefaultActorSolid user
 DefaultAddSource folder-plus
@@ -96,7 +98,7 @@ DefaultMusicVideoTitle monitor-play
 DefaultMusicVideos monitor-play
 DefaultMusicYears calendar-blank
 DefaultNetwork network
-DefaultNoPreview image-broken
+DefaultNoPreview image-broken rgba(154,157,171,0.55)
 DefaultPVRChannels television-simple
 DefaultPVRGuide calendar-dots
 DefaultPVRRecordings record

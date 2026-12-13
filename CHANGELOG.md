@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.1] - 2026-12-13
+
+### Fixed
+
+- An add-on whose icon fails to load showed a white glyph on its info card
+  in light mode, invisible on the light seat: the card shows
+  `DefaultNoPreview.png` as a plain fallback, which the skin can't tint.
+  That image alone is now drawn in the channel stand-ins' dim grey, which
+  reads on either seat; `default_icons.txt` takes an optional ink column
+  for it. The player's `DefaultVideo.png` fallbacks stay white, since the
+  player is always dark.
+
 ## [0.79.0] - 2026-12-13
 
 ### Changed
