@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.2] - 2026-12-13
+
+### Removed
+
+- Estuary's view types, which no window reached since Next kept only its
+  own List and Grid (5100 and 5200): View_50 to 55 and View_500 to 503,
+  with the includes, animations, constants, variables and media only they
+  used, Estuary's home images among them; about 2,500 lines. The six
+  windows that still list view 50 keep it, since each has its own
+  container 50 (the Live TV lists, the guide's grid, the playlist editor's
+  pane). Estuary code that was already dead before this, about 125
+  definitions, waits for a cleanup of its own.
+
 ## [0.79.1] - 2026-12-13
 
 ### Fixed
