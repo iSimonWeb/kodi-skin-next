@@ -608,9 +608,11 @@
 		</definition>
 	</include>
 	<!-- When a skeleton strip appears once its condition holds: every strip
-	     includes this, so the wait is set here alone. -->
+	     includes this, so the wait is set here alone. A short wait keeps a
+	     load that finishes at once from flashing its strip; a strip hidden
+	     within it reverses its Visible fade, so its Hidden fade doesn't run. -->
 	<include name="NextSkeletonDelay">
-		<param name="delay">0</param>
+		<param name="delay">50</param>
 		<definition>
 			<animation effect="fade" start="0" end="100" time="0" delay="$PARAM[delay]">Visible</animation>
 			<animation effect="fade" start="0" end="100" time="0" delay="$PARAM[delay]">WindowOpen</animation>

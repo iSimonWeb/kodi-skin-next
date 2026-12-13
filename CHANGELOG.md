@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.78.3] - 2026-12-13
+
+### Changed
+
+- A skeleton strip waits 50 ms before it shows, so a row that fills at once
+  (cached Home rows, Search's library rows, the info dialog's) no longer
+  flashes its strip and fades it out. Kodi reverses a Visible animation
+  still in its delay rather than running the Hidden one, so a strip hidden
+  within the wait never shows. Home's helper rows that take longer (we saw
+  about 0.2 to 0.75 s for Continue watching, up to 1.7 s for the hero) still
+  show theirs almost at once.
+
 ## [0.78.2] - 2026-12-13
 
 ### Fixed
