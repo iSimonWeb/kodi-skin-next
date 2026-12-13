@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-12-13
+
+### Changed
+
+- Kodi's `Default*` images, the 124 icons it picks by name for folders,
+  sources, genres, add-on types, discs and the like, are Phosphor Bold
+  glyphs instead of Estuary's, so lists and cards draw them in the same
+  hand as the rest of the skin. Where the skin already shows a glyph for an
+  idea, the image takes that glyph (film strip for movies, television for
+  TV shows, broadcast for Live TV); images that mean the same thing share
+  one (every disc type, the recently added sets, the three Top 100s, the
+  back folders). Phosphor has no theatre masks, so Genre takes `mask-happy`.
+  They are white on a clear canvas and keep each image's canvas size, so
+  `NextCardLogoTint` dims them on a light seat as it did Estuary's. Each
+  glyph's em is 0.65 of the canvas's shorter side, about the extent of
+  Estuary's glyphs. The poster, banner and no-preview stand-ins, opaque
+  tiles in Estuary, are clear now like the rest.
+- `tools/brand/build_default_icons.sh` draws them from
+  `tools/brand/default_icons.txt`, fetching the pinned Phosphor 2.1.2
+  release as `build_icons.sh` does and looking each glyph up by name, so a
+  name missing upstream fails the build. Its output is byte-identical from
+  run to run: ImageMagick 6.9 writes the date as text chunks whatever
+  `exclude-chunks=date` says, as `tEXt` and, with that excluded, as `zTXt`,
+  so the script excludes every text chunk and `tIME`.
+
 ## [0.78.6] - 2026-12-13
 
 ### Fixed

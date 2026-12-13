@@ -1013,6 +1013,8 @@ The rest:
   pass over the whole skin rather than window by window. The glyphs are
   drawn white: cards ink Kodi's `Default*` icons in `NextDim` on a light
   seat (`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
+  Done in 0.79.0: `tools/brand/build_default_icons.sh` draws all of them
+  from the table in `tools/brand/default_icons.txt`.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have, and Noto replaces Arial as the fallback fontset.
 - Some add-ons' backdrops fit the screen's width without filling its
