@@ -4,12 +4,21 @@ the art of every card while Next.Art.Pending is set (skin NextCard), and the
 art covers it once it lands. Kodi has no signal for an image landing, so we
 look in its texture cache for the art each visible card of the focused
 container shows, as the skin picks it (NextPosterArt and its siblings). The
-flag also holds back naming the window settled (art_settled)."""
+flag also holds back naming the window settled (art_settled).
+
+Next.Art.Landing.1 to LANDING_SLOTS hold the paths of the cards whose art is
+pending, then of those whose art landed within LANDED_HOLD_S: such a card
+fades its art in even once the window has settled (NextCardLanding), so art
+downloaded later doesn't pop in beside cards whose art was cached. One path
+a slot, as the skin can only match a path whole: one can begin another."""
 import xbmc
 
 from resources.lib import textures
 
 PROP_ART_PENDING = "Next.Art.Pending"
+PROP_LANDING = "Next.Art.Landing.{}"
+LANDING_SLOTS = 12     # the most cards a followed container shows; NextCardLanding's
+LANDED_HOLD_S = 0.6    # past the skin's art fade, so a landed card doesn't jump
 PENDING_S = 1.0        # between looks while art is pending
 PENDING_MAX_S = 60     # art that never lands stops being waited for
 BLANK_S = 1.0          # how long a card with no art may still be getting it
@@ -29,6 +38,11 @@ HOME_ROW_WIDTH = 1824
 HOME_ROWS = {2100: (LANDSCAPE, 448), 2200: (POSTER, 264), 2300: (LANDSCAPE, 448),
              2400: (LANDSCAPE, 448), 2500: (SQUARE, 298), 2600: (LANDSCAPE, 448),
              2700: (SQUARE, 298)}
+# Search's rows (Custom_1107_Search.xml) take Home's cards at Home's width.
+SEARCH = "Window.IsActive(1107)"
+SEARCH_ROWS = {4100: (POSTER, 264), 4200: (POSTER, 264), 4300: (LANDSCAPE, 448),
+               4400: (LANDSCAPE, 448), 4500: (SQUARE, 298), 4600: (SQUARE, 298),
+               4700: (SQUARE, 298)}
 # The library grid (NextGridView): its columns times its rows, the last
 # partly shown. Its layouts in the skin's order, the first that holds wins:
 # condition, shape, the card the skin draws, and the cell's size.
@@ -57,23 +71,24 @@ def _ceil_div(a, b):
 
 def followed():
     """The focused container's id, its shape and how many items it shows, or
-    None when it isn't one we follow. On Home with focus above the rows, the
-    first row shown."""
+    None when it isn't one we follow. On Home or Search with focus above the
+    rows, the first row shown."""
     cid = xbmc.getInfoLabel("System.CurrentControlId")
     try:
         cid = int(cid)
     except ValueError:
         return None
-    home = xbmc.getCondVisibility("Window.IsActive(home)")
-    if home and cid not in HOME_ROWS:
-        # Focus above the rows (the hero, the bar): the first row shown sits
-        # on screen beneath it (its group is the list's id + 10).
-        cid = next((r for r in HOME_ROWS if xbmc.getCondVisibility(f"Control.IsVisible({r + 10})")),
+    rows = (HOME_ROWS if xbmc.getCondVisibility("Window.IsActive(home)")
+            else SEARCH_ROWS if xbmc.getCondVisibility(SEARCH) else None)
+    if rows is not None and cid not in rows:
+        # Focus above the rows (the hero, the bar, the query): the first row
+        # shown sits on screen beneath it (its group is the list's id + 10).
+        cid = next((r for r in rows if xbmc.getCondVisibility(f"Control.IsVisible({r + 10})")),
                    None)
         if cid is None:
             return None
-    if cid in HOME_ROWS and home:
-        shape, width = HOME_ROWS[cid]
+    if rows is not None:
+        shape, width = rows[cid]
         return cid, shape, _ceil_div(HOME_ROW_WIDTH, width)
     if cid != GRID:
         return None
@@ -142,6 +157,9 @@ class ArtPending:
         self.since = {}         # pending URL: when we first saw it uncached
         self.cached = set()
         self.given_up = set()
+        self.paths = {}         # pending URL: the paths of the cards showing it
+        self.landed = {}        # card path: until when it stays in the landing slots
+        self.landing = []       # what the slots hold
 
     def _set(self, win, on):
         # Set again when missing: a skin reload wipes Home's properties.
@@ -151,8 +169,27 @@ class ArtPending:
             win.clearProperty(PROP_ART_PENDING)
         self.flagged = on
 
+    def _publish(self, win, now, landing=None):
+        """The landing slots: pending cards, then those landed within the hold."""
+        if landing is None:
+            self.landed = {path: until for path, until in self.landed.items() if until > now}
+            paths = [p for ps in self.paths.values() for p in ps] + list(self.landed)
+            landing = list(dict.fromkeys(paths))[:LANDING_SLOTS]
+        # Set again when missing: a skin reload wipes Home's properties.
+        if landing == self.landing and (not landing or win.getProperty(PROP_LANDING.format(1))):
+            return
+        for n in range(max(len(landing), len(self.landing))):
+            if n < len(landing):
+                win.setProperty(PROP_LANDING.format(n + 1), landing[n])
+            else:
+                win.clearProperty(PROP_LANDING.format(n + 1))
+        self.landing = landing
+
     def clear(self, win):
         self._set(win, False)
+        self.paths = {}
+        self.landed = {}
+        self._publish(win, 0.0, [])
         self.seen = None
         self.since = {}
         self.unsure = False
@@ -174,7 +211,7 @@ class ArtPending:
         first = f"{at}0)"
         seen = (cid, shape, xbmc.getInfoLabel(f"{container}.NumItems"),
                 xbmc.getInfoLabel(f"{first}.Label"), xbmc.getInfoLabel(f"{first}.DBID"))
-        if seen == self.seen and (not self.flagged or now < self.next_look):
+        if seen == self.seen and (not (self.flagged or self.landed) or now < self.next_look):
             return
         self.seen = seen
         self.next_look = now + PENDING_S
@@ -183,6 +220,7 @@ class ArtPending:
             self.cached.clear()
             self.given_up.clear()
         waiting = {}
+        paths = {}
         blank = False
         for n in range(shown):
             item = f"{at}{n})"
@@ -195,15 +233,24 @@ class ArtPending:
             blank = blank or url == ""
             if not cacheable(url) or url in self.cached or url in self.given_up:
                 continue
+            path = xbmc.getInfoLabel(f"{item}.FolderPath")
             if textures.cached_path(url):
                 self.cached.add(url)
+                if url in self.paths:     # landed since the last look
+                    for landed in self.paths[url] | ({path} if path else set()):
+                        self.landed[landed] = now + LANDED_HOLD_S
                 continue
             started = self.since.get(url, now)
             if now - started >= PENDING_MAX_S:
                 self.given_up.add(url)
             else:
                 waiting[url] = started
+                if path:
+                    paths.setdefault(url, set()).add(path)
         self.since = waiting
+        self.paths = paths
+        if self.landed and not waiting:
+            self.next_look = now + LANDED_HOLD_S
         # A library fills its cards' art after its window shows (Kodi's thumb
         # loader): while a card reads none, for up to BLANK_S, we look again
         # each tick, or its art would never be waited for.
@@ -213,3 +260,4 @@ class ArtPending:
         if self.unsure:
             self.seen = None
         self._set(win, bool(waiting))
+        self._publish(win, now)

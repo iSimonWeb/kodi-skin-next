@@ -4,10 +4,13 @@ art_pending) on the host, without Kodi: it is set while a card shown in the
 focused container has uncached art, and only for the art its shape shows; it
 clears once that art is cached, given up, or focus leaves a followed
 container; it doesn't look while the container scrolls, nor while nothing
-could be pending and nothing changed. It also reads skin.next/xml and fails
-when art_pending's copies of the skin drift from it: the art variables
-(evaluated on every mix of art against the Python), Home's row shapes and
-item widths, and the library grid's layouts and size. And it checks
+could be pending and nothing changed; and the landing slots hold the paths
+of the cards whose art is pending, then just landed, one each, on Home,
+Search and the grid. It also reads skin.next/xml and fails when
+art_pending's copies of the skin drift from it: the art variables
+(evaluated on every mix of art against the Python), Home's and Search's
+row shapes and item widths, the library grid's layouts and size, and
+NextCardLanding's slots. And it checks
 art_settled, which names the window and folder once they settle, so the
 skin's cards stop fading their art in.
 Run: python3 -I tools/dev/check_art_pending.py
@@ -72,7 +75,8 @@ from resources.lib.art_settled import (  # noqa: E402
     ArtSettled, PROP_SETTLED, PROP_SETTLED_PATH, SETTLE_S, WINDOW_KEY)
 from resources.lib.art_pending import (  # noqa: E402
     GRID_HEIGHT, GRID_LAYOUTS, GRID_POSTER, GRID_WIDTH, HOME_ROW_WIDTH, HOME_ROWS, LANDSCAPE,
-    POSTER, SQUARE, card_art, cacheable)
+    LANDED_HOLD_S, LANDING_SLOTS, POSTER, PROP_LANDING, SEARCH, SEARCH_ROWS, SQUARE, card_art,
+    cacheable)
 
 SKIN_XML = Path(__file__).resolve().parents[2] / "skin.next" / "xml"
 
@@ -315,6 +319,23 @@ def check_layouts(expressions):
     if int(lst.findtext("width")) != HOME_ROW_WIDTH:
         failures.append(f"Home row width drifted: skin {lst.findtext('width')}")
 
+    search = ET.parse(SKIN_XML / "Custom_1107_Search.xml").getroot()
+    rows = {}
+    for params in include_params(search, "NextSearchRow"):
+        rows[int(params["n"]) * 100] = (CARD_SHAPES.get(params["card"], params["card"]),
+                                        int(params["item_width"]))
+    if rows != SEARCH_ROWS:
+        failures.append(f"Search rows drifted: skin {rows}, helper {SEARCH_ROWS}")
+    found = ET.parse(SKIN_XML / "Includes_NextSearch.xml").getroot()
+    row = next(i for i in found.iter("include") if i.get("name") == "NextSearchRow")
+    lst = next(c for c in row.iter("control") if c.get("id") == "$PARAM[n]00")
+    if int(lst.findtext("width")) != HOME_ROW_WIDTH:
+        failures.append(f"Search row width drifted: skin {lst.findtext('width')}")
+    slots = re.findall(r"String\.IsEqual\(Window\(Home\)\.Property\(Next\.Art\.Landing\.(\d+)\),"
+                       r"ListItem\.FolderPath\)", expressions["NextCardLanding"])
+    if slots != [str(n) for n in range(1, LANDING_SLOTS + 1)]:
+        failures.append(f"NextCardLanding slots drifted: skin {slots}, helper {LANDING_SLOTS}")
+
     views = ET.parse(SKIN_XML / "Includes_NextLibraryViews.xml").getroot()
     panel = next(c for c in views.iter("control") if c.get("id") == str(GRID))
     size = (int(panel.findtext("width")), 1080 - int(panel.findtext("top")) - int(panel.findtext("bottom")))
@@ -388,6 +409,66 @@ def run_blank_and_home():
     STATE["conds"] = set()
     p.tick(win, 211.0)
     expect("hero focused, no row shown", win, False)
+
+
+def slots(win):
+    return [win.getProperty(PROP_LANDING.format(n)) for n in range(1, LANDING_SLOTS + 2)
+            if win.getProperty(PROP_LANDING.format(n))]
+
+
+def run_landing():
+    """Search's rows are followed, and the cards whose art is pending, then
+    landed within LANDED_HOLD_S, fill the landing slots, one path each."""
+    win, p = Window(), ArtPending()
+    STATE.update(focus="4100", window="search", conds={SEARCH}, scrolling=False)
+    STATE["offset"] = {}
+    row = [dict(movie(i, poster=f"http://x/s{i}.jpg"), FolderPath=f"videodb://movies/titles/{i}")
+           for i in (6, 67)]
+    CACHED.add("http://x/s6.jpg")
+    STATE["items"][4100] = row
+    p.tick(win, 300.0)
+    expect("search row, one poster uncached", win, True)
+    if slots(win) != ["videodb://movies/titles/67"]:
+        failures.append(f"landing: pending card not slotted alone: {slots(win)}")
+    win.props.clear()                                 # a skin reload
+    p.tick(win, 300.0 + PENDING_S)
+    if slots(win) != ["videodb://movies/titles/67"]:
+        failures.append(f"landing: slots not set again after a reload: {slots(win)}")
+    CACHED.add("http://x/s67.jpg")
+    t = 300.0 + 2 * PENDING_S
+    p.tick(win, t)
+    expect("landed", win, False)
+    if slots(win) != ["videodb://movies/titles/67"]:
+        failures.append(f"landing: landed card not held: {slots(win)}")
+    p.tick(win, t + LANDED_HOLD_S / 2)
+    if not slots(win):
+        failures.append("landing: hold dropped early")
+    p.tick(win, t + LANDED_HOLD_S)
+    if slots(win):
+        failures.append(f"landing: hold not dropped: {slots(win)}")
+
+    # More pending cards than slots: the first LANDING_SLOTS.
+    STATE["items"][4300] = [dict(movie(i, landscape=f"http://x/w{i}.jpg"),
+                                 FolderPath=f"videodb://movies/titles/{100 + i}") for i in range(20)]
+    STATE["focus"] = "4300"
+    p.tick(win, 400.0)
+    want = [f"videodb://movies/titles/{100 + i}" for i in range(min(5, LANDING_SLOTS))]
+    if slots(win) != want:                       # a landscape row shows five
+        failures.append(f"landing: landscape row slots {slots(win)}")
+
+    # Focus on the query: the first row shown is followed; off Search, cleared.
+    STATE["focus"] = "9001"
+    STATE["conds"] = {SEARCH, "Control.IsVisible(4110)"}
+    p.tick(win, 401.0)
+    expect("query focused, first row's art cached", win, False)
+    STATE["focus"] = "4300"
+    p.tick(win, 402.0)
+    STATE["conds"] = set()
+    STATE["window"] = "videos"
+    p.tick(win, 403.0)
+    expect("left Search", win, False)
+    if slots(win):
+        failures.append(f"landing: slots left after leaving: {slots(win)}")
 
 
 def run_settled():
@@ -468,6 +549,7 @@ def drift():
 
 run()
 run_blank_and_home()
+run_landing()
 run_settled()
 drift()
 if failures:

@@ -7,7 +7,7 @@ stopped loading, no art on screen is pending (art_pending), and SETTLE_S
 more has passed for cached art to decode. A new window or folder doesn't
 match the names from its first frame, so its art fades in as it lands;
 cards drawn after that, as they scroll in or take focus, show theirs at
-once.
+once, unless art_pending lists theirs as still landing.
 
 The window goes by its xml file: System.CurrentWindow is empty in custom
 windows such as Search, and an empty name would match before anything
@@ -48,7 +48,7 @@ class ArtSettled:
     def tick(self, win, now, busy):
         """busy: the window is still loading what it shows, or art on screen
         is pending. Once named, busy no longer unnames: art landing later
-        shows without a fade."""
+        fades in through art_pending's landing list."""
         key = xbmc.getInfoLabel(WINDOW_KEY)
         # No key, no name: Kodi stores an empty property as none, so it would
         # read as wiped by a skin reload on every tick.

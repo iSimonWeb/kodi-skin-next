@@ -682,21 +682,22 @@
 						     image always fades, and Kodi draws a card's focused and resting
 						     looks apart, each made the first time it shows: so once settled,
 						     and in Lite, a twin that doesn't fade takes over, or each card
-						     would fade on first focus. -->
+						     would fade on first focus; a card whose own art is still
+						     downloading keeps the fading one (NextCardLanding). -->
 						<control type="image">
 							<width>$PARAM[width]</width>
 							<height>$PARAM[height]</height>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<fadetime>$PARAM[art_fade]</fadetime>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + ![$PARAM[preview] | $EXP[NextCardSettled]]</visible>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + ![$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
 						</control>
 						<control type="image">
 							<width>$PARAM[width]</width>
 							<height>$PARAM[height]</height>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + [$PARAM[preview] | $EXP[NextCardSettled]]</visible>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + [$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
 						</control>
 						<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
 						     white one, which the helper marks, is inked in the text colour in light mode. -->
@@ -837,14 +838,20 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A card's art fades in only while its window settles: Kodi has no signal
-	     for an image landing. The helper names the window and folder once what
+	<!-- A card's art fades in while its window settles, or while its own art
+	     downloads (NextCardLanding): Kodi has no signal for an image landing.
+	     The helper names the window and folder once what
 	     they show has loaded, its art included, and a beat more for decoding
 	     (art_settled.py), the window by its xml file, which custom windows
 	     have and System.CurrentWindow lacks; a new window or folder doesn't
 	     match from its first frame. A layout drawn with the condition already
 	     true shows its art at once, so scrolling and focus don't fade it
 	     again. -->
+	<!-- A card whose own art is still downloading, or landed a moment ago,
+	     after the window settled: the helper puts such cards' paths in
+	     Next.Art.Landing.1 to 12 (art_pending.py, LANDING_SLOTS), and the
+	     card fades its art in. -->
+	<expression name="NextCardLanding">!Skin.HasSetting(Next.Lite) + !String.IsEmpty(Window(Home).Property(Next.Art.Landing.1)) + !String.IsEmpty(ListItem.FolderPath) + [String.IsEqual(Window(Home).Property(Next.Art.Landing.1),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.2),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.3),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.4),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.5),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.6),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.7),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.8),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.9),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.10),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.11),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.12),ListItem.FolderPath)]</expression>
 	<expression name="NextCardSettled">$EXP[NextHelperOff] | Skin.HasSetting(Next.Lite) | [String.IsEqual(Window(Home).Property(Next.Art.Settled),Window.Property(xmlfile)) + String.IsEqual(Window(Home).Property(Next.Art.SettledPath),Container.FolderPath)]</expression>
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->

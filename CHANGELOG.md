@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.78.6] - 2026-12-13
+
+### Fixed
+
+- A card whose art downloads after its window has settled fades it in,
+  instead of popping in beside cards whose art was already cached, on Home,
+  in the library grid and in Search. Settling still keeps cached art from
+  fading as cards scroll in or take focus; now the helper (0.34.3) also
+  puts the path of each card on screen whose art is pending, then for
+  0.6 s after it lands, in one of twelve slots, Next.Art.Landing.1 to 12,
+  and such a card keeps the fading copy of its art (NextCardLanding). One
+  path a slot, matched whole: a library movie's path,
+  videodb://movies/titles/6, begins another's, …/67, and a channel's
+  &id=51 begins &id=513's, so a single list matched by substring would
+  have faded the wrong cards. The helper now follows Search's rows for
+  pending art too, so Search waits for its art before settling, as Home
+  and the grid do. check_art_pending covers the slots and Search's rows,
+  and fails when either drifts from the skin.
+
 ## [0.78.5] - 2026-12-13
 
 ### Changed
