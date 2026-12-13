@@ -7,7 +7,9 @@ container; it doesn't look while the container scrolls, nor while nothing
 could be pending and nothing changed. It also reads skin.next/xml and fails
 when art_pending's copies of the skin drift from it: the art variables
 (evaluated on every mix of art against the Python), Home's row shapes and
-item widths, and the library grid's layouts and size.
+item widths, and the library grid's layouts and size. And it checks
+art_settled, which names the window and folder once they settle, so the
+skin's cards show their progress bars.
 Run: python3 -I tools/dev/check_art_pending.py
 """
 import itertools
@@ -18,13 +20,15 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 STATE = {"focus": "2200", "window": "home", "scrolling": False, "conds": set(),
-         "items": {}, "offset": {}, "reads": 0}
+         "items": {}, "offset": {}, "reads": 0, "labels": {}}
 
 
 def get_label(info):
     STATE["reads"] += 1
     if info == "System.CurrentControlId":
         return STATE["focus"]
+    if info in STATE["labels"]:
+        return STATE["labels"][info]
     m = re.fullmatch(r"Container\((\d+)\)\.(.+)", info)
     if not m:
         return ""
@@ -63,7 +67,9 @@ for name in ("xbmcgui", "xbmcvfs"):
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script.next.helper"))
 from resources.lib import art_pending, textures  # noqa: E402
 from resources.lib.art_pending import (  # noqa: E402
-    ArtPending, GRID, GRID_LANDSCAPE_SHOWN, PENDING_MAX_S, PENDING_S, PROP_ART_PENDING)
+    ArtPending, BLANK_S, GRID, GRID_LANDSCAPE_SHOWN, PENDING_MAX_S, PENDING_S, PROP_ART_PENDING)
+from resources.lib.art_settled import (  # noqa: E402
+    ArtSettled, PROP_SETTLED, PROP_SETTLED_PATH, SETTLE_S)
 from resources.lib.art_pending import (  # noqa: E402
     GRID_HEIGHT, GRID_LAYOUTS, GRID_POSTER, GRID_WIDTH, HOME_ROW_WIDTH, HOME_ROWS, LANDSCAPE,
     POSTER, SQUARE, card_art, cacheable)
@@ -341,6 +347,86 @@ def check_layouts(expressions):
                 failures.append(f"grid {card} art drifted: skin {arts}, helper {SHAPE_VARS[shape]}")
 
 
+def run_blank_and_home():
+    """Cards whose art Kodi hasn't filled yet are looked at again, and on
+    Home with focus above the rows the first row shown is followed."""
+    win, p = Window(), ArtPending()
+    STATE.update(focus=str(GRID), window="videos", conds=set(), scrolling=False)
+    STATE["offset"] = {}
+    grid = [movie(i) for i in range(3)]          # labels first, art later
+    STATE["items"][GRID] = grid
+    p.tick(win, 200.0)
+    if not p.unsure:
+        failures.append("cards without art yet: not unsure")
+    expect("cards without art yet", win, False)
+    for i, item in enumerate(grid):
+        item["Art(poster)"] = f"http://x/late{i}.jpg"
+    p.tick(win, 200.1)
+    expect("art filled in after the window showed", win, True)
+    if p.unsure:
+        failures.append("art filled in: still unsure")
+    STATE["items"][GRID] = [movie(9)]            # an item with no art at all
+    p.tick(win, 201.0)
+    p.tick(win, 201.0 + BLANK_S)
+    if p.unsure:
+        failures.append(f"no art after {BLANK_S}s: still unsure")
+    STATE["items"][GRID] = []                    # a window whose items don't read yet
+    STATE["labels"]["Container(5100).NumItems"] = "4"
+    p.tick(win, 205.0)
+    if not p.unsure:
+        failures.append("items not readable yet: not unsure")
+    STATE["labels"].pop("Container(5100).NumItems")
+
+    p = ArtPending()
+    STATE.update(focus="3101", window="home", conds={"Control.IsVisible(2210)"})
+    STATE["items"][2200] = [movie(1, poster="http://x/hero-below.jpg")]
+    p.tick(win, 210.0)
+    expect("hero focused, first row shown uncached", win, True)
+    STATE["conds"] = set()
+    p.tick(win, 211.0)
+    expect("hero focused, no row shown", win, False)
+
+
+def run_settled():
+    """ArtSettled names the window and folder SETTLE_S after they stop
+    changing and being busy, unnames them at once on a change, and waits
+    again after a skin reload wipes them."""
+    win, s = Window(), ArtSettled()
+    labels = STATE["labels"]
+    labels.update({"System.CurrentWindow": "Videos", "Container.FolderPath": "videodb://a/"})
+
+    def named(what, want):
+        got = (win.getProperty(PROP_SETTLED), win.getProperty(PROP_SETTLED_PATH))
+        if (got[0] != "") != want or (want and got != ("Videos", labels["Container.FolderPath"])):
+            failures.append(f"settled, {what}: {got}")
+
+    s.tick(win, 0.0, False)
+    named("new window", False)
+    s.tick(win, SETTLE_S / 2, False)
+    named("before SETTLE_S", False)
+    s.tick(win, 0.3, True)
+    s.tick(win, 0.3 + SETTLE_S / 2, False)
+    named("busy restarts the wait", False)
+    s.tick(win, 0.3 + SETTLE_S, False)
+    named("settled", True)
+    s.tick(win, 1.0, True)
+    named("busy once named", True)
+    labels["Container.FolderPath"] = "videodb://b/"
+    s.tick(win, 1.1, False)
+    named("new folder", False)
+    s.tick(win, 1.1 + SETTLE_S, False)
+    named("new folder settled", True)
+    win.props.clear()                    # a skin reload
+    s.tick(win, 2.0, False)
+    s.tick(win, 2.0 + SETTLE_S / 2, False)
+    named("just after a reload", False)
+    s.tick(win, 2.0 + SETTLE_S, False)
+    named("after a reload", True)
+    s.clear(win)
+    named("cleared for another skin", False)
+    labels.clear()
+
+
 def drift():
     variables, expressions = skin_defs()
     check_variables(variables)
@@ -348,6 +434,8 @@ def drift():
 
 
 run()
+run_blank_and_home()
+run_settled()
 drift()
 if failures:
     print("\n".join(failures))

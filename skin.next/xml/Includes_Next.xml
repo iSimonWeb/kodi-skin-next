@@ -635,6 +635,7 @@
 		<param name="label_align">left</param>
 		<param name="aspect">stretch</param>
 		<param name="focus_motion">true</param>
+		<param name="art_fade">200</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -674,13 +675,26 @@
 						</control>
 						<!-- Stretched by default. The cast card scales, cropping a portrait
 						     to fill its disc: scalediffuse="false" fits the mask to the
-						     control, not to the cropped image, which shrank the shape. -->
+						     control, not to the cropped image, which shrank the shape.
+						     While the window settles the art fades in as it lands, ahead of
+						     the bar (NextCardBarShown). A fresh image always fades, and Kodi
+						     draws a card's focused and resting looks apart, each made the
+						     first time it shows: so once settled, and in Lite, a twin that
+						     doesn't fade takes over, or each card would fade on first focus. -->
+						<control type="image">
+							<width>$PARAM[width]</width>
+							<height>$PARAM[height]</height>
+							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
+							<fadetime>$PARAM[art_fade]</fadetime>
+							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + ![$PARAM[preview] | $EXP[NextCardSettled]]</visible>
+						</control>
 						<control type="image">
 							<width>$PARAM[width]</width>
 							<height>$PARAM[height]</height>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]]</visible>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + [$PARAM[preview] | $EXP[NextCardSettled]]</visible>
 						</control>
 						<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
 						     white one, which the helper marks, is inked in the text colour in light mode. -->
@@ -719,26 +733,26 @@
 							<label>$PARAM[glyph_text]</label>
 							<visible>[$PARAM[glyph]]</visible>
 						</control>
-						<control type="image">
+						<control type="group">
 							<left>24</left>
 							<top>$PARAM[bar_top]</top>
-							<width>$PARAM[inner_width]</width>
-							<height>6</height>
-							<texture border="3">next/disc6.png</texture>
-							<colordiffuse>$VAR[NextLine]</colordiffuse>
-							<visible>$PARAM[has_progress]</visible>
-						</control>
-						<control type="progress">
-							<left>24</left>
-							<top>$PARAM[bar_top]</top>
-							<width>$PARAM[inner_width]</width>
-							<height>6</height>
-							<!-- Kodi sizes the fill from the background's texture: an empty
-							     one drew it low. The track is the image above. -->
-							<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
-							<midtexture border="3" colordiffuse="$PARAM[accent]">next/disc6.png</midtexture>
-							<info>$PARAM[progress]</info>
-							<visible>$PARAM[has_progress]</visible>
+							<visible>$PARAM[has_progress] + [$PARAM[preview] | $EXP[NextCardBarShown]]</visible>
+							<animation effect="fade" start="0" end="100" time="$PARAM[art_fade]" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+							<control type="image">
+								<width>$PARAM[inner_width]</width>
+								<height>6</height>
+								<texture border="3">next/disc6.png</texture>
+								<colordiffuse>$VAR[NextLine]</colordiffuse>
+							</control>
+							<control type="progress">
+								<width>$PARAM[inner_width]</width>
+								<height>6</height>
+								<!-- Kodi sizes the fill from the background's texture: an empty
+								     one drew it low. The track is the image above. -->
+								<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+								<midtexture border="3" colordiffuse="$PARAM[accent]">next/disc6.png</midtexture>
+								<info>$PARAM[progress]</info>
+							</control>
 						</control>
 						<control type="image">
 							<left>-4</left>
@@ -820,6 +834,14 @@
 			</control>
 		</definition>
 	</include>
+	<!-- A card's bar waits for its art, which loads in the background and fades
+	     in: Kodi has no signal for an image landing. The helper names the window
+	     and folder once what they show has loaded, its art included, and a beat
+	     more for decoding (art_settled.py); a new window or folder doesn't match
+	     from its first frame. A layout drawn with the condition already true
+	     shows its bar at once, so scrolling and focus don't fade it again. -->
+	<expression name="NextCardSettled">$EXP[NextHelperOff] | Skin.HasSetting(Next.Lite) | [String.IsEqual(Window(Home).Property(Next.Art.Settled),System.CurrentWindow) + String.IsEqual(Window(Home).Property(Next.Art.SettledPath),Container.FolderPath)]</expression>
+	<expression name="NextCardBarShown">$EXP[NextCardSettled] + [!String.IsEqual(Window(Home).Property(Next.Art.Pending),1) | Skin.HasSetting(Next.Lite) | $EXP[NextHelperOff]]</expression>
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->
 	<expression name="NextCardMore">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>

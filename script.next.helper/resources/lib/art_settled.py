@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""When the cards' progress bars may show. A card's art loads in the
+background and fades in, and Kodi has no signal for it landing, so the skin
+holds every bar back (NextCardBarShown) until we name the window and folder
+on screen. We name them once what they show has stopped loading, no art on
+screen is pending (art_pending), and SETTLE_S more has passed for cached art
+to decode. A new window or folder doesn't match the names from its first
+frame, so its bars wait for us and then fade in; cards drawn after that, as
+they scroll in or take focus, show theirs at once."""
+import xbmc
+
+PROP_SETTLED = "Next.Art.Settled"            # System.CurrentWindow, as the skin reads it
+PROP_SETTLED_PATH = "Next.Art.SettledPath"   # Container.FolderPath, likewise
+SETTLE_S = 0.25
+
+
+class ArtSettled:
+    """Names the window and folder SETTLE_S after they last changed or were
+    busy, and unnames them as soon as they change."""
+
+    def __init__(self):
+        self.target = None    # the window and folder on screen
+        self.since = 0.0      # when they last changed or were busy
+        self.named = None     # what the properties hold
+
+    def _name(self, win, target):
+        if target is None:
+            if self.named is not None:
+                win.clearProperty(PROP_SETTLED)
+            self.named = None
+            return
+        win.setProperty(PROP_SETTLED_PATH, target[1])   # the path first: the window gates
+        win.setProperty(PROP_SETTLED, target[0])
+        self.named = target
+
+    def clear(self, win):
+        self._name(win, None)
+        self.target = None
+
+    def tick(self, win, now, busy):
+        """busy: the window is still loading what it shows, or art on screen
+        is pending. Once named, busy no longer unnames: the skin hides the
+        bars itself while art is pending."""
+        target = (xbmc.getInfoLabel("System.CurrentWindow"),
+                  xbmc.getInfoLabel("Container.FolderPath"))
+        if target != self.target:
+            self.target, self.since = target, now
+            self._name(win, None)
+            return
+        if busy:
+            self.since = now
+            return
+        if self.named == target:
+            if win.getProperty(PROP_SETTLED):
+                return
+            # A skin reload wiped Home's properties and opened the window
+            # afresh: wait again, as for a new one.
+            self.named, self.since = None, now
+            return
+        if now - self.since >= SETTLE_S:
+            self._name(win, target)

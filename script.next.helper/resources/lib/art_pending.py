@@ -3,7 +3,8 @@
 the art of every card while Next.Art.Pending is set (skin NextCard), and the
 art covers it once it lands. Kodi has no signal for an image landing, so we
 look in its texture cache for the art each visible card of the focused
-container shows, as the skin picks it (NextPosterArt and its siblings)."""
+container shows, as the skin picks it (NextPosterArt and its siblings). The
+flag also holds back the cards' progress bars (art_settled)."""
 import xbmc
 
 from resources.lib import textures
@@ -11,6 +12,7 @@ from resources.lib import textures
 PROP_ART_PENDING = "Next.Art.Pending"
 PENDING_S = 1.0        # between looks while art is pending
 PENDING_MAX_S = 60     # art that never lands stops being waited for
+BLANK_S = 1.0          # how long a card with no art may still be getting it
 KNOWN_MAX = 2000       # cached and given-up URLs we remember before starting over
 
 # What each card shape shows, as the skin's variables pick it: poster,
@@ -55,13 +57,22 @@ def _ceil_div(a, b):
 
 def followed():
     """The focused container's id, its shape and how many items it shows, or
-    None when it isn't one we follow."""
+    None when it isn't one we follow. On Home with focus above the rows, the
+    first row shown."""
     cid = xbmc.getInfoLabel("System.CurrentControlId")
     try:
         cid = int(cid)
     except ValueError:
         return None
-    if cid in HOME_ROWS and xbmc.getCondVisibility("Window.IsActive(home)"):
+    home = xbmc.getCondVisibility("Window.IsActive(home)")
+    if home and cid not in HOME_ROWS:
+        # Focus above the rows (the hero, the bar): the first row shown sits
+        # on screen beneath it (its group is the list's id + 10).
+        cid = next((r for r in HOME_ROWS if xbmc.getCondVisibility(f"Control.IsVisible({r + 10})")),
+                   None)
+        if cid is None:
+            return None
+    if cid in HOME_ROWS and home:
         shape, width = HOME_ROWS[cid]
         return cid, shape, _ceil_div(HOME_ROW_WIDTH, width)
     if cid != GRID:
@@ -124,6 +135,8 @@ class ArtPending:
 
     def __init__(self):
         self.flagged = False
+        self.unsure = False     # a card read no art, which may still be coming
+        self.blank_since = None
         self.seen = None        # what the last look saw, to skip looks
         self.next_look = 0.0
         self.since = {}         # pending URL: when we first saw it uncached
@@ -142,6 +155,8 @@ class ArtPending:
         self._set(win, False)
         self.seen = None
         self.since = {}
+        self.unsure = False
+        self.blank_since = None
 
     def tick(self, win, now):
         """Looks while the flag is set each PENDING_S; with it clear, only
@@ -168,11 +183,16 @@ class ArtPending:
             self.cached.clear()
             self.given_up.clear()
         waiting = {}
+        blank = False
         for n in range(shown):
             item = f"{at}{n})"
             if not xbmc.getInfoLabel(f"{item}.Label") and not xbmc.getInfoLabel(f"{item}.Icon"):
-                break     # past the last item
+                # Past the last item, or a window still opening, whose
+                # items don't read yet.
+                blank = blank or (n == 0 and seen[2] not in ("", "0"))
+                break
             url = card_art(item, shape, spoilers)
+            blank = blank or url == ""
             if not cacheable(url) or url in self.cached or url in self.given_up:
                 continue
             if textures.cached_path(url):
@@ -184,4 +204,12 @@ class ArtPending:
             else:
                 waiting[url] = started
         self.since = waiting
+        # A library fills its cards' art after its window shows (Kodi's thumb
+        # loader): while a card reads none, for up to BLANK_S, we look again
+        # each tick, or its art would never be waited for.
+        if not blank or self.blank_since is None or self.blank_since[0] != seen:
+            self.blank_since = (seen, now) if blank else None
+        self.unsure = blank and now - self.blank_since[1] < BLANK_S
+        if self.unsure:
+            self.seen = None
         self._set(win, bool(waiting))

@@ -69,6 +69,9 @@ from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
+from resources.lib.art_settled import ArtSettled  # noqa: E402
+from resources.lib.row_counts import ANY_UPDATING as HOME_ROWS_LOADING  # noqa: E402
+from resources.lib.search import LOADING as SEARCH_LOADING  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
@@ -162,6 +165,11 @@ HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
               + "] + Integer.IsGreater(Container(3001).NumItems,0)")
 # With no art, or none with a hue, the skin draws its default glow.
 DEFAULT_PAIR = NO_HUE
+
+# What a window shows is still loading, so the cards' bars wait (art_settled).
+# Kodi's own views load before their window shows; content lists report it.
+LOADING = (f"[Window.IsActive(home) + [{HOME_ROWS_LOADING}]]"
+           f" | [{SEARCH_RESULTS} + [{SEARCH_LOADING}]] | Container.IsUpdating")
 
 POLL_S = 0.1
 IDLE_S = 1.0          # another skin is active
@@ -743,6 +751,7 @@ def main():
     shown = None         # the pair and fanart in the active slot
     pending = FanartPending()
     art_pending = ArtPending()
+    art_settled = ArtSettled()
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
@@ -943,6 +952,14 @@ def main():
                     shown = (pair, fanart)
                     last_pub = time.monotonic()
 
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                busy = art_pending.flagged or art_pending.unsure or xbmc.getCondVisibility(LOADING)
+                art_settled.tick(win, time.monotonic(), busy)
+            else:
+                art_settled.clear(win)
+        except Exception as e:
+            log(f"art settled failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:
                 landed = pending.tick(win, time.monotonic())

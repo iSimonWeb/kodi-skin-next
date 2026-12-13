@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-13
+
+### Added
+
+- A card's progress bar fades in with its art instead of sitting over an
+  empty seat. Art loads in the background and fades in, and Kodi has no
+  signal for it landing, so the helper (0.34.0) names the window and folder
+  on screen once what they show has loaded, no art on screen is pending, and
+  a quarter second more has passed for cached art to decode. Until then
+  every bar waits; a pending card's bar waits again for its own art. Cards
+  drawn after that, as they scroll in or take focus, show their bars at once,
+  and Lite shows them straight away.
+- The art fades in only while the window settles. Kodi makes a card's
+  focused and resting looks apart, each the first time it shows, so once
+  settled a twin image that doesn't fade takes over, or every card would
+  fade on its first focus.
+
+The helper now follows the first row on screen when focus sits on Home's
+hero or bar, so art pending under the hero counts too. A library fills its
+cards' art just after its window shows, so a card that reads no art is
+looked at again for up to a second before the helper believes it.
+
 ## [0.77.0] - 2026-12-13
 
 ### Added
