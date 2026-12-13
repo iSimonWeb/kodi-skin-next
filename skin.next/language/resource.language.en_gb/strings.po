@@ -492,10 +492,6 @@ msgid "Search local library"
 msgstr ""
 
 #: /xml/Includes_NextSearch.xml
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr ""
-
 #: /xml/VideoOSD.xml
 msgctxt "#31115"
 msgid "Toggle subtitle"
@@ -638,10 +634,6 @@ msgid "You did not set up PVR yet. In order to use PVR, choose a PVR client addo
 msgstr ""
 
 #: /xml/Includes_NextSearch.xml
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr ""
-
 msgctxt "#31146"
 msgid "In cinemas"
 msgstr ""

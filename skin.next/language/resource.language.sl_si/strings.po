@@ -402,10 +402,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr ""
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Poišči na YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Preklopi podnapise"
@@ -526,10 +522,6 @@ msgstr ""
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Vnesite brskalnik dodatkov"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Poišči razširitve"
 
 msgctxt "#31146"
 msgid "In cinemas"

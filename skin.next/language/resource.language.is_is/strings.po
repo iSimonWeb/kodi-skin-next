@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Leita í safni á tölvu"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Leita á YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Víxla skjátexta af/á"
@@ -517,10 +513,6 @@ msgstr "Þú ert ekki búinn að setja upp PVR-upptökutæki. Til að geta nota�
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Fara í viðbótaskoðara"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Leita að viðbótum"
 
 msgctxt "#31146"
 msgid "In cinemas"

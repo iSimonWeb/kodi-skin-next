@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.78.5] - 2026-12-13
+
+### Changed
+
+- Search's header pills read just "Add-ons" (Kodi's own string) and
+  "YouTube": the query beside them already says what they search for. The
+  skin's "Search add-ons" and "Search YouTube" strings are gone from every
+  language.
+- The query pill takes the room the header line actually leaves it,
+  instead of a fixed 840 px cap. Kodi fixes an auto-width button's cap as it
+  loads the window, and Python's setWidth doesn't move it, so the helper
+  (0.34.2) measures the add-on pills, the spacer and the clock as their
+  grouplist lays them out, keeps the room as Skin.String(Next.SearchCap) in
+  20 px steps, and the skin picks the cap from that ladder as the window
+  loads, which Kodi does again when the string changes. On Kodi 22 in
+  English with YouTube and a 24-hour clock the cap is 1020 px. The room
+  adapts to the language, YouTube and the time format from the next visit;
+  until the first measurement the cap is 960 px.
+
 ## [0.78.4] - 2026-12-13
 
 ### Changed

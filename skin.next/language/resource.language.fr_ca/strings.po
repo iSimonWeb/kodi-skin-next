@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Rechercher dans la médiathèque locale"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Rechercher sur YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Changer les sous-titres"
@@ -517,10 +513,6 @@ msgstr "Aucun numériscope configuré. Pour utiliser un numériscope, choisissez
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Accéder au navigateur d’addiciels"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Rechercher des addiciels"
 
 msgctxt "#31146"
 msgid "In cinemas"

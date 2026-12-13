@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Искать в медиатеке"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Искать в YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Переключить субтитры"
@@ -517,10 +513,6 @@ msgstr "Функции PVR не настроены. Для использова�
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Вход в браузер дополнений"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Поиск дополнений"
 
 msgctxt "#31146"
 msgid "In cinemas"

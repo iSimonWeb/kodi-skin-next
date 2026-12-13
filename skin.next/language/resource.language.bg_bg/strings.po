@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Търси в библиотеката"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Търси в YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr "Все още няма настроен ПВР. За да използв
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Браузър за добавки"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Търси в добавките"
 
 msgctxt "#31146"
 msgid "In cinemas"

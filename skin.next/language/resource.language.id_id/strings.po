@@ -404,10 +404,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Cari pustaka lokal"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Cari YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Alihkan takarir"
@@ -528,10 +524,6 @@ msgstr "Anda belum menyiapkan PVR. Untuk menggunakan PVR, pilih pengaya klien PV
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Masuk ke jelajah pengaya"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Cari pengaya"
 
 msgctxt "#31146"
 msgid "In cinemas"

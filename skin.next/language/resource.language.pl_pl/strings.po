@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Szukaj w lokalnej bibliotece"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Szukaj w serwisie YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Przełącz napisy"
@@ -517,10 +513,6 @@ msgstr "Korzystanie z funkcji telewizyjnych wymaga wybrania i skonfigurowania od
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Przejdź do przeglądarki dodatków"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Szukaj dodatku"
 
 msgctxt "#31146"
 msgid "In cinemas"

@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Caută în mediateca locală"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Caută pe YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Comută subtitlul"
@@ -517,10 +513,6 @@ msgstr "Nu ați configurat funcția PVR încă. Pentru a folosi această funcți
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Navigator suplimente"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Căutare suplimente"
 
 msgctxt "#31146"
 msgid "In cinemas"

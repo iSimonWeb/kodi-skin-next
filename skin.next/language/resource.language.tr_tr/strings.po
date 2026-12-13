@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Yerel kitaplıkta ara"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "YouTube'da ara"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Altyazıyı değiştir"
@@ -517,10 +513,6 @@ msgstr "Henüz hiçbir PVR ayarlanmamış. PVR özelliğini kullanabilmek için 
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Eklenti tarayıcısına girin"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Eklentilerde ara"
 
 msgctxt "#31146"
 msgid "In cinemas"

@@ -57,13 +57,15 @@
 			     line; they fade as the page lifts past them. The query pill is
 			     one button with Home's search glyph drawn over its start, where
 			     the label leaves room (NextSearchQueryLabel). Clear shows beside
-			     it while it, Clear or an add-on pill has focus. -->
+			     it while it, Clear or an add-on pill has focus. The query pill's
+			     cap is the room the right side leaves, as the helper measures
+			     it (search_fit.py): keep the ids it reads in step. -->
 			<control type="group">
 				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchLifted]">Conditional</animation>
 				<control type="grouplist">
 					<left>120</left>
 					<top>68</top>
-					<width>1400</width>
+					<width>1680</width>
 					<height>88</height>
 					<orientation>horizontal</orientation>
 					<itemgap>0</itemgap>
@@ -73,9 +75,7 @@
 					<onleft>9001</onleft>
 					<onright>4901</onright>
 					<control type="button" id="9001">
-						<!-- Capped so a long query truncates before the add-on
-						     pills, both shown, and a 12-hour clock. -->
-						<width max="840">auto</width>
+						<include>NextSearchQueryWidth</include>
 						<height>88</height>
 						<textoffsetx>36</textoffsetx>
 						<aligny>center</aligny>
@@ -151,12 +151,15 @@
 						<param name="ondown" value="2001" />
 						<param name="ondown_empty" value="4900" />
 					</include>
-					<control type="image">
+					<control type="image" id="4903">
 						<width>16</width>
 						<height>88</height>
 						<texture />
 					</control>
 					<include content="NextClockItems">
+						<param name="id" value="4904" />
+						<param name="idam" value="4905" />
+						<param name="idpm" value="4906" />
 						<param name="top" value="15" />
 						<param name="amtop" value="7" />
 						<param name="pmtop" value="19" />

@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "로컬 라이브러리 찾기"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "YouTube 검색"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "자막 전환"
@@ -517,10 +513,6 @@ msgstr "아직 PVR을 설정하지 않았습니다. PVR을 사용하려면 PVR �
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "애드온 탐색기 들어가기"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "애드온 검색"
 
 msgctxt "#31146"
 msgid "In cinemas"

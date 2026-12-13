@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Zoek in lokale bibliotheek"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Zoek in YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Schakel ondertitel"
@@ -517,10 +513,6 @@ msgstr "U heeft nog geen PVR ingesteld. Om gebruikt te kinen maken van PVR, kiez
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Ga naar add-on verkenner"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Zoek add-ons"
 
 msgctxt "#31146"
 msgid "In cinemas"

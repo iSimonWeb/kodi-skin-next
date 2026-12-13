@@ -397,10 +397,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Барај во л. библиотека"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Барај на YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -520,10 +516,6 @@ msgstr ""
 
 msgctxt "#31144"
 msgid "Enter add-on browser"
-msgstr ""
-
-msgctxt "#31145"
-msgid "Search add-ons"
 msgstr ""
 
 msgctxt "#31146"

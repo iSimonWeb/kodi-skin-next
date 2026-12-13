@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Претражи локалну библиотеку"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Претражи YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr "Још нисте подесили PVR. Да би користили PVR
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Отвори претраживач додатних програма"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Претражи додатне програме"
 
 msgctxt "#31146"
 msgid "In cinemas"

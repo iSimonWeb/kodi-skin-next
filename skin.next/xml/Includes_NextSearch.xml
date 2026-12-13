@@ -71,7 +71,71 @@
 	<!-- No hits at all once every row has loaded, or no query. -->
 	<expression name="NextSearchEmpty">String.IsEmpty(Window(Home).Property(Next.Search.Query)) | [!Container(4101).IsUpdating + !Container(4201).IsUpdating + !Container(4301).IsUpdating + !Container(4401).IsUpdating + !Container(4501).IsUpdating + !Container(4601).IsUpdating + !Container(4701).IsUpdating + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510) + !Control.IsVisible(4610) + !Control.IsVisible(4710)]</expression>
 
-	<!-- The add-on pills, $PARAM[id]1 and $PARAM[id]2, shown with a query:
+	<!-- The query pill's cap: the room the header line leaves it, which the
+	     helper measures and keeps in CAP_STEP steps (search_fit.py). Kodi
+	     reads a button's cap only as it loads the window, and loads it again
+	     when these conditions change. Without the helper's number, the
+	     room for both add-on pills and a 12-hour clock in English. -->
+	<include name="NextSearchQueryWidth">
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),600)"><param name="cap" value="600" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),620)"><param name="cap" value="620" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),640)"><param name="cap" value="640" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),660)"><param name="cap" value="660" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),680)"><param name="cap" value="680" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),700)"><param name="cap" value="700" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),720)"><param name="cap" value="720" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),740)"><param name="cap" value="740" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),760)"><param name="cap" value="760" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),780)"><param name="cap" value="780" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),800)"><param name="cap" value="800" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),820)"><param name="cap" value="820" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),840)"><param name="cap" value="840" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),860)"><param name="cap" value="860" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),880)"><param name="cap" value="880" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),900)"><param name="cap" value="900" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),920)"><param name="cap" value="920" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),940)"><param name="cap" value="940" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),960)"><param name="cap" value="960" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),980)"><param name="cap" value="980" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1000)"><param name="cap" value="960" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1020)"><param name="cap" value="1020" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1040)"><param name="cap" value="1040" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1060)"><param name="cap" value="1060" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1080)"><param name="cap" value="1080" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1100)"><param name="cap" value="1100" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1120)"><param name="cap" value="1120" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1140)"><param name="cap" value="1140" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1160)"><param name="cap" value="1160" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1180)"><param name="cap" value="1180" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1200)"><param name="cap" value="1200" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1220)"><param name="cap" value="1220" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1240)"><param name="cap" value="1240" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1260)"><param name="cap" value="1260" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1280)"><param name="cap" value="1280" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1300)"><param name="cap" value="1300" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1320)"><param name="cap" value="1320" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1340)"><param name="cap" value="1340" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1360)"><param name="cap" value="1360" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1380)"><param name="cap" value="1380" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1400)"><param name="cap" value="1400" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1420)"><param name="cap" value="1420" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1440)"><param name="cap" value="1440" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1460)"><param name="cap" value="1460" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1480)"><param name="cap" value="1480" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1500)"><param name="cap" value="1500" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1520)"><param name="cap" value="1520" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1540)"><param name="cap" value="1540" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1560)"><param name="cap" value="1560" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEmpty(Skin.String(Next.SearchCap))"><param name="cap" value="960" /></include>
+	</include>
+	<include name="NextSearchQueryCap">
+		<definition>
+			<width max="$PARAM[cap]">auto</width>
+		</definition>
+	</include>
+
+	<!-- The add-on pills, $PARAM[id]1 and $PARAM[id]2, shown with a query
+	     and named only for where they search (Kodi's "Add-ons" and YouTube):
 	     the helper opens the search, as a builtin would split the query on
 	     its commas. They sit in the header's grouplist, before the clock,
 	     which links their Left and Right; YouTube's keeps 16 px from
@@ -80,7 +144,7 @@
 		<control type="button" id="$PARAM[id]1">
 			<top>$PARAM[top]</top>
 			<include content="NextHeroPill">
-				<param name="label" value="$LOCALIZE[31145]" />
+				<param name="label" value="$LOCALIZE[24001]" />
 			</include>
 			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query))</visible>
 			<onclick>RunScript(script.next.helper,search_addons)</onclick>
@@ -92,7 +156,7 @@
 			<left>8</left>
 			<top>$PARAM[top]</top>
 			<include content="NextHeroPill">
-				<param name="label" value="$LOCALIZE[31114]" />
+				<param name="label" value="YouTube" />
 			</include>
 			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + System.HasAddon(plugin.video.youtube)</visible>
 			<onclick>RunScript(script.next.helper,search_youtube)</onclick>

@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Rechercher dans la médiathèque locale"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Rechercher sur YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Changer de sous-titres"
@@ -517,10 +513,6 @@ msgstr "Il n'y a pas encore d'enregistreur vidéo (PVR) défini. Pour utiliser l
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Aller au navigateur d'extensions"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Rechercher les extensions"
 
 msgctxt "#31146"
 msgid "In cinemas"

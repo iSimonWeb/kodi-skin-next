@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Buscar en la colección local"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Buscar en YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Cambiar subtítulos"
@@ -517,10 +513,6 @@ msgstr "Aún no se ha ajustado el PVR. Para usar PVR, elige un add-on de cliente
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Entrar en el navegador de add-ons"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Buscar add-ons"
 
 msgctxt "#31146"
 msgid "In cinemas"

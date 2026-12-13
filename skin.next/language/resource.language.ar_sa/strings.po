@@ -405,10 +405,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "ابحث في المكتبة المحلية"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "ابحث في YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "تبديل الترجمة"
@@ -529,10 +525,6 @@ msgstr "لم تقم بإعداد PVR حتى الآن. من أجل استخدام
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "الدخول الى متصفح الإضافات"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "البحث في الإضافات"
 
 msgctxt "#31146"
 msgid "In cinemas"

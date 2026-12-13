@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Etsi paikallisesta kirjastosta"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Etsi YouTubesta"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Vaihda tekstitystä"
@@ -517,10 +513,6 @@ msgstr "PVR-ominaisuuksia ei ole vielä määritetty. Käyttääksesi niitä, va
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Avaa lisäosaselain"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Etsi lisäosista"
 
 msgctxt "#31146"
 msgid "In cinemas"
