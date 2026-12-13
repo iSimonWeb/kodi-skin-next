@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.78.4] - 2026-12-13
+
+### Changed
+
+- Search's "Search add-ons" and "Search YouTube" pills now sit in the
+  header, right-aligned before the clock on the query pill's line, instead
+  of under the results or beside the empty state's pill. They show whenever
+  there is a query, hits or none, so they are one Right away from the query
+  and Clear, and Down from them goes back to the rows or to Search again.
+  The query pill is capped so a long query ends in an ellipsis before
+  both pills and a 12-hour clock. With the pills no longer a row of their
+  own, the last two rows never lift out of view.
+
 ## [0.78.3] - 2026-12-13
 
 ### Changed
