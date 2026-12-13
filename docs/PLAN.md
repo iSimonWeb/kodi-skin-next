@@ -997,6 +997,11 @@ Home and the rail:
   device) gets a skeleton too, on cards and the backdrop, with the room's
   glows drifting slowly until the fanart arrives; the helper's colour glows
   already show at once, so they lead.
+  Done in 0.74.0 to 0.78.0 (helper 0.33.0 and 0.34.0): skeleton strips on
+  Home's rows, Search's rows and the info dialog's seasons and cast; the
+  glows drift while a fanart downloads; a card's art shows its shape's sweep
+  until it lands, and its progress bar fades in with it. No label bars under
+  skeletons: labels arrive almost with the cards.
 
 The rest:
 
