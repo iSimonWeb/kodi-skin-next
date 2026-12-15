@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.7] - 2026-12-15
+
+### Fixed
+
+- The art of a card in focus is sharp at its full zoom on Kodi 22, which
+  decodes an image at the size of the control that shows it: the 108% zoom
+  stretched a decode made for 100%. A zooming card now asks for its art at 108% and
+  shrinks it back, which leaves the card's geometry as it was. On one poster
+  on Home, edge detail (RMS of the Laplacian) went from 24.4 to 31.7. Kodi
+  21 decodes at the screen's size, so nothing changes there: the pixelated
+  zoomed cards we saw on an 85" TV running 21.2 have another cause, still
+  open.
+
 ## [0.79.6] - 2026-12-15
 
 ### Changed

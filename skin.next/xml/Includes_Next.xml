@@ -621,6 +621,38 @@
 		</definition>
 	</include>
 
+	<!-- An art image's box. A card that zooms (focused or preview) draws its art
+	     108% of the card, centred, and cancels that with a constant zoom of
+	     100/108, so it looks the same at rest and at full zoom while Kodi
+	     decodes the larger size: it decodes an image at its control's size,
+	     and the card's own zoom would otherwise magnify a too-small decode.
+	     Keep 108 in step with NextCardFocusZoom and NextCardHeldZoom. -->
+	<include name="NextCardArtBox">
+		<param name="zoomed">false</param>
+		<definition>
+			<include content="NextCardArtBoxZoomed" condition="$PARAM[zoomed]" />
+			<include content="NextCardArtBoxResting" condition="![$PARAM[zoomed]]">
+				<param name="width" value="$PARAM[width]" />
+				<param name="height" value="$PARAM[height]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextCardArtBoxZoomed">
+		<definition>
+			<centerleft>50%</centerleft>
+			<centertop>50%</centertop>
+			<width>108%</width>
+			<height>108%</height>
+			<animation effect="zoom" start="92.5926" end="92.5926" time="0" center="auto" condition="true" reversible="false">Conditional</animation>
+		</definition>
+	</include>
+	<include name="NextCardArtBoxResting">
+		<definition>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+		</definition>
+	</include>
+
 	<!-- The card itself; use the shapes above. The zoom group holds the art and
 	     the ring, so they can't drift apart. The bar sits 24 px in from the sides
 	     and bottom, clear of the corners, as its own controls: a progress control
@@ -688,31 +720,44 @@
 						     would fade on first focus; a card whose own art is still
 						     downloading keeps the fading one (NextCardLanding). -->
 						<control type="image">
-							<width>$PARAM[width]</width>
-							<height>$PARAM[height]</height>
+							<include content="NextCardArtBox">
+								<param name="zoomed" value="$PARAM[focused] | $PARAM[preview]" />
+								<param name="width" value="$PARAM[width]" />
+								<param name="height" value="$PARAM[height]" />
+							</include>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<fadetime>$PARAM[art_fade]</fadetime>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
 							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + ![$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
 						</control>
 						<control type="image">
-							<width>$PARAM[width]</width>
-							<height>$PARAM[height]</height>
+							<include content="NextCardArtBox">
+								<param name="zoomed" value="$PARAM[focused] | $PARAM[preview]" />
+								<param name="width" value="$PARAM[width]" />
+								<param name="height" value="$PARAM[height]" />
+							</include>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
 							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + [$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
 						</control>
 						<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
 						     white one, which the helper marks, is inked in the text colour in light mode. -->
-						<control type="image">
+						<control type="group">
 							<left>$PARAM[logo_left]</left>
 							<top>$PARAM[logo_top]</top>
 							<width>$PARAM[logo_width]</width>
 							<height>$PARAM[logo_height]</height>
-							<aspectratio>keep</aspectratio>
-							<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<colordiffuse>$PARAM[logo_tint]</colordiffuse>
 							<visible>[$PARAM[has_art]] + [$PARAM[logo]] + ![$PARAM[glyph]]</visible>
+							<control type="image">
+								<include content="NextCardArtBox">
+									<param name="zoomed" value="$PARAM[focused] | $PARAM[preview]" />
+									<param name="width" value="$PARAM[logo_width]" />
+									<param name="height" value="$PARAM[logo_height]" />
+								</include>
+								<aspectratio>keep</aspectratio>
+								<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+								<colordiffuse>$PARAM[logo_tint]</colordiffuse>
+							</control>
 						</control>
 						<!-- No art: the media type's icon on the seat, as the skeleton draws it. -->
 						<control type="image">
