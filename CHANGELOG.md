@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.5] - 2026-12-15
+
+### Changed
+
+- Live TV's entry on Home's bar and in the rail, and the channels window's
+  heading, say TV, Kodi's own name for the section, one version after we
+  had spelled it out as Live TV. With TV shows beside it, both names now
+  come from Kodi and arrive translated. Home's row of channels keeps its
+  Live TV title, which says what the row holds. Helper 0.34.5.
+
 ## [0.79.4] - 2026-12-15
 
 ### Changed

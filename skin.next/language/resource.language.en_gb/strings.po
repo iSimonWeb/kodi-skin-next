@@ -1089,14 +1089,7 @@ msgctxt "#31860"
 msgid "behind live"
 msgstr ""
 
-#empty string with id 31861
-
-#: /xml/Includes_Next.xml
-#: /xml/Includes_NextBar.xml
-#. Home's top bar and the library rail: the entry that opens the TV channels
-msgctxt "#31862"
-msgid "Live TV"
-msgstr ""
+#empty strings from id 31861 to 31862
 
 #: /xml/VideoOSD.xml
 #: /xml/MusicOSD.xml

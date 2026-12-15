@@ -81,7 +81,7 @@ ENTRIES = [
           "$EXP[NextRailTVShows]"),
     Entry("music", 9105, 9005, "$LOCALIZE[2]", "&#xE340;",
           [("", "Music,root,return")], "$EXP[NextRailMusic]"),
-    Entry("livetv", 9106, 9006, "$LOCALIZE[31862]", "&#xE0F2;",
+    Entry("livetv", 9106, 9006, "$LOCALIZE[19020]", "&#xE0F2;",
           [("", "TVChannels")], "$EXP[NextRailTV]"),
     Entry("radio", 9107, 9031, "$LOCALIZE[19021]", "&#xE77E;",
           [("", "RadioChannels")], "$EXP[NextRailRadio]", more="ReplaceWindow"),

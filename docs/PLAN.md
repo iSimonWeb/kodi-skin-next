@@ -583,8 +583,8 @@ the buttons and the focusable slider. The player stays dark in light mode.
     settings and the clock keep their seats. To make room, Add-ons moves
     into the More list, and two pills take shorter names: TV shows becomes
     "Series" and Live TV becomes "TV" (confirmed 2026-12-01). Undone in
-    0.79.3: the bar collapses into More by itself since 0.72.0, so the full
-    names came back.
+    0.79.3: the bar collapses into More by itself since 0.72.0, so the bar,
+    the rail and the headings take Kodi's own names, "TV shows" and "TV".
 10b. Home's own pill goes: every other pill opens a library window, and
     Home is where the bar already lives, so the logo leads straight to
     Movies and Back returns to the top. Add-ons comes back out of More

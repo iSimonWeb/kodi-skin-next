@@ -206,7 +206,7 @@
 	</include>
 	<!-- The section the folder belongs to, by the rail's names, then where in it. -->
 	<variable name="NextLibraryTitle">
-		<value condition="Window.IsActive(tvchannels)">$LOCALIZE[31851]</value>
+		<value condition="Window.IsActive(tvchannels)">$LOCALIZE[19020]</value>
 		<value condition="Window.IsActive(radiochannels)">$LOCALIZE[19021]</value>
 		<value condition="Window.IsActive(tvguide)">$LOCALIZE[19273]</value>
 		<value condition="Window.IsActive(radioguide)">$LOCALIZE[19274]</value>
