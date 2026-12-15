@@ -23,8 +23,8 @@ MAX_TICKED = 6
 MORE_ROW = 9008
 GUEST_ROW = 9007     # the rail's row for an unticked entry's page while it is open
 LOGO_ROW = 9010
-# Probe j (1-based, j-th collapsible pill) is 9176 - j: Series's 9175 when
-# the default order collapses Series last.
+# Probe j (1-based, j-th collapsible pill) is 9176 - j: TV shows' 9175 when
+# the default order collapses TV shows last.
 PROBE_BASE = 9176
 # The rail's More list (Includes_NextLibrary.xml, NextRailMore) opens upward
 # when it would pass the safe bottom: More's top in the rail with no section
@@ -75,7 +75,7 @@ ENTRIES = [
           [("Library.HasContent(movies)", "Videos,videodb://movies/titles/,return"),
            ("!Library.HasContent(movies)", "Videos,sources://video/,return")],
           "$EXP[NextRailMovies]"),
-    Entry("tvshows", 9104, 9004, "$LOCALIZE[31861]", "&#xE754;",
+    Entry("tvshows", 9104, 9004, "$LOCALIZE[20343]", "&#xE754;",
           [("Library.HasContent(tvshows)", "Videos,videodb://tvshows/titles/,return"),
            ("!Library.HasContent(tvshows)", "Videos,sources://video/,return")],
           "$EXP[NextRailTVShows]"),

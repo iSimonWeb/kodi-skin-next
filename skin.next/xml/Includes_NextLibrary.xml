@@ -229,7 +229,7 @@
 		<value condition="Window.IsActive(addonbrowser) | String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
 		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
 		<value condition="$EXP[NextRailMovies]">$LOCALIZE[342]</value>
-		<value condition="$EXP[NextRailTVShows]">$LOCALIZE[31861]</value>
+		<value condition="$EXP[NextRailTVShows]">$LOCALIZE[20343]</value>
 		<value>$VAR[BreadcrumbsVideoVar]</value>
 	</variable>
 	<!-- The playlist editor's library pane, headed by the folder it shows. -->

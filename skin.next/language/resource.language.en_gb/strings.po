@@ -1089,20 +1089,13 @@ msgctxt "#31860"
 msgid "behind live"
 msgstr ""
 
-#: /xml/Home.xml
-#: /xml/Includes_Next.xml
-#: /xml/Includes_NextLibrary.xml
-#. Home: the top bar's short name for TV shows, which makes room for the miniplayer; the library rail uses it too
-msgctxt "#31861"
-msgid "Series"
-msgstr ""
+#empty string with id 31861
 
-#: /xml/Home.xml
 #: /xml/Includes_Next.xml
-#: /xml/Includes_NextLibrary.xml
-#. Home: the top bar's short name for Live TV, which makes room for the miniplayer; the library rail uses it too
+#: /xml/Includes_NextBar.xml
+#. Home's top bar and the library rail: the entry that opens the TV channels
 msgctxt "#31862"
-msgid "TV"
+msgid "Live TV"
 msgstr ""
 
 #: /xml/VideoOSD.xml

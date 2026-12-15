@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.3] - 2026-12-15
+
+### Changed
+
+- Home's bar, the library rail and the headers say TV shows and Live TV
+  again, in place of Series and TV. We had shortened them by hand to make
+  room for the miniplayer; since the bar moves pills that don't fit into
+  More by itself, the full names cost nothing. TV shows is Kodi's own
+  string, so it comes translated. Helper 0.34.4, which writes the bar.
+
 ## [0.79.2] - 2026-12-13
 
 ### Removed

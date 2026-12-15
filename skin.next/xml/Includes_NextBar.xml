@@ -37,7 +37,7 @@
 			</include>
 			<include content="NextBarEntryPill">
 				<param name="id" value="9104" />
-				<param name="label" value="$LOCALIZE[31861]" />
+				<param name="label" value="$LOCALIZE[20343]" />
 				<param name="ghost" value="$PARAM[ghost]" />
 				<param name="visible" value="$EXP[NextBarFits_tvshows] | Control.HasFocus(9104)" />
 				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
@@ -92,7 +92,7 @@
 				<param name="label" value="$LOCALIZE[342]" />
 			</include>
 			<include content="NextHomeBarProbePill">
-				<param name="label" value="$LOCALIZE[31861]" />
+				<param name="label" value="$LOCALIZE[20343]" />
 			</include>
 		</include>
 		<include content="NextHomeBarProbe">
@@ -101,7 +101,7 @@
 				<param name="label" value="$LOCALIZE[342]" />
 			</include>
 			<include content="NextHomeBarProbePill">
-				<param name="label" value="$LOCALIZE[31861]" />
+				<param name="label" value="$LOCALIZE[20343]" />
 			</include>
 			<include content="NextHomeBarProbePill">
 				<param name="label" value="$LOCALIZE[2]" />
@@ -113,7 +113,7 @@
 				<param name="label" value="$LOCALIZE[342]" />
 			</include>
 			<include content="NextHomeBarProbePill">
-				<param name="label" value="$LOCALIZE[31861]" />
+				<param name="label" value="$LOCALIZE[20343]" />
 			</include>
 			<include content="NextHomeBarProbePill">
 				<param name="label" value="$LOCALIZE[2]" />
@@ -128,7 +128,7 @@
 				<param name="label" value="$LOCALIZE[342]" />
 			</include>
 			<include content="NextHomeBarProbePill">
-				<param name="label" value="$LOCALIZE[31861]" />
+				<param name="label" value="$LOCALIZE[20343]" />
 			</include>
 			<include content="NextHomeBarProbePill">
 				<param name="label" value="$LOCALIZE[2]" />
@@ -146,7 +146,7 @@
 				<param name="label" value="$LOCALIZE[342]" />
 			</include>
 			<include content="NextHomeBarProbePill">
-				<param name="label" value="$LOCALIZE[31861]" />
+				<param name="label" value="$LOCALIZE[20343]" />
 			</include>
 			<include content="NextHomeBarProbePill">
 				<param name="label" value="$LOCALIZE[2]" />
@@ -167,7 +167,7 @@
 	<include name="NextMoreListItems">
 		<definition>
 			<item>
-				<label>$LOCALIZE[31861]</label>
+				<label>$LOCALIZE[20343]</label>
 				<onclick>$PARAM[back]</onclick>
 				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
 				<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
@@ -256,7 +256,7 @@
 				<param name="up" value="9003" />
 				<param name="down" value="9005" />
 				<param name="glyph" value="&#xE754;" />
-				<param name="label" value="$LOCALIZE[31861]" />
+				<param name="label" value="$LOCALIZE[20343]" />
 				<param name="current" value="$EXP[NextRailTVShows]" />
 				<param name="view" value="$PARAM[view]" />
 				<onclick condition="Library.HasContent(tvshows)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
