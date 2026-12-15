@@ -152,6 +152,7 @@
 		<param name="focus_motion">true</param>
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
@@ -163,7 +164,6 @@
 				<param name="ring_width" value="224" />
 				<param name="ring_height" value="332" />
 				<param name="inner_width" value="168" />
-				<param name="inner_height" value="276" />
 				<param name="logo_left" value="24" />
 				<param name="logo_top" value="24" />
 				<param name="logo_width" value="168" />
@@ -191,6 +191,7 @@
 				<param name="logo" value="$PARAM[logo]" />
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
@@ -218,6 +219,7 @@
 		<param name="focus_motion">true</param>
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
@@ -229,7 +231,6 @@
 				<param name="ring_width" value="408" />
 				<param name="ring_height" value="233" />
 				<param name="inner_width" value="352" />
-				<param name="inner_height" value="177" />
 				<param name="logo_left" value="80" />
 				<param name="logo_top" value="45" />
 				<param name="logo_width" value="240" />
@@ -257,6 +258,7 @@
 				<param name="logo" value="$PARAM[logo]" />
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
@@ -285,6 +287,7 @@
 		<param name="label_align">left</param>
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
@@ -295,7 +298,6 @@
 				<param name="ring_width" value="258" />
 				<param name="ring_height" value="258" />
 				<param name="inner_width" value="202" />
-				<param name="inner_height" value="202" />
 				<param name="logo_left" value="24" />
 				<param name="logo_top" value="24" />
 				<param name="logo_width" value="202" />
@@ -325,6 +327,7 @@
 				<param name="label_align" value="$PARAM[label_align]" />
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
@@ -346,7 +349,6 @@
 				<param name="ring_width" value="168" />
 				<param name="ring_height" value="168" />
 				<param name="inner_width" value="112" />
-				<param name="inner_height" value="112" />
 				<param name="logo_left" value="24" />
 				<param name="logo_top" value="24" />
 				<param name="logo_width" value="112" />
@@ -631,6 +633,7 @@
 		     card drawn away from its list (Custom_1111_MenuSpot.xml). -->
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<param name="labelled">false</param>
@@ -711,17 +714,15 @@
 							<colordiffuse>$PARAM[logo_tint]</colordiffuse>
 							<visible>[$PARAM[has_art]] + [$PARAM[logo]] + ![$PARAM[glyph]]</visible>
 						</control>
-						<!-- No art: the title on the seat. -->
-						<control type="label">
-							<left>24</left>
-							<top>24</top>
-							<width>$PARAM[inner_width]</width>
-							<height>$PARAM[inner_height]</height>
-							<aligny>bottom</aligny>
-							<wrapmultiline>true</wrapmultiline>
-							<font>next_body26</font>
-							<textcolor>$VAR[NextDim]</textcolor>
-							<label>$PARAM[title]</label>
+						<!-- No art: the media type's icon on the seat, as the skeleton draws it. -->
+						<control type="image">
+							<centerleft>50%</centerleft>
+							<centertop>50%</centertop>
+							<width>72</width>
+							<height>72</height>
+							<aspectratio>keep</aspectratio>
+							<texture>$PARAM[type_icon]</texture>
+							<colordiffuse>$VAR[NextDim]</colordiffuse>
 							<visible>![$PARAM[has_art]] + ![$PARAM[glyph]]</visible>
 						</control>
 						<!-- A glyph on the seat: a chevron for the More item Kodi ends a
@@ -863,6 +864,20 @@
 	     takes a plus. -->
 	<expression name="NextCardAddProfile">Window.IsActive(profiles) + String.IsEqual(ListItem.Label,$LOCALIZE[20058])</expression>
 	<expression name="NextCardGlyph">$EXP[NextCardMore] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph)) | $EXP[NextCardMusicBare] | $EXP[NextCardAddProfile]</expression>
+	<!-- A card without art shows its media type's icon: the item's type, else
+	     its own icon when it is one of Kodi's Default ones (a folder's is
+	     DefaultFolder.png, which a TV show would not want), else a video. -->
+	<variable name="NextCardTypeIcon">
+		<value condition="String.IsEqual(ListItem.DBType,movie)">DefaultMovies.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">DefaultSets.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">DefaultTVShows.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">DefaultMusicVideos.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,artist)">DefaultMusicArtists.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">DefaultMusicAlbums.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,song)">DefaultMusicSongs.png</value>
+		<value condition="String.StartsWith(ListItem.Icon,Default)">$INFO[ListItem.Icon]</value>
+		<value>DefaultVideo.png</value>
+	</variable>
 	<!-- A library's parent folder item takes an arrow up. -->
 	<variable name="NextCardGlyphText">
 		<value condition="$EXP[NextCardMore]">&#xE13A;</value>

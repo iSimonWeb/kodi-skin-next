@@ -173,6 +173,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 					</include>
@@ -195,6 +196,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 						<param name="labelled" value="true" />
@@ -219,6 +221,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 					</include>
@@ -241,6 +244,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 						<param name="labelled" value="true" />
@@ -265,6 +269,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 					</include>
@@ -287,6 +292,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 					</include>
@@ -309,6 +315,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 					</include>
@@ -331,6 +338,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 						<param name="aspect" value="scale" />
@@ -354,6 +362,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 						<param name="aspect" value="scale" />
@@ -377,6 +386,7 @@
 						<param name="logo" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Logo))" />
 						<param name="glyph" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Glyph))" />
 						<param name="glyph_text" value="$INFO[Window(Home).Property(Next.Menu.Glyph)]" />
+						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
 					</include>

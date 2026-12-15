@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.6] - 2026-12-15
+
+### Changed
+
+- A card without art shows its media type's icon, drawn as the skeletons
+  draw it, instead of its title written on the seat; the title still shows
+  under the card in focus. The item's type picks the icon, since Kodi gives
+  a TV show without a poster its plain folder icon. The card repainted
+  under an open context menu follows (helper 0.34.6).
+
 ## [0.79.5] - 2026-12-15
 
 ### Changed

@@ -41,6 +41,7 @@ CARD = {
     "HasProgress": "$VAR[NextMenuCardHasProgress]",
     "Logo": "$VAR[NextMenuCardLogo]",
     "Glyph": "$VAR[NextMenuCardGlyph]",
+    "TypeIcon": "$VAR[NextCardTypeIcon]",
     "Tint": "$VAR[NextCardLogoTint]",
     # A List row's columns ($VAR[NextMenuRow...] and plain item labels).
     "Lead": "$VAR[NextMenuRowLead]",

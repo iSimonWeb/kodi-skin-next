@@ -170,7 +170,6 @@
 				<param name="ring_width" value="224" />
 				<param name="ring_height" value="224" />
 				<param name="inner_width" value="168" />
-				<param name="inner_height" value="168" />
 				<param name="logo_left" value="48" />
 				<param name="logo_top" value="48" />
 				<param name="logo_width" value="120" />
@@ -229,7 +228,6 @@
 				<param name="ring_width" value="224" />
 				<param name="ring_height" value="224" />
 				<param name="inner_width" value="168" />
-				<param name="inner_height" value="168" />
 				<param name="logo_left" value="48" />
 				<param name="logo_top" value="48" />
 				<param name="logo_width" value="120" />
@@ -291,7 +289,6 @@
 				<param name="ring_width" value="408" />
 				<param name="ring_height" value="233" />
 				<param name="inner_width" value="352" />
-				<param name="inner_height" value="177" />
 				<param name="logo_left" value="0" />
 				<param name="logo_top" value="0" />
 				<param name="logo_width" value="400" />

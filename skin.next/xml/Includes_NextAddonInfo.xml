@@ -196,7 +196,6 @@
 				<param name="ring_width" value="392" />
 				<param name="ring_height" value="224" />
 				<param name="inner_width" value="336" />
-				<param name="inner_height" value="168" />
 				<param name="logo_left" value="132" />
 				<param name="logo_top" value="48" />
 				<param name="logo_width" value="120" />
