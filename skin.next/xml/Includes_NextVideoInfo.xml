@@ -11,6 +11,11 @@
 	<expression name="NextVideoInfoMenuOpen">ControlGroup(5100).HasFocus</expression>
 	<expression name="NextVideoInfoDetailsShown">!String.IsEmpty(Window(Home).Property(Next.InfoDetails)) + Control.IsVisible(5004) + !$EXP[NextVideoInfoMenuOpen]</expression>
 
+	<!-- The item's name over its plot in the text viewer. -->
+	<variable name="NextVideoInfoTextTitle">
+		<value condition="!String.IsEmpty(ListItem.Title)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
 	<!-- Resume from the helper's clock while it is this item's, else plainly. -->
 	<variable name="NextVideoInfoResume">
 		<value condition="String.IsEqual(Window(Home).Property(Next.Info.ResumePath),ListItem.FileNameAndPath)">$LOCALIZE[31821] $INFO[Window(Home).Property(Next.Info.Resume)]</value>
@@ -297,6 +302,7 @@
 		<param name="value"></param>
 		<param name="onclick2">noop</param>
 		<param name="onclick3">noop</param>
+		<param name="onclick4">noop</param>
 		<definition>
 			<control type="group">
 				<width>560</width>
@@ -317,6 +323,7 @@
 					<onclick>$PARAM[onclick]</onclick>
 					<onclick>$PARAM[onclick2]</onclick>
 					<onclick>$PARAM[onclick3]</onclick>
+					<onclick>$PARAM[onclick4]</onclick>
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
 					<onleft>5009</onleft>
@@ -383,9 +390,10 @@
 				<param name="onup" value="5105" />
 				<param name="ondown" value="5107" />
 				<param name="label" value="$LOCALIZE[207]" />
-				<param name="onclick" value="SetProperty(TextViewer_Header,$LOCALIZE[207],home)" />
-				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)" />
-				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$ESCVAR[NextVideoInfoTextTitle],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Kind,$LOCALIZE[207],home)" />
+				<param name="onclick3" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)" />
+				<param name="onclick4" value="ActivateWindow(1102)" />
 				<param name="visible" value="$EXP[NextVideoInfoHasPlot]" />
 			</include>
 			<include content="$PARAM[row]">

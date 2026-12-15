@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-12-15
+
+### Changed
+
+- The dialogs that hold a title and some text (a plot, a biography, a
+  review, an add-on's changes) have a design of their own, shared with
+  Kodi's text viewer, which shows changelogs and logs. The title names the
+  item, with what the text is in small under it, where the heading used to
+  say just "Plot". The text is set larger, in a column of about 70
+  characters, and the panel is as tall as the text needs, from 2 to 17
+  lines; longer texts scroll, and only then is there a scrollbar. Kodi
+  can't size a panel to its text, so a hidden copy of the text, one line to
+  a page, counts the lines. The page count under the text went: the
+  scrollbar says as much.
+
 ## [0.79.7] - 2026-12-15
 
 ### Fixed

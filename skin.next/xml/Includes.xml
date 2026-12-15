@@ -21,6 +21,7 @@
 	<include file="Includes_NextMusicInfo.xml" />
 	<include file="Includes_NextAddonInfo.xml" />
 	<include file="Includes_NextPVR.xml" />
+	<include file="Includes_NextTextViewer.xml" />
 	<include file="Variables.xml" />
 	<constant name="DepthDialog">0.50</constant>
 	<constant name="DepthDialog+">0.52</constant>

@@ -1173,10 +1173,7 @@ msgctxt "#31878"
 msgid "Install it"
 msgstr ""
 
-#. Text viewer: the page count, before "2/8"
-msgctxt "#31879"
-msgid "Page"
-msgstr ""
+#empty string with id 31879
 
 #: /xml/Includes_NextLibrary.xml
 #. Live TV and radio header: the channel count, after the number, as in "1 channel"

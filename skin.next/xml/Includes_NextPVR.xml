@@ -1986,9 +1986,10 @@
 				<param name="onup" value="noop" />
 				<param name="ondown" value="5102" />
 				<param name="label" value="$LOCALIZE[207]" />
-				<param name="onclick" value="SetProperty(TextViewer_Header,$LOCALIZE[207],home)" />
-				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)" />
-				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$ESCVAR[NextPVRInfoTitle],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Kind,$LOCALIZE[207],home)" />
+				<param name="onclick3" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)" />
+				<param name="onclick4" value="ActivateWindow(1102)" />
 				<param name="visible" value="$EXP[NextVideoInfoHasPlot]" />
 			</include>
 			<include content="$PARAM[row]">
