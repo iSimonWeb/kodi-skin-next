@@ -1039,13 +1039,21 @@ The rest:
   are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
   short-loop backdrop shows the weather of the focused day or hour (the
   clips and their licences come first).
+- Translations, the last step of the polish, once the wording has settled:
+  the strings we added exist in en_gb only. They go into the languages
+  Estuary's translators cover for at least three quarters of the strings we
+  kept, plus Latvian and Macedonian, whose gaps we fill too; the English
+  variants only where the spelling differs. Languages Estuary barely covers
+  stay in English rather than half translated. The Fonts item above comes
+  first: our fonts hold Latin letters only (Atkinson lacks Vietnamese too),
+  so Cyrillic, Greek, Hebrew, Arabic, Thai, Chinese, Japanese and Korean
+  need the fallback fontset checked or replaced.
 
 ### Phase 7: release
 
 What stands between the polished skin and a first release:
 
 - A text-size setting.
-- Translations: the strings we added (`strings.po`) exist in en_gb only.
 - A full Kodi 21 pass over everything since the last one (2026-12-11).
 - Our own icon and fanart: `skin.next/resources/` still holds Estuary's.
 - XBT packaging of the media, and screenshots for the add-on's listing.
