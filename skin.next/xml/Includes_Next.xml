@@ -3044,7 +3044,17 @@
 		<value condition="Control.HasFocus(2700) + Control.IsVisible(2110)">593</value>
 		<value>176</value>
 	</variable>
-	<expression name="NextMenuPlaced">!String.IsEmpty(Window(Home).Property(Next.Menu.Cell))</expression>
+	<!-- A note is in effect while it has a Control; an armed one has its id
+	     in Armed, which nothing draws (menu_anchor.py). A menu takes a note
+	     only of the focused control and, by its label, the focused item.
+	     Kodi asks again once the menu is open and hides the card, and a
+	     changed answer would reload the menu without its rows: control 1099,
+	     put in by the first yes, gives the second. -->
+	<expression name="NextMenuPlaced">!String.IsEmpty(Window(Home).Property(Next.Menu.Control))</expression>
+	<expression name="NextMenuTakes">[String.IsEqual(System.CurrentControl,Window(Home).Property(Next.Menu.Label)) + [String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Armed)) | String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Control))]] | Control.IsVisible(1099)</expression>
+	<include name="NextMenuTaken">
+		<control type="group" id="1099" />
+	</include>
 	<!-- The menu's fill, one image per row count, up to the twelve that
 	     fit: Kodi's 999 stays clear (DialogContextMenu.xml). -->
 	<include name="NextContextMenuFills">

@@ -738,6 +738,7 @@ def main():
     sun = SunPanel()
     live = LiveTimes()
     channels = Refresher()
+    armed = menu_anchor.Armed()
     games = GameClients()
     weather = Weather()
     titles = Titles()
@@ -818,6 +819,11 @@ def main():
                 weather.tick(time.monotonic())
         except Exception as e:
             log(f"weather failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                armed.tick(win)     # the Resume menu's card (menu_anchor.py)
+        except Exception as e:
+            log(f"armed menu note failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:
                 keymap.install()

@@ -356,7 +356,7 @@
 		<value condition="$EXP[NextMenuCellViews] + Control.HasFocus(5100)">poster</value>
 	</variable>
 	<!-- While Custom_1111_MenuSpot.xml shows, which is its own condition. -->
-	<expression name="NextMenuSpotShown">!String.IsEmpty(Window(Home).Property(Next.Menu.Cell)) + [Window.IsActive(contextmenu) | !String.IsEmpty(Window(Home).Property(Next.Menu.Hold))] + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(slideshow)</expression>
+	<expression name="NextMenuSpotShown">$EXP[NextMenuPlaced] + [Window.IsActive(contextmenu) | !String.IsEmpty(Window(Home).Property(Next.Menu.Hold))] + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(slideshow)</expression>
 	<!-- For the focused card or row of list id: it hides while the spot draws
 	     it over the scrim, so the two don't show at once (the list's title
 	     scrolled under the spot's). It goes once the spot has faded in and

@@ -11,15 +11,21 @@
 	<include>Animation_DialogPopupOpenClose</include>
 	<!-- For the helper's note (menu_anchor.py): Fresh counts each menu Kodi
 	     opens, so the helper knows a submenu from its menu, and Return is the
-	     row a reopened menu goes back to, the one that opened its submenu. -->
-	<onload condition="$EXP[NextMenuPlaced]">SetProperty(Next.Menu.Fresh,1,home)</onload>
-	<onload condition="$EXP[NextMenuPlaced] + !String.IsEmpty(Window(Home).Property(Next.Menu.Return))">SetFocus($INFO[Window(Home).Property(Next.Menu.Return)])</onload>
+	     row a reopened menu goes back to, the one that opened its submenu.
+	     An armed note's id moves to Control, which puts it in effect; a
+	     note of another card is dropped (NextMenuTakes). -->
+	<onload condition="$EXP[NextMenuTakes]">SetProperty(Next.Menu.Fresh,1,home)</onload>
+	<onload condition="$EXP[NextMenuTakes] + !String.IsEmpty(Window(Home).Property(Next.Menu.Armed))">SetProperty(Next.Menu.Control,$INFO[Window(Home).Property(Next.Menu.Armed)],home)</onload>
+	<onload condition="!$EXP[NextMenuTakes]">ClearProperty(Next.Menu.Control,home)</onload>
+	<onload>ClearProperty(Next.Menu.Armed,home)</onload>
+	<onload condition="$EXP[NextMenuTakes] + !String.IsEmpty(Window(Home).Property(Next.Menu.Return))">SetFocus($INFO[Window(Home).Property(Next.Menu.Return)])</onload>
 	<coordinates>
-		<include>NextContextMenuAt</include>
+		<include condition="$EXP[NextMenuTakes]">NextContextMenuAt</include>
 		<left>0</left>
 		<top>0</top>
 	</coordinates>
 	<controls>
+		<include condition="$EXP[NextMenuTakes]">NextMenuTaken</include>
 		<!-- A menu beside its card leaves the scrim to Custom_1111_MenuSpot.xml,
 		     which keeps the card out of it. -->
 		<control type="image">

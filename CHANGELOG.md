@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.1] - 2026-12-15
+
+### Fixed
+
+- The menu Kodi opens on a partly watched item (Resume, Play from
+  beginning) sits beside its card or row, with the dimmed backdrop and the
+  card kept lit, as the other context menus do; it used to open centred on
+  the row. Kodi opens it by itself on Select, so no script of ours runs
+  first, and a script on that key would have slowed every press. The helper
+  (0.35.1) keeps the focused item's place ready instead, and the menu uses
+  it only if focus is still there: OK pressed within about a tenth of a
+  second of a move mostly gets Kodi's centred menu, never the place of the
+  card before.
+- Closing a context menu and opening it again at once made Back reopen it,
+  as if it had been a submenu.
+
 ## [0.81.0] - 2026-12-15
 
 ### Added
