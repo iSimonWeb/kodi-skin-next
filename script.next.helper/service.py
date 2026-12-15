@@ -67,6 +67,7 @@ from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
+from resources.lib.weather import Weather  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
 from resources.lib.art_settled import ArtSettled  # noqa: E402
@@ -738,6 +739,7 @@ def main():
     live = LiveTimes()
     channels = Refresher()
     games = GameClients()
+    weather = Weather()
     titles = Titles()
     monitor = Monitor(auto, sun)
     store = Store()
@@ -811,6 +813,11 @@ def main():
                 games.tick()
         except Exception as e:
             log(f"game clients failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                weather.tick(time.monotonic())
+        except Exception as e:
+            log(f"weather failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:
                 keymap.install()

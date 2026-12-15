@@ -1034,11 +1034,12 @@ The rest:
 - The library rail's entries with more than two options (Sort by and its
   kind) open an option list beside the entry, as More does, in place of
   Kodi's big selection dialog.
-- Weather: the pills beside Next location in the hero look focusable but
-  aren't, so they become plain text, placed again; the day and hour rows
-  are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
-  short-loop backdrop shows the weather of the focused day or hour (the
-  clips and their licences come first).
+- Weather, reworked around temperature curves (done): the hours and days are
+  strips of narrow columns with Phosphor glyphs and the curve running
+  through them, drawn by the helper as tiles; the facts are plain text; the
+  hero and the glows follow the focused hour or day. Still to do: a
+  full-screen short-loop video backdrop showing the weather of the focused
+  day or hour (the clips and their licences come first).
 - Translations, the last step of the polish, once the wording has settled:
   the strings we added exist in en_gb only. They go into the languages
   Estuary's translators cover for at least three quarters of the strings we

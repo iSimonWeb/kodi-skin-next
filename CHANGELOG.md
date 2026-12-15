@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.0] - 2026-12-15
+
+### Added
+
+- The weather page draws the temperatures as curves: one line under the
+  hours, and a high and a low line under the days. Kodi can't draw a line,
+  so the helper (0.35.0) draws each curve as one image per column when the
+  forecast changes, and the skin colours them and scrolls them with their
+  list.
+- While an hour or a day has focus, the top of the page and the room's glow
+  show that hour's or day's weather; "Now" shows the current one.
+
+### Changed
+
+- The hours and days are strips of narrow columns with Phosphor glyphs in
+  place of two rows of square cards with photographic icons, and the page
+  fits one screen; only a provider's maps lift it. The facts beside Next
+  location, which looked like buttons, are plain text. Home's weather chip
+  takes the same glyphs.
+
+### Known issues
+
+- Switching between light and dark while the page is open leaves the
+  focused column in the old mode's colours until focus moves.
+
 ## [0.80.0] - 2026-12-15
 
 ### Changed

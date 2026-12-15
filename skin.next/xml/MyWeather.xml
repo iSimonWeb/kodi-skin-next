@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Weather, as a room of Home's: the place as the heading, a hero of the
-     temperature, the condition and its facts, then a row of days and a row
-     of hours, and the maps when the provider has any. The glows take the
-     condition's family. Kodi owns button 20 and menucontrol 10000. Focus
-     goes to the page's first visible control, since a row can be hidden
+     temperature, the condition and its facts, then the hours and the days as
+     strips of columns with the temperature's curve running through them, and
+     the maps when the provider has any. The hero and the glows follow the
+     focused hour or day. Kodi owns button 20 and menucontrol 10000. Focus
+     goes to the page's first visible control, since a strip can be hidden
      when the window opens. -->
 <window>
 	<defaultcontrol always="true">2000</defaultcontrol>
@@ -22,37 +23,52 @@
 			<texture>colors/white.png</texture>
 			<colordiffuse>$VAR[NextRoom]</colordiffuse>
 		</control>
-		<control type="image">
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<texture>next/bias_glow_tr.png</texture>
-			<colordiffuse>$VAR[NextWeatherGlow]</colordiffuse>
-		</control>
-		<control type="image">
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<texture>next/bias_glow_bl.png</texture>
-			<colordiffuse>$VAR[NextWeatherGlow]</colordiffuse>
-		</control>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherNoFamily]" />
+			<param name="colour" value="NextAccentGlow" />
+		</include>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherClear]" />
+			<param name="colour" value="NextWeatherGlowClear" />
+		</include>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherCloud]" />
+			<param name="colour" value="NextWeatherGlowCloud" />
+		</include>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherRain]" />
+			<param name="colour" value="NextWeatherGlowRain" />
+		</include>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherStorm]" />
+			<param name="colour" value="NextWeatherGlowStorm" />
+		</include>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherSnow]" />
+			<param name="colour" value="NextWeatherGlowSnow" />
+		</include>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherFog]" />
+			<param name="colour" value="NextWeatherGlowFog" />
+		</include>
+		<include content="NextWeatherGlow">
+			<param name="when" value="$EXP[NextWeatherNight]" />
+			<param name="colour" value="NextWeatherGlowNight" />
+		</include>
 
 		<control type="group">
 			<include>NextWindowOpenClose</include>
-			<!-- The page lifts as one, as Home's does: hours bring their row up,
-			     and the maps theirs, while what is left above fades. The
-			     grouplist only stacks, so a hidden row closes up; it is tall
-			     enough never to scroll itself. -->
+			<!-- The page fits one screen, and lifts only for the maps, to the days
+			     at the top. The grouplist only stacks, so a hidden strip closes
+			     up; it is tall enough never to scroll itself. -->
 			<control type="group">
 				<include content="NextWeatherLift">
-					<param name="y" value="-332" />
-					<param name="when" value="Control.HasFocus(15200)" />
+					<param name="y" value="-570" />
+					<param name="when" value="Control.HasFocus(15300) + $EXP[NextWeatherHours]" />
 				</include>
 				<include content="NextWeatherLift">
-					<param name="y" value="-750" />
-					<param name="when" value="Control.HasFocus(15300) + Control.IsVisible(15200)" />
-				</include>
-				<include content="NextWeatherLift">
-					<param name="y" value="-332" />
-					<param name="when" value="Control.HasFocus(15300) + !Control.IsVisible(15200)" />
+					<param name="y" value="-258" />
+					<param name="when" value="Control.HasFocus(15300) + !$EXP[NextWeatherHours]" />
 				</include>
 				<control type="grouplist" id="2000">
 					<left>0</left>
@@ -63,20 +79,48 @@
 					<!-- Dimmed, not hidden, while it fetches, so focus stays put. -->
 					<animation effect="fade" start="100" end="30" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
 
-					<!-- Heading and clock, sharing a baseline: the place, or Weather. -->
+					<!-- Heading and clock, sharing a baseline: the place, or Weather,
+					     and beside it the one action here, in the accent until it has
+					     focus. -->
 					<control type="group">
 						<height>160</height>
 						<include content="NextWeatherFade">
-							<param name="when" value="Control.HasFocus(15200) | Control.HasFocus(15300)" />
+							<param name="when" value="Control.HasFocus(15300)" />
 						</include>
-						<control type="label">
+						<control type="grouplist">
 							<left>120</left>
-							<top>72</top>
-							<width>1200</width>
-							<height>62</height>
-							<font>next_display_xb56</font>
-							<textcolor>$VAR[NextScreen]</textcolor>
-							<label>$VAR[NextWeatherHeading]</label>
+							<width>1260</width>
+							<height>160</height>
+							<orientation>horizontal</orientation>
+							<itemgap>32</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<control type="label">
+								<top>72</top>
+								<width max="900">auto</width>
+								<height>62</height>
+								<font>next_display_xb56</font>
+								<textcolor>$VAR[NextScreen]</textcolor>
+								<label>$VAR[NextWeatherHeading]</label>
+							</control>
+							<control type="button" id="20">
+								<top>75</top>
+								<width>auto</width>
+								<height>56</height>
+								<textoffsetx>28</textoffsetx>
+								<aligny>center</aligny>
+								<font>next_body_medium22</font>
+								<textcolor>$VAR[NextAccent]</textcolor>
+								<focusedcolor>$VAR[NextRoom]</focusedcolor>
+								<texturefocus border="28" colordiffuse="$VAR[NextAccent]">next/disc56.png</texturefocus>
+								<texturenofocus border="28" colordiffuse="$VAR[NextSeat]">next/disc56.png</texturenofocus>
+								<label>$LOCALIZE[31909]</label>
+								<onclick>Weather.LocationNext</onclick>
+								<ondown condition="$EXP[NextWeatherHours]">15200</ondown>
+								<ondown condition="!$EXP[NextWeatherHours]">15100</ondown>
+								<!-- Kodi clears Locations while it fetches the next place: the
+								     pill holds on to focus through it. -->
+								<visible>Integer.IsGreater(Window(weather).Property(Locations),1) | [Control.HasFocus(20) + String.IsEmpty(Window(weather).Property(Locations))]</visible>
+							</control>
 						</control>
 						<control type="grouplist">
 							<right>120</right>
@@ -91,81 +135,161 @@
 						</control>
 					</control>
 
-					<!-- The hero: icon and temperature, the condition, the meta line,
-					     then Next location and the facts as pills. -->
+					<!-- The hero: the glyph, the temperature (a day's high, its low
+					     beside it), then the condition over two lines of facts, at a
+					     fixed left so nothing shifts as focus walks the strips. -->
 					<control type="group">
-						<height>354</height>
+						<height>170</height>
 						<visible>!String.IsEmpty(Weather.Plugin)</visible>
 						<include content="NextWeatherFade">
-							<param name="when" value="Control.HasFocus(15200) | Control.HasFocus(15300)" />
+							<param name="when" value="Control.HasFocus(15300)" />
 						</include>
-						<control type="grouplist">
+						<control type="label">
 							<left>120</left>
-							<width>1200</width>
-							<height>150</height>
+							<width>100</width>
+							<height>140</height>
+							<aligny>center</aligny>
+							<font>next_icon88</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$VAR[NextWeatherGlyph]</label>
+						</control>
+						<control type="grouplist">
+							<left>244</left>
+							<width>420</width>
+							<height>140</height>
 							<orientation>horizontal</orientation>
-							<itemgap>24</itemgap>
+							<itemgap>12</itemgap>
 							<usecontrolcoords>true</usecontrolcoords>
-							<control type="image">
-								<width>150</width>
-								<height>150</height>
-								<aspectratio>keep</aspectratio>
-								<texture background="true" fallback="resource://resource.images.weathericons.default/na.png">$INFO[Weather.ConditionsIcon]</texture>
-							</control>
 							<control type="label">
 								<width>auto</width>
-								<height>150</height>
+								<height>140</height>
 								<aligny>center</aligny>
 								<font>next_display_xb120</font>
 								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$INFO[Window(weather).Property(Current.Temperature)]</label>
+								<label>$VAR[NextWeatherNumber]</label>
 							</control>
 							<!-- The unit hangs from the numerals' cap height. -->
 							<control type="label">
-								<top>24</top>
+								<top>19</top>
 								<width>auto</width>
 								<height>62</height>
 								<font>next_display56</font>
 								<textcolor>$VAR[NextDim]</textcolor>
 								<label>$VAR[NextWeatherUnit]</label>
-								<visible>!String.IsEmpty(Window(weather).Property(Current.Temperature))</visible>
+								<visible>$EXP[NextWeatherLoneUnit]</visible>
+							</control>
+							<!-- On the numerals' baseline. -->
+							<control type="label">
+								<top>52</top>
+								<width>auto</width>
+								<height>62</height>
+								<font>next_display56</font>
+								<textcolor>$VAR[NextDim]</textcolor>
+								<label>/ $INFO[Container(15100).ListItem.Property(Low)]$VAR[NextWeatherUnit]</label>
+								<visible>$EXP[NextWeatherPair]</visible>
 							</control>
 						</control>
-						<control type="label">
-							<left>120</left>
-							<top>150</top>
-							<width>1200</width>
-							<height>48</height>
-							<aligny>center</aligny>
-							<font>next_display40</font>
-							<textcolor>$VAR[NextScreen]</textcolor>
-							<label>$INFO[Weather.Conditions]</label>
+						<control type="group">
+							<left>680</left>
+							<width>1120</width>
+							<control type="grouplist">
+								<width>1120</width>
+								<height>48</height>
+								<orientation>horizontal</orientation>
+								<itemgap>24</itemgap>
+								<usecontrolcoords>true</usecontrolcoords>
+								<control type="label">
+									<width max="760">auto</width>
+									<height>48</height>
+									<aligny>center</aligny>
+									<font>next_display40</font>
+									<textcolor>$VAR[NextScreen]</textcolor>
+									<label>$VAR[NextWeatherOutlook]</label>
+								</control>
+								<control type="label">
+									<top>5</top>
+									<width>auto</width>
+									<height>44</height>
+									<aligny>center</aligny>
+									<font>next_body_medium26</font>
+									<textcolor>$VAR[NextDim]</textcolor>
+									<label>$VAR[NextWeatherWhen]</label>
+								</control>
+							</control>
+							<control type="grouplist">
+								<top>60</top>
+								<width>1120</width>
+								<height>36</height>
+								<orientation>horizontal</orientation>
+								<itemgap>40</itemgap>
+								<include content="NextWeatherFact">
+									<param name="name" value="$LOCALIZE[402]" />
+									<param name="fact" value="FeelsLike" />
+								</include>
+								<include content="NextWeatherFact">
+									<param name="name" value="$LOCALIZE[33021]" />
+									<param name="fact" value="Precipitation" />
+								</include>
+								<include content="NextWeatherFact">
+									<param name="name" value="$LOCALIZE[406]" />
+									<param name="fact" value="Humidity" />
+								</include>
+							</control>
+							<control type="grouplist">
+								<top>104</top>
+								<width>1120</width>
+								<height>36</height>
+								<orientation>horizontal</orientation>
+								<itemgap>40</itemgap>
+								<include content="NextWeatherFact">
+									<param name="name" value="$LOCALIZE[404]" />
+									<param name="fact" value="Wind" />
+								</include>
+								<include content="NextWeatherFact">
+									<param name="name" value="$LOCALIZE[31830]" />
+									<param name="fact" value="Sunrise" />
+								</include>
+								<include content="NextWeatherFact">
+									<param name="name" value="$LOCALIZE[31831]" />
+									<param name="fact" value="Sunset" />
+								</include>
+							</control>
 						</control>
+					</control>
+
+					<include content="NextWeatherStrip">
+						<param name="list_id" value="15200" />
+						<param name="title" value="$LOCALIZE[33036]" />
+						<param name="column" value="NextWeatherHourColumn" />
+						<param name="items" value="NextWeatherHourlyItems" />
+						<param name="item_width" value="112" />
+						<param name="list_height" value="240" />
+						<param name="height" value="312" />
+						<param name="ondown" value="15100" />
+						<param name="fade_when" value="Control.HasFocus(15300)" />
+						<param name="visible" value="$EXP[NextWeatherHours]" />
+					</include>
+					<include content="NextWeatherStrip">
+						<param name="list_id" value="15100" />
+						<param name="title" value="$LOCALIZE[31019]" />
+						<param name="column" value="NextWeatherDayColumn" />
+						<param name="items" value="NextWeatherDailyItems" />
+						<param name="item_width" value="168" />
+						<param name="list_height" value="310" />
+						<param name="height" value="390" />
+						<param name="onup" value="15200" />
+						<param name="above" value="$EXP[NextWeatherHours]" />
+						<param name="ondown" value="15300" />
+						<param name="visible" value="!String.IsEmpty(Weather.Plugin)" />
+						<!-- How old the forecast is, and whose. -->
 						<control type="grouplist">
-							<left>120</left>
-							<top>214</top>
-							<width>1680</width>
+							<left>1000</left>
+							<top>10</top>
+							<width>800</width>
 							<height>29</height>
 							<orientation>horizontal</orientation>
+							<align>right</align>
 							<itemgap>28</itemgap>
-							<control type="label">
-								<width>auto</width>
-								<height>29</height>
-								<aligny>center</aligny>
-								<font>next_body_medium22</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$LOCALIZE[402] $INFO[Window(weather).Property(Current.FeelsLike)]$VAR[NextWeatherUnit]</label>
-								<visible>!String.IsEmpty(Window(weather).Property(Current.FeelsLike))</visible>
-							</control>
-							<control type="label">
-								<width>auto</width>
-								<height>29</height>
-								<aligny>center</aligny>
-								<font>next_body_medium22</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$LOCALIZE[33021] $INFO[Window(weather).Property(Current.Precipitation)]</label>
-								<visible>!String.IsEmpty(Window(weather).Property(Current.Precipitation))</visible>
-							</control>
 							<control type="label">
 								<width>auto</width>
 								<height>29</height>
@@ -183,81 +307,8 @@
 								<label>$INFO[Window(weather).Property(WeatherProvider)]</label>
 							</control>
 						</control>
-						<control type="grouplist">
-							<left>120</left>
-							<top>266</top>
-							<width>1680</width>
-							<height>56</height>
-							<orientation>horizontal</orientation>
-							<itemgap>12</itemgap>
-							<!-- The one action here, in the accent until it has focus. -->
-							<control type="button" id="20">
-								<width>auto</width>
-								<height>56</height>
-								<textoffsetx>28</textoffsetx>
-								<aligny>center</aligny>
-								<font>next_body_medium22</font>
-								<textcolor>$VAR[NextAccent]</textcolor>
-								<focusedcolor>$VAR[NextRoom]</focusedcolor>
-								<texturefocus border="28" colordiffuse="$VAR[NextAccent]">next/disc56.png</texturefocus>
-								<texturenofocus border="28" colordiffuse="$VAR[NextSeat]">next/disc56.png</texturenofocus>
-								<label>$LOCALIZE[31909]</label>
-								<onclick>Weather.LocationNext</onclick>
-								<ondown>15100</ondown>
-								<!-- Kodi clears Locations while it fetches the next place: the
-								     pill holds on to focus through it. -->
-								<visible>Integer.IsGreater(Window(weather).Property(Locations),1) | [Control.HasFocus(20) + String.IsEmpty(Window(weather).Property(Locations))]</visible>
-							</control>
-							<include content="NextWeatherPill">
-								<param name="name" value="$LOCALIZE[404]" />
-								<param name="value" value="Window(weather).Property(Current.Wind)" />
-							</include>
-							<include content="NextWeatherPill">
-								<param name="name" value="$LOCALIZE[406]" />
-								<param name="value" value="Window(weather).Property(Current.Humidity)" />
-							</include>
-							<include content="NextWeatherPill">
-								<param name="name" value="$LOCALIZE[31830]" />
-								<param name="value" value="Window(weather).Property(Today.Sunrise)" />
-							</include>
-							<include content="NextWeatherPill">
-								<param name="name" value="$LOCALIZE[31831]" />
-								<param name="value" value="Window(weather).Property(Today.Sunset)" />
-							</include>
-						</control>
-					</control>
-
-					<include content="NextWeatherRow">
-						<param name="list_id" value="15100" />
-						<param name="title" value="$LOCALIZE[31019]" />
-						<param name="items" value="NextWeatherDailyItems" />
-						<param name="onup" value="20" />
-						<param name="ondown" value="15200" />
-						<param name="ondown_alt" value="15300" />
-						<param name="alt_when" value="!Control.IsVisible(15200)" />
-						<param name="visible" value="!String.IsEmpty(Weather.Plugin)" />
 					</include>
-					<include content="NextWeatherRow">
-						<param name="list_id" value="15200" />
-						<param name="title" value="$LOCALIZE[33036]" />
-						<param name="items" value="NextWeatherHourlyItems" />
-						<param name="onup" value="15100" />
-						<param name="ondown" value="15300" />
-						<param name="visible" value="!String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Hourly.IsFetched))" />
-					</include>
-					<include content="NextWeatherRow">
-						<param name="list_id" value="15300" />
-						<param name="title" value="$LOCALIZE[33035]" />
-						<param name="items" value="NextWeatherMapItems" />
-						<param name="onup" value="15200" />
-						<param name="onup_alt" value="15100" />
-						<param name="alt_when" value="!Control.IsVisible(15200)" />
-						<param name="card" value="NextLandscapeCard" />
-						<param name="item_width" value="448" />
-						<param name="list_height" value="345" />
-						<param name="height" value="393" />
-						<param name="logo" value="false" />
-						<param name="map_layer" value="true" />
+					<include content="NextWeatherMapRow">
 						<param name="visible" value="!String.IsEmpty(Weather.Plugin) + !String.IsEmpty(Window(weather).Property(Map.IsFetched))" />
 					</include>
 

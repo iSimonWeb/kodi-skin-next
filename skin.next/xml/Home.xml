@@ -533,7 +533,7 @@
 				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				<usecontrolcoords>true</usecontrolcoords>
 				<include>NextMiniPlayer</include>
-				<!-- The weather chip: the condition's icon and the temperature on a
+				<!-- The weather chip: the condition's glyph and the temperature on a
 				     bar pill, which opens Weather. It slides into the compact bar as
 				     the miniplayer does; dimmed while Kodi fetches. Its width is
 				     copied in NextHomeBarProbe. -->
@@ -567,13 +567,26 @@
 						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
 					</control>
-					<control type="image">
-						<left>14</left>
-						<top>8</top>
+					<control type="label">
+						<left>16</left>
 						<width>44</width>
-						<height>44</height>
-						<aspectratio>keep</aspectratio>
-						<texture background="true" fallback="resource://resource.images.weathericons.default/na.png">$INFO[Weather.ConditionsIcon]</texture>
+						<height>60</height>
+						<aligny>center</aligny>
+						<font>next_icon32</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$INFO[Window(home).Property(Next.Weather.Now.Glyph)]</label>
+						<visible>!Control.HasFocus(9188)</visible>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+					</control>
+					<control type="label">
+						<left>16</left>
+						<width>44</width>
+						<height>60</height>
+						<aligny>center</aligny>
+						<font>next_icon32</font>
+						<textcolor>$VAR[NextRoom]</textcolor>
+						<label>$INFO[Window(home).Property(Next.Weather.Now.Glyph)]</label>
+						<visible>Control.HasFocus(9188)</visible>
 						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
 					</control>
 				</control>

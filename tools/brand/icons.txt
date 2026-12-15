@@ -81,3 +81,17 @@ users e4d6
 cpu e610
 linux-logo eb02
 cloud-sun e540
+sun e472
+cloud e1aa
+cloud-moon e53e
+cloud-rain e1b4
+cloud-lightning e1b2
+cloud-snow e1b8
+cloud-fog e53c
+wind e5d2
+tornado e88c
+hurricane e88e
+snowflake e5aa
+thermometer-cold e5c8
+thermometer-hot e5ca
+question e3e8

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.34.6" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.35.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.30.1: the watched tick and the playing mark show on a list row repainted under its context menu.
+		<news>0.35.0: draws the weather page's temperature curves, and names the outlook's glyph for it and for Home's weather chip.
+0.30.1: the watched tick and the playing mark show on a list row repainted under its context menu.
 0.30.0: the context-menu keys note the card that opened Kodi's context menu, so the skin can open it beside that card and keep the card lit, and Back in a submenu such as Manage... opens its menu again.
 0.25.0: focus left on a hidden miniplayer in the add-on launcher returns to its My add-ons shortcut.
 0.24.0: the backdrop follows the focused add-on in the add-on browser and the add-on in its info dialog, from its fanart or else its icon.
