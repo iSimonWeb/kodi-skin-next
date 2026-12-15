@@ -1119,6 +1119,8 @@ Built by `python3 -I tools/brand/build_logos.py` from the masters in
 | `brand/kodi-icon.svg`, `kodi-icon-mono.svg` | Standalone mark, cropped square |
 | `skin.next/media/logo/logo-*-icon.png` + `logo-*-type.png` | **Tintable pair** on a shared canvas: stack them at the same rect; tint the icon with `accent` and the type with `screen` |
 | `skin.next/media/logo/logo-*.png`, `logo-*-negative.png` | Fixed-colour renders (splash, credits) |
+| `brand/next-logo.png` | Next's own logo, the 2048 px master |
+| `skin.next/resources/icon.png` | The add-on icon, 512 px, from that master (`tools/brand/build_icon.py`) |
 | `skin.next/media/logo/icon.png`, `icon-color.png` | 512 px mark, white (tintable) and Kodi blue |
 
 The vertical logo is meant for the splash, about and credits screens; the

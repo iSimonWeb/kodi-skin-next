@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.79.4] - 2026-12-15
+
+### Changed
+
+- Next has its own logo: the add-on icon, Estuary's until now, is drawn
+  from `brand/next-logo.png` by `tools/brand/build_icon.py` at the 512 px
+  Kodi asks for. The shrink is dithered, since the dark gradients span few
+  8-bit steps and would band on a large TV.
+
 ## [0.79.3] - 2026-12-15
 
 ### Changed
