@@ -2948,18 +2948,27 @@
 		<animation effect="slide" end="0,360.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,384.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
 		<animation effect="slide" end="0,777.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,801.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,802.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,826.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
 		<animation effect="slide" end="0,876.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,900.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,410" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,434" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
 		<animation effect="slide" end="0,827" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,851" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,852" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,876" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
 		<animation effect="slide" end="0,926" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,950" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,373" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,397" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
 		<animation effect="slide" end="0,790" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,814" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,815" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,839" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
 		<animation effect="slide" end="0,889" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,913" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
 		<animation effect="slide" end="0,782" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
 		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
@@ -3026,7 +3035,33 @@
 		<animation effect="slide" end="0,1100" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
 	</include>
 	<variable name="NextMenuRowTop">
-		<value condition="Window.IsActive(1107)">200</value>
+		<value condition="Control.HasFocus(4100) + [Control.IsVisible(4210) | Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4200) + [Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4300) + [Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4400) + [Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4500) + [Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4600) + [Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4200) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4300) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4300) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4400) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4400) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4400) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4410)">617</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4510)">642</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4410)">617</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4610)">642</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4510)">642</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4410)">617</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4110)">716</value>
 		<value condition="Control.HasFocus(2100) + [Control.IsVisible(2210) | Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
 		<value condition="Control.HasFocus(2200) + [Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
 		<value condition="Control.HasFocus(2300) + [Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
@@ -3054,6 +3089,7 @@
 		<value condition="Control.HasFocus(2700) + Control.IsVisible(2310)">593</value>
 		<value condition="Control.HasFocus(2700) + Control.IsVisible(2210)">692</value>
 		<value condition="Control.HasFocus(2700) + Control.IsVisible(2110)">593</value>
+		<value condition="Window.IsActive(1107)">200</value>
 		<value>176</value>
 	</variable>
 	<!-- A note is in effect while it has a Control; an armed one has its id

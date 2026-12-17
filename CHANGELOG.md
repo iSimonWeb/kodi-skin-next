@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.6] - 2026-12-17
+
+### Fixed
+
+- On Search's last row of hits the context menu's copy of its card sits on
+  the card again, not a row higher. The placement table took every focused
+  row as lifted to the top, as it was while the add-on pills formed a row
+  of their own; since they moved up beside the query, the last row stays
+  under the one before it. The table now follows Search's own lift rule,
+  as it does Home's. The menu itself still opens about a row too high
+  there, and on Home's last row: it is placed from Kodi's reading of the
+  row's position, which is next.
+
 ## [0.82.5] - 2026-12-17
 
 ### Fixed

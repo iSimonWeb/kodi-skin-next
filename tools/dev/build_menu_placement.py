@@ -73,13 +73,35 @@ def kodi_x(container_cx, panel):
     return panel - (container_cx - 360 + 120)
 
 
-# Home's rows, and Search's in the same shape: list x 96, 1824 wide, card at
-# 24 in its slot. A focused row's title sits at one of HOME_TOPS (Home's
-# 176 and its last-row places, Search's 200).
+# Home's and Search's rows, by list id and height (Home.xml,
+# Custom_1107_Search.xml). A focused row's title sits at the page's top
+# (Home's 176, Search's 200) while another row shows below it; the last row
+# shown sits under the one before it instead (both pages' slides).
+HOME_ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2600, 393), (2700, 418)]
+SEARCH_ROWS = [(4100, 492), (4200, 492), (4300, 393), (4400, 393), (4500, 418), (4600, 418), (4700, 418)]
+HOME_TOP, SEARCH_TOP = 176, 200
+ROW_GAP = 24
+
+
+def row_tops(rows, top):
+    """(condition, title y) for the focused row, the first that holds wins."""
+    out = []
+    for i, (rid, _) in enumerate(rows[:-1]):
+        below = " | ".join(f"Control.IsVisible({r + 10})" for r, _ in rows[i + 1:])
+        out.append((f"Control.HasFocus({rid}) + [{below}]", top))
+    for i, (rid, _) in enumerate(rows):
+        for prid, ph in reversed(rows[:i]):
+            out.append((f"Control.HasFocus({rid}) + Control.IsVisible({prid + 10})", top + ph + ROW_GAP))
+    return out
+
+
+ROW_TOPS = row_tops(SEARCH_ROWS, SEARCH_TOP) + row_tops(HOME_ROWS, HOME_TOP)
+
+# Their cards: list x 96, 1824 wide, card at 24 in its slot.
 HOME = [("home_landscape", 448, 400, 225, 408, 4),
         ("home_poster", 264, 216, 324, 224, 6),
         ("home_square", 298, 250, 250, 258, 6)]
-HOME_TOPS = (176, 200, 593, 618, 692)
+HOME_TOPS = sorted({y for _, y in ROW_TOPS})
 for name, iw, cw, ch, rw, slots in HOME:
     for p in range(slots):
         cx = 96 + 24 + p * iw + cw / 2
@@ -152,18 +174,9 @@ for cond, v in spot_y:
     print(f'\t\t<animation effect="slide" end="0,{num(v)}" time="0" condition="{cond}">Conditional</animation>')
 print('\t</include>')
 
-# Search's focused row title: 200, as its add-on pills, shown with any query,
-# count as a last row, so every row of hits lifts to the top
-# (Includes_NextSearch.xml). Home's: 176, unless it is the last row shown,
-# which sits under the row before it (Home.xml's slides).
-ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2600, 393), (2700, 418)]
 print('\t<variable name="NextMenuRowTop">')
-print('\t\t<value condition="Window.IsActive(1107)">200</value>')
-for i, (rid, _) in enumerate(ROWS[:-1]):
-    below = " | ".join(f"Control.IsVisible({r + 10})" for r, _ in ROWS[i + 1:])
-    print(f'\t\t<value condition="Control.HasFocus({rid}) + [{below}]">176</value>')
-for i, (rid, _) in enumerate(ROWS):
-    for prid, ph in reversed(ROWS[:i]):
-        print(f'\t\t<value condition="Control.HasFocus({rid}) + Control.IsVisible({prid + 10})">{176 + ph + 24}</value>')
-print('\t\t<value>176</value>')
+for cond, y in ROW_TOPS:
+    print(f'\t\t<value condition="{cond}">{y}</value>')
+print(f'\t\t<value condition="Window.IsActive(1107)">{SEARCH_TOP}</value>')
+print(f'\t\t<value>{HOME_TOP}</value>')
 print('\t</variable>')
