@@ -13,7 +13,8 @@ downloaded later doesn't pop in beside cards whose art was cached. One path
 a slot, as the skin can only match a path whole: one can begin another."""
 import xbmc
 
-from resources.lib import textures
+from resources.lib import small_copies, textures
+from resources.lib.textures import cacheable
 
 PROP_ART_PENDING = "Next.Art.Pending"
 PROP_LANDING = "Next.Art.Landing.{}"
@@ -132,17 +133,14 @@ def card_art(item, shape, spoilers=False):
     if (shape == GRID_LANDSCAPE and episode and spoilers
             and xbmc.getInfoLabel(f"{item}.Playcount") in ("", "0")):
         return _first(item, ("tvshow.fanart", "fanart"))   # else the skin's spoiler image
+    if shape == GRID_LANDSCAPE and episode:
+        still = xbmc.getInfoLabel(f"{item}.Art(thumb)")
+        if small_copies.listed(still, xbmc.getInfoLabel(small_copies.READY)):
+            return small_copies.copy_path("episode", xbmc.getInfoLabel(f"{item}.DBID"))
     small = xbmc.getInfoLabel(f"{item}.Property(Next.Wide)")   # wide_art
     if small:
         return small
     return _first(item, STILL_KINDS + LANDSCAPE_KINDS if episode else LANDSCAPE_KINDS)
-
-
-def cacheable(url):
-    """Whether Kodi caches url: not the skin's own images, which are plain
-    names, nor those it reads in place."""
-    return (bool(url) and ("/" in url or "\\" in url)
-            and not url.startswith(("special://skin/", "resource://", "special://thumbnails/")))
 
 
 class ArtPending:

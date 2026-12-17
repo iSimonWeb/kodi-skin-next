@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.1] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the episode grid's cards no longer look jagged. The list comes
+  straight from Kodi, so we can't name Kodi's own resized copy on its items,
+  as Continue watching does; the helper (0.36.1) saves copies of at most
+  864x486 in a folder under Kodi's thumbnails instead, named by the episode's
+  id, and a card shows its copy only while the still it has now is one whose
+  copy we checked. A season's first visit starts on the full pictures and
+  changes over about a second after its list shows, on our PC; later visits
+  open clean. The folder holds 200 MB at most, and the copies used longest ago
+  go first. In a long list only the episodes around the focused one get
+  copies. Episodes without a still of their own, and the show fanart standing
+  in for a hidden spoiler, keep the full picture. Kodi 22 needs none of this.
+
 ## [0.82.0] - 2026-12-17
 
 ### Added

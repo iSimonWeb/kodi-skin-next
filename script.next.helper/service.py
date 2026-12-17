@@ -72,6 +72,7 @@ from resources.lib.weather import Weather  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
 from resources.lib.art_settled import ArtSettled  # noqa: E402
+from resources.lib import small_copies  # noqa: E402
 from resources.lib.search_fit import SearchFit  # noqa: E402
 from resources.lib.row_counts import ANY_UPDATING as HOME_ROWS_LOADING  # noqa: E402
 from resources.lib.search import LOADING as SEARCH_LOADING  # noqa: E402
@@ -419,10 +420,11 @@ def publish(pair, ms, url):
 
 
 class Monitor(xbmc.Monitor):
-    def __init__(self, auto, sun):
+    def __init__(self, auto, sun, copies_library):
         super().__init__()
         self.auto = auto
         self.sun = sun
+        self.copies_library = copies_library
         self.library_changed = 0.0   # monotonic time of the last library event
         self.titles_changed = False  # since the last bump, an event that can change titles
         self.lock = threading.Lock()  # onNotification runs on another thread
@@ -434,6 +436,7 @@ class Monitor(xbmc.Monitor):
 
     def onNotification(self, sender, method, data):
         if method in LIBRARY_EVENTS:
+            self.copies_library.set()
             with self.lock:
                 self.library_changed = time.monotonic()
                 if changes_titles(method, data):
@@ -742,10 +745,12 @@ def main():
     armed = menu_anchor.Armed()
     bar_order = bar_ui.Follower()
     Cover().start()
+    copies = small_copies.Follower(SKIN)
+    copies.start()
     games = GameClients()
     weather = Weather()
     titles = Titles()
-    monitor = Monitor(auto, sun)
+    monitor = Monitor(auto, sun, copies.library)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the art we are tracking, from item_art

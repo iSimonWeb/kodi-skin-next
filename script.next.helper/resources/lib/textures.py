@@ -20,7 +20,7 @@ def _encode(path):
     return "".join(chr(b) if b in PLAIN else f"%{b:02x}" for b in path.encode("utf-8"))
 
 
-def _shrinks_badly():
+def shrinks_badly():
     """Whether this Kodi draws small art from the full picture."""
     global _major
     if not _major:
@@ -29,21 +29,34 @@ def _shrinks_badly():
     return 0 < _major < DECODES_TO_SIZE
 
 
+def cacheable(url):
+    """Whether Kodi caches url: not the skin's own images, which are plain
+    names, nor those it reads in place."""
+    return (bool(url) and ("/" in url or "\\" in url)
+            and not url.startswith(("special://skin/", "resource://", "special://thumbnails/")))
+
+
+def image_url(url):
+    """Kodi's image:// URL for url, as it is when it has options already."""
+    owner = ""
+    if url.startswith("image://"):
+        if "?" in url:
+            return url
+        owner, at, rest = url[len("image://"):].rpartition("@")   # an encoded path holds no plain @
+        owner += at
+        url = urllib.parse.unquote(rest.rstrip("/"))
+    return f"image://{owner}{_encode(url)}/"
+
+
 def small_copy(url):
     """Kodi's URL for a copy of url made to fit a wide card, or None when this
     Kodi has no use for one or url names a transform already."""
-    if not url or not _shrinks_badly():
+    if not url or not shrinks_badly():
         return None
-    owner = ""
-    if url.startswith("image://"):
-        url = url[len("image://"):]
-        if "?" in url:
-            return None
-        owner, at, rest = url.rpartition("@")   # an encoded path holds no plain @
-        owner += at
-        url = urllib.parse.unquote(rest.rstrip("/"))
-    return (f"image://{owner}{_encode(url)}/transform"
-            f"?width={SMALL_WIDTH}&height={SMALL_HEIGHT}")
+    url = image_url(url)
+    if "?" in url:
+        return None
+    return f"{url}transform?width={SMALL_WIDTH}&height={SMALL_HEIGHT}"
 
 
 def cached_path(url):

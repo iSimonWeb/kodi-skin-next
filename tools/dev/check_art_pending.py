@@ -11,7 +11,8 @@ art_pending's copies of the skin drift from it: the art variables
 (evaluated on every mix of art against the Python), Home's and Search's
 row shapes and item widths, the library grid's layouts and size, and
 NextCardLanding's slots. It checks
-art_settled, which names the window and folder once they settle, so the
+small_copies' part in it, the episode grid's copies; check_small_copies.py has
+the rest. It checks art_settled, which names the window and folder once they settle, so the
 skin's cards stop fading their art in, and wide_art, which names the small
 copies our feeds' wide cards show on Kodi 21.
 Run: python3 -I tools/dev/check_art_pending.py
@@ -62,6 +63,7 @@ def get_cond(cond):
 
 
 xbmc = types.ModuleType("xbmc")
+xbmc.LOGDEBUG = xbmc.LOGINFO = xbmc.LOGWARNING = 0
 xbmc.getInfoLabel = get_label
 xbmc.getCondVisibility = get_cond
 xbmc.Monitor = lambda: types.SimpleNamespace(abortRequested=lambda: False)
@@ -70,7 +72,7 @@ for name in ("xbmcgui", "xbmcvfs"):
     sys.modules[name] = types.ModuleType(name)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script.next.helper"))
-from resources.lib import art_pending, textures, wide_art  # noqa: E402
+from resources.lib import art_pending, small_copies, textures, wide_art  # noqa: E402
 from resources.lib.art_pending import (  # noqa: E402
     ArtPending, BLANK_S, GRID, GRID_LANDSCAPE_SHOWN, PENDING_MAX_S, PENDING_S, PROP_ART_PENDING)
 from resources.lib.art_settled import (  # noqa: E402
@@ -254,6 +256,11 @@ def holds(condition, item, spoilers):
             return str(int(item.get("Playcount") or 0) == 0)
         if a == "System.Setting(hideunwatchedepisodethumbs)":
             return str(spoilers)
+        if (k := re.fullmatch(r"String\.Contains\(Window\(Home\)\.Property\((.+?)\),ListItem\.Art\((\w+)\)\)", a)):
+            ready = STATE["labels"].get(f"Window(Home).Property({k.group(1)})", "")
+            return str(item.get(f"Art({k.group(2)})", "").lower() in ready.lower())
+        if a == "String.StartsWith(Container.FolderPath,plugin://)":
+            return "False"
         raise ValueError(f"no rule for {a}")
     expr = ATOM.sub(atom, condition)
     expr = expr.replace("[", "(").replace("]", ")").replace("+", " and ").replace("|", " or ")
@@ -267,6 +274,8 @@ def var_value(variables, name, item, spoilers):
                 return var_value(variables, m.group(1), item, spoilers)
             if (m := re.fullmatch(r"\$INFO\[ListItem\.((?:Art|Property)\([^)]+\))\]", value)):
                 return item.get(m.group(1), "")
+            if (m := re.fullmatch(r"\$INFO\[ListItem\.DBID,([^,]*),([^,]*)\]", value)):
+                return f"{m.group(1)}{item['DBID']}{m.group(2)}"
             if value == "$INFO[ListItem.Icon]":
                 return item.get("Icon", "")
             if "$" in value:
@@ -286,22 +295,27 @@ def check_variables(variables):
     item_prefix = "Container(9).ListItemPosition(0)"
     for shape, name in SHAPE_VARS.items():
         wrong = 0
-        for dbtype, playcount, spoilers, icon, wide in itertools.product(
+        for dbtype, playcount, spoilers, icon, wide, ready in itertools.product(
                 ("movie", "episode", "tvshow"), ("", "0", "1"), (False, True),
-                ("", "http://x/icon"), ("", "image://x/transform?width=1")):
+                ("", "http://x/icon"), ("", "image://x/transform?width=1"),
+                ("", "http://x/other\nhttp://x/THUMB\nhttp://x/fanart")):
+            STATE["labels"][small_copies.READY] = ready
             for mask in range(1 << len(ART_KINDS)):
-                item = {"Label": "x", "DBType": dbtype, "Playcount": playcount, "Icon": icon,
+                item = {"Label": "x", "DBID": "7", "DBType": dbtype, "Playcount": playcount, "Icon": icon,
                         "Property(Next.Wide)": wide}
                 item.update({f"Art({k})": f"http://x/{k}" for i, k in enumerate(ART_KINDS)
                              if mask >> i & 1})
                 want = var_value(variables, name, item, spoilers)
                 STATE["items"][9] = [item]
                 got = card_art(item_prefix, shape, spoilers)
-                if (want if cacheable(want) else "") != (got if cacheable(got) else ""):
+                # A small copy is no art to wait for, yet both must name it.
+                if (any((url or "").startswith(small_copies.FOLDER) and want != got for url in (want, got))
+                        or (want if cacheable(want) else "") != (got if cacheable(got) else "")):
                     if not wrong:
                         failures.append(f"{name} drifted: {item} spoilers={spoilers}:"
                                         f" skin {want!r}, helper {got!r}")
                     wrong += 1
+        STATE["labels"].pop(small_copies.READY)
 
 
 class FeedItem:

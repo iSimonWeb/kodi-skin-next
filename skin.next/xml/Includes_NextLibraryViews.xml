@@ -111,6 +111,7 @@
 						<param name="left" value="24" />
 						<param name="top" value="24" />
 						<param name="art" value="$VAR[NextGridLandscapeArt]" />
+						<param name="fallback" value="$VAR[NextGridLandscapeOwnArt]" />
 						<param name="logo" value="false" />
 						<param name="labelled" value="true" />
 						<param name="label_width" value="400" />
@@ -121,6 +122,7 @@
 						<param name="left" value="24" />
 						<param name="top" value="24" />
 						<param name="art" value="$VAR[NextGridLandscapeArt]" />
+						<param name="fallback" value="$VAR[NextGridLandscapeOwnArt]" />
 						<param name="logo" value="false" />
 						<param name="focused" value="true" />
 						<param name="has_focus" value="Control.HasFocus(5100)" />
@@ -471,9 +473,19 @@
 		<value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
+	<!-- On Kodi 21 the helper keeps a small copy of an episode's still, which
+	     draws clean where the full picture looks jagged, and lists the stills
+	     whose copy is ready in Next.Small.Ready (small_copies.py). The copy is
+	     named by the episode's id alone, so it shows only while the still the
+	     episode has now is listed, and never for a still the spoiler setting
+	     hides. The cards fall back on the own art if the file is gone. -->
+	<variable name="NextGridLandscapeArt">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(thumb)) + !String.StartsWith(Container.FolderPath,plugin://) + ![System.Setting(hideunwatchedepisodethumbs) + Integer.IsEqual(ListItem.Playcount,0)]">$INFO[ListItem.DBID,special://thumbnails/next/episode-,.jpg]</value>
+		<value>$VAR[NextGridLandscapeOwnArt]</value>
+	</variable>
 	<!-- Home's landscape art, but an unwatched episode's still stays hidden
 	     behind its show's fanart when Kodi's spoiler setting asks. -->
-	<variable name="NextGridLandscapeArt">
+	<variable name="NextGridLandscapeOwnArt">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + System.Setting(hideunwatchedepisodethumbs) + Integer.IsEqual(ListItem.Playcount,0) + !String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + System.Setting(hideunwatchedepisodethumbs) + Integer.IsEqual(ListItem.Playcount,0) + !String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + System.Setting(hideunwatchedepisodethumbs) + Integer.IsEqual(ListItem.Playcount,0)">OverlaySpoiler.png</value>
