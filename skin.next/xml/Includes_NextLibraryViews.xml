@@ -346,9 +346,11 @@
 	     rows by their card, Search's rows as Home's, the add-on launcher's
 	     grids, and the Grid's card shapes and the List's row heights,
 	     picked as the views' layouts above are, in the windows that show
-	     these views. -->
+	     these views, and the video info's seasons and cast. -->
 	<expression name="NextMenuCellViews">Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(programs) | Window.IsActive(pictures) | Window.IsActive(games) | Window.IsActive(addonbrowser) | Window.IsActive(favouritesbrowser) | Window.IsActive(videoplaylist) | Window.IsActive(musicplaylist)</expression>
 	<variable name="NextMenuCell">
+		<value condition="Window.IsActive(movieinformation) + Control.HasFocus(5300)">info_poster</value>
+		<value condition="Window.IsActive(movieinformation) + Control.HasFocus(5400)">info_cast</value>
 		<value condition="Window.IsActive(home) + [Control.HasFocus(2100) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2600)]">home_landscape</value>
 		<value condition="Window.IsActive(home) + Control.HasFocus(2200)">home_poster</value>
 		<value condition="Window.IsActive(home) + [Control.HasFocus(2500) | Control.HasFocus(2700)]">home_square</value>
@@ -382,6 +384,8 @@
 	     square card's empty art takes its row's fallback, as the card would;
 	     booleans read 1 or nothing. -->
 	<variable name="NextMenuCard">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster)">home_poster</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast)">cast</value>
 		<value condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_)">$INFO[Window(Home).Property(Next.Menu.Cell)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher)">addon</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster)">grid_poster</value>
@@ -400,6 +404,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72)">row_icon</value>
 	</variable>
 	<variable name="NextMenuCardFallback">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),cast)">DefaultActor.png</value>
 		<value condition="Window.IsActive(home) + Control.HasFocus(2500)">DefaultMusicAlbums.png</value>
 		<value condition="Window.IsActive(home) + Control.HasFocus(2600)">DefaultTVShows.png</value>
 		<value condition="Window.IsActive(home) + Control.HasFocus(2700)">DefaultAudio.png</value>
@@ -411,7 +416,12 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),addon)">DefaultAddon.png</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),music)">DefaultAlbumCover.png</value>
 	</variable>
+	<!-- In the video info ListItem is the dialog's own item, so its rows'
+	     cards read their lists'. -->
 	<variable name="NextMenuCardArt">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + !String.IsEmpty(Container(5300).ListItem.Art(poster))">$INFO[Container(5300).ListItem.Art(poster)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster)">$INFO[Container(5300).ListItem.Art(thumb)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast)">$INFO[Container(5400).ListItem.Art(thumb)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_poster)">$VAR[NextPosterArt]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_poster)">$VAR[NextGridPosterArt]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape)">$VAR[NextLandscapeArt]</value>
@@ -424,6 +434,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album)">$VAR[NextSquareArt]</value>
 	</variable>
 	<variable name="NextMenuCardHasArt">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + [!String.IsEmpty(Container(5300).ListItem.Art(poster)) | !String.IsEmpty(Container(5300).ListItem.Art(thumb))]">1</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast)">1</value>
 		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),home_poster) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_poster)] + [!String.IsEmpty(ListItem.Art(poster)) | !String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(season.poster)) | !String.IsEmpty(ListItem.Art(tvshow.poster))]">1</value>
 		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_landscape)] + [!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))]">1</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square)">1</value>
@@ -431,6 +443,8 @@
 		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game)] + !String.IsEmpty(ListItem.Icon)">1</value>
 	</variable>
 	<variable name="NextMenuCardTitle">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster)">$INFO[Container(5300).ListItem.Label]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast)">$INFO[Container(5400).ListItem.Label]</value>
 		<value condition="Window.IsActive(1107)">$VAR[NextSearchCardTitle]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),picture) | String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_video) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon_scale)">$INFO[ListItem.Label]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_video_lead)">$INFO[ListItem.Title]</value>
@@ -438,12 +452,15 @@
 		<value>$VAR[NextCardTitle]</value>
 	</variable>
 	<variable name="NextMenuCardSub">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster)">$INFO[Container(5300).ListItem.Year]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast)">$INFO[Container(5400).ListItem.Label2]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),picture)"></value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game)">$INFO[ListItem.Label2]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),music)">$VAR[NextMusicCardSub]</value>
 		<value>$VAR[NextCardSub]</value>
 	</variable>
 	<variable name="NextMenuCardHasProgress">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) | String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast)"></value>
 		<value condition="[String.IsEqual(Window(Home).Property(Next.Menu.Card),home_poster) | String.IsEqual(Window(Home).Property(Next.Menu.Card),home_landscape) | String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_poster) | String.IsEqual(Window(Home).Property(Next.Menu.Card),grid_landscape)] + Integer.IsGreater(ListItem.PercentPlayed,0)">1</value>
 	</variable>
 	<variable name="NextMenuCardLogo">

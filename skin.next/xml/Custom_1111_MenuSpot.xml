@@ -6,14 +6,16 @@
      it stays at full strength beside the menu with its lines at full width.
      Kodi draws a dialog over the whole window, so the context menu
      can't leave its card out of its own scrim; this dialog shows under it
-     (zorder 0) while the helper's note names the card, and holds through
+     (zorder 1) while the helper's note names the card, and holds through
      Kodi's hop from a menu to its submenu (Manage...) and the helper's hop
      back, so the scrim doesn't blink between them. It takes no input: only
      modal dialogs do. The card group slides to the card's middle
      (NextMenuSpotAt). -->
 <window type="dialog" id="1111">
 	<visible>$EXP[NextMenuSpotShown]</visible>
-	<zorder>0</zorder>
+	<!-- Over the dialogs a menu opens from (the video info, at Kodi's 1,
+	     shown before this), under the menu (DialogContextMenu.xml's 2). -->
+	<zorder>1</zorder>
 	<controls>
 		<!-- The card's resume point, which a progress control reads as a
 		     number: a window property isn't one, an item's property is. -->
@@ -180,6 +182,22 @@
 						<param name="type_icon" value="$INFO[Window(Home).Property(Next.Menu.TypeIcon)]" />
 						<param name="logo_tint" value="$VAR[NextMenuSpotTint]" />
 						<param name="parent" value="false" />
+					</include>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual(Window(Home).Property(Next.Menu.Card),cast)</visible>
+					<include content="NextCastCard">
+						<param name="left" value="-80" />
+						<param name="top" value="-80" />
+						<param name="focused" value="true" />
+						<param name="preview" value="true" />
+						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
+						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
+						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
+						<!-- The zoomed disc's width, as other cards' lines keep to
+						     theirs: a long name scrolls short of the menu beside it. -->
+						<param name="label_width" value="180" />
 					</include>
 				</control>
 				<control type="group">

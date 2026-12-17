@@ -262,6 +262,7 @@
 										<param name="top" value="24" />
 										<param name="focused" value="true" />
 										<param name="has_focus" value="Control.HasFocus(5300)" />
+										<param name="menu_id" value="5300" />
 									</include>
 								</focusedlayout>
 								<content target="videos">$VAR[NextVideoInfoSeasonsPath]</content>
@@ -373,6 +374,7 @@
 										<param name="top" value="24" />
 										<param name="focused" value="true" />
 										<param name="has_focus" value="Control.HasFocus(5400)" />
+										<param name="menu_id" value="5400" />
 									</include>
 								</focusedlayout>
 								<content target="videos">$VAR[NextVideoInfoShowCastPath]</content>

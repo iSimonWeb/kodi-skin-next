@@ -7,6 +7,9 @@
      menu on the focused control, offset by our coordinates: beside the card
      that opened it, from NextContextMenuAt. -->
 <window>
+	<!-- Over Custom_1111_MenuSpot.xml, which draws its scrim over the
+	     dialog the menu opened from. -->
+	<zorder>2</zorder>
 	<defaultcontrol>996</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<!-- For the helper's note (menu_anchor.py): Fresh counts each menu Kodi

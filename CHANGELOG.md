@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.10] - 2026-12-18
+
+### Fixed
+
+- The context menu of a season, or of a cast member under a season, in the
+  video info opens beside its card, which stays lit over the dimmed page,
+  as on Home. Inside a dialog `ListItem` is the dialog's own item, so the
+  card's copy reads its values from its own list, and the copy's scrim now
+  draws over the dialog the menu came from and under the menu (z-order 1
+  between Kodi's dialogs and the menu's 2). The helper (0.36.6) notes a
+  menu opened from the video info, and the room the rows above it take. A
+  cast member's copy keeps its name to the zoomed disc's width and
+  scrolls it, so a long name stays clear of the menu. Kodi 21 gives the
+  cast of a film or show, and a set's films, no menu, so those rows need
+  no place.
+
 ## [0.82.9] - 2026-12-17
 
 ### Fixed

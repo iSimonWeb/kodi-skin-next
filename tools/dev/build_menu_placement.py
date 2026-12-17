@@ -8,8 +8,8 @@ the old blocks.
 
 Geometry is the skin's (Home.xml rows, Includes_NextLibraryViews.xml views,
 NextLauncherGrid, Custom_1107_Search.xml's rows, which are Home's and take
-its home_* cells). Cards zoom to 108 % with a 4 px ring; the menu clears the
-zoomed ring by GAP, or the list row's seat by GAP, but never past the
+its home_* cells, and DialogVideoInfo.xml's seasons and cast). Cards zoom
+to 108 % with a 4 px ring; the menu clears the zoomed ring by GAP, or the list row's seat by GAP, but never past the
 neighbouring card's edge, so no sliver of it peeks between the menu and the
 card. Where the far end would leave less than PEEK of the next card
 showing, the panel reaches that card's edge instead.
@@ -166,6 +166,27 @@ for name, h in (("row72", 72), ("row88", 88)):
             cond = f"{cell(name)} + {eq('Position', p)} + {screen(s)}"
             tops.append((cond, cy - (176 + (s - 176) / 2)))
             spot_y.append((cond, cy))
+
+# The video info's rows (DialogVideoInfo.xml): lists as Home's (x 96, 1824
+# wide, card at 24 in its slot), 444 tall, in a page anchored to the
+# screen's bottom whose first row's title sits at 712, lifted 536 while a
+# poster row has focus. The seasons are always its first row and lift; the
+# show's cast under a season lies below the cast (list 50, a 328 row with
+# its gap) when that shows, which the helper notes as Shift.
+INFO_TOP, INFO_LIFT, INFO_LIST_H = 712, 536, 444
+INFO = [("info_poster", 264, 216, 324, 224, (0,), True),
+        ("info_cast", 208, 160, 160, 168, (0, 352), False)]
+for name, iw, cw, ch, rw, shifts_, lifted in INFO:
+    for p in range(1824 // iw):
+        cx = 96 + 24 + p * iw + cw / 2
+        lefts.append((f"{cell(name)} + {eq('Position', p)}",
+                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw), iw, cw))))
+        spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
+    for sh in shifts_:
+        tops.append((f"{cell(name)} + {eq('Shift', sh)}", 24 + ch / 2 - INFO_LIST_H / 2 + sh))
+        for s in SCREENS:
+            title = s - 1080 + INFO_TOP - (INFO_LIFT if lifted else 0) + sh
+            spot_y.append((f"{cell(name)} + {eq('Shift', sh)} + {screen(s)}", title + 48 + 24 + ch / 2))
 
 
 def block(name, entries, tag):

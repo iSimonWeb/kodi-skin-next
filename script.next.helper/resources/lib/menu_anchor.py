@@ -24,8 +24,8 @@ dialog reports opening (Fresh), and when Back closes a submenu (Hold is
 "back") we open the menu again on the row that led there. Hold also keeps
 the backdrop up across these hops. We clear the note once no menu is open,
 so a remote app's menu later keeps Kodi's place. An opener in a modal
-dialog, or one the skin has no place for, gets no note, and its menu keeps
-Kodi's place."""
+dialog other than the video info, or one the skin has no place for, gets
+no note, and its menu keeps Kodi's place."""
 import threading
 import time
 
@@ -111,22 +111,35 @@ HOLD_CAP_MS = 1800 * 1000   # ends a forgotten run
 SPOT_FADE_MS = SPOT_CLOSE_MS + 50   # and a few frames
 
 
-# Home's and Search's rows in their grouplists, by list id: height and the
-# grouplist's gap (Home.xml, Custom_1107_Search.xml; build_menu_placement.py
-# has the same table). A grouplist places its rows only as it draws them,
-# so Kodi centres the menu on a row as if those above it took no room.
+# The rows of the pages whose rows sit in a grouplist, in order: the list,
+# its row's group and the room the row takes, its height and the
+# grouplist's gap (Home.xml, Custom_1107_Search.xml, DialogVideoInfo.xml;
+# build_menu_placement.py has the same tables). A grouplist places its rows
+# only as it draws them, so Kodi centres the menu on a row as if those above
+# it took no room.
 ROW_PITCH = {2100: 417, 2200: 516, 2300: 417, 2400: 417, 2500: 442, 2600: 417, 2700: 442,
              4100: 516, 4200: 516, 4300: 417, 4400: 417, 4500: 442, 4600: 442, 4700: 442}
+PAGES = (
+    tuple((rid, rid + 10, pitch) for rid, pitch in ROW_PITCH.items() if rid < 4000),
+    tuple((rid, rid + 10, pitch) for rid, pitch in ROW_PITCH.items() if rid >= 4000),
+    # The video info: list 50 has no menu, but its row lies above 5400's.
+    ((5300, 5310, 516), (50, 5320, 352), (5400, 5330, 352)),
+)
+# Modal dialogs whose rows have a place beside them ($VAR[NextMenuCell]).
+PLACED_DIALOG = "Window.IsModalDialogTopMost(movieinformation)"
 
 
 def _shift(control):
     """The room the visible rows above control's row take, or "" off a row."""
-    if not control.isdigit() or int(control) not in ROW_PITCH:
+    if not control.isdigit():
         return ""
-    row = int(control)
-    page = row // 1000 * 1000
-    return str(sum(pitch for rid, pitch in ROW_PITCH.items()
-                   if page <= rid < row and xbmc.getCondVisibility(f"Control.IsVisible({rid + 10})")))
+    for page in PAGES:
+        lists = [row[0] for row in page]
+        if int(control) in lists:
+            above = page[:lists.index(int(control))]
+            return str(sum(pitch for _, group, pitch in above
+                           if xbmc.getCondVisibility(f"Control.IsVisible({group})")))
+    return ""
 
 
 def _note():
@@ -249,7 +262,8 @@ def _see_through(home, token, opener, monitor):
 
 
 def open_menu():
-    note = {} if xbmc.getCondVisibility("System.HasActiveModalDialog") else _note()
+    modal = xbmc.getCondVisibility(f"System.HasActiveModalDialog + !{PLACED_DIALOG}")
+    note = {} if modal else _note()
     home = xbmcgui.Window(HOME_WINDOW_ID)
     token = str(time.monotonic_ns())
     if note:
