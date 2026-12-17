@@ -1022,15 +1022,21 @@ The rest:
   copy, so the helper saves the copies in its own folder under names the
   skin can build from an item's type and library id, and tells the skin
   when a list's copies are ready. Done in 0.82.1 (the episode grid) and
-  0.82.2 (music videos, Home's episode and TV show rows, Search). A card
-  must never show another item's picture (changed art, a rebuilt library),
-  and the folder needs a size limit. We leave `fanartres` in
+  0.82.2 (music videos, Home's episode and TV show rows, Search); since
+  0.82.4 cards already on screen change over as their copies are listed. A
+  card must never show another item's picture (changed art, a rebuilt
+  library), and the folder needs a size limit. We leave `fanartres` in
   `advancedsettings.xml` alone: backdrops share that one copy and would go
-  soft, for about half the gain on the cards.
-- A skin setting, "Prepare artwork for cards", makes those copies for the
-  whole library in the background, with its progress and a way to stop it.
-  Its help goes in the right column, as every row's does
-  (`NextSettingsHelp`). Hidden on Kodi 22.
+  soft, for about half the gain on the cards. Kodi 22's source confirms it
+  needs none of this (CGUITexture asks for the control's size, and
+  CImageLoader decodes to it), so we dropped the planned "Prepare artwork
+  for cards" setting: a whole-library pass for one version isn't worth it.
+- The context menu and its card clone (Custom_1111_MenuSpot.xml) sit a row
+  too high on the last rows of Home, Search and the views whose last row
+  reaches the screen's bottom, on the TV and on the PC. On Home's last row
+  the note's RowTop is 593 where the row's title sits at 618: the
+  `NextMenuRowTop` table (`build_menu_placement.py`) assumes a fixed row
+  order and heights, which Home's customisable row order breaks.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have, and Noto replaces Arial as the fallback fontset.
 - Some add-ons' backdrops fit the screen's width without filling its
