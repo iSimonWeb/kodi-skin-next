@@ -735,10 +735,6 @@ def main():
         default.refresh_accent()   # variants written by an older version, or none yet
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
-    try:
-        look.sync_zoom()           # Interface's Skin door shows the zoom
-    except Exception as e:
-        log(f"zoom sync failed: {e}", xbmc.LOGWARNING)
     sun = SunPanel()
     live = LiveTimes()
     channels = Refresher()
@@ -784,6 +780,8 @@ def main():
             win.setProperty(PROP_RECENT, str(int(time.time() * 1000)))
             log("started again or on an empty hero, recent feeds reload")
     win.setProperty(PROP_STARTED, "1")
+    zoom_reset = False    # Kodi's zoom is 0 since our skin came into use
+    zoom_failed = False   # the reset failed, and we said so
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
@@ -793,6 +791,18 @@ def main():
                 bar_order.tick()    # the installed bar include holds the saved order
         except Exception as e:
             log(f"bar sync failed: {e}", xbmc.LOGWARNING)
+        # The helper starts before the skin is chosen, so this isn't only at start.
+        try:
+            if xbmc.getSkinDir() != SKIN:
+                zoom_reset = zoom_failed = False
+            elif not zoom_reset:
+                look.reset_zoom()
+                zoom_reset = True
+                zoom_failed = False
+        except Exception as e:
+            if not zoom_failed:
+                log(f"zoom reset failed: {e}", xbmc.LOGWARNING)
+            zoom_failed = True
         try:
             auto.tick()
         except Exception as e:

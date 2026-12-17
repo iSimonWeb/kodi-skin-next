@@ -719,9 +719,9 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    DialogSettings and DialogAddonSettings; (c) system info and
    calibration. In (b), Interface's Skin category becomes a door to our
    own skin settings: its Kodi rows are hidden behind a card, and Right or
-   OK opens SkinSettings, so there is one page. That page gains Zoom
-   and a last "Change skin" entry, both through the helper (no builtin
-   opens the skin picker); a spike opens (b) to see whether Kodi still
+   OK opens SkinSettings, so there is one page. That page gains
+   a last "Change skin" entry, through the helper (no builtin opens the
+   skin picker), and had Zoom until 0.82.3; a spike opens (b) to see whether Kodi still
    asks to keep a skin set from outside. Font, Theme, Colours,
    stereoscopic strength and RSS leave view: Theme and Colours are
    Estuary leftovers, and the rest isn't worth a row.

@@ -1683,11 +1683,6 @@
 					<param name="gap" value="48" />
 					<param name="value" value="$VAR[NextAccentName]" />
 				</include>
-				<include content="NextSkinDoorFact">
-					<param name="label" value="$LOCALIZE[31903]" />
-					<param name="gap" value="48" />
-					<param name="value" value="$VAR[NextZoomLabel]" />
-				</include>
 			</control>
 			<control type="grouplist">
 				<left>64</left>
@@ -3453,17 +3448,15 @@
 		<value condition="Control.HasFocus(110)">$LOCALIZE[31915]</value>
 		<value condition="Control.HasFocus(106)">$LOCALIZE[31855]</value>
 		<value condition="Control.HasFocus(107)">$LOCALIZE[31856]</value>
-		<value condition="Control.HasFocus(108)">$LOCALIZE[31905]</value>
 		<value condition="Control.HasFocus(109)">$LOCALIZE[31906]</value>
 		<value condition="Control.HasFocus(111)">$LOCALIZE[31923]</value>
 		<value>$LOCALIZE[31812]</value>
 	</variable>
-	<!-- The list scrolls a row per focused row past the eleventh, on the
+	<!-- The list scrolls a row once focus is past the eleventh, on the
 	     1080-high canvases only: the taller ones (4:3, 3:2, 16:10) fit
 	     every row. -->
 	<expression name="NextSettingsShort">!String.IsEqual(Skin.AspectRatio,4:3) + !String.IsEqual(Skin.AspectRatio,3:2) + !String.IsEqual(Skin.AspectRatio,16:10)</expression>
-	<expression name="NextSettingsScroll1">[Control.HasFocus(109) | Control.HasFocus(111)] + $EXP[NextSettingsShort]</expression>
-	<expression name="NextSettingsScroll2">Control.HasFocus(111) + $EXP[NextSettingsShort]</expression>
+	<expression name="NextSettingsScroll1">Control.HasFocus(111) + $EXP[NextSettingsShort]</expression>
 	<include name="NextSettingsScrolledPast">
 		<visible>!$EXP[NextSettingsScroll1]</visible>
 		<animation effect="fade" time="200">VisibleChange</animation>
@@ -3472,10 +3465,6 @@
 	     dialog's panel (script-next-bar.xml): hidden while it is open. -->
 	<include name="NextSettingsUnderBarDialog">
 		<visible>!Window.IsVisible(script-next-bar.xml)</visible>
-		<animation effect="fade" time="200">VisibleChange</animation>
-	</include>
-	<include name="NextSettingsScrolledPast2">
-		<visible>!$EXP[NextSettingsScroll2]</visible>
 		<animation effect="fade" time="200">VisibleChange</animation>
 	</include>
 	<!-- Home's bar and the rail: how many entries are selected, which the
@@ -3541,11 +3530,6 @@
 		<value condition="!String.IsEmpty(Skin.String(Next.RadioSources.Label))">$INFO[Skin.String(Next.RadioSources.Label)]</value>
 		<value condition="System.HasPVRAddon">$LOCALIZE[31857]</value>
 		<value>$LOCALIZE[31848]</value>
-	</variable>
-	<!-- Kodi's skin zoom, which the helper copies into Next.Zoom. -->
-	<variable name="NextZoomLabel">
-		<value condition="!String.IsEmpty(Skin.String(Next.Zoom))">$INFO[Skin.String(Next.Zoom),, %]</value>
-		<value>0 %</value>
 	</variable>
 	<variable name="NextClockFormatLabel">
 		<value condition="Skin.HasSetting(Next.Clock12)">$LOCALIZE[31810]</value>

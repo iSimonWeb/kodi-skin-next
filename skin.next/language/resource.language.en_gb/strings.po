@@ -1311,19 +1311,9 @@ msgid "Right or OK"
 msgstr ""
 
 #: /xml/SkinSettings.xml
-#. Skin settings: the Zoom row's label, Kodi's skin zoom
-msgctxt "#31903"
-msgid "Zoom"
-msgstr ""
-
 #. Skin settings: the last row's label, which lists the installed skins
 msgctxt "#31904"
 msgid "Change skin"
-msgstr ""
-
-#. Skin settings: the Zoom row's help
-msgctxt "#31905"
-msgid "Makes everything on screen larger or smaller: smaller brings back edges a TV cuts off. Left and Right change it."
 msgstr ""
 
 #. Skin settings: the Change skin row's help

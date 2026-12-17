@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""The skin settings' Zoom and Change skin rows: Kodi's lookandfeel settings,
-which no builtin reaches.
+"""Kodi's lookandfeel settings, which no builtin reaches.
 
-Zoom steps lookandfeel.skinzoom within Kodi's own limits and copies it into
-Skin.String(Next.Zoom) for the row's value. Kodi 22 applies a new zoom in
-place, without reloading the skin, so focus stays on the row.
+We offer no zoom: it shrinks the backdrop with everything else, or cuts the
+edges off. Kodi's screen calibration is what fixes a TV that cuts edges, so
+reset_zoom puts the zoom back to 0 whenever our skin comes into use.
 
 Change skin lists the installed skins and sets lookandfeel.skin. Kodi asks
 whether to keep a skin set this way and goes back after a timeout, as it does
@@ -16,7 +15,6 @@ from resources.lib.recent import rpc
 
 ZOOM = "lookandfeel.skinzoom"
 SKIN = "lookandfeel.skin"
-ZOOM_STRING = "Next.Zoom"
 # Our strings.po: the skin list's heading.
 SKIN_HEADING = 32038
 
@@ -25,42 +23,12 @@ def log(msg, level=xbmc.LOGDEBUG):
     xbmc.log(f"script.next.helper: {msg}", level)
 
 
-def _zoom_setting():
-    """lookandfeel.skinzoom's details (value, minimum, maximum, step), or None."""
-    result = rpc("Settings.GetSettings", {
-        "level": "expert", "filter": {"section": "interface", "category": "skin"}})
-    for s in result.get("settings") or []:
-        if s.get("id") == ZOOM:
-            return s
-    return None
-
-
-def sync_zoom(value=None):
-    if value is None:
-        value = rpc("Settings.GetSettingValue", {"setting": ZOOM}).get("value", 0)
-    xbmc.executebuiltin(f"Skin.SetString({ZOOM_STRING},{int(value)})")
-
-
-def zoom(direction=""):
-    """up or down steps the zoom; anything else only refreshes the row."""
-    try:
-        if direction not in ("up", "down"):
-            sync_zoom()
-            return
-        s = _zoom_setting()
-        if s is None:
-            log(f"no {ZOOM} setting", xbmc.LOGWARNING)
-            return
-        current = int(s.get("value", 0))
-        step = int(s.get("step") or 1)
-        value = current + (step if direction == "up" else -step)
-        value = max(int(s.get("minimum", value)), min(int(s.get("maximum", value)), value))
-        if value == current:
-            return
-        rpc("Settings.SetSettingValue", {"setting": ZOOM, "value": value})
-        sync_zoom(value)
-    except Exception as e:
-        log(f"zoom {direction!r} failed: {e}", xbmc.LOGWARNING)
+def reset_zoom():
+    """Sets Kodi's skin zoom to 0 if it isn't; errors reach the caller."""
+    value = rpc("Settings.GetSettingValue", {"setting": ZOOM}).get("value", 0)
+    if int(value) != 0:
+        rpc("Settings.SetSettingValue", {"setting": ZOOM, "value": 0})
+        log(f"skin zoom was {value}, reset to 0", xbmc.LOGINFO)
 
 
 def choose_skin():

@@ -164,12 +164,6 @@ def context_menu():
     menu_anchor.open_menu()
 
 
-def zoom(direction=""):
-    """The Zoom row: up or down steps Kodi's skin zoom; nothing refreshes the row."""
-    from resources.lib import look
-    look.zoom(direction)
-
-
 def choose_skin():
     from resources.lib import look
     look.choose_skin()
@@ -228,7 +222,6 @@ ARG_ACTIONS = {
     "mode": set_mode,
     "sources": choose_sources,
     "stream": pick_stream,
-    "zoom": zoom,
 }
 
 

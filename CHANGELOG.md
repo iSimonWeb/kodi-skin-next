@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.3] - 2026-12-17
+
+### Removed
+
+- The skin settings' Zoom row. Kodi's zoom scales the whole interface, its
+  backdrop included: below 0 it left bars around the backdrop with cards
+  showing past it, and above 0 it cut the edges off. A TV that cuts edges is
+  what Kodi's own screen calibration is for (System, Display, at the Expert
+  level), which moves the video along with the interface. With no row left to
+  undo it, the helper (0.36.3) sets the zoom to 0 each time Next comes into
+  use. Kodi keeps one zoom for every skin, so another skin loses its own too.
+
 ## [0.82.2] - 2026-12-17
 
 ### Fixed
