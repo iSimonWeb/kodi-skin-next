@@ -181,6 +181,12 @@ def choose_bar():
     bar_ui.choose()
 
 
+def update_cover():
+    """The service's: a picture while Kodi installs an update of the skin."""
+    from resources.lib import update_cover as cover
+    cover.show()
+
+
 def search():
     """Home's search and the results window's query pill: the keyboard, then
     the results (resources/lib/search.py)."""
@@ -213,6 +219,7 @@ ACTIONS = {
     "search_youtube": search_action("search_youtube"),
     "skin": choose_skin,
     "toggle_light": lambda: xbmc.executebuiltin("Skin.ToggleSetting(Next.Light)"),
+    "update_cover": update_cover,
 }
 # Actions that take one argument: RunScript(script.next.helper,accent,teal).
 ARG_ACTIONS = {

@@ -61,6 +61,7 @@ from resources.lib import look  # noqa: E402
 from resources.lib import menu_anchor  # noqa: E402
 from resources.lib import recent  # noqa: E402
 from resources.lib.suggest import Titles  # noqa: E402
+from resources.lib.update_cover import Cover  # noqa: E402
 from resources.lib.favourites import FavouriteDetails  # noqa: E402
 from resources.lib.hero import clock  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
@@ -740,6 +741,7 @@ def main():
     channels = Refresher()
     armed = menu_anchor.Armed()
     bar_order = bar_ui.Follower()
+    Cover().start()
     games = GameClients()
     weather = Weather()
     titles = Titles()

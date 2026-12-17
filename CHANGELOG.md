@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-17
+
+### Added
+
+- A picture of ours fills the screen while Kodi installs an update of the
+  skin, which used to leave it black. Kodi drops the skin before it unpacks
+  the new one, so the helper (0.36.0) watches for that and draws the picture
+  itself; no fonts are loaded then, so "Updating..." is part of it. On Kodi 21
+  on Windows up to a quarter second of black is left at the start, and the
+  picture holds until the new skin is on screen, also through the second
+  reload that brings back our own bar order. Keys don't close it, and it goes
+  after three minutes, or as soon as Kodi falls back to another skin. It shows
+  from the next update on, since the helper has to be running first. Android
+  and Kodi 22 aren't tested yet.
+  Our first version froze Kodi 21 for good when the helper was stopped while
+  the picture was up, as a repository updating both add-ons could do: a
+  Python dialog waits for Kodi's main thread when it opens and closes, and
+  that thread waits for a script being stopped. The picture now runs as a
+  script of its own, which Kodi doesn't stop with the helper, and closes
+  without waiting. Disabling or restarting the helper at several points of a
+  17 second update no longer hangs it.
+
 ## [0.81.7] - 2026-12-17
 
 ### Fixed
