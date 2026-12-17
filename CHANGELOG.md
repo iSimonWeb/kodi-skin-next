@@ -10,9 +10,10 @@ All notable changes to this project are documented here. The format follows
   Kodi draws every stepped setting, number or named option, from one spin
   template that the skin can't tell apart or give a click action, and a
   settings row's place on screen isn't exposed. We dropped the library
-  rail's Sort by list beside its entry too: only Kodi knows the valid sort
-  methods, so it would stay Kodi's dialog, and the entry's place on screen
-  isn't known.
+  rail's Sort by list beside its entry too: Kodi builds the list of sort
+  methods and shows it in its own dialog, and drawing it in the row as
+  More does would need our own copy of Kodi's methods per content type,
+  with add-on listings still left to Kodi's dialog.
 
 ## [0.82.10] - 2026-12-18
 

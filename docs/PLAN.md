@@ -1052,9 +1052,12 @@ The rest:
   view).
 - The library rail's entries with more than two options (Sort by and its
   kind) open an option list beside the entry, as More does, in place of
-  Kodi's big selection dialog. Dropped: only Kodi knows a list's valid sort
-  methods, so the list would stay Kodi's dialog, and the rail's rows differ
-  in height, so the entry's place on screen isn't known to place it.
+  Kodi's big selection dialog. Dropped: More's entries are skin buttons
+  inside its row, so they move with it, but Sort by's methods come from
+  Kodi, which shows them in its own dialog, a separate window. Drawing
+  them in the row would need our own table of Kodi's sort methods per
+  content type, kept in step with 21 and 22, and add-on listings would
+  still need Kodi's dialog.
 - Weather, reworked around temperature curves (done): the hours and days are
   strips of narrow columns with Phosphor glyphs and the curve running
   through them, drawn by the helper as tiles; the facts are plain text; the
