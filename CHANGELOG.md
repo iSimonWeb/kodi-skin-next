@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.7] - 2026-12-17
+
+### Fixed
+
+- A card with no art of its own draws its row's icon on the context menu's
+  copy too, where it came out blank: the helper (0.36.4) notes the row's
+  icon with the card, and every copy falls back on it.
+- In light mode the white icon a square card shows for missing art is
+  dimmed, on Home's Music and Radio rows and on the menu's copy, as the
+  channel logos and type icons already were.
+- A radio or TV channel whose playlist gives a bare name for its logo, such
+  as `Virgin%20Radio%20Classic%20Rock`, no longer counts as having one: its
+  card shows the row's icon. The helper set it as a logo, which Kodi failed
+  to load and replaced with an icon the skin couldn't dim.
+
 ## [0.82.6] - 2026-12-17
 
 ### Fixed

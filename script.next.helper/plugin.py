@@ -225,8 +225,12 @@ def list_channels(handle, kind, addons_only=False):
         if entry[0] == "pvr":
             c = entry[1]
             li = xbmcgui.ListItem(c["label"], offscreen=True)
-            li.setArt({"thumb": c.get("icon", ""), "icon": c.get("icon", "")})
-            li.setProperty("Next.Logo", "1")   # the card shows it whole
+            icon = c.get("icon", "")
+            # A playlist's logo can be a bare name, which no file answers: then
+            # the card shows the row's icon, as for no logo at all.
+            if "/" in icon or "\\" in icon:
+                li.setArt({"thumb": icon, "icon": icon})
+                li.setProperty("Next.Logo", "1")   # the card shows it whole
             query = urllib.parse.urlencode({"info": "play_channel", "id": c["channelid"]})
             items.append((f"{BASE}?{query}", li, False))
         else:

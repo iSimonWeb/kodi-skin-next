@@ -154,6 +154,7 @@
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
 		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
 			<include content="NextCard">
@@ -193,6 +194,7 @@
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
 				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -221,6 +223,7 @@
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
 		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
 			<include content="NextCard">
@@ -260,6 +263,7 @@
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
 				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -289,6 +293,7 @@
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
 		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">$VAR[NextCardArtTint]</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<definition>
 			<include content="NextCard">
@@ -329,6 +334,7 @@
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
 				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -667,6 +673,8 @@
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
 		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<!-- The art's tint: a Kodi Default* icon standing in for art is a white glyph. -->
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<param name="labelled">false</param>
 		<param name="label_align">left</param>
@@ -728,6 +736,7 @@
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<fadetime>$PARAM[art_fade]</fadetime>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+							<colordiffuse>$PARAM[art_tint]</colordiffuse>
 							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + ![$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
 						</control>
 						<control type="image">
@@ -738,6 +747,7 @@
 							</include>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+							<colordiffuse>$PARAM[art_tint]</colordiffuse>
 							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + [$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
 						</control>
 						<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
@@ -3364,6 +3374,17 @@
 		<value>9914151B</value>
 	</variable>
 	<!-- The noted card's logo tint, for its copy over the scrim. -->
+	<!-- A square card whose art is Kodi's Default* icon, or the row's
+	     fallback for none: a white glyph, dimmed on a light seat. -->
+	<variable name="NextCardArtTint">
+		<value condition="Skin.HasSetting(Next.Light) + String.IsEmpty(ListItem.Art(thumb)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]">$VAR[NextDim]</value>
+		<value>FFFFFFFF</value>
+	</variable>
+	<!-- The same for the card over the menu's scrim, from the helper's note. -->
+	<variable name="NextMenuSpotArtTint">
+		<value condition="Skin.HasSetting(Next.Light) + [String.IsEmpty(Window(Home).Property(Next.Menu.Art)) | String.StartsWith(Window(Home).Property(Next.Menu.Art),Default)]">$VAR[NextDim]</value>
+		<value>FFFFFFFF</value>
+	</variable>
 	<variable name="NextMenuSpotTint">
 		<value>$INFO[Window(Home).Property(Next.Menu.Tint)]</value>
 	</variable>

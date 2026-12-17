@@ -45,6 +45,7 @@ NOTE = ("Control", ARMED, "Position", "Row", "Column", "Cell", "RowTop", "Screen
 CARD = {
     "Card": "$VAR[NextMenuCard]",
     "Art": "$VAR[NextMenuCardArt]",
+    "Fallback": "$VAR[NextMenuCardFallback]",   # the row's icon, for art that fails
     "HasArt": "$VAR[NextMenuCardHasArt]",
     "Title": "$VAR[NextMenuCardTitle]",
     "Sub": "$VAR[NextMenuCardSub]",

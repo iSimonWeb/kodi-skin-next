@@ -155,6 +155,7 @@
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<param name="art">$INFO[ListItem.Icon]</param>
 		<param name="has_art">!String.IsEmpty(ListItem.Icon)</param>
@@ -201,6 +202,7 @@
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -215,6 +217,7 @@
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<param name="art">$INFO[ListItem.Art(thumb)]</param>
 		<param name="has_art">!String.IsEmpty(ListItem.Art(thumb))</param>
@@ -259,6 +262,7 @@
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -271,6 +275,7 @@
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<param name="left">24</param>
 		<param name="top">24</param>
@@ -319,6 +324,7 @@
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>

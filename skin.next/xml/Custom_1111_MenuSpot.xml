@@ -168,7 +168,8 @@
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
-						<param name="fallback" value="" />
+						<param name="fallback" value="$INFO[Window(Home).Property(Next.Menu.Fallback)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
@@ -191,7 +192,8 @@
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
-						<param name="fallback" value="" />
+						<param name="fallback" value="$INFO[Window(Home).Property(Next.Menu.Fallback)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
@@ -216,7 +218,8 @@
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
-						<param name="fallback" value="" />
+						<param name="fallback" value="$INFO[Window(Home).Property(Next.Menu.Fallback)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
@@ -239,7 +242,8 @@
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
-						<param name="fallback" value="" />
+						<param name="fallback" value="$INFO[Window(Home).Property(Next.Menu.Fallback)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
@@ -264,7 +268,8 @@
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
-						<param name="fallback" value="" />
+						<param name="fallback" value="$INFO[Window(Home).Property(Next.Menu.Fallback)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
@@ -287,7 +292,8 @@
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
-						<param name="fallback" value="" />
+						<param name="fallback" value="$INFO[Window(Home).Property(Next.Menu.Fallback)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
@@ -381,7 +387,8 @@
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
-						<param name="fallback" value="" />
+						<param name="fallback" value="$INFO[Window(Home).Property(Next.Menu.Fallback)]" />
+						<param name="art_tint" value="$VAR[NextMenuSpotArtTint]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="progress" value="Container(1190).ListItem.Property(Progress)" />
