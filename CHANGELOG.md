@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.8] - 2026-12-17
+
+### Fixed
+
+- The context menu opens beside its card on every row of Home and Search.
+  Kodi centres it on the focused row as if the rows above took no room, as
+  a grouplist places its rows only while drawing them: on a last row,
+  which stays under its predecessor, the menu opened a row or more too
+  high, or was pushed against the top of the screen. The helper (0.36.5)
+  notes that room when the menu opens, and the skin adds it back. Rows that
+  lift to the top were right only because Kodi clamped them there.
+
 ## [0.82.7] - 2026-12-17
 
 ### Fixed

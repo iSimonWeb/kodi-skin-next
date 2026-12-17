@@ -37,8 +37,8 @@ PREFIX = "Next.Menu."
 SKIN_WIDTH = 1920   # Kodi keeps the skin's width and fits its height to the screen
 TOKEN = "Token"     # which run wrote the note, so an older run can't clear a newer one
 ARMED = "Armed"     # the control's id in a note no menu has opened on yet
-NOTE = ("Control", ARMED, "Position", "Row", "Column", "Cell", "RowTop", "Screen",
-        "Label", "Path", TOKEN)
+NOTE = ("Control", ARMED, "Position", "Row", "Column", "Cell", "RowTop", "Shift",
+        "Screen", "Label", "Path", TOKEN)
 # The card itself, for Custom_1111_MenuSpot.xml to draw it again over its
 # scrim: the skin picks the card and its values ($VAR[NextMenuCard...] in
 # Includes_NextLibraryViews.xml) from the cell, so Cell is written first.
@@ -111,6 +111,24 @@ HOLD_CAP_MS = 1800 * 1000   # ends a forgotten run
 SPOT_FADE_MS = SPOT_CLOSE_MS + 50   # and a few frames
 
 
+# Home's and Search's rows in their grouplists, by list id: height and the
+# grouplist's gap (Home.xml, Custom_1107_Search.xml; build_menu_placement.py
+# has the same table). A grouplist places its rows only as it draws them,
+# so Kodi centres the menu on a row as if those above it took no room.
+ROW_PITCH = {2100: 417, 2200: 516, 2300: 417, 2400: 417, 2500: 442, 2600: 417, 2700: 442,
+             4100: 516, 4200: 516, 4300: 417, 4400: 417, 4500: 442, 4600: 442, 4700: 442}
+
+
+def _shift(control):
+    """The room the visible rows above control's row take, or "" off a row."""
+    if not control.isdigit() or int(control) not in ROW_PITCH:
+        return ""
+    row = int(control)
+    page = row // 1000 * 1000
+    return str(sum(pitch for rid, pitch in ROW_PITCH.items()
+                   if page <= rid < row and xbmc.getCondVisibility(f"Control.IsVisible({rid + 10})")))
+
+
 def _note():
     """The opener, or nothing when the skin has no place for it: then the
     menu keeps Kodi's place, and no card is lit."""
@@ -125,6 +143,7 @@ def _note():
         "Column": xbmc.getInfoLabel(f"Container({control}).Column"),
         "Cell": cell,
         "RowTop": xbmc.getInfoLabel("$VAR[NextMenuRowTop]"),
+        "Shift": _shift(control),
         "Screen": str(round(SKIN_WIDTH * xbmcgui.getScreenHeight() / xbmcgui.getScreenWidth())),
         "Label": xbmc.getInfoLabel("System.CurrentControl"),
         "Path": xbmc.getInfoLabel("ListItem.FileNameAndPath"),

@@ -81,6 +81,7 @@ HOME_ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2
 SEARCH_ROWS = [(4100, 492), (4200, 492), (4300, 393), (4400, 393), (4500, 418), (4600, 418), (4700, 418)]
 HOME_TOP, SEARCH_TOP = 176, 200
 ROW_GAP = 24
+HOME_MENU_DY = -36   # the menu's centre above its row's
 
 
 def row_tops(rows, top):
@@ -110,7 +111,19 @@ for name, iw, cw, ch, rw, slots in HOME:
         spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
     for t in HOME_TOPS:
         spot_y.append((f"{cell(name)} + {eq('RowTop', t)}", t + 48 + 24 + ch / 2))
-tops.append((f"String.StartsWith({P('Cell')},home_)", -36))
+# Kodi centres the menu on the focused row as if the rows above it took no
+# room: a grouplist places its rows only as it draws them. The helper notes
+# that room as Shift (menu_anchor.py's ROW_PITCH), any sum of the pitches of
+# the rows above.
+def shifts(rows):
+    sums = {0}
+    for _, h in rows[:-1]:
+        sums |= {s + h + ROW_GAP for s in sums}
+    return sorted(sums)
+
+
+for s in sorted(set(shifts(HOME_ROWS)) | set(shifts(SEARCH_ROWS))):
+    tops.append((f"String.StartsWith({P('Cell')},home_) + {eq('Shift', s)}", HOME_MENU_DY + s))
 
 # The library Grid (5100): x 124, top 152, 1080 wide, to the screen's bottom.
 GRID = [("poster", 264, 444, 216, 324, 224),

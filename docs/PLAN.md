@@ -1031,13 +1031,6 @@ The rest:
   needs none of this (CGUITexture asks for the control's size, and
   CImageLoader decodes to it), so we dropped the planned "Prepare artwork
   for cards" setting: a whole-library pass for one version isn't worth it.
-- The context menu opens about a row too high on the last rows of Home and
-  Search, while its card clone sits right (Search's clone fixed in 0.82.6).
-  The panel's y comes from Kodi centring the dialog on the focused
-  container, plus `NextContextMenuAt`'s fixed -36 for Home's cells; that
-  reading is off on a last row. Candidate: pin y as x is pinned and place
-  the panel from the note's RowTop, as the clone is. On Home's Radio row the
-  clone's glyph is also blank.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have, and Noto replaces Arial as the fallback fontset.
 - Some add-ons' backdrops fit the screen's width without filling its
