@@ -1019,6 +1019,11 @@ The rest:
   from the table in `tools/brand/default_icons.txt`.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have, and Noto replaces Arial as the fallback fontset.
+- The rail on Kodi 21 (seen on the TV, 2026-12-17, cause unknown): Select on
+  its section rows doesn't navigate, while More's entries do. After one of
+  those, Left no longer reaches the rail when the view has landed on the
+  videos root (Movies, TV shows, Files, Playlists, Video add-ons); opening a
+  section from there and going Back brings it back.
 - Some add-ons' backdrops fit the screen's width without filling its
   height.
 - Settings gets a search.
