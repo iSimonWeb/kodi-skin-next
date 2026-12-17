@@ -7,8 +7,8 @@ and open questions.
 ## Layout
 
 - `skin.next/`: the Kodi add-on
-- `brand/`: Next's logo master (`next-logo.png`), Kodi logo masters (`src/`)
-  and generated SVG variants
+- `brand/`: Next's logo and fanart masters (`next-logo.png`,
+  `next-fanart.png`), Kodi logo masters (`src/`) and generated SVG variants
 - `script.next.helper/`: our helper add-on (colour service, the mixed
   recently-added feed and Home's hero feed cut from it, Auto's light and dark
   by sunrise and sunset, the hero's Details action, which opens Kodi's info

@@ -1130,6 +1130,8 @@ Built by `python3 -I tools/brand/build_logos.py` from the masters in
 | `skin.next/media/logo/logo-*.png`, `logo-*-negative.png` | Fixed-colour renders (splash, credits) |
 | `brand/next-logo.png` | Next's own logo, the 2048 px master |
 | `skin.next/resources/icon.png` | The add-on icon, 512 px, from that master (`tools/brand/build_icon.py`) |
+| `brand/next-fanart.png` | Next's fanart, the 1920x1080 master |
+| `skin.next/resources/fanart.jpg` | The add-on fanart: that master through ImageMagick, `-strip -sampling-factor 4:4:4 -quality 92` |
 | `skin.next/media/logo/icon.png`, `icon-color.png` | 512 px mark, white (tintable) and Kodi blue |
 
 The vertical logo is meant for the splash, about and credits screens; the

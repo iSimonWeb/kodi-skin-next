@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.2] - 2026-12-17
+
+### Changed
+
+- The add-on's fanart is Next's own, the logo's glyphs over its dark
+  gradient at 1920x1080, in place of Estuary's 1280x720 one. Its master is
+  `brand/next-fanart.png`.
+
 ## [0.81.1] - 2026-12-15
 
 ### Fixed
