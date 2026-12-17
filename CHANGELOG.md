@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.7] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the wide cards in Continue watching no longer look jagged. 21
+  shrinks the full 1920 px picture by skipping pixels; the helper (0.35.6)
+  now has Kodi make an 864x486 copy of each and names it for the card. Home's
+  Live TV row does the same for streams with wide art, once their copies are
+  made. Each copy is one more cached file, about 68 KB, and one more download
+  of the original. Kodi 22 decodes art at the card's size and makes none.
+  Wide cards whose lists come straight from Kodi (Home's and Search's
+  episodes, the wide grids) are unchanged.
+
 ## [0.81.6] - 2026-12-17
 
 ### Fixed

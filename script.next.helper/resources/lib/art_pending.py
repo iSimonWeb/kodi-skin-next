@@ -62,6 +62,9 @@ GRID_LAYOUTS = (
     (f"![{GRID_LANDSCAPE_SHOWN}]", GRID_POSTER, "NextPosterCard", (264, 444)),
     (GRID_LANDSCAPE_SHOWN, GRID_LANDSCAPE, "NextLandscapeCard", (448, 345)),
 )
+# The art a wide card tries in turn, an episode's still and its show's first.
+STILL_KINDS = ("thumb", "tvshow.landscape", "tvshow.fanart")
+LANDSCAPE_KINDS = ("landscape", "fanart", "thumb")
 SPOILERS = "System.Setting(hideunwatchedepisodethumbs)"
 
 
@@ -129,10 +132,10 @@ def card_art(item, shape, spoilers=False):
     if (shape == GRID_LANDSCAPE and episode and spoilers
             and xbmc.getInfoLabel(f"{item}.Playcount") in ("", "0")):
         return _first(item, ("tvshow.fanart", "fanart"))   # else the skin's spoiler image
-    url = ""
-    if episode:
-        url = _first(item, ("thumb", "tvshow.landscape", "tvshow.fanart"))
-    return url or _first(item, ("landscape", "fanart", "thumb"))
+    small = xbmc.getInfoLabel(f"{item}.Property(Next.Wide)")   # wide_art
+    if small:
+        return small
+    return _first(item, STILL_KINDS + LANDSCAPE_KINDS if episode else LANDSCAPE_KINDS)
 
 
 def cacheable(url):

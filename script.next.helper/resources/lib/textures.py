@@ -7,6 +7,43 @@ import xbmc
 import xbmcvfs
 
 THUMBS = "special://thumbnails/"
+# The copy's box: twice a focused wide card, so a 4K screen gets its pixels too.
+SMALL_WIDTH, SMALL_HEIGHT = 864, 486
+DECODES_TO_SIZE = 22   # the first Kodi that decodes art at the size it is drawn
+_major = 0             # this Kodi's major version, once it tells us
+# What CURL::Encode leaves as it is. We encode as Kodi does, to the letter: it
+# keys an image on its URL's text, and opening one through its VFS rewrites it.
+PLAIN = frozenset(b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_.!()")
+
+
+def _encode(path):
+    return "".join(chr(b) if b in PLAIN else f"%{b:02x}" for b in path.encode("utf-8"))
+
+
+def _shrinks_badly():
+    """Whether this Kodi draws small art from the full picture."""
+    global _major
+    if not _major:
+        version = xbmc.getInfoLabel("System.BuildVersion").partition(".")[0]
+        _major = int(version) if version.isdigit() else 0
+    return 0 < _major < DECODES_TO_SIZE
+
+
+def small_copy(url):
+    """Kodi's URL for a copy of url made to fit a wide card, or None when this
+    Kodi has no use for one or url names a transform already."""
+    if not url or not _shrinks_badly():
+        return None
+    owner = ""
+    if url.startswith("image://"):
+        url = url[len("image://"):]
+        if "?" in url:
+            return None
+        owner, at, rest = url.rpartition("@")   # an encoded path holds no plain @
+        owner += at
+        url = urllib.parse.unquote(rest.rstrip("/"))
+    return (f"image://{owner}{_encode(url)}/transform"
+            f"?width={SMALL_WIDTH}&height={SMALL_HEIGHT}")
 
 
 def cached_path(url):
@@ -23,8 +60,12 @@ def cached_path(url):
 
 
 def cached_texture(url):
-    """Bytes of Kodi's cached copy of url, or None when it isn't cached."""
+    """Bytes of Kodi's cached copy of url, the small one when a wide card is all
+    that showed it, or None when neither is cached."""
     path = cached_path(url)
+    if path is None:
+        small = small_copy(url)
+        path = small and cached_path(small)
     if path is None:
         return None
     f = xbmcvfs.File(path)

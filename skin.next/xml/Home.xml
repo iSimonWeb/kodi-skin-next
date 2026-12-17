@@ -156,6 +156,7 @@
 						<param name="title" value="$LOCALIZE[31822]" />
 						<param name="section" value="home" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />

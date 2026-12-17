@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.35.5" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.35.6" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,8 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.35.5: the weather page's temperature curves draw on Kodi 21.
+		<news>0.35.6: on Kodi 21, Continue watching's cards draw from small copies of their art, without jagged edges.
+0.35.5: the weather page's temperature curves draw on Kodi 21.
 0.35.4: Music and Music videos open their sources when the library has none.
 0.35.3: a skin update installed while Kodi runs keeps Home's bar and the rail in the saved order.
 0.35.2: the rail's section rows open their sections again.

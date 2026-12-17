@@ -976,8 +976,14 @@
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
 	<!-- Landscape art, as landscapeOf: an episode's own still, then its show's
-	     landscape and fanart; anything else its landscape, fanart, thumb. -->
+	     landscape and fanart; anything else its landscape, fanart, thumb. On
+	     Kodi 21 our feeds name a small copy of it in Next.Wide, which draws
+	     clean where the full picture looks jagged. -->
 	<variable name="NextLandscapeArt">
+		<value condition="!String.IsEmpty(ListItem.Property(Next.Wide))">$INFO[ListItem.Property(Next.Wide)]</value>
+		<value>$VAR[NextLandscapeOwnArt]</value>
+	</variable>
+	<variable name="NextLandscapeOwnArt">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
