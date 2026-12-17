@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.6] - 2026-12-17
+
+### Fixed
+
+- The weather page's temperature curves draw on Kodi 21, whose older Pillow
+  lacks the call we shrank them with; the page had none there (helper
+  0.35.5).
+
 ## [0.81.5] - 2026-12-17
 
 ### Fixed

@@ -175,7 +175,7 @@ def tile(strip, curve, i, floor=None, fill=True):
             draw.line(points, fill=255, width=LINE_W * k)
         for x, y in points:     # round joints and ends
             draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=255)
-    alpha = big.reduce(SMOOTH)
+    alpha = big.resize(size, Image.BOX)     # Kodi 21's Pillow has no reduce()
     if fill:
         mask = Image.new("L", size)
         draw = ImageDraw.Draw(mask)
