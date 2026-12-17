@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Home's bar and the rail in Kodi: the order's include file in the skin's
-folder, kept in step with the saved order at start (sync), and the dialog
-the skin settings open to change it (choose). bar.py renders the file."""
+folder, kept in step with the saved order (Follower), and the dialog the
+skin settings open to change it (choose). bar.py renders the file."""
 import os
 import time
 
@@ -11,12 +11,15 @@ import xbmcvfs
 
 from resources.lib import bar
 
+SKIN_ID = "skin.next"
 # The installed skin's copy, which Kodi reads includes from; never the repo.
 XML_DIR = "special://skin/xml/"
 FILE = XML_DIR + bar.FILE
 # Set where the skin's folder can't be written; the settings row disables.
 READ_ONLY = "Next.Bar.ReadOnly"
 REPLACE_RETRY_S = 0.2
+# A reload would leave the screensaver's dimming on screen, or interrupt a video.
+BUSY = "System.ScreenSaverActive | Player.HasVideo"
 
 DIALOG_XML = "script-next-bar.xml"
 LIST = 100
@@ -116,10 +119,40 @@ def _set_summary(order, changed_only=False):
     xbmc.executebuiltin(f"Skin.SetString({SUMMARY},{_builtin_text(text)})")
 
 
+def _file_state():
+    """Changes whenever the installed file is replaced; None while missing."""
+    try:
+        st = os.stat(xbmcvfs.translatePath(FILE))
+    except OSError:
+        return None
+    return st.st_mtime_ns, st.st_size, st.st_ino
+
+
+class Follower:
+    """Keeps the installed file on the saved order: looks at the service's
+    start, and again whenever the file changes, as a skin update brings the
+    default back while we keep running."""
+
+    def __init__(self):
+        self.seen = ()   # no file's state, so the first tick looks
+
+    def tick(self):
+        state = _file_state()
+        if state == self.seen:
+            return
+        # Kodi takes a skin out of its add-ons while it installs the update,
+        # and a reload then fails and falls back to its default skin.
+        if (not xbmc.getCondVisibility(f"System.AddonIsEnabled({SKIN_ID})")
+                or xbmc.getCondVisibility(BUSY)):
+            return
+        self.seen = state
+        sync()
+        self.seen = _file_state()   # our own write isn't a change to look at
+
+
 def sync():
-    """Service start: when the installed file holds another order than the
-    saved one (a skin update brought the default back, or it is missing),
-    write it and reload the skin."""
+    """When the installed file holds another order than the saved one, or is
+    missing, write it and reload the skin."""
     order = saved()
     _set_summary(order, changed_only=True)
     if _installed_marker() == bar.serialise(order):
@@ -135,10 +168,12 @@ def sync():
 def _apply(order):
     """Saves and renders order, reloads the skin, and puts focus back on the
     settings row once the settings window has come back."""
-    xbmc.executebuiltin(f"Skin.SetString({bar.SETTING},{_builtin_text(bar.serialise(order))})")
+    # Waits for the string to be saved: the service compares it with the file
+    # as soon as that changes.
+    xbmc.executebuiltin(f"Skin.SetString({bar.SETTING},{_builtin_text(bar.serialise(order))})", True)
     _set_summary(order)
-    # A failed write leaves the saved order ahead of the file: the next
-    # start's sync renders it again.
+    # A failed write leaves the saved order ahead of the file: the service's
+    # next start renders it again.
     if not _write(order):
         _set_read_only(True)
         return

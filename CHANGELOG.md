@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.4] - 2026-12-17
+
+### Fixed
+
+- Home's bar and the rail keep our selection through a skin update. The
+  update brings the default order's file back, and the helper only looked at
+  its own start; as its zip goes in first, the skin's always came after. The
+  helper (0.35.3) now looks whenever that file changes, and reloads the skin
+  once, waiting while Kodi still has the skin out of its add-ons, the
+  screensaver is on or a video plays.
+
 ## [0.81.3] - 2026-12-17
 
 ### Fixed

@@ -739,6 +739,7 @@ def main():
     live = LiveTimes()
     channels = Refresher()
     armed = menu_anchor.Armed()
+    bar_order = bar_ui.Follower()
     games = GameClients()
     weather = Weather()
     titles = Titles()
@@ -776,15 +777,15 @@ def main():
             win.setProperty(PROP_RECENT, str(int(time.time() * 1000)))
             log("started again or on an empty hero, recent feeds reload")
     win.setProperty(PROP_STARTED, "1")
-    if xbmc.getSkinDir() == SKIN:
-        try:
-            bar_ui.sync()   # the installed bar include holds the saved order
-        except Exception as e:
-            log(f"bar sync failed: {e}", xbmc.LOGWARNING)
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
             win.setProperty(PROP_RUNNING, "1")
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                bar_order.tick()    # the installed bar include holds the saved order
+        except Exception as e:
+            log(f"bar sync failed: {e}", xbmc.LOGWARNING)
         try:
             auto.tick()
         except Exception as e:
