@@ -359,7 +359,7 @@
 						<width>440</width>
 						<height>72</height>
 						<control type="button" id="9010">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /><param name="height" value="72" /><param name="radius" value="36" /></include>
+							<include content="NextRailButton"><param name="id" value="9010" /><param name="view" value="$PARAM[view]" /><param name="height" value="72" /><param name="radius" value="36" /></include>
 							<onup>noop</onup>
 							<include>NextRailLogoDown</include>
 							<onclick>ActivateWindow(home)</onclick>
@@ -395,7 +395,7 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9008">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9008" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9007</onup>
 							<ondown>9019</ondown>
 							<onclick>SetFocus(9310)</onclick>
@@ -479,7 +479,7 @@
 						<height>60</height>
 						<visible>$PARAM[pvr] | $PARAM[addons] | Window.IsActive(videos) | Window.IsActive(music)</visible>
 						<control type="button" id="$PARAM[search]">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="$PARAM[search]" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9022</onup>
 							<ondown>9023</ondown>
 							<onclick condition="$PARAM[pvr] + !$EXP[NextPVRSearch] + String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(TVSearch)</onclick>
@@ -503,7 +503,7 @@
 						<height>60</height>
 						<visible>$EXP[NextPVRGuide]</visible>
 						<control type="button" id="9023">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9023" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>$PARAM[search]</onup>
 							<ondown>9012</ondown>
 							<onclick>ActivateWindow(PVRGuideControls)</onclick>
@@ -523,7 +523,7 @@
 						<height>60</height>
 						<visible>Control.IsEnabled(3) + !$EXP[NextPVRGuide] + !$PARAM[eventlog]</visible>
 						<control type="button" id="9012">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9012" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9023</onup>
 							<ondown>9013</ondown>
 							<onclick>SendClick(3)</onclick>
@@ -540,7 +540,7 @@
 						<height>60</height>
 						<visible>Control.IsEnabled(4) + !$EXP[NextPVRGuide] + !$PARAM[eventlog]</visible>
 						<control type="button" id="9013">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9013" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9012</onup>
 							<ondown>19</ondown>
 							<onclick>SendClick(4)</onclick>
@@ -560,7 +560,7 @@
 						<height>60</height>
 						<visible>Container.CanFilter + !Container.CanFilterAdvanced + !$EXP[NextPVRLists]</visible>
 						<control type="button" id="19">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="19" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9013</onup>
 							<ondown>199</ondown>
 							<onclick condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onclick>
@@ -578,7 +578,7 @@
 						<height>60</height>
 						<visible>Container.CanFilterAdvanced</visible>
 						<control type="button" id="199">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="199" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>19</onup>
 							<ondown>9015</ondown>
 							<onclick condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onclick>
@@ -600,7 +600,7 @@
 						<height>60</height>
 						<visible>$EXP[NextViewToggles]</visible>
 						<control type="button" id="9015">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9015" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>199</onup>
 							<ondown>9016</ondown>
 							<onclick>Skin.SetString($VAR[NextViewKey],$VAR[NextViewOther])</onclick>
@@ -623,7 +623,7 @@
 						<height>60</height>
 						<visible>[!$PARAM[pvr] + !Window.IsActive(favouritesbrowser)] | $EXP[NextPVRRecordings] | $EXP[NextPVRTimers]</visible>
 						<control type="button" id="9016">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9016" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9015</onup>
 							<ondown condition="$EXP[NextMiniPlayerShown]">9190</ondown>
 							<ondown condition="!$EXP[NextMiniPlayerShown]">noop</ondown>
@@ -679,7 +679,7 @@
 				<height>60</height>
 				<visible>$PARAM[pvr]</visible>
 				<control type="button" id="$PARAM[id]">
-					<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+					<include content="NextRailButton"><param name="id" value="$PARAM[id]" /><param name="view" value="$PARAM[view]" /></include>
 					<onup>$PARAM[up]</onup>
 					<ondown>$PARAM[down]</ondown>
 					<onclick condition="String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(TV$PARAM[area])</onclick>
@@ -754,12 +754,14 @@
 	</include>
 	<!-- A row's button: no fill at rest, the accent pill when focused, which
 	     only happens with the rail open. Its text is drawn by the row. Focus
-	     stores the row with its view, for the rail's next opening (9009). -->
+	     stores the row with its view, for the rail's next opening (9009): its
+	     own id, as Kodi may read the focused one only once a page that Select
+	     opened has taken focus. -->
 	<include name="NextRailButton">
 		<param name="height">60</param>
 		<param name="radius">30</param>
 		<definition>
-			<onfocus>SetProperty(Next.Rail.Row,$INFO[System.CurrentControlId],home)</onfocus>
+			<onfocus>SetProperty(Next.Rail.Row,$PARAM[id],home)</onfocus>
 			<onfocus>SetProperty(Next.Rail.Window,"$INFO[System.CurrentWindow]",home)</onfocus>
 			<onfocus>SetProperty(Next.Rail.Path,"$INFO[Container.FolderPath]",home)</onfocus>
 			<left>16</left>
@@ -772,28 +774,15 @@
 			<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
 		</definition>
 	</include>
-	<!-- One of the rail's section rows (NextRailSections): its button, with
-	     the caller's onclicks, and its front. Hidden, it drops out of the
-	     rail, and Kodi passes over it along its own up or down. -->
-	<include name="NextRailSectionRow">
-		<param name="visible">true</param>
+	<!-- The button of one of the rail's section rows (NextRailSections), with
+	     the caller's onclicks. -->
+	<include name="NextRailSectionButton">
 		<definition>
-			<control type="group">
-				<width>440</width>
-				<height>60</height>
-				<visible>$PARAM[visible]</visible>
-				<control type="button" id="$PARAM[id]">
-					<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-					<onup>$PARAM[up]</onup>
-					<ondown>$PARAM[down]</ondown>
-					<nested />
-				</control>
-				<include content="NextRailRowFront">
-					<param name="id" value="$PARAM[id]" />
-					<param name="glyph" value="$PARAM[glyph]" />
-					<param name="label" value="$PARAM[label]" />
-					<param name="current" value="$PARAM[current]" />
-				</include>
+			<control type="button" id="$PARAM[id]">
+				<include content="NextRailButton"><param name="id" value="$PARAM[id]" /><param name="view" value="$PARAM[view]" /></include>
+				<onup>$PARAM[up]</onup>
+				<ondown>$PARAM[down]</ondown>
+				<nested />
 			</control>
 		</definition>
 	</include>

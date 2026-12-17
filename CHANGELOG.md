@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.3] - 2026-12-17
+
+### Fixed
+
+- Select on the rail's section rows opens them again; it only clicked. Since
+  0.72.2 their actions sat a level deeper than Kodi fills in
+  an include's `<nested />`, on 21 and 22 alike, and it drops them without a
+  word in the log. The helper (0.35.2) now writes the rows with their button
+  as an include of its own, and `tools/dev/check_includes.py` finds such
+  misplaced tags.
+- Left reaches the rail again after opening a page from its More list. The
+  rail notes the row focus was on, and asked Kodi which control that was;
+  Kodi answered once the new page had focus, so the rail stored the page's
+  own list and handed focus straight back to it. Each row now stores its own
+  id.
+
 ## [0.81.2] - 2026-12-17
 
 ### Changed

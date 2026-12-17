@@ -240,85 +240,134 @@
 	     page of an unticked entry while it is open. -->
 	<include name="NextRailSections">
 		<definition>
-			<include content="NextRailSectionRow">
-				<param name="id" value="9003" />
-				<param name="up" value="9010" />
-				<param name="down" value="9004" />
-				<param name="glyph" value="&#xE792;" />
-				<param name="label" value="$LOCALIZE[342]" />
-				<param name="current" value="$EXP[NextRailMovies]" />
-				<param name="view" value="$PARAM[view]" />
-				<onclick condition="Library.HasContent(movies)">ReplaceWindow(Videos,videodb://movies/titles/,return)</onclick>
-				<onclick condition="!Library.HasContent(movies)">ReplaceWindow(Videos,sources://video/,return)</onclick>
-			</include>
-			<include content="NextRailSectionRow">
-				<param name="id" value="9004" />
-				<param name="up" value="9003" />
-				<param name="down" value="9005" />
-				<param name="glyph" value="&#xE754;" />
-				<param name="label" value="$LOCALIZE[20343]" />
-				<param name="current" value="$EXP[NextRailTVShows]" />
-				<param name="view" value="$PARAM[view]" />
-				<onclick condition="Library.HasContent(tvshows)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-				<onclick condition="!Library.HasContent(tvshows)">ReplaceWindow(Videos,sources://video/,return)</onclick>
-			</include>
-			<include content="NextRailSectionRow">
-				<param name="id" value="9005" />
-				<param name="up" value="9004" />
-				<param name="down" value="9006" />
-				<param name="glyph" value="&#xE340;" />
-				<param name="label" value="$LOCALIZE[2]" />
-				<param name="current" value="$EXP[NextRailMusic]" />
-				<param name="view" value="$PARAM[view]" />
-				<onclick>ReplaceWindow(Music,root,return)</onclick>
-			</include>
-			<include content="NextRailSectionRow">
-				<param name="id" value="9006" />
-				<param name="up" value="9005" />
-				<param name="down" value="9031" />
-				<param name="glyph" value="&#xE0F2;" />
-				<param name="label" value="$LOCALIZE[19020]" />
-				<param name="current" value="$EXP[NextRailTV]" />
-				<param name="view" value="$PARAM[view]" />
-				<onclick>ReplaceWindow(TVChannels)</onclick>
-			</include>
-			<include content="NextRailSectionRow">
-				<param name="id" value="9031" />
-				<param name="up" value="9006" />
-				<param name="down" value="9032" />
-				<param name="glyph" value="&#xE77E;" />
-				<param name="label" value="$LOCALIZE[19021]" />
-				<param name="current" value="$EXP[NextRailRadio]" />
-				<param name="view" value="$PARAM[view]" />
-				<onclick>ReplaceWindow(RadioChannels)</onclick>
-			</include>
-			<include content="NextRailSectionRow">
-				<param name="id" value="9032" />
-				<param name="up" value="9031" />
-				<param name="down" value="9007" />
-				<param name="glyph" value="&#xE596;" />
-				<param name="label" value="$LOCALIZE[24001]" />
-				<param name="current" value="$EXP[NextRailPageAddons]" />
-				<param name="view" value="$PARAM[view]" />
-				<onclick>ActivateWindow(1100)</onclick>
-			</include>
-			<include content="NextRailSectionRow">
-				<param name="id" value="9007" />
-				<param name="up" value="9032" />
-				<param name="down" value="9008" />
-				<param name="glyph" value="$VAR[NextRailGuestGlyph]" />
-				<param name="label" value="$VAR[NextRailGuestLabel]" />
-				<param name="current" value="true" />
-				<param name="view" value="$PARAM[view]" />
-				<param name="visible" value="$EXP[NextRailGuest]" />
-				<onclick condition="$EXP[NextRailPageMusicVideos]">ReplaceWindow(Videos,musicvideos,return)</onclick>
-				<onclick condition="Window.IsActive(games)">ReplaceWindow(Games)</onclick>
-				<onclick condition="$EXP[NextRailPagePictures]">ReplaceWindow(Pictures)</onclick>
-				<onclick condition="$EXP[NextRailPageFiles]">ReplaceWindow(Videos,root)</onclick>
-				<onclick condition="Window.IsActive(favouritesbrowser)">ReplaceWindow(favouritesbrowser)</onclick>
-				<onclick condition="Window.IsActive(weather) + !String.IsEmpty(Weather.Plugin)">ReplaceWindow(Weather)</onclick>
-				<onclick condition="Window.IsActive(weather) + String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
-			</include>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9003" />
+					<param name="up" value="9010" />
+					<param name="down" value="9004" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick condition="Library.HasContent(movies)">ReplaceWindow(Videos,videodb://movies/titles/,return)</onclick>
+					<onclick condition="!Library.HasContent(movies)">ReplaceWindow(Videos,sources://video/,return)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9003" />
+					<param name="glyph" value="&#xE792;" />
+					<param name="label" value="$LOCALIZE[342]" />
+					<param name="current" value="$EXP[NextRailMovies]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9004" />
+					<param name="up" value="9003" />
+					<param name="down" value="9005" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick condition="Library.HasContent(tvshows)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+					<onclick condition="!Library.HasContent(tvshows)">ReplaceWindow(Videos,sources://video/,return)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9004" />
+					<param name="glyph" value="&#xE754;" />
+					<param name="label" value="$LOCALIZE[20343]" />
+					<param name="current" value="$EXP[NextRailTVShows]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9005" />
+					<param name="up" value="9004" />
+					<param name="down" value="9006" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick>ReplaceWindow(Music,root,return)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9005" />
+					<param name="glyph" value="&#xE340;" />
+					<param name="label" value="$LOCALIZE[2]" />
+					<param name="current" value="$EXP[NextRailMusic]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9006" />
+					<param name="up" value="9005" />
+					<param name="down" value="9031" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick>ReplaceWindow(TVChannels)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9006" />
+					<param name="glyph" value="&#xE0F2;" />
+					<param name="label" value="$LOCALIZE[19020]" />
+					<param name="current" value="$EXP[NextRailTV]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9031" />
+					<param name="up" value="9006" />
+					<param name="down" value="9032" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick>ReplaceWindow(RadioChannels)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9031" />
+					<param name="glyph" value="&#xE77E;" />
+					<param name="label" value="$LOCALIZE[19021]" />
+					<param name="current" value="$EXP[NextRailRadio]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9032" />
+					<param name="up" value="9031" />
+					<param name="down" value="9007" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick>ActivateWindow(1100)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9032" />
+					<param name="glyph" value="&#xE596;" />
+					<param name="label" value="$LOCALIZE[24001]" />
+					<param name="current" value="$EXP[NextRailPageAddons]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<visible>$EXP[NextRailGuest]</visible>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9007" />
+					<param name="up" value="9032" />
+					<param name="down" value="9008" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick condition="$EXP[NextRailPageMusicVideos]">ReplaceWindow(Videos,musicvideos,return)</onclick>
+					<onclick condition="Window.IsActive(games)">ReplaceWindow(Games)</onclick>
+					<onclick condition="$EXP[NextRailPagePictures]">ReplaceWindow(Pictures)</onclick>
+					<onclick condition="$EXP[NextRailPageFiles]">ReplaceWindow(Videos,root)</onclick>
+					<onclick condition="Window.IsActive(favouritesbrowser)">ReplaceWindow(favouritesbrowser)</onclick>
+					<onclick condition="Window.IsActive(weather) + !String.IsEmpty(Weather.Plugin)">ReplaceWindow(Weather)</onclick>
+					<onclick condition="Window.IsActive(weather) + String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9007" />
+					<param name="glyph" value="$VAR[NextRailGuestGlyph]" />
+					<param name="label" value="$VAR[NextRailGuestLabel]" />
+					<param name="current" value="true" />
+				</include>
+			</control>
 		</definition>
 	</include>
 	<include name="NextRailLogoDown">

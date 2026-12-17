@@ -180,6 +180,24 @@ def _fits(key):
     return f"$EXP[NextBarFits_{key}]"
 
 
+def _rail_row(o, row, up, down, glyph, label, current, visible, actions):
+    """One of the rail's section rows: its button, then its front. The button
+    is an include of its own as Kodi fills in <nested /> only straight under
+    an include's outermost control: any deeper, the onclicks are lost."""
+    pad = "\t\t\t\t"
+    o += ['\t\t\t<control type="group">', f"{pad}<width>440</width>", f"{pad}<height>60</height>"]
+    if visible:
+        o.append(f"{pad}<visible>{_esc(visible)}</visible>")
+    o.append(f'{pad}<include content="NextRailSectionButton">')
+    for name, value in (("id", row), ("up", up), ("down", down), ("view", "$PARAM[view]")):
+        _param(o, pad + "\t", name, str(value))
+    _clicks(o, pad + "\t", actions)
+    o += [f"{pad}</include>", f'{pad}<include content="NextRailRowFront">']
+    for name, value in (("id", row), ("glyph", glyph), ("label", label), ("current", current)):
+        _param(o, pad + "\t", name, str(value))
+    o += [f"{pad}</include>", "\t\t\t</control>"]
+
+
 def render(order):
     order = parse(serialise(order))
     ticked = [BY_KEY[k] for k, t in order if t]
@@ -293,31 +311,12 @@ def render(order):
           '\t<include name="NextRailSections">',
           "\t\t<definition>"]
     for i, e in enumerate(ticked):
-        o.append('\t\t\t<include content="NextRailSectionRow">')
-        _param(o, "\t\t\t\t", "id", str(e.row))
-        _param(o, "\t\t\t\t", "up", str(rows[i - 1] if i else LOGO_ROW))
-        _param(o, "\t\t\t\t", "down", str(rows[i + 1]))
-        _param(o, "\t\t\t\t", "glyph", e.glyph)
-        _param(o, "\t\t\t\t", "label", e.label)
-        _param(o, "\t\t\t\t", "current", e.current)
-        _param(o, "\t\t\t\t", "view", "$PARAM[view]")
-        if e.shown:
-            _param(o, "\t\t\t\t", "visible", e.shown)
-        _clicks(o, "\t\t\t\t", e.actions(_rail_builtin(e)))
-        o.append("\t\t\t</include>")
-    o.append('\t\t\t<include content="NextRailSectionRow">')
-    _param(o, "\t\t\t\t", "id", str(GUEST_ROW))
-    _param(o, "\t\t\t\t", "up", str(rows[-2]))
-    _param(o, "\t\t\t\t", "down", str(MORE_ROW))
-    _param(o, "\t\t\t\t", "glyph", "$VAR[NextRailGuestGlyph]")
-    _param(o, "\t\t\t\t", "label", "$VAR[NextRailGuestLabel]")
-    _param(o, "\t\t\t\t", "current", "true")
-    _param(o, "\t\t\t\t", "view", "$PARAM[view]")
-    _param(o, "\t\t\t\t", "visible", "$EXP[NextRailGuest]")
-    for e in unticked:
-        _clicks(o, "\t\t\t\t", [(_both(e.current, c), a)
-                                for c, a in e.actions(_rail_builtin(e))])
-    o += ["\t\t\t</include>", "\t\t</definition>", "\t</include>"]
+        _rail_row(o, e.row, rows[i - 1] if i else LOGO_ROW, rows[i + 1], e.glyph, e.label,
+                  e.current, e.shown, e.actions(_rail_builtin(e)))
+    _rail_row(o, GUEST_ROW, rows[-2], MORE_ROW, "$VAR[NextRailGuestGlyph]",
+              "$VAR[NextRailGuestLabel]", "true", "$EXP[NextRailGuest]",
+              [(_both(e.current, c), a) for e in unticked for c, a in e.actions(_rail_builtin(e))])
+    o += ["\t\t</definition>", "\t</include>"]
     o += ['\t<include name="NextRailLogoDown">',
           f"\t\t<ondown>{ticked[0].row}</ondown>",
           "\t</include>"]
