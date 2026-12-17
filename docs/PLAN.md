@@ -1017,6 +1017,20 @@ The rest:
   seat (`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
   Done in 0.79.0: `tools/brand/build_default_icons.sh` draws all of them
   from the table in `tools/brand/default_icons.txt`.
+- Clean wide cards beyond Home's feeds, on Kodi 21 only (22 decodes art at
+  the card's size). Lists that come straight from Kodi can't name a small
+  copy, so the helper saves the copies in its own folder under names the
+  skin can build from an item's type and library id, and tells the skin
+  when a list's copies are ready. The episode grid first, tried on the TV;
+  then music videos, Home's episode and TV show rows, and Search. A card
+  must never show another item's picture (changed art, a rebuilt library),
+  and the folder needs a size limit. We leave `fanartres` in
+  `advancedsettings.xml` alone: backdrops share that one copy and would go
+  soft, for about half the gain on the cards.
+- A skin setting, "Prepare artwork for cards", makes those copies for the
+  whole library in the background, with its progress and a way to stop it.
+  Its help goes in the right column, as every row's does
+  (`NextSettingsHelp`). Hidden on Kodi 22.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have, and Noto replaces Arial as the fallback fontset.
 - Some add-ons' backdrops fit the screen's width without filling its
