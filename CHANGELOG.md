@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.81.5] - 2026-12-17
+
+### Fixed
+
+- Music and Music videos, on Home's bar, the rail and in More, open their
+  sources while the library has none, where Kodi offers to add one, as
+  Movies and TV shows do (helper 0.35.4).
+
 ## [0.81.4] - 2026-12-17
 
 ### Fixed

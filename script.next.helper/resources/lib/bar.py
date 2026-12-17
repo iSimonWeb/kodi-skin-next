@@ -70,6 +70,8 @@ class Entry:
         return [(cond, _go(builtin, target)) for cond, target in self.targets]
 
 
+# A library section with nothing in it opens its sources instead, where
+# Kodi offers to add one.
 ENTRIES = [
     Entry("movies", 9103, 9003, "$LOCALIZE[342]", "&#xE792;",
           [("Library.HasContent(movies)", "Videos,videodb://movies/titles/,return"),
@@ -80,7 +82,9 @@ ENTRIES = [
            ("!Library.HasContent(tvshows)", "Videos,sources://video/,return")],
           "$EXP[NextRailTVShows]"),
     Entry("music", 9105, 9005, "$LOCALIZE[2]", "&#xE340;",
-          [("", "Music,root,return")], "$EXP[NextRailMusic]"),
+          [("Library.HasContent(music)", "Music,root,return"),
+           ("!Library.HasContent(music)", "Music,sources://music/,return")],
+          "$EXP[NextRailMusic]"),
     Entry("livetv", 9106, 9006, "$LOCALIZE[19020]", "&#xE0F2;",
           [("", "TVChannels")], "$EXP[NextRailTV]"),
     Entry("radio", 9107, 9031, "$LOCALIZE[19021]", "&#xE77E;",
@@ -90,8 +94,9 @@ ENTRIES = [
     Entry("addons", 9109, 9032, "$LOCALIZE[24001]", "&#xE596;",
           [("", "1100")], "$EXP[NextRailPageAddons]"),
     Entry("musicvideos", 9111, 9033, "$LOCALIZE[20389]", "&#xE740;",
-          [("", "Videos,musicvideos,return")], "$EXP[NextRailPageMusicVideos]",
-          more="ReplaceWindow"),
+          [("Library.HasContent(musicvideos)", "Videos,musicvideos,return"),
+           ("!Library.HasContent(musicvideos)", "Videos,sources://video/,return")],
+          "$EXP[NextRailPageMusicVideos]", more="ReplaceWindow"),
     Entry("games", 9112, 9034, "$LOCALIZE[15016]", "&#xE26E;",
           [("", "Games")], "Window.IsActive(games)", more="ReplaceWindow",
           shown="System.GetBool(gamesgeneral.enable)"),

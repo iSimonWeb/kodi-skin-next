@@ -48,7 +48,8 @@
 				<param name="label" value="$LOCALIZE[2]" />
 				<param name="ghost" value="$PARAM[ghost]" />
 				<param name="visible" value="$EXP[NextBarFits_music] | Control.HasFocus(9105)" />
-				<onclick>ActivateWindow(Music,root,return)</onclick>
+				<onclick condition="Library.HasContent(music)">ActivateWindow(Music,root,return)</onclick>
+				<onclick condition="!Library.HasContent(music)">ActivateWindow(Music,sources://music/,return)</onclick>
 			</include>
 			<include content="NextBarEntryPill">
 				<param name="id" value="9106" />
@@ -176,7 +177,8 @@
 			<item>
 				<label>$LOCALIZE[2]</label>
 				<onclick>$PARAM[back]</onclick>
-				<onclick>ActivateWindow(Music,root,return)</onclick>
+				<onclick condition="Library.HasContent(music)">ActivateWindow(Music,root,return)</onclick>
+				<onclick condition="!Library.HasContent(music)">ActivateWindow(Music,sources://music/,return)</onclick>
 				<visible>!$PARAM[rail] + !$EXP[NextBarFits_music]</visible>
 			</item>
 			<item>
@@ -200,7 +202,8 @@
 			<item>
 				<label>$LOCALIZE[20389]</label>
 				<onclick>$PARAM[back]</onclick>
-				<onclick>ReplaceWindow(Videos,musicvideos,return)</onclick>
+				<onclick condition="Library.HasContent(musicvideos)">ReplaceWindow(Videos,musicvideos,return)</onclick>
+				<onclick condition="!Library.HasContent(musicvideos)">ReplaceWindow(Videos,sources://video/,return)</onclick>
 				<visible>!$PARAM[rail] | ![$EXP[NextRailPageMusicVideos]]</visible>
 			</item>
 			<item>
@@ -284,7 +287,8 @@
 					<param name="up" value="9004" />
 					<param name="down" value="9006" />
 					<param name="view" value="$PARAM[view]" />
-					<onclick>ReplaceWindow(Music,root,return)</onclick>
+					<onclick condition="Library.HasContent(music)">ReplaceWindow(Music,root,return)</onclick>
+					<onclick condition="!Library.HasContent(music)">ReplaceWindow(Music,sources://music/,return)</onclick>
 				</include>
 				<include content="NextRailRowFront">
 					<param name="id" value="9005" />
@@ -353,7 +357,8 @@
 					<param name="up" value="9032" />
 					<param name="down" value="9008" />
 					<param name="view" value="$PARAM[view]" />
-					<onclick condition="$EXP[NextRailPageMusicVideos]">ReplaceWindow(Videos,musicvideos,return)</onclick>
+					<onclick condition="$EXP[NextRailPageMusicVideos] + Library.HasContent(musicvideos)">ReplaceWindow(Videos,musicvideos,return)</onclick>
+					<onclick condition="$EXP[NextRailPageMusicVideos] + !Library.HasContent(musicvideos)">ReplaceWindow(Videos,sources://video/,return)</onclick>
 					<onclick condition="Window.IsActive(games)">ReplaceWindow(Games)</onclick>
 					<onclick condition="$EXP[NextRailPagePictures]">ReplaceWindow(Pictures)</onclick>
 					<onclick condition="$EXP[NextRailPageFiles]">ReplaceWindow(Videos,root)</onclick>
