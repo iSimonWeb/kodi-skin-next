@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.5] - 2026-12-17
+
+### Fixed
+
+- The context menu's copy of its card no longer fades in and out over the
+  card itself: only the scrim fades. The copy shows at once, exactly over
+  the card, and stays until the scrim has gone, so the two never blend.
+
 ## [0.82.4] - 2026-12-17
 
 ### Fixed

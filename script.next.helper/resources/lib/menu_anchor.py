@@ -94,7 +94,7 @@ POLL_MS = 20
 # not wait for a menu opened another way.
 OPEN_WAIT_MS = 1000
 # Fades in the skin, in ms: the backdrop's WindowClose in
-# Custom_1111_MenuSpot.xml (its outer group) and the menu's own close
+# Custom_1111_MenuSpot.xml (its scrim) and the menu's own close
 # (Animation_DialogPopupOpenClose, NextWindowOpenClose in Includes_Next.xml).
 # Change them together.
 SPOT_CLOSE_MS = 200

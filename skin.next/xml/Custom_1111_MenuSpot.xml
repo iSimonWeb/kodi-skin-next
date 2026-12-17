@@ -30,14 +30,17 @@
 			</content>
 		</control>
 		<control type="group">
-			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<!-- Only the scrim fades. The card shows at once, over its twin in
+			     the list, and stays until the scrim has gone: the two never
+			     blend. -->
 			<control type="image">
 				<left>-1920</left>
 				<top>-1200</top>
 				<width>5760</width>
 				<height>3600</height>
 				<texture colordiffuse="$VAR[NextScrimMenu]">colors/white.png</texture>
+				<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
 			</control>
 			<control type="group">
 				<include>NextMenuSpotAt</include>
