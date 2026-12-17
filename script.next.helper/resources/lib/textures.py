@@ -7,10 +7,14 @@ import xbmc
 import xbmcvfs
 
 THUMBS = "special://thumbnails/"
-# The copy's box: twice a focused wide card, so a 4K screen gets its pixels too.
-SMALL_WIDTH, SMALL_HEIGHT = 864, 486
+# A copy's box, a focused wide card's own pixels: on an interface of up to
+# BASE_HEIGHT lines, and on a taller one. Copies any larger look crisp at the
+# edges on the cards at rest, as Kodi skips pixels there too.
+SMALL_BOX, TALL_BOX = (432, 243), (864, 486)
+BASE_HEIGHT = 1080
 DECODES_TO_SIZE = 22   # the first Kodi that decodes art at the size it is drawn
 _major = 0             # this Kodi's major version, once it tells us
+_box = None            # this interface's copy box, likewise
 # What CURL::Encode leaves as it is. We encode as Kodi does, to the letter: it
 # keys an image on its URL's text, and opening one through its VFS rewrites it.
 PLAIN = frozenset(b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_.!()")
@@ -27,6 +31,18 @@ def shrinks_badly():
         version = xbmc.getInfoLabel("System.BuildVersion").partition(".")[0]
         _major = int(version) if version.isdigit() else 0
     return 0 < _major < DECODES_TO_SIZE
+
+
+def small_box():
+    """The width and height a copy is made to fit. Asked of Kodi once, as a
+    playing video can change the screen's size for a while."""
+    global _box
+    if _box is None:
+        height = xbmc.getInfoLabel("System.ScreenHeight")
+        if not height.isdigit():
+            return TALL_BOX
+        _box = SMALL_BOX if int(height) <= BASE_HEIGHT else TALL_BOX
+    return _box
 
 
 def cacheable(url):
@@ -56,7 +72,8 @@ def small_copy(url):
     url = image_url(url)
     if "?" in url:
         return None
-    return f"{url}transform?width={SMALL_WIDTH}&height={SMALL_HEIGHT}"
+    width, height = small_box()
+    return f"{url}transform?width={width}&height={height}"
 
 
 def cached_path(url):

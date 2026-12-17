@@ -14,6 +14,7 @@ a slot, as the skin can only match a path whole: one can begin another."""
 import xbmc
 
 from resources.lib import small_copies, textures
+from resources.lib.small_copies import first_art as _first
 from resources.lib.textures import cacheable
 
 PROP_ART_PENDING = "Next.Art.Pending"
@@ -67,6 +68,7 @@ GRID_LAYOUTS = (
 STILL_KINDS = ("thumb", "tvshow.landscape", "tvshow.fanart")
 LANDSCAPE_KINDS = ("landscape", "fanart", "thumb")
 SPOILERS = "System.Setting(hideunwatchedepisodethumbs)"
+IN_PLUGIN = "String.StartsWith(Container.FolderPath,plugin://)"
 
 
 def _ceil_div(a, b):
@@ -102,14 +104,6 @@ def followed():
     return None
 
 
-def _first(item, kinds):
-    for kind in kinds:
-        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
-        if url:
-            return url
-    return ""
-
-
 def card_art(item, shape, spoilers=False):
     """The art the card for item (an info label prefix) shows, "" for none,
     or None for a glyph card, which shows no art."""
@@ -121,7 +115,8 @@ def card_art(item, shape, spoilers=False):
         return xbmc.getInfoLabel(f"{item}.Icon" if shape == ICON else f"{item}.Art(thumb)")
     if shape == SQUARE:
         return xbmc.getInfoLabel(f"{item}.Art(thumb)") or xbmc.getInfoLabel(f"{item}.Icon")
-    episode = xbmc.getInfoLabel(f"{item}.DBType") == "episode"
+    dbtype = xbmc.getInfoLabel(f"{item}.DBType")
+    episode = dbtype == "episode"
     if shape == POSTER:
         if episode:
             return _first(item, ("season.poster",)) or _first(item, ("tvshow.poster",))
@@ -133,13 +128,14 @@ def card_art(item, shape, spoilers=False):
     if (shape == GRID_LANDSCAPE and episode and spoilers
             and xbmc.getInfoLabel(f"{item}.Playcount") in ("", "0")):
         return _first(item, ("tvshow.fanart", "fanart"))   # else the skin's spoiler image
-    if shape == GRID_LANDSCAPE and episode:
-        still = xbmc.getInfoLabel(f"{item}.Art(thumb)")
-        if small_copies.listed(still, xbmc.getInfoLabel(small_copies.READY)):
-            return small_copies.copy_path("episode", xbmc.getInfoLabel(f"{item}.DBID"))
     small = xbmc.getInfoLabel(f"{item}.Property(Next.Wide)")   # wide_art
     if small:
         return small
+    kinds = small_copies.KINDS.get(dbtype)
+    if kinds and not (shape == GRID_LANDSCAPE and xbmc.getCondVisibility(IN_PLUGIN)):
+        dbid = xbmc.getInfoLabel(f"{item}.DBID")
+        if dbid and small_copies.listed(_first(item, kinds), xbmc.getInfoLabel(small_copies.READY)):
+            return small_copies.copy_path(dbtype, dbid)
     return _first(item, STILL_KINDS + LANDSCAPE_KINDS if episode else LANDSCAPE_KINDS)
 
 

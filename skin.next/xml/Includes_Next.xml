@@ -977,10 +977,17 @@
 	</variable>
 	<!-- Landscape art, as landscapeOf: an episode's own still, then its show's
 	     landscape and fanart; anything else its landscape, fanart, thumb. On
-	     Kodi 21 our feeds name a small copy of it in Next.Wide, which draws
-	     clean where the full picture looks jagged. -->
+	     Kodi 21 a small copy of it draws clean where the full picture looks
+	     jagged: our feeds name one in Next.Wide, and for Kodi's own lists the
+	     helper keeps some and lists the art whose copy is ready in
+	     Next.Small.Ready (small_copies.py). The copy is named by the item's
+	     type and id alone, so it shows only while the art the item has now is
+	     listed. A card falls back on NextLandscapeOwnArt, never a copy, when
+	     the file isn't there. -->
+	<expression name="NextSmallReady">!String.IsEmpty(ListItem.DBID) + [[String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(thumb))] | [[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,musicvideo)] + [[!String.IsEmpty(ListItem.Art(landscape)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(landscape))] | [String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Art(fanart)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(fanart))] | [String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(fanart)) + !String.IsEmpty(ListItem.Art(thumb)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(thumb))]]]]</expression>
 	<variable name="NextLandscapeArt">
 		<value condition="!String.IsEmpty(ListItem.Property(Next.Wide))">$INFO[ListItem.Property(Next.Wide)]</value>
+		<value condition="$EXP[NextSmallReady]">$INFO[ListItem.DBType,special://thumbnails/next/,-]$INFO[ListItem.DBID,,.jpg]</value>
 		<value>$VAR[NextLandscapeOwnArt]</value>
 	</variable>
 	<variable name="NextLandscapeOwnArt">

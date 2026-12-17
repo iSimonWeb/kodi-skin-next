@@ -1021,8 +1021,8 @@ The rest:
   the card's size). Lists that come straight from Kodi can't name a small
   copy, so the helper saves the copies in its own folder under names the
   skin can build from an item's type and library id, and tells the skin
-  when a list's copies are ready. The episode grid first, tried on the TV;
-  then music videos, Home's episode and TV show rows, and Search. A card
+  when a list's copies are ready. Done in 0.82.1 (the episode grid) and
+  0.82.2 (music videos, Home's episode and TV show rows, Search). A card
   must never show another item's picture (changed art, a rebuilt library),
   and the folder needs a size limit. We leave `fanartres` in
   `advancedsettings.xml` alone: backdrops share that one copy and would go

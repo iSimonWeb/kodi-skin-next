@@ -235,6 +235,7 @@
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="title" value="$LOCALIZE[20360]" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
@@ -250,6 +251,7 @@
 						<param name="icon" value="DefaultMusicVideos.png" />
 						<param name="title" value="$LOCALIZE[20389]" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />

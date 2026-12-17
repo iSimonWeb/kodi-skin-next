@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.2] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the wide cards left over no longer look jagged: Home's recently
+  added episodes and TV shows, Search's episodes and music videos, and the
+  music videos grid. The helper (0.36.2) now looks after every wide list on
+  screen at once, the focused one first. Items that share one picture, as an
+  artist's music videos do, can't show each other's older copy: a copy bears
+  the name the skin looks for only while its item is listed. Cards on screen
+  when their copies become ready change over once their list gains or loses
+  focus, or they scroll in. We tried having the helper make them change at
+  once, and left it out after a crash we couldn't explain. Music videos are
+  checked only outside Kodi, as our test library has none.
+- The small copies fit the interface. At 1080p they are 432x243, a focused
+  card's own pixels, in place of 864x486: Kodi 21 skipped pixels on the cards
+  at rest, which looked slightly crisp. In a simulation over 25 backdrops the
+  error at rest goes from 2.8 to 2.2, and from 1.6 to none on the focused
+  card. Taller interfaces keep 864x486. Copies made before are made again.
+
 ## [0.82.1] - 2026-12-17
 
 ### Fixed

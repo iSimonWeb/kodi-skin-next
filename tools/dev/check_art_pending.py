@@ -11,8 +11,8 @@ art_pending's copies of the skin drift from it: the art variables
 (evaluated on every mix of art against the Python), Home's and Search's
 row shapes and item widths, the library grid's layouts and size, and
 NextCardLanding's slots. It checks
-small_copies' part in it, the episode grid's copies; check_small_copies.py has
-the rest. It checks art_settled, which names the window and folder once they settle, so the
+small_copies' part in it, the copies of Kodi's own lists, and that a card's
+fallback never names one; check_small_copies.py has the rest. It checks art_settled, which names the window and folder once they settle, so the
 skin's cards stop fading their art in, and wide_art, which names the small
 copies our feeds' wide cards show on Kodi 21.
 Run: python3 -I tools/dev/check_art_pending.py
@@ -260,11 +260,19 @@ def holds(condition, item, spoilers):
             ready = STATE["labels"].get(f"Window(Home).Property({k.group(1)})", "")
             return str(item.get(f"Art({k.group(2)})", "").lower() in ready.lower())
         if a == "String.StartsWith(Container.FolderPath,plugin://)":
-            return "False"
+            return str(a in STATE["conds"])
+        if a == "String.IsEmpty(ListItem.DBID)":
+            return str(not item.get("DBID"))
         raise ValueError(f"no rule for {a}")
     expr = ATOM.sub(atom, condition)
     expr = expr.replace("[", "(").replace("]", ")").replace("+", " and ").replace("|", " or ")
     return eval(expr.replace("!", " not "))
+
+
+def expand(expressions, condition):
+    while "$EXP[" in condition:
+        condition = re.sub(r"\$EXP\[(\w+)\]", lambda m: f"[{expressions[m.group(1)]}]", condition)
+    return condition
 
 
 def var_value(variables, name, item, spoilers):
@@ -274,8 +282,9 @@ def var_value(variables, name, item, spoilers):
                 return var_value(variables, m.group(1), item, spoilers)
             if (m := re.fullmatch(r"\$INFO\[ListItem\.((?:Art|Property)\([^)]+\))\]", value)):
                 return item.get(m.group(1), "")
-            if (m := re.fullmatch(r"\$INFO\[ListItem\.DBID,([^,]*),([^,]*)\]", value)):
-                return f"{m.group(1)}{item['DBID']}{m.group(2)}"
+            labels = re.findall(r"\$INFO\[ListItem\.(DBType|DBID),([^,\]]*),([^,\]]*)\]", value)
+            if labels:
+                return "".join(f"{before}{item[label]}{after}" for label, before, after in labels)
             if value == "$INFO[ListItem.Icon]":
                 return item.get("Icon", "")
             if "$" in value:
@@ -295,13 +304,18 @@ def check_variables(variables):
     item_prefix = "Container(9).ListItemPosition(0)"
     for shape, name in SHAPE_VARS.items():
         wrong = 0
-        for dbtype, playcount, spoilers, icon, wide, ready in itertools.product(
-                ("movie", "episode", "tvshow"), ("", "0", "1"), (False, True),
-                ("", "http://x/icon"), ("", "image://x/transform?width=1"),
-                ("", "http://x/other\nhttp://x/THUMB\nhttp://x/fanart")):
+        for dbtype, dbid, playcount, spoilers, plugin, wide, ready in itertools.product(
+                ("movie", "episode", "tvshow", "musicvideo"), ("7", ""), ("", "0", "1"), (False, True),
+                (False, True), ("", "image://x/transform?width=1"),
+                ("", "http://x/other\nhttp://x/THUMB\nhttp://x/fanart", "http://x/landscape")):
+            if ((not dbid and (plugin or spoilers or playcount))
+                    or ("Landscape" not in name and (plugin or wide or ready))):
+                continue     # nothing new, and the mix is large
+            STATE["conds"] = {art_pending.IN_PLUGIN} if plugin else set()
             STATE["labels"][small_copies.READY] = ready
             for mask in range(1 << len(ART_KINDS)):
-                item = {"Label": "x", "DBID": "7", "DBType": dbtype, "Playcount": playcount, "Icon": icon,
+                item = {"Label": "x", "DBID": dbid, "DBType": dbtype, "Playcount": playcount,
+                        "Icon": "http://x/icon" if mask & 1 else "",
                         "Property(Next.Wide)": wide}
                 item.update({f"Art({k})": f"http://x/{k}" for i, k in enumerate(ART_KINDS)
                              if mask >> i & 1})
@@ -316,6 +330,29 @@ def check_variables(variables):
                                         f" skin {want!r}, helper {got!r}")
                     wrong += 1
         STATE["labels"].pop(small_copies.READY)
+    STATE["conds"] = set()
+
+
+def check_own_art(variables):
+    """The fallbacks, for when a copy's file is gone, name no copy; and what a
+    copy is made of is what the skin would show without it."""
+    STATE["labels"][small_copies.READY] = "\n".join(f"http://x/{k}" for k in ART_KINDS)
+    for dbtype, spoilers, mask in itertools.product(
+            (*small_copies.KINDS, "movie"), (False, True), range(1 << len(ART_KINDS))):
+        item = {"DBID": "7", "DBType": dbtype, "Property(Next.Wide)": "image://x/transform?width=1"}
+        item.update({f"Art({k})": f"http://x/{k}" for i, k in enumerate(ART_KINDS) if mask >> i & 1})
+        own = var_value(variables, "NextLandscapeOwnArt", item, spoilers)
+        for url in (own, var_value(variables, "NextGridLandscapeOwnArt", item, spoilers)):
+            if url.startswith((small_copies.FOLDER, "image://")):
+                failures.append(f"a fallback names a copy: {item}: {url}")
+                return
+        STATE["items"][9] = [item]
+        copied = small_copies.first_art("Container(9).ListItemPosition(0)",
+                                        small_copies.KINDS.get(dbtype, ()))
+        if copied and copied != own:
+            failures.append(f"KINDS drifted: {item}: skin {own!r}, helper {copied!r}")
+            return
+    STATE["labels"].pop(small_copies.READY)
 
 
 class FeedItem:
@@ -340,14 +377,21 @@ class FeedItem:
 def check_wide_art(variables):
     """Next.Wide names a copy of the art the skin would show without it, only
     on a Kodi that needs one, and keeps the URL's owner and path whole."""
-    for dbtype, mask in itertools.product(("movie", "episode", "tvshow"), range(1 << len(ART_KINDS))):
+    for dbtype, mask in itertools.product(("movie", "episode", "tvshow", "musicvideo"), range(1 << len(ART_KINDS))):
         item = {"DBType": dbtype}
         item.update({f"Art({k})": f"http://x/{k}" for i, k in enumerate(ART_KINDS) if mask >> i & 1})
         want, got = var_value(variables, "NextLandscapeOwnArt", item, False), wide_art.own_art(FeedItem(item))
         if want != got:
             failures.append(f"own_art drifted: {item}: skin {want!r}, helper {got!r}")
             break
-    size = f"/transform?width={textures.SMALL_WIDTH}&height={textures.SMALL_HEIGHT}"
+    for height, box in (("1080", textures.SMALL_BOX), ("720", textures.SMALL_BOX),
+                        ("2160", textures.TALL_BOX), ("", textures.TALL_BOX)):
+        STATE["labels"]["System.ScreenHeight"] = height
+        textures._box = None    # it keeps the first height it reads
+        if textures.small_box() != box:
+            failures.append(f"small_box() at {height!r}: {textures.small_box()}")
+    STATE["labels"]["System.ScreenHeight"] = "1080"
+    size = "/transform?width={}&height={}".format(*textures.small_box())
     url = "http://x/A b@2~(é).jpg"
     encoded = "http%3a%2f%2fx%2fA%20b%402%7e(%c3%a9).jpg"
     for version, art, want in (("21.3 (21.3.0)", url, f"image://{encoded}{size}"),
@@ -386,6 +430,13 @@ def include_params(root, card):
 
 def check_layouts(expressions):
     home = ET.parse(SKIN_XML / "Home.xml").getroot()
+    search = ET.parse(SKIN_XML / "Custom_1107_Search.xml").getroot()
+    wide = {int(p["list_id"]): p for p in include_params(home, "NextHomeRow")}
+    wide.update({int(p["n"]) * 100: p for p in include_params(search, "NextSearchRow")})
+    for source in small_copies.LISTS:
+        if source.cid != GRID and (wide[source.cid]["card"] != "NextLandscapeCard"
+                                   or wide[source.cid].get("fallback") != "$VAR[NextLandscapeOwnArt]"):
+            failures.append(f"row {source.cid} shows small copies without a wide card's fallback")
     rows = {}
     for params in include_params(home, "NextHomeRow"):
         rows[int(params["list_id"])] = (CARD_SHAPES.get(params["card"], params["card"]),
@@ -398,7 +449,6 @@ def check_layouts(expressions):
     if int(lst.findtext("width")) != HOME_ROW_WIDTH:
         failures.append(f"Home row width drifted: skin {lst.findtext('width')}")
 
-    search = ET.parse(SKIN_XML / "Custom_1107_Search.xml").getroot()
     rows = {}
     for params in include_params(search, "NextSearchRow"):
         rows[int(params["n"]) * 100] = (CARD_SHAPES.get(params["card"], params["card"]),
@@ -622,7 +672,11 @@ def run_settled():
 
 def drift():
     variables, expressions = skin_defs()
+    for name in ("NextLandscapeArt", "NextLandscapeOwnArt", "NextGridLandscapeArt", "NextGridLandscapeOwnArt"):
+        variables[name] = [(condition and expand(expressions, condition), value)
+                           for condition, value in variables[name]]
     check_variables(variables)
+    check_own_art(variables)
     check_wide_art(variables)
     check_layouts(expressions)
 
