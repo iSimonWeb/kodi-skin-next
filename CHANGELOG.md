@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.4] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the wide cards at rest change over to their small copies as
+  soon as these are ready, as the focused card did. Kodi reads a card's art
+  again only when its list changes, so a season's first visit kept its
+  jagged cards until focus reached them or they scrolled. The layouts that
+  show copies (the episode and music videos grid, Home's episode and TV
+  show rows, Search's episodes and music videos) now have Kodi read their
+  art again every half second (`infoupdate`, Kodi's own), which does what
+  the helper's `redraw()` did without its crash. On our PC a season's idle
+  cards changed over about six seconds after its first visit opened, with
+  focus left where it was.
+
 ## [0.82.3] - 2026-12-17
 
 ### Removed

@@ -983,7 +983,10 @@
 	     Next.Small.Ready (small_copies.py). The copy is named by the item's
 	     type and id alone, so it shows only while the art the item has now is
 	     listed. A card falls back on NextLandscapeOwnArt, never a copy, when
-	     the file isn't there. -->
+	     the file isn't there. Kodi reads a card's art again only when its
+	     list changes, so the layouts that show copies set infoupdate="500":
+	     cards already on screen change over within half a second of being
+	     listed. -->
 	<expression name="NextSmallReady">!String.IsEmpty(ListItem.DBID) + [[String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(thumb))] | [[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,musicvideo)] + [[!String.IsEmpty(ListItem.Art(landscape)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(landscape))] | [String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Art(fanart)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(fanart))] | [String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(fanart)) + !String.IsEmpty(ListItem.Art(thumb)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(thumb))]]]]</expression>
 	<variable name="NextLandscapeArt">
 		<value condition="!String.IsEmpty(ListItem.Property(Next.Wide))">$INFO[ListItem.Property(Next.Wide)]</value>
@@ -2300,6 +2303,7 @@
 	     shows while the row loads with nothing yet; icon is their glyph. -->
 	<include name="NextHomeRow">
 		<param name="visible">true</param>
+		<param name="info_update">0</param>
 		<param name="sortby"></param>
 		<param name="sortorder">descending</param>
 		<param name="has_onclick">false</param>
@@ -2481,14 +2485,14 @@
 					<onback condition="!$EXP[NextHeroHasSlides]">SetFocus(9100)</onback>
 					<onfocus>SetProperty(Next.Bar.Section,$PARAM[section],home)</onfocus>
 					<onclick condition="$PARAM[has_onclick]">$PARAM[onclick]</onclick>
-					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />
 							<param name="fallback" value="$PARAM[fallback]" />
 						</include>
 					</itemlayout>
-					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />

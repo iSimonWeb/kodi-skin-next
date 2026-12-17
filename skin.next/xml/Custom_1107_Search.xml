@@ -232,6 +232,7 @@
 						<param name="n" value="43" />
 						<param name="row" value="3" />
 						<param name="kind" value="Episodes" />
+						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="title" value="$LOCALIZE[20360]" />
 						<param name="card" value="NextLandscapeCard" />
@@ -248,6 +249,7 @@
 						<param name="n" value="44" />
 						<param name="row" value="4" />
 						<param name="kind" value="MusicVideos" />
+						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultMusicVideos.png" />
 						<param name="title" value="$LOCALIZE[20389]" />
 						<param name="card" value="NextLandscapeCard" />

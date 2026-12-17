@@ -189,6 +189,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2310" />
 						<param name="list_id" value="2300" />
+						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2301" />
 						<param name="title" value="$LOCALIZE[20387]" />
@@ -208,6 +209,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2410" />
 						<param name="list_id" value="2400" />
+						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2401" />
 						<param name="title" value="$LOCALIZE[20343]" />

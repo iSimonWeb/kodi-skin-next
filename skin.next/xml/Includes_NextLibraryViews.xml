@@ -106,7 +106,7 @@
 						<param name="label_width" value="216" />
 					</include>
 				</focusedlayout>
-				<itemlayout width="448" height="345" condition="$EXP[NextGridLandscape]">
+				<itemlayout width="448" height="345" condition="$EXP[NextGridLandscape]" infoupdate="500">
 					<include content="NextLandscapeCard">
 						<param name="left" value="24" />
 						<param name="top" value="24" />
@@ -117,7 +117,7 @@
 						<param name="label_width" value="400" />
 					</include>
 				</itemlayout>
-				<focusedlayout width="448" height="345" condition="$EXP[NextGridLandscape]">
+				<focusedlayout width="448" height="345" condition="$EXP[NextGridLandscape]" infoupdate="500">
 					<include content="NextLandscapeCard">
 						<param name="left" value="24" />
 						<param name="top" value="24" />

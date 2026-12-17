@@ -195,6 +195,7 @@
 	     glyph. -->
 	<include name="NextSearchRow">
 		<param name="has_onclick">false</param>
+		<param name="info_update">0</param>
 		<param name="onclick"></param>
 		<param name="fallback"></param>
 		<param name="ondown"></param>
@@ -233,7 +234,7 @@
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
 					<onclick condition="$PARAM[has_onclick]">$PARAM[onclick]</onclick>
-					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />
@@ -242,7 +243,7 @@
 							<param name="labelled" value="true" />
 						</include>
 					</itemlayout>
-					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />
