@@ -3141,9 +3141,10 @@
 	     only of the focused control and, by its label, the focused item.
 	     Kodi asks again once the menu is open and hides the card, and a
 	     changed answer would reload the menu without its rows: control 1099,
-	     put in by the first yes, gives the second. -->
+	     put in by the first yes, gives the second. A first no stays no: with
+	     the menu open no control has focus, which an empty note would match. -->
 	<expression name="NextMenuPlaced">!String.IsEmpty(Window(Home).Property(Next.Menu.Control))</expression>
-	<expression name="NextMenuTakes">[String.IsEqual(System.CurrentControl,Window(Home).Property(Next.Menu.Label)) + [String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Armed)) | String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Control))]] | Control.IsVisible(1099)</expression>
+	<expression name="NextMenuTakes">[!String.IsEmpty(System.CurrentControlId) + String.IsEqual(System.CurrentControl,Window(Home).Property(Next.Menu.Label)) + [String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Armed)) | String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Control))]] | Control.IsVisible(1099)</expression>
 	<include name="NextMenuTaken">
 		<control type="group" id="1099" />
 	</include>

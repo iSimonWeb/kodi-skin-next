@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.82.9] - 2026-12-17
+
+### Fixed
+
+- The context menu of an item in a dialog, such as a season or a similar
+  title in the video info, opens with its options again. It dimmed the
+  screen and showed nothing: with no note of the card, our check whether
+  the menu sits beside a card said no as Kodi built the rows and yes once
+  the menu was open, as no control had focus to tell it apart from the
+  empty note, and Kodi reloads a window whose include conditions change,
+  dropping the rows it had just added.
+
 ## [0.82.8] - 2026-12-17
 
 ### Fixed
