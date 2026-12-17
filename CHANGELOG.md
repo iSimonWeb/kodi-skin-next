@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- We dropped the plan to open stepped settings as a list beside the row:
+  Kodi draws every stepped setting, number or named option, from one spin
+  template that the skin can't tell apart or give a click action, and a
+  settings row's place on screen isn't exposed.
+
 ## [0.82.10] - 2026-12-18
 
 ### Fixed

@@ -27,7 +27,7 @@ designing a window. What gets missed most:
 
 How things behave, settled while building it; new windows follow them.
 
-- Menus (More panels, context menus, settings option lists) open beside
+- Menus (More panels, context menus, the rail's option lists) open beside
   what opened them and take the other side when they don't fit inside the
   safe margins (PLAN §4.4).
 - What opened a menu keeps its focused look while the menu is open, so it

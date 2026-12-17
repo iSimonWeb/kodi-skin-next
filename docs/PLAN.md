@@ -1038,7 +1038,12 @@ The rest:
 - Settings gets a search.
 - Settings whose value steps with arrows open their options as a list
   beside the focused value (§4.4's menu rule), in Kodi's settings and in
-  our skin settings.
+  our skin settings. Dropped: Kodi draws every stepped setting, number or
+  named option, from one spin template the skin can't tell apart or give a
+  click action, and a settings row's place on screen isn't exposed. Kodi's
+  carets stay. Our stepped rows (Mode, Clock) take no carets: each of
+  Kodi's carets takes focus to step one way, while ours step forward on
+  any press.
 - The item now playing shows the animated bars that Live TV's channels
   show, on Home's rows and in every library view (cards and list rows),
   through one shared include. When it has focus, its text drops the
