@@ -291,7 +291,7 @@ progress bar (livetv-inspo).
   `seat` fill when not.
 - **Lists** (settings, menus): an accent bar at the left edge plus a `seat`
   highlight, sliding between items with the list's scroll animation.
-- **Menus** (More panels, context menus, option lists): a menu opens beside
+- **Menus** (More panels, context menus): a menu opens beside
   what opened it (Home's More hangs under its pill's edge; the info
   screens' More and a card's menu sit at its side, centred on it) and
   takes the other side when it doesn't fit inside the safe margins. The
@@ -1052,7 +1052,9 @@ The rest:
   view).
 - The library rail's entries with more than two options (Sort by and its
   kind) open an option list beside the entry, as More does, in place of
-  Kodi's big selection dialog.
+  Kodi's big selection dialog. Dropped: only Kodi knows a list's valid sort
+  methods, so the list would stay Kodi's dialog, and the rail's rows differ
+  in height, so the entry's place on screen isn't known to place it.
 - Weather, reworked around temperature curves (done): the hours and days are
   strips of narrow columns with Phosphor glyphs and the curve running
   through them, drawn by the helper as tiles; the facts are plain text; the
