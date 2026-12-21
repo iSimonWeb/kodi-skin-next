@@ -2,7 +2,7 @@
 # Capture what the Windows screen shows: grab.sh OUT [WIDTH]
 # Kodi's own screenshots can't be trusted here: Kodi 22's come out dim, and
 # Kodi 21's kept showing Home after a custom window opened. This grabs the
-# primary display from Windows instead, so Kodi must be fullscreen on it.
+# display Kodi is on from Windows instead, so Kodi must be fullscreen on it.
 # OUT's extension picks the format (.png, .jpg); WIDTH scales it down.
 set -euo pipefail
 [[ $# -ge 1 ]] || { echo "usage: $0 OUT [WIDTH]" >&2; exit 2; }

@@ -49,7 +49,7 @@ removes deleted files) and `tools/dev/tail-log.sh` in a second terminal.
 `KODI_HOME` overrides the Kodi profile folder the scripts find.
 
 `tools/dev/grab.sh OUT [WIDTH]` captures the Windows screen (Kodi
-fullscreen on the primary display). Kodi's own screenshots are unreliable
+fullscreen on any display). Kodi's own screenshots are unreliable
 here: Kodi 22's come out dim, and Kodi 21's can miss a window change.
 
 `tools/dev/k.sh` wraps the checks you repeat while looking at the skin:
