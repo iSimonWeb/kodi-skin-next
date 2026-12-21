@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.37.1" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.37.2" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -11,6 +11,9 @@
 	<extension point="xbmc.addon.metadata">
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
+		<website>https://madebysimon.dev</website>
+		<email>hello@madebysimon.dev</email>
+		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
 		<news>0.36.5: notes the room the rows above take, so the context menu opens beside a card on any row of Home and Search.
 0.36.2: on Kodi 21, the other wide cards draw from small copies too, and the copies match the interface's size.

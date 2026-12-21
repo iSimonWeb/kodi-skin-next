@@ -15,6 +15,13 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.7] - 2026-12-22
+
+### Changed
+
+- The skin and the helper (0.37.2) name where they come from: the
+  madebysimon.dev website and address, and the source on GitHub.
+
 ## [0.84.6] - 2026-12-21
 
 ### Added

@@ -1072,6 +1072,8 @@ The rest:
   hero and the glows follow the focused hour or day. Its video backdrop
   moved to Phase 9.
 - Translations moved to Phase 8.
+- Skin settings: a small credits section, with madebysimon, Estuary's
+  authors and the faces and icons we use (noted 2026-12-22).
 - Weather: when light and dark switch while the page is open, the focused
   hour keeps the old mode's fill until the page is opened again (found
   2026-12-21).
