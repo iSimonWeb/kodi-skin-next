@@ -7,8 +7,8 @@ itself in daily use, we intend to propose it to Team Kodi as Estuary's
 successor. Until then it is an independent project, not affiliated with or
 endorsed by Team Kodi or the XBMC Foundation.
 
-Working name; see [docs/PLAN.md](docs/PLAN.md) for the plan, design direction
-and open questions.
+See [docs/PLAN.md](docs/PLAN.md) for the plan, design direction and open
+questions.
 
 ## Layout
 

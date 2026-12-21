@@ -1,7 +1,7 @@
 # Kodi skin "Next": plan
 
-Status: agreed direction, 2026-11-29. Working name **Next**, addon id
-`skin.next`, renamed before the first public release (see §10).
+Status: agreed direction, 2026-11-29. The name is **Next**, addon id
+`skin.next`, for good (see §10).
 
 We are revamping Estuary, Kodi's default skin since v17, into a modern,
 content-driven skin for **Kodi 21 "Omega" and Kodi 22 "Piers"**. The library is
@@ -1117,7 +1117,7 @@ mostly reuse, but it is designed with the frontend-design skill:
   at, as the library panel does. The guide's programme plot, which stops
   short at its height, takes the same fade (noted 2026-12-10).
 - Home's washes become the soft round glows of the room that the library
-  views have (8f890ba).
+  views have (since 0.30.1).
 - Home's blank screens, the empty library and the helper's message, get the
   default accent-based glow.
 
@@ -1202,8 +1202,11 @@ horizontal one for the top bar and everywhere else.
 
 Decided on 2026-11-29:
 
-1. **Name**: we start as "Next" (`skin.next`, `script.next.helper`) and rename
-   before the first public release. See the shortlist below.
+1. **Name**: Next (`skin.next`, `script.next.helper`), final since
+   2026-12-22. We had meant to rename before the first public release, and
+   kept it: the logo and artwork are built on it, and no skin in the
+   official repository for Kodi 21 or 22 uses it. The ids stay whatever
+   happens, as a changed id is a new add-on that never updates the old one.
 2. **Our helper drives the colouring** (§5). Revised the same day: TMDb Helper
    was required at first, and the Phase 0 spike dropped it (`docs/decisions.md`).
 3. **Distribution**: our own GitHub repository first. We propose it to the
@@ -1219,19 +1222,3 @@ Decided on 2026-11-29:
    `prototype/src/*.css`, whose comments name the Kodi control each part
    becomes. Where this plan and the prototype disagree, the prototype wins.
    Small tweaks from here happen directly in the skin.
-
-### Name shortlist: an offspring of Estuary
-
-Estuary is where a river meets the sea. These follow that water, and lean
-towards cinema where they can:
-
-| Name | Why |
-| --- | --- |
-| **Lido** | The sandbar between the Venice lagoon and the sea, and home of the Venice Film Festival. Water and cinema in one short, friendly word. Our pick. |
-| **Delta** | Where a river fans out into many channels, like a library fanning into rows. Also "change", which suits a revamp. Common word, so harder to own. |
-| **Foce** | Italian for a river mouth: Estuary's sibling. Distinctive, though English speakers will guess at the pronunciation. |
-| **Tide** | The rhythm of the sea. Fits the sunrise/sunset mode switch. Short, but a crowded name in software. |
-| **Lagoon** | The calm water behind the Lido. Gentle and visual, a little long for a skin name. |
-
-Before choosing, check that the name isn't already taken by a skin in the
-official repository or on the Kodi forum.
