@@ -20,6 +20,7 @@ DOMAIN = "kodi.madebysimon.dev"
 REPOSITORY = "repository.next"
 SKIN = "skin.next"
 KEEP = 3
+DATA = "repo"   # what repository.next's paths point into
 HEROES = ("hero-dark.jpg", "hero-light.jpg")
 FONTS = ("BricolageGrotesque-ExtraBold.ttf", "AtkinsonHyperlegibleNext-Regular.ttf",
          "AtkinsonHyperlegibleNext-Bold.ttf", "bricolage_license.txt", "atkinson_next_license.txt")
@@ -39,14 +40,14 @@ def contents(archive):
         return {i.filename: i.CRC for i in z.infolist()}
 
 
-def add(site, archive):
-    """Puts one add-on's zip and art in the site; returns its addon element."""
+def add(data, archive):
+    """Puts one add-on's zip and art in the data folder; returns its addon element."""
     with zipfile.ZipFile(archive) as z:
         addon_id = archive.stem.rpartition("-")[0]
         addon = ElementTree.fromstring(z.read(f"{addon_id}/addon.xml"))
         if archive.name != f"{addon.get('id')}-{addon.get('version')}.zip":
             sys.exit(f"{archive.name} holds {addon.get('id')} {addon.get('version')}")
-        folder = site / addon_id
+        folder = data / addon_id
         shutil.rmtree(folder / "resources", ignore_errors=True)
         for asset in addon.iterfind(".//assets/*"):
             target = folder / asset.text
@@ -72,20 +73,23 @@ def add(site, archive):
 
 def main():
     site = Path(sys.argv[1])
-    site.mkdir(parents=True, exist_ok=True)
-    addons = {a.get("id"): a for a in (add(site, Path(z)) for z in sys.argv[2:])}
+    data = site / DATA
+    data.mkdir(parents=True, exist_ok=True)
+    # Only the published add-ons carry over; the rest is written anew.
+    for old in site.iterdir():
+        if old != data:
+            shutil.rmtree(old) if old.is_dir() else old.unlink()
+    addons = {a.get("id"): a for a in (add(data, Path(z)) for z in sys.argv[2:])}
 
     root = ElementTree.Element("addons")
     root.extend(addons.values())
-    index = site / "addons.xml"
+    index = data / "addons.xml"
     ElementTree.ElementTree(root).write(index, encoding="UTF-8", xml_declaration=True)
     write_hash(index)
 
-    # At the root too, where a person or Kodi's file manager looks for it.
+    # At the root, the one file Kodi's file manager finds in the page.
     installer = f"{REPOSITORY}-{addons[REPOSITORY].get('version')}.zip"
-    for old in site.glob(f"{REPOSITORY}-*.zip"):
-        old.unlink()
-    shutil.copyfile(site / REPOSITORY / installer, site / installer)
+    shutil.copyfile(data / REPOSITORY / installer, site / installer)
 
     (site / "fonts").mkdir(exist_ok=True)
     for name in FONTS:

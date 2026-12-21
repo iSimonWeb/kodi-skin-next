@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="repository.next" version="1.0.0" name="Next Repository" provider-name="madebysimon">
+<addon id="repository.next" version="1.0.1" name="Next Repository" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.addon" version="12.0.0"/>
 	</requires>
-	<!-- Kodi reads the paths again only when this add-on's version goes up. -->
+	<!-- Kodi reads the paths again only when this add-on's version goes up.
+	     They sit in a folder of their own, never the one people add as a
+	     source: Kodi won't open a file missing from a listing it has seen. -->
 	<extension point="xbmc.addon.repository">
 		<dir>
-			<info>https://kodi.madebysimon.dev/addons.xml</info>
-			<checksum verify="sha256">https://kodi.madebysimon.dev/addons.xml.sha256</checksum>
-			<datadir>https://kodi.madebysimon.dev</datadir>
+			<info>https://kodi.madebysimon.dev/repo/addons.xml</info>
+			<checksum verify="sha256">https://kodi.madebysimon.dev/repo/addons.xml.sha256</checksum>
+			<datadir>https://kodi.madebysimon.dev/repo</datadir>
 			<hashes>sha256</hashes>
 		</dir>
 	</extension>

@@ -752,6 +752,12 @@ its pushes redeploys the site and the zips would pile up in its history.
 the last few versions of each zip, so a Kodi holding an older list still
 finds what it names.
 
+The page people add as a source and the files Kodi reads must not share a
+folder: once Kodi has listed a web folder, it won't open a file there that
+the listing lacked (File.cpp, DirectoryCache.cpp), and the page lists only
+the installer. So everything else sits under `repo/`. We found this
+following our own steps, which ended in "Could not connect to repository".
+
 Kodi checks a zip against the `.sha256` file beside it and the list against
 its own (Repository.cpp), so both are published. It looks for updates about
 once a day, and a published version must never change content: the build
