@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "搜尋本地資料庫"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "搜尋YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "切換字幕"
@@ -517,10 +513,6 @@ msgstr "您尚未設置 PVR。欲使用 PVR，請選取並設置 PVR 客戶端�
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "進入附加元件瀏覽器"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "搜尋附加元件"
 
 msgctxt "#31146"
 msgid "In cinemas"

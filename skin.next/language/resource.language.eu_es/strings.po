@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Bilatu liburutegi lokalean"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Bilatu YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr "Ez duzu PVR konfiguratu oraindik. PVR erabiltzeko, aukeratu PVR bezero g
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Sartu gehigarri arakatzailera"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Bilatu gehigarriak"
 
 msgctxt "#31146"
 msgid "In cinemas"

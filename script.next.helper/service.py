@@ -19,11 +19,13 @@ the video info dialog's resume point (InfoResume), has the channels and guide
 windows' group list switch groups as focus moves along it (GroupFollower),
 keeps the library titles the keyboard suggests from (resources/lib/suggest.py),
 publishes the focused favourite's details (resources/lib/favourites.py),
+sets the fontset for the interface language (resources/lib/fontset.py),
 and runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
 
 from resources.lib.auto_mode import AutoMode
+from resources.lib.row_counts import RowCounts
 
 # The first mode check runs before the slower imports below (PIL among them),
 # so a mode that went stale while Kodi was off leaves Home sooner.
@@ -32,6 +34,9 @@ try:
     AUTO.tick()
 except Exception as e:
     xbmc.log(f"script.next.helper: auto mode failed: {e}", xbmc.LOGWARNING)
+# Home's row counts too, so the rows' skeletons find them as they load.
+ROWS = RowCounts()
+ROWS.publish()
 
 import importlib  # noqa: E402
 import json  # noqa: E402
@@ -46,7 +51,10 @@ import xbmcvfs  # noqa: E402
 
 import default  # noqa: E402
 from resources.lib import accent  # noqa: E402
+from resources.lib import bar  # noqa: E402
+from resources.lib import bar_ui  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
+from resources.lib import fontset  # noqa: E402
 from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
@@ -55,12 +63,21 @@ from resources.lib import look  # noqa: E402
 from resources.lib import menu_anchor  # noqa: E402
 from resources.lib import recent  # noqa: E402
 from resources.lib.suggest import Titles  # noqa: E402
+from resources.lib.update_cover import Cover  # noqa: E402
 from resources.lib.favourites import FavouriteDetails  # noqa: E402
 from resources.lib.hero import clock  # noqa: E402
 from resources.lib.colours import NO_HUE, pair_from_bytes  # noqa: E402
 from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
+from resources.lib.weather import Weather  # noqa: E402
+from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
+from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
+from resources.lib.art_settled import ArtSettled  # noqa: E402
+from resources.lib import small_copies  # noqa: E402
+from resources.lib.search_fit import SearchFit  # noqa: E402
+from resources.lib.row_counts import ANY_UPDATING as HOME_ROWS_LOADING  # noqa: E402
+from resources.lib.search import LOADING as SEARCH_LOADING  # noqa: E402
 
 SKIN = "skin.next"
 ADDON_ID = "script.next.helper"
@@ -74,7 +91,7 @@ ROW_LISTS = (*range(2100, 2800, 100), *range(2101, 2801, 100))
 # them once the feed proves empty and the hero stays hidden, so after this long
 # with no slides and nothing on Home still loading we move it on: to the button
 # of the hint Home shows when it has nothing at all, or else to the bar's first
-# section, Movies, above the rows. The rows count too, as the hero's feed can
+# section above the rows (bar.first_pill). The rows count too, as the hero's feed can
 # prove empty before theirs and the hint shows only once every row has.
 HERO_IDLE_EMPTY = "!Integer.IsGreater(Container(3001).NumItems,0) + !Container(3001).IsUpdating"
 HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus + {HERO_IDLE_EMPTY}"
@@ -82,15 +99,14 @@ HERO_EMPTY = (f"ControlGroup({HERO_GROUP}).HasFocus + {HERO_IDLE_EMPTY}"
 HERO_EMPTY_S = 1.0
 HOME_HINT = 3210            # the hint's group, visible only when Home is empty
 HINT_BUTTON = 3201          # its call to action, to add a video source
-MOVIES_PILL = 9103
 # Content can arrive with focus on the hint's button, which then hides with
-# Kodi's focus left on it unseen; we hand focus to Movies.
+# Kodi's focus left on it unseen; we hand focus to the bar's first section.
 HINT_STRANDED = f"Control.HasFocus({HINT_BUTTON}) + !Control.IsVisible({HOME_HINT})"
 OFF_MESSAGE = 3310          # Home's message while we are disabled or missing
 OFF_BUTTON = 3301           # its button, which turns us back on
 # That button keeps focus once it turns us on and the message hides. We hand
 # focus to the hero once it has slides, or, once Home's feeds settle without
-# any, to the hint's button or Movies, as for HERO_EMPTY.
+# any, to the hint's button or the first section, as for HERO_EMPTY.
 OFF_STRANDED = f"Control.HasFocus({OFF_BUTTON}) + !Control.IsVisible({OFF_MESSAGE})"
 HERO_HAS_SLIDES = "Integer.IsGreater(Container(3001).NumItems,0)"
 HOME_SETTLED = HERO_IDLE_EMPTY + "".join(f" + !Container({i}).IsUpdating" for i in ROW_LISTS)
@@ -156,6 +172,11 @@ HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
 # With no art, or none with a hue, the skin draws its default glow.
 DEFAULT_PAIR = NO_HUE
 
+# What a window shows is still loading, so its art still fades (art_settled).
+# Kodi's own views load before their window shows; content lists report it.
+LOADING = (f"[Window.IsActive(home) + [{HOME_ROWS_LOADING}]]"
+           f" | [{SEARCH_RESULTS} + [{SEARCH_LOADING}]] | Container.IsUpdating")
+
 POLL_S = 0.1
 IDLE_S = 1.0          # another skin is active
 AWAY_S = 0.3          # none of FOLLOWED is active
@@ -192,6 +213,7 @@ PROP_RUNNING = "Next.Helper.Running"
 LOGO_HOLD_S = 0.6     # with no verdict by then, the logo shows as it is
 LOGO_RETRY_S = 0.2    # between looks for a logo Kodi is still downloading
 LOGO_RETRIES = 50
+LOGO_GONE_S = 0.5     # an item's art must read empty this long to drop its logo
 # Whose item the logo is: an info dialog's while it is the topmost modal
 # dialog, else a library's focused item while no modal dialog covers it. Under
 # anything else, such as a context menu, we leave the logo as it stands.
@@ -205,6 +227,10 @@ LIBRARY_ON_TOP = f"[{LIBRARIES}] + !System.HasActiveModalDialog"
 KEEP_ART = ("System.HasActiveModalDialog + !Window.IsActive(busydialog)"
             " + !Window.IsActive(busydialognocancel)")
 FOCUSED_ITEM = "Container.ListItem"
+# A closing menu or its hop to a submenu leaves no modal dialog up while the
+# focused item reads blank, so we keep its art this long; a real move to an
+# artless item that reads the same or unlabelled shows the glow after it.
+ART_GONE_S = 1.0
 # The video info dialog's resume point, which no infolabel gives, with the
 # path it belongs to, so the skin shows it only for that item.
 PROP_INFO_RESUME = "Next.Info.Resume"
@@ -396,10 +422,11 @@ def publish(pair, ms, url):
 
 
 class Monitor(xbmc.Monitor):
-    def __init__(self, auto, sun):
+    def __init__(self, auto, sun, copies_library):
         super().__init__()
         self.auto = auto
         self.sun = sun
+        self.copies_library = copies_library
         self.library_changed = 0.0   # monotonic time of the last library event
         self.titles_changed = False  # since the last bump, an event that can change titles
         self.lock = threading.Lock()  # onNotification runs on another thread
@@ -411,6 +438,7 @@ class Monitor(xbmc.Monitor):
 
     def onNotification(self, sender, method, data):
         if method in LIBRARY_EVENTS:
+            self.copies_library.set()
             with self.lock:
                 self.library_changed = time.monotonic()
                 if changes_titles(method, data):
@@ -468,6 +496,8 @@ class InfoLogo:
         self.size = ""
         self.tries = 0
         self.next_try = 0.0
+        self.key = None
+        self.gone_at = None
 
     def tick(self, win, now):
         if xbmc.getCondVisibility(INFO_ON_TOP):
@@ -475,10 +505,28 @@ class InfoLogo:
         elif xbmc.getCondVisibility(LIBRARY_ON_TOP):
             item = "Container.ListItem"
         else:
+            self.gone_at = None
             return
+        label = xbmc.getInfoLabel(f"{item}.Label")
+        # In Kodi's hop from a context menu to its submenu (Manage...) no modal
+        # dialog is up, yet the focused item reads empty: an item without a
+        # label is no item, so we leave the logo standing.
+        if not label:
+            self.gone_at = None
+            return
+        key = (label, xbmc.getInfoLabel(f"{item}.DBID"))
         show = f"String.IsEqual({item}.DBType,episode) | String.IsEqual({item}.DBType,season)"
         kind = "tvshow.clearlogo" if xbmc.getCondVisibility(show) else "clearlogo"
         url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        # And on the hop back the same item reads without its art for a moment:
+        # its logo stands unless the art stays gone.
+        if not url and self.url and key == self.key:
+            if self.gone_at is None:
+                self.gone_at = now
+            if now - self.gone_at < LOGO_GONE_S:
+                return
+        self.gone_at = None
+        self.key = key
         if url != self.url:
             self.url, self.seen_at, self.decided = url, now, False
             self.tries, self.next_try = 0, 0.0
@@ -662,6 +710,11 @@ class InfoShowCast:
             win.setProperty(PROP_INFO_SHOW_CAST_FOR, dbid)
 
 
+def first_pill():
+    """The bar's first section that always shows, in our skin settings' order."""
+    return bar.first_pill(bar_ui.saved())
+
+
 def bump_recent(monitor):
     """Bumps the recent stamp once library events go quiet; True when one of
     them can have changed the titles the keyboard suggests."""
@@ -684,24 +737,32 @@ def main():
         default.refresh_accent()   # variants written by an older version, or none yet
     except Exception as e:
         log(f"accent refresh failed: {e}", xbmc.LOGWARNING)
-    try:
-        look.sync_zoom()           # Interface's Skin door shows the zoom
-    except Exception as e:
-        log(f"zoom sync failed: {e}", xbmc.LOGWARNING)
     sun = SunPanel()
     live = LiveTimes()
     channels = Refresher()
+    armed = menu_anchor.Armed()
+    bar_order = bar_ui.Follower()
+    Cover().start()
+    copies = small_copies.Follower(SKIN)
+    copies.start()
     games = GameClients()
+    weather = Weather()
     titles = Titles()
-    monitor = Monitor(auto, sun)
+    monitor = Monitor(auto, sun, copies.library)
     store = Store()
     win = xbmcgui.Window(HOME_WINDOW_ID)
     seen = None          # the art we are tracking, from item_art
+    seen_key = None      # whose art it is, as label and database id
+    blank_at = None      # when the focused item first read blank (ART_GONE_S)
     seen_at = 0.0
     tries = 0
     next_try = 0.0
     done = True
     shown = None         # the pair and fanart in the active slot
+    pending = FanartPending()
+    art_pending = ArtPending()
+    art_settled = ArtSettled()
+    search_fit = SearchFit()
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
@@ -721,10 +782,45 @@ def main():
             win.setProperty(PROP_RECENT, str(int(time.time() * 1000)))
             log("started again or on an empty hero, recent feeds reload")
     win.setProperty(PROP_STARTED, "1")
+    zoom_reset = False    # Kodi's zoom is 0 since our skin came into use
+    zoom_failed = False   # the reset failed, and we said so
+    language_seen = None  # System.Language when fontset.follow last ran
+    fontset_failed = False  # it failed, and we said so
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
             win.setProperty(PROP_RUNNING, "1")
+        try:
+            # System.Language names the language Kodi has loaded: reading it is
+            # cheap, and fontset.follow reads the setting only when it changes.
+            if xbmc.getSkinDir() == SKIN:
+                language = xbmc.getInfoLabel("System.Language")
+                if language != language_seen:
+                    language_seen = language
+                    fontset.follow()
+                    fontset_failed = False
+        except Exception as e:
+            language_seen = None   # try again next tick
+            if not fontset_failed:
+                log(f"fontset follow failed: {e}", xbmc.LOGWARNING)
+            fontset_failed = True
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                bar_order.tick()    # the installed bar include holds the saved order
+        except Exception as e:
+            log(f"bar sync failed: {e}", xbmc.LOGWARNING)
+        # The helper starts before the skin is chosen, so this isn't only at start.
+        try:
+            if xbmc.getSkinDir() != SKIN:
+                zoom_reset = zoom_failed = False
+            elif not zoom_reset:
+                look.reset_zoom()
+                zoom_reset = True
+                zoom_failed = False
+        except Exception as e:
+            if not zoom_failed:
+                log(f"zoom reset failed: {e}", xbmc.LOGWARNING)
+            zoom_failed = True
         try:
             auto.tick()
         except Exception as e:
@@ -746,9 +842,24 @@ def main():
             log(f"channels failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:
+                ROWS.tick(win, time.monotonic())
+        except Exception as e:
+            log(f"row counts failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
                 games.tick()
         except Exception as e:
             log(f"game clients failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                weather.tick(time.monotonic())
+        except Exception as e:
+            log(f"weather failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                armed.tick(win)     # the Resume menu's card (menu_anchor.py)
+        except Exception as e:
+            log(f"armed menu note failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:
                 keymap.install()
@@ -758,8 +869,10 @@ def main():
             log(f"keymap failed: {e}", xbmc.LOGWARNING)
         if xbmc.getSkinDir() != SKIN:
             wait = IDLE_S
+            art_pending.clear(win)
         elif not xbmc.getCondVisibility(FOLLOWED):
             wait = AWAY_S
+            art_pending.clear(win)
             if xbmc.getCondVisibility(f"{LAUNCHER} + {MINI_STRANDED}"):
                 xbmc.executebuiltin(f"SetFocus({MY_ADDONS})")
         else:
@@ -771,7 +884,7 @@ def main():
                     hero_empty_at = now
                 elif now - hero_empty_at >= HERO_EMPTY_S:
                     hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
-                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else first_pill()})")
                     hero_empty_at = None
             else:
                 hero_empty_at = None
@@ -784,7 +897,7 @@ def main():
                     view = LIBRARY_VIEW
                 xbmc.executebuiltin(f"SetFocus({SEARCH if home else view})")
             if home and xbmc.getCondVisibility(HINT_STRANDED):
-                xbmc.executebuiltin(f"SetFocus({MOVIES_PILL})")
+                xbmc.executebuiltin(f"SetFocus({first_pill()})")
             if home and xbmc.getCondVisibility(OFF_STRANDED):
                 if xbmc.getCondVisibility(HERO_HAS_SLIDES):
                     xbmc.executebuiltin(f"SetFocus({HERO_GROUP})")
@@ -795,7 +908,7 @@ def main():
                     off_stranded_at = now
                 elif now - off_stranded_at >= HERO_EMPTY_S:
                     hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
-                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else MOVIES_PILL})")
+                    xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else first_pill()})")
                     off_stranded_at = None
             else:
                 off_stranded_at = None
@@ -819,16 +932,40 @@ def main():
                 groups.tick(now)
             except Exception as e:
                 log(f"group follower failed: {e}", xbmc.LOGWARNING)
+            try:
+                art_pending.tick(win, now)
+            except Exception as e:
+                log(f"art pending failed: {e}", xbmc.LOGWARNING)
+            try:
+                search_fit.tick(win)
+            except Exception as e:
+                log(f"search fit failed: {e}", xbmc.LOGWARNING)
             # The focused item reads empty under a modal dialog (KEEP_ART), and
             # the guide's plain ListItem can read a dialog's own list, so the
             # backdrop keeps the item it shows; the other reads in
             # item_label() name their container and still read.
+            focused = item_label() == FOCUSED_ITEM
+            key = None
             if (seen is not None
-                    and (item_label() == FOCUSED_ITEM or xbmc.getCondVisibility(PVR_GUIDES))
+                    and (focused or xbmc.getCondVisibility(PVR_GUIDES))
                     and xbmc.getCondVisibility(KEEP_ART)):
                 art = seen
             else:
                 art = item_art()
+                if focused:
+                    key = (xbmc.getInfoLabel(f"{FOCUSED_ITEM}.Label"),
+                           xbmc.getInfoLabel(f"{FOCUSED_ITEM}.DBID"))
+            if key is not None and any(art):
+                seen_key = key     # on every read: siblings can share one art tuple
+                blank_at = None
+            elif (key is not None and seen is not None and any(seen)
+                    and (not key[0] or key == seen_key)):
+                if blank_at is None:
+                    blank_at = now
+                if now - blank_at < ART_GONE_S:
+                    art = seen
+            else:
+                blank_at = None
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False
             elif done and shown is not None and not win.getProperty(PROP_SLOT):
@@ -863,10 +1000,33 @@ def main():
                     next_try = now + RETRY_S
                 pair, ms = found or (DEFAULT_PAIR, "default")
                 if (pair, fanart) != shown:
+                    # The flag first: it fades the slot's fanart out, so the
+                    # flip never shows the slot's last picture.
+                    pending.shown(win, fanart, time.monotonic())
                     publish(pair, ms, fanart)
                     shown = (pair, fanart)
                     last_pub = time.monotonic()
 
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                busy = art_pending.flagged or art_pending.unsure or xbmc.getCondVisibility(LOADING)
+                art_settled.tick(win, time.monotonic(), busy)
+            else:
+                art_settled.clear(win)
+        except Exception as e:
+            log(f"art settled failed: {e}", xbmc.LOGWARNING)
+        try:
+            if xbmc.getSkinDir() == SKIN:
+                landed = pending.tick(win, time.monotonic())
+                # A fanart that landed after our retries was never measured:
+                # look again, so the glows take its colours.
+                if (landed and done and shown is not None
+                        and seen and seen[0] == landed):
+                    tries, next_try, done = 0, 0.0, False
+            else:
+                pending.clear(win)   # another skin: nothing drifts, and nothing to look for
+        except Exception as e:
+            log(f"fanart pending failed: {e}", xbmc.LOGWARNING)
         run_actions(monitor)
         if bump_recent(monitor):
             titles.refresh()
@@ -895,8 +1055,9 @@ def run():
     try:
         main()
     finally:
-        for prop in (PROP_RUNNING, PROP_INFO_LOGO, PROP_INFO_LOGO_INK,
-                     PROP_INFO_LOGO_SHADOW, PROP_INFO_LOGO_SIZE):
+        for prop in (PROP_RUNNING, PROP_FANART_PENDING, PROP_ART_PENDING,
+                     PROP_INFO_LOGO, PROP_INFO_LOGO_INK, PROP_INFO_LOGO_SHADOW,
+                     PROP_INFO_LOGO_SIZE):
             win.clearProperty(prop)
 
 

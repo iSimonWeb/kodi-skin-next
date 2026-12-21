@@ -7,7 +7,9 @@ and open questions.
 ## Layout
 
 - `skin.next/`: the Kodi add-on
-- `brand/`: Kodi logo masters (`src/`) and generated SVG variants
+- `brand/`: Next's logo, fanart and update screen masters (`next-logo.png`,
+  `next-fanart.png`, `update-screen.png`), Kodi logo masters (`src/`) and
+  generated SVG variants
 - `script.next.helper/`: our helper add-on (colour service, the mixed
   recently-added feed and Home's hero feed cut from it, Auto's light and dark
   by sunrise and sunset, the hero's Details action, which opens Kodi's info
@@ -21,6 +23,8 @@ and open questions.
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
   textures (`python3 -I tools/brand/build_logos.py`, needs ImageMagick)
+- `tools/brand/build_icon.py`: rebuilds the add-on icon from the logo master
+  (needs ImageMagick)
 - `tools/brand/build_swatches.py`: writes the skin settings' accent swatches
   from the helper's `accent.py` into `skin.next/xml/Includes_NextSwatches.xml`;
   rerun it after changing the presets (`--check` fails when it is stale)

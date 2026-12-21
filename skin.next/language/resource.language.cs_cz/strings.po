@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Vyhledat v místní knihovně"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Vyhledat na YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Přepnout titulky"
@@ -517,10 +513,6 @@ msgstr "Zatím jste nenastavili PVR. Abyste mohli používat PVR, zvolte doplně
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Vstoupit do prohlížeče doplňků"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Hledat doplňky"
 
 msgctxt "#31146"
 msgid "In cinemas"

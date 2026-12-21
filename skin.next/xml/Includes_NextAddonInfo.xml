@@ -170,9 +170,10 @@
 				<param name="onup" value="5103" />
 				<param name="ondown" value="5105" />
 				<param name="label" value="$LOCALIZE[24036]" />
-				<param name="onclick" value="SetProperty(TextViewer_Header,$LOCALIZE[31141] $INFO[ListItem.AddonVersion],home)" />
-				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.AddonNews],home)" />
-				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$ESCINFO[ListItem.AddonName],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Kind,$LOCALIZE[31141] $INFO[ListItem.AddonVersion],home)" />
+				<param name="onclick3" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.AddonNews],home)" />
+				<param name="onclick4" value="ActivateWindow(1102)" />
 				<param name="visible" value="!String.IsEmpty(ListItem.AddonNews)" />
 			</include>
 			<include content="$PARAM[row]">
@@ -196,7 +197,6 @@
 				<param name="ring_width" value="392" />
 				<param name="ring_height" value="224" />
 				<param name="inner_width" value="336" />
-				<param name="inner_height" value="168" />
 				<param name="logo_left" value="132" />
 				<param name="logo_top" value="48" />
 				<param name="logo_width" value="120" />

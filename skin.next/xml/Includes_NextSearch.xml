@@ -38,24 +38,20 @@
 
 	<!-- The lift, as Home's: a row slides out above the focused one only
 	     while two or more rows are visible from the next one down, so the
-	     last row sits under its predecessor. The add-on pills count as an
-	     eighth row. NextSearchAnyN is any of rows N to 8 visible,
-	     NextSearchTwoN two or more of them, and NextSearchBelowN focus on
-	     a row after row N. -->
-	<expression name="NextSearchPills">Control.IsVisible(4820)</expression>
-	<expression name="NextSearchOnPills">ControlGroup(4810).HasFocus()</expression>
-	<expression name="NextSearchAny7">[Control.IsVisible(4710) | $EXP[NextSearchPills]]</expression>
+	     last row sits under its predecessor. NextSearchAnyN is any of rows
+	     N to 7 visible, NextSearchTwoN two or more of them, and
+	     NextSearchBelowN focus on a row after row N. -->
+	<expression name="NextSearchAny7">Control.IsVisible(4710)</expression>
 	<expression name="NextSearchAny6">[Control.IsVisible(4610) | $EXP[NextSearchAny7]]</expression>
 	<expression name="NextSearchAny5">[Control.IsVisible(4510) | $EXP[NextSearchAny6]]</expression>
 	<expression name="NextSearchAny4">[Control.IsVisible(4410) | $EXP[NextSearchAny5]]</expression>
 	<expression name="NextSearchAny3">[Control.IsVisible(4310) | $EXP[NextSearchAny4]]</expression>
-	<expression name="NextSearchTwo7">[Control.IsVisible(4710) + $EXP[NextSearchPills]]</expression>
-	<expression name="NextSearchTwo6">[[Control.IsVisible(4610) + $EXP[NextSearchAny7]] | $EXP[NextSearchTwo7]]</expression>
+	<expression name="NextSearchTwo6">[Control.IsVisible(4610) + $EXP[NextSearchAny7]]</expression>
 	<expression name="NextSearchTwo5">[[Control.IsVisible(4510) + $EXP[NextSearchAny6]] | $EXP[NextSearchTwo6]]</expression>
 	<expression name="NextSearchTwo4">[[Control.IsVisible(4410) + $EXP[NextSearchAny5]] | $EXP[NextSearchTwo5]]</expression>
 	<expression name="NextSearchTwo3">[[Control.IsVisible(4310) + $EXP[NextSearchAny4]] | $EXP[NextSearchTwo4]]</expression>
 	<expression name="NextSearchTwo2">[[Control.IsVisible(4210) + $EXP[NextSearchAny3]] | $EXP[NextSearchTwo3]]</expression>
-	<expression name="NextSearchBelow6">[Control.HasFocus(4700) | $EXP[NextSearchOnPills]]</expression>
+	<expression name="NextSearchBelow6">Control.HasFocus(4700)</expression>
 	<expression name="NextSearchBelow5">[Control.HasFocus(4600) | $EXP[NextSearchBelow6]]</expression>
 	<expression name="NextSearchBelow4">[Control.HasFocus(4500) | $EXP[NextSearchBelow5]]</expression>
 	<expression name="NextSearchBelow3">[Control.HasFocus(4400) | $EXP[NextSearchBelow4]]</expression>
@@ -66,35 +62,107 @@
 	<expression name="NextSearchAbove3">[Control.IsVisible(4310) + $EXP[NextSearchBelow3] + $EXP[NextSearchTwo4]]</expression>
 	<expression name="NextSearchAbove4">[Control.IsVisible(4410) + $EXP[NextSearchBelow4] + $EXP[NextSearchTwo5]]</expression>
 	<expression name="NextSearchAbove5">[Control.IsVisible(4510) + $EXP[NextSearchBelow5] + $EXP[NextSearchTwo6]]</expression>
-	<expression name="NextSearchAbove6">[Control.IsVisible(4610) + $EXP[NextSearchBelow6] + $EXP[NextSearchTwo7]]</expression>
-	<!-- The last row never lifts out (its fade reads this). -->
+	<!-- The last two rows never lift out (their fades read these): only
+	     row 7 can follow row 6. -->
+	<expression name="NextSearchAbove6">false</expression>
 	<expression name="NextSearchAbove7">false</expression>
 	<!-- The page has lifted: the query pill fades with the rows above. -->
-	<expression name="NextSearchLifted">$EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5] | $EXP[NextSearchAbove6]</expression>
+	<expression name="NextSearchLifted">$EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5]</expression>
 	<!-- No hits at all once every row has loaded, or no query. -->
 	<expression name="NextSearchEmpty">String.IsEmpty(Window(Home).Property(Next.Search.Query)) | [!Container(4101).IsUpdating + !Container(4201).IsUpdating + !Container(4301).IsUpdating + !Container(4401).IsUpdating + !Container(4501).IsUpdating + !Container(4601).IsUpdating + !Container(4701).IsUpdating + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510) + !Control.IsVisible(4610) + !Control.IsVisible(4710)]</expression>
 
-	<!-- The add-on pills, $PARAM[id]1 and $PARAM[id]2, shown with a query:
+	<!-- The query pill's cap: the room the header line leaves it, which the
+	     helper measures and keeps in CAP_STEP steps (search_fit.py). Kodi
+	     reads a button's cap only as it loads the window, and loads it again
+	     when these conditions change. Without the helper's number, the
+	     room for both add-on pills and a 12-hour clock in English. -->
+	<include name="NextSearchQueryWidth">
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),600)"><param name="cap" value="600" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),620)"><param name="cap" value="620" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),640)"><param name="cap" value="640" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),660)"><param name="cap" value="660" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),680)"><param name="cap" value="680" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),700)"><param name="cap" value="700" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),720)"><param name="cap" value="720" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),740)"><param name="cap" value="740" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),760)"><param name="cap" value="760" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),780)"><param name="cap" value="780" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),800)"><param name="cap" value="800" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),820)"><param name="cap" value="820" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),840)"><param name="cap" value="840" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),860)"><param name="cap" value="860" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),880)"><param name="cap" value="880" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),900)"><param name="cap" value="900" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),920)"><param name="cap" value="920" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),940)"><param name="cap" value="940" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),960)"><param name="cap" value="960" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),980)"><param name="cap" value="980" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1000)"><param name="cap" value="960" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1020)"><param name="cap" value="1020" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1040)"><param name="cap" value="1040" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1060)"><param name="cap" value="1060" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1080)"><param name="cap" value="1080" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1100)"><param name="cap" value="1100" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1120)"><param name="cap" value="1120" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1140)"><param name="cap" value="1140" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1160)"><param name="cap" value="1160" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1180)"><param name="cap" value="1180" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1200)"><param name="cap" value="1200" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1220)"><param name="cap" value="1220" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1240)"><param name="cap" value="1240" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1260)"><param name="cap" value="1260" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1280)"><param name="cap" value="1280" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1300)"><param name="cap" value="1300" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1320)"><param name="cap" value="1320" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1340)"><param name="cap" value="1340" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1360)"><param name="cap" value="1360" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1380)"><param name="cap" value="1380" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1400)"><param name="cap" value="1400" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1420)"><param name="cap" value="1420" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1440)"><param name="cap" value="1440" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1460)"><param name="cap" value="1460" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1480)"><param name="cap" value="1480" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1500)"><param name="cap" value="1500" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1520)"><param name="cap" value="1520" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1540)"><param name="cap" value="1540" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1560)"><param name="cap" value="1560" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEmpty(Skin.String(Next.SearchCap))"><param name="cap" value="960" /></include>
+	</include>
+	<include name="NextSearchQueryCap">
+		<definition>
+			<width max="$PARAM[cap]">auto</width>
+		</definition>
+	</include>
+
+	<!-- The add-on pills, $PARAM[id]1 and $PARAM[id]2, shown with a query
+	     and named only for where they search (Kodi's "Add-ons" and YouTube):
 	     the helper opens the search, as a builtin would split the query on
-	     its commas. -->
+	     its commas. They sit in the header's grouplist, before the clock,
+	     which links their Left and Right; YouTube's keeps 16 px from
+	     Kodi's own. -->
 	<include name="NextSearchAddonPills">
 		<control type="button" id="$PARAM[id]1">
+			<top>$PARAM[top]</top>
 			<include content="NextHeroPill">
-				<param name="label" value="$LOCALIZE[31145]" />
+				<param name="label" value="$LOCALIZE[24001]" />
 			</include>
 			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query))</visible>
 			<onclick>RunScript(script.next.helper,search_addons)</onclick>
-			<onup>$PARAM[onup]</onup>
-			<ondown>noop</ondown>
+			<onup>noop</onup>
+			<ondown condition="$EXP[NextSearchEmpty]">$PARAM[ondown_empty]</ondown>
+			<ondown condition="![$EXP[NextSearchEmpty]]">$PARAM[ondown]</ondown>
 		</control>
 		<control type="button" id="$PARAM[id]2">
+			<left>8</left>
+			<top>$PARAM[top]</top>
 			<include content="NextHeroPill">
-				<param name="label" value="$LOCALIZE[31114]" />
+				<param name="label" value="YouTube" />
 			</include>
 			<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + System.HasAddon(plugin.video.youtube)</visible>
 			<onclick>RunScript(script.next.helper,search_youtube)</onclick>
-			<onup>$PARAM[onup]</onup>
-			<ondown>noop</ondown>
+			<onup>noop</onup>
+			<ondown condition="$EXP[NextSearchEmpty]">$PARAM[ondown_empty]</ondown>
+			<ondown condition="![$EXP[NextSearchEmpty]]">$PARAM[ondown]</ondown>
 		</control>
 	</include>
 
@@ -121,12 +189,17 @@
 	     group 4N10, list 4N00, loader 4N01 for row N. Hidden while its
 	     loader has nothing, and with no query, as Kodi keeps a list's items
 	     when its path empties; Kodi's own items, capped at the row's limit,
-	     with its "See all" item after them when there are more. -->
+	     with its "See all" item after them when there are more. Every card
+	     is labelled, as in the library: a hit is found by its name. While
+	     the row loads with nothing yet, skeletons fill it; icon is their
+	     glyph. -->
 	<include name="NextSearchRow">
 		<param name="has_onclick">false</param>
+		<param name="info_update">0</param>
 		<param name="onclick"></param>
 		<param name="fallback"></param>
 		<param name="ondown"></param>
+		<param name="icon">DefaultMovies.png</param>
 		<definition>
 			<control type="group" id="$PARAM[n]10">
 				<height>$PARAM[height]</height>
@@ -141,31 +214,42 @@
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$PARAM[title]</label>
 				</control>
+				<include content="NextSkeletonStrip">
+					<param name="visible" value="Integer.IsEqual(Container($PARAM[n]00).NumItems,0) + [Container($PARAM[n]00).IsUpdating | Container($PARAM[n]01).IsUpdating]" />
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+				</include>
 				<control type="list" id="$PARAM[n]00">
 					<left>96</left>
 					<top>48</top>
 					<width>1824</width>
 					<height>$PARAM[list_height]</height>
+					<!-- Cards fade in as they arrive in an empty row, as on Home. -->
+					<animation effect="fade" start="0" end="100" time="300" condition="Integer.IsGreater(Container($PARAM[n]00).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
 					<onclick condition="$PARAM[has_onclick]">$PARAM[onclick]</onclick>
-					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />
 							<param name="fallback" value="$PARAM[fallback]" />
 							<param name="title" value="$VAR[NextSearchCardTitle]" />
+							<param name="labelled" value="true" />
 						</include>
 					</itemlayout>
-					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />
 							<param name="fallback" value="$PARAM[fallback]" />
 							<param name="title" value="$VAR[NextSearchCardTitle]" />
+							<param name="labelled" value="true" />
 							<param name="focused" value="true" />
 							<param name="has_focus" value="Control.HasFocus($PARAM[n]00)" />
 							<param name="menu_id" value="$PARAM[n]00" />

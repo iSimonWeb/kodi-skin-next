@@ -2,10 +2,11 @@
 <!-- The music and video playlists on the library frame, as Pictures and
      Programs. The queue is the List alone, songs in the song rows and
      videos in the mixed episode rows, beside the library's panel. Kodi
-     marks the item playing as selected, so its row takes the accent
-     (selectedcolor, Defaults.xml), and a song's number gives way to a play
-     glyph. Kodi's buttons are rows in the rail's three-dot
-     menu: the shuffle radio (20), repeat (26), save (21) and clear (22).
+     marks the item playing as selected; its row keeps its colours
+     (NextListKeep) and has the bars before its title, as every List
+     row's item playing does. Kodi's buttons are
+     rows in the rail's three-dot menu: the shuffle radio (20), repeat
+     (26), save (21) and clear (22).
      Cleared in place, a hint at Home's empty-state heights says how to
      queue something. -->
 <window>

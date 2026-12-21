@@ -291,7 +291,7 @@ progress bar (livetv-inspo).
   `seat` fill when not.
 - **Lists** (settings, menus): an accent bar at the left edge plus a `seat`
   highlight, sliding between items with the list's scroll animation.
-- **Menus** (More panels, context menus, option lists): a menu opens beside
+- **Menus** (More panels, context menus): a menu opens beside
   what opened it (Home's More hangs under its pill's edge; the info
   screens' More and a card's menu sit at its side, centred on it) and
   takes the other side when it doesn't fit inside the safe margins. The
@@ -582,7 +582,9 @@ the buttons and the focusable slider. The player stays dark in light mode.
     The pill leads the bar's right-hand group, before search, so search,
     settings and the clock keep their seats. To make room, Add-ons moves
     into the More list, and two pills take shorter names: TV shows becomes
-    "Series" and Live TV becomes "TV" (confirmed 2026-12-01).
+    "Series" and Live TV becomes "TV" (confirmed 2026-12-01). Undone in
+    0.79.3: the bar collapses into More by itself since 0.72.0, so the bar,
+    the rail and the headings take Kodi's own names, "TV shows" and "TV".
 10b. Home's own pill goes: every other pill opens a library window, and
     Home is where the bar already lives, so the logo leads straight to
     Movies and Back returns to the top. Add-ons comes back out of More
@@ -717,9 +719,9 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    DialogSettings and DialogAddonSettings; (c) system info and
    calibration. In (b), Interface's Skin category becomes a door to our
    own skin settings: its Kodi rows are hidden behind a card, and Right or
-   OK opens SkinSettings, so there is one page. That page gains Zoom
-   and a last "Change skin" entry, both through the helper (no builtin
-   opens the skin picker); a spike opens (b) to see whether Kodi still
+   OK opens SkinSettings, so there is one page. That page gains
+   a last "Change skin" entry, through the helper (no builtin opens the
+   skin picker), and had Zoom until 0.82.3; a spike opens (b) to see whether Kodi still
    asks to keep a skin set from outside. Font, Theme, Colours,
    stereoscopic strength and RSS leave view: Theme and Colours are
    Estuary leftovers, and the rest isn't worth a row.
@@ -764,7 +766,7 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    only when Kodi has fetched any. Labels read 21's `Window(weather).Property`
    names, which 22 still fills, with `$VAR`s for the two temperatures' unit
    and 22's `Weather.LastUpdated` and `Weather.IsUpdating`. Icons come from
-   Kodi's weathericons resource; Phosphor joins Phase 6's sweep. Button 20
+   Kodi's weathericons resource; Phosphor joins the icon sweep. Button 20
    stays one "Next location" pill, shown only when the add-on has more than
    one location. The backdrop is our room with its glows tinted by the
    current condition's family (clear, cloud, rain, storm, snow, fog, night)
@@ -820,21 +822,10 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
 The screensaver stays Kodi's own (Dim or Black): Estuary has none, and ours
 would need a screensaver extension in the helper (decided 2026-12-03).
 
-### Phase 6: polish and release
+### Phase 6: polish
 
-Text-size setting, translations (`strings.po`), a full Kodi 21 pass, XBT
-packaging, screenshots, icon and fanart, and releases from our own GitHub
-repository (a Kodi repository add-on so installs update themselves). The
-official repository comes later (§10).
-
-An icon sweep (noted 2026-12-05): the `Default*.png` images Kodi picks by
-name from `skin.next/media` (folders, add-on types, genres, sources) are
-still Estuary's. They become Phosphor glyphs drawn to PNG under the same
-names by a build script with a name-to-glyph table, as
-`tools/brand/build_channel_glyphs.sh` draws the channel stand-ins, in one
-pass over the whole skin rather than window by window. The glyphs are drawn
-white: cards ink Kodi's `Default*` icons in `NextDim` on a light seat
-(`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
+The backlog below, worked through in its order; the release follows as
+Phase 7, translations as Phase 8, and later polish as Phase 9.
 
 #### Polish backlog (noted 2026-12-10)
 
@@ -847,23 +838,24 @@ Fixes:
 
 - Radio playback: the seek bar dances, and both the current time and the
   elapsed time show the clock. Radio takes Live TV's player OSD (back to
-  live and the rest) instead.
+  live and the rest) instead. Done in 0.67.9.
 - Keys: Esc in a library window goes Home; today it goes back one screen.
   Space on an entry that isn't a video plays it and brings up the
-  miniplayer.
+  miniplayer. Done in 0.67.10 (Esc) and 0.68.0 (Space).
 - Focus lost after Esc closes a dialog (reported UI-wide, never reproduced
   in the first investigation). The lead: windows off the library frame with
   pills in the top bar (the add-on browser, the playlists, the playlist
   editor, the file manager), with a dialog opened from a pill. Notes and
-  cases in `.scratch/esc-focus.md`.
+  cases in `.scratch/esc-focus.md`. Parked until a repro.
 - Home's More list: with something playing and More open, Back opens the
-  visualisation instead of closing the list.
+  visualisation instead of closing the list. Done in 0.68.1.
 - Toast notifications draw a dark container in light mode too. (A focused
   label wrapping in a square button turned out to be the power menu's
-  tile, shared with the game menu: fixed in 0.69.2.)
-- Settings' main page: its tiles fade oddly when they lose focus.
+  tile, shared with the game menu: fixed in 0.69.2.) Done in 0.68.2.
+- Settings' main page: its tiles fade oddly when they lose focus. Done in
+  0.68.3.
 - Context menus on the info screens open far from their button; they open
-  beside it, as the cards' and More's do.
+  beside it, as the cards' and More's do. Done in 0.68.4 and 0.68.5.
 - Kodi's context menu (cards, list rows) follows §4.4's menu rule. Kodi
   centres it on the whole container and only clamps it to the screen, and
   once it is open the skin can no longer read the card. So the helper's
@@ -878,11 +870,16 @@ Fixes:
   through JSON-RPC) gets Kodi's centred menu. While the menu is open,
   `Custom_1111_MenuSpot.xml` dims the window and repaints the focused card
   or row above the dim from what the helper recorded. Back in a submenu
-  reopens its menu. Done in 0.69.0; still to check: mouse right-click,
-  touch long-press, Kodi 21.
+  reopens its menu. Done in 0.69.0 for keys; still to check on Kodi 21.
+  Mouse right-click and touch miss it (seen on Kodi 22, 2026-12-11): the
+  menu opens centred, with no spot. Kodi's mouse keymap sends a right-click
+  to its own rightclick action, and its touch keymap sends long-press and a
+  two-finger tap there too, so the helper never runs. Mapping it to the
+  helper is not enough: over empty space a right-click means Back, and focus
+  stays on the last card hovered. It goes with the mouse side spike below.
 - The beside-the-anchor placement lives in one shared include, used by the
   info screens' and Home's More and later by the settings rows' option
-  lists.
+  lists. Done in 0.68.4 for the info screens and Home's More.
 - The game OSD is still Estuary's: its main menu (play, exit and the rest)
   takes the power menu's style, and the rest goes with the player's OSD.
   Done in 0.70.0, except the games library's save picker.
@@ -895,7 +892,7 @@ Fixes:
   them, and that picking a save loads it, with a file-based core and a
   freely licensed homebrew game. Done with Gambatte and µCity: picking a
   save loads it; the tiles took rounded corners and the game's aspect in
-  0.70.6.
+  0.70.6. Checked on Kodi 21 too (2026-12-11).
 - The picture info dialog is still Estuary's: its white filename header is
   unreadable in light mode. Done in 0.70.1.
 - The guide's first time label clips at the left edge once the ruler
@@ -917,15 +914,42 @@ Fixes:
   number. A channel without a logo gets the fallback icon as its cover.
   In the same pass, a game playing leaves the miniplayer's texts blank:
   it shows the game's title (and its platform or the game client below),
-  with the game's art or a fallback as its cover.
+  with the game's art or a fallback as its cover. Done in 0.70.7; on Kodi
+  22 a game started from a file fills no Game.* label, so its file name
+  stands in.
 - With Manage… open over the movies list, the info panel's clearlogo goes
-  and comes back once the main menu returns (seen on 21 and 22).
+  and comes back once the main menu returns (seen on 21 and 22). Done in
+  0.70.8 (helper 0.30.3).
 - Menus Kodi still centres (opened from a dialog, the player or a remote
-  app) land up and to the left of centre, by about our safe margins. The
-  lead is the transparent margin on the menu's background (999), which
-  Kodi measures to centre and clamp it: measure first, then fix.
+  app) land off centre, by about our safe margins. Done in 0.70.9:
+  measured, they sat 120 px right of and 72 px below Kodi's aim, because
+  Kodi sizes a bordered 999 inside its border but places its outer corner.
+  Every menu now has the clear 999 the anchored menus use.
+- Under an open context menu the focused card stays drawn under the
+  spot's repaint, so its scrolling title clashes with the copy; and Home's
+  backdrop blinks to the default glow as the menu closes. Done in 0.70.10
+  (helper 0.30.4): the card hides while the spot shows.
+- Light and dark on Kodi 22: `k.sh mode dark` resets the skin bool
+  `Next.Light` (the helper's `Skin.Reset`, as auto mode does), yet the
+  skin stays light. GetSkinSettings lists a skin *string* `Next.Light=""`
+  beside the bool, which may shadow it (a probe may have made it). Auto
+  mode goes through the same reset; the settings toggle works. Done in
+  0.70.11 (helper 0.30.5): the helper sets the bool with `Skin.SetBool`,
+  since `Skin.Reset` cleared a stray skin string of the same name first.
+- An anchored context menu (beside a card or row) moves a few px toward
+  the focused item: in grid views the next or previous card peeks out
+  from under the menu. Clearest in light mode. Offsets in
+  `tools/dev/build_menu_placement.py`. Done in 0.70.12: it was a side
+  overlap, not a vertical one; landscape rows moved closer, poster-width
+  rows a few px further out, so no card shows as a sliver.
+- Home's cards clip and scroll their text as every other grid's do (the
+  focused label scrolls), and so does the spot's repaint beside an open
+  context menu (`Custom_1111_MenuSpot.xml`). Done in 0.70.13: the label
+  takes the card's own width everywhere, so it lines up with both edges.
 - The library rail: once expanded, its focused entry replays the entrance
-  (fade in from the left) the first time it loses focus.
+  (fade in from the left) the first time it loses focus. Done in 0.70.14:
+  the reveal sat inside a group hidden while the entry has focus, so Kodi
+  held it back until focus left.
 
 Home and the rail:
 
@@ -933,43 +957,151 @@ Home and the rail:
   the first item of More. In the rail the fifth item shows the page opened
   from More while it is open, with Radio moving into More. The rail opens
   on the open view's entry, or on the row focus last left it on; this
-  replaces today's Search or Filter default (0.67.7).
+  replaces today's Search or Filter default (0.67.7). Done in 0.71.0: the
+  rail remembers its row per view (window and folder path), since Kodi's
+  own focus memory outlives the visit and Movies, TV and Music videos
+  share a window.
 - Home's bar collapses pills into More by itself when the left pills would
   run into the right side, in place of the settings that pick which pills
-  show.
+  show. Done in 0.72.0: there were no such settings, only an expression;
+  ghost grouplists measure the bar per canvas, and the gap is shorter
+  while the miniplayer shows, so Radio still fits beside it.
+- Home's bar and the rail become customisable: a new row in our skin
+  settings opens a dialog beside it, with one list of every entry in its
+  order. Select toggles an entry's place on the bar; a second action picks
+  it up so up and down move it, and Select drops it. One list drives both
+  Home's bar and the rail, so More holds the same pages in both. Unticked
+  entries go into More, which stays last and can't be removed. The order is
+  also the collapse order: the bottom of the list goes into More first. At
+  least one entry stays on the bar besides More, so the last ticked
+  entry's toggle disables itself. The bar, the rail and the collapse's
+  ghost probes are static XML today, so the helper writes them as a
+  generated include from the saved order and reloads the skin (the way
+  Skin Shortcuts serves Estuary-style skins). Done in 0.73.0 (helper
+  0.31.0): at most six entries are selected besides More, Back cancels a
+  move, and a page opened from More gets a guest row in the rail.
 - The pill around Kodi's logo, on Home and in the rail, grows a little
-  taller at the same width, keeping fully round ends.
+  taller at the same width, keeping fully round ends. Done in 0.72.1: 72
+  px tall on both; Home's also widened to 36 px either side of the logo.
+- Home's bar wraps focus: Right from its last item on the right side (the
+  settings icon, or the profile avatar with two or more profiles) goes to
+  Kodi's logo pill, and Left from the logo goes back to it. The avatar
+  becomes focusable and opens the profiles page of Kodi's settings.
+  Done in 0.73.1: the avatar's focus is an accent ring around it.
+- The 12-hour clock's AM or PM becomes a smaller label beside the time, at
+  half its size: AM in the top half of the time's height and PM in the
+  bottom half, only the current one showing. The bar's ghost clock
+  (`NextClockWidest`) follows, so the collapse measures the new width.
+  Done in 0.73.2 (helper 0.31.1), in every window that shows the clock.
 - Skeleton loading, part of the first design but never built: rows that
   take a moment to fill, such as Continue watching, show skeleton cards
   meanwhile. Artwork still downloading (a library's first start on a new
   device) gets a skeleton too, on cards and the backdrop, with the room's
   glows drifting slowly until the fanart arrives; the helper's colour glows
   already show at once, so they lead.
+  Done in 0.74.0 to 0.78.0 (helper 0.33.0 and 0.34.0): skeleton strips on
+  Home's rows, Search's rows and the info dialog's seasons and cast; the
+  glows drift while a fanart downloads; a card's art shows its shape's sweep
+  until it lands, and its progress bar fades in with it. No label bars under
+  skeletons: labels arrive almost with the cards.
 
 The rest:
 
+- Icon sweep (noted 2026-12-05): the `Default*.png` images Kodi picks by
+  name from `skin.next/media` (folders, add-on types, genres, sources) are
+  still Estuary's. They become Phosphor glyphs drawn to PNG under the same
+  names by a build script with a name-to-glyph table, as
+  `tools/brand/build_channel_glyphs.sh` draws the channel stand-ins, in one
+  pass over the whole skin rather than window by window. The glyphs are
+  drawn white: cards ink Kodi's `Default*` icons in `NextDim` on a light
+  seat (`NextCardLogoTint`, 0.61.2), so one set serves light and dark.
+  Done in 0.79.0: `tools/brand/build_default_icons.sh` draws all of them
+  from the table in `tools/brand/default_icons.txt`.
+- Clean wide cards beyond Home's feeds, on Kodi 21 only (22 decodes art at
+  the card's size). Lists that come straight from Kodi can't name a small
+  copy, so the helper saves the copies in its own folder under names the
+  skin can build from an item's type and library id, and tells the skin
+  when a list's copies are ready. Done in 0.82.1 (the episode grid) and
+  0.82.2 (music videos, Home's episode and TV show rows, Search); since
+  0.82.4 cards already on screen change over as their copies are listed. A
+  card must never show another item's picture (changed art, a rebuilt
+  library), and the folder needs a size limit. We leave `fanartres` in
+  `advancedsettings.xml` alone: backdrops share that one copy and would go
+  soft, for about half the gain on the cards. Kodi 22's source confirms it
+  needs none of this (CGUITexture asks for the control's size, and
+  CImageLoader decodes to it), so we dropped the planned "Prepare artwork
+  for cards" setting: a whole-library pass for one version isn't worth it.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
-  have, and Noto replaces Arial as the fallback fontset.
+  have (done in 0.83.2, decisions.md), and Noto replaces Arial as the
+  fallback fontset. Dropped for Kodi's Arial, which the helper now sets
+  for languages our faces can't draw (0.84.0, decisions.md).
 - Some add-ons' backdrops fit the screen's width without filling its
-  height.
+  height. Dropped: every full-screen backdrop already scales to fill the
+  screen and crops the rest, so the bars we saw are baked into the
+  add-on's own fanart. Only the view-fanart window (Custom_1104) keeps a
+  picture's shape on black, as it means to show the whole picture.
 - Settings gets a search.
 - Settings whose value steps with arrows open their options as a list
   beside the focused value (§4.4's menu rule), in Kodi's settings and in
-  our skin settings.
+  our skin settings. Dropped: Kodi draws every stepped setting, number or
+  named option, from one spin template the skin can't tell apart or give a
+  click action, and a settings row's place on screen isn't exposed. Kodi's
+  carets stay. Our stepped rows (Mode, Clock) take no carets: each of
+  Kodi's carets takes focus to step one way, while ours step forward on
+  any press.
 - The item now playing shows the animated bars that Live TV's channels
   show, on Home's rows and in every library view (cards and list rows),
-  through one shared include. When it has focus, its text drops the
-  accent, as the Live TV channel list's does: on Home, and in the library
-  views wherever the playing item's text takes the accent too (check each
-  view).
+  through one shared include (done in 0.83.0). The bars stand before the
+  title, which steps aside, as on a channel row, never on the art, so a
+  card shows them only where its title shows. Its text never takes the
+  accent, idle or focused, though Kodi selects the playing item in the
+  library's lists and grids. Still open: Home's TV and radio rows, whose
+  items are the helper's plugin paths, which Kodi never reports as playing.
 - The library rail's entries with more than two options (Sort by and its
   kind) open an option list beside the entry, as More does, in place of
-  Kodi's big selection dialog.
-- Weather: the pills beside Next location in the hero look focusable but
-  aren't, so they become plain text, placed again; the day and hour rows
-  are reworked once the icon sweep's Phosphor glyphs are in. A full-screen
-  short-loop backdrop shows the weather of the focused day or hour (the
-  clips and their licences come first).
+  Kodi's big selection dialog. Dropped: More's entries are skin buttons
+  inside its row, so they move with it (the rail's own Actions menu is
+  built the same way, inside its row's group), but Sort by's methods come from
+  Kodi, which shows them in its own dialog, a separate window. Drawing
+  them in the row would need our own table of Kodi's sort methods per
+  content type, kept in step with 21 and 22, and add-on listings would
+  still need Kodi's dialog.
+- Weather, reworked around temperature curves (done): the hours and days are
+  strips of narrow columns with Phosphor glyphs and the curve running
+  through them, drawn by the helper as tiles; the facts are plain text; the
+  hero and the glows follow the focused hour or day. Its video backdrop
+  moved to Phase 9.
+- Translations moved to Phase 8.
+
+### Phase 7: release
+
+What stands between the polished skin and a first release, in order
+(decided 2026-12-21: packaging and the repository come first):
+
+- Packaging's final touches: XBT packaging of the media, our own icon and
+  fanart (`skin.next/resources/` still holds Estuary's), and screenshots
+  for the add-on's listing.
+- Releases from our own GitHub repository, with a Kodi repository add-on so
+  installs update themselves. The official repository comes later (§10).
+- A text-size setting.
+- A full Kodi 21 pass over everything since the last full one
+  (2026-12-11); 2026-12-21's work had a quick check before the merge.
+
+### Phase 8: translations
+
+The strings we added exist in en_gb only. They go into the languages
+Estuary's translators cover for at least three quarters of the strings we
+kept, plus Latvian and Macedonian, whose gaps we fill too; the English
+variants only where the spelling differs. Languages Estuary barely covers
+stay in English rather than half translated. Languages our faces can't
+draw take Kodi's Arial fontset through the helper (decisions.md, "The
+fallback fontset is Kodi's Arial"); Indic scripts, Thai, Myanmar and
+Ethiopic still show boxes there.
+
+### Phase 9: later polish and further improvements
+
+- Weather: a full-screen short-loop video backdrop showing the weather of
+  the focused day or hour (the clips and their licences come first).
 
 ### Side task: Home's visual polish
 
@@ -1018,7 +1150,10 @@ clicks on that control; the wheel goes to the control under the pointer, not
 the focused one, and a list turns it into a sideways scroll; no skin XML
 turns the wheel into Up/Down, only a keymap does (one the helper could
 install for our windows and remove on a skin change). A spike picks the
-approach, checks Kodi 22's source and tries it on both versions.
+approach, checks Kodi 22's source and tries it on both versions. It also
+routes right-click and touch long-press to the helper's context menu (see the
+backlog), telling a card under the pointer from empty space, where Kodi
+means Back.
 
 ---
 
@@ -1035,6 +1170,10 @@ Built by `python3 -I tools/brand/build_logos.py` from the masters in
 | `brand/kodi-icon.svg`, `kodi-icon-mono.svg` | Standalone mark, cropped square |
 | `skin.next/media/logo/logo-*-icon.png` + `logo-*-type.png` | **Tintable pair** on a shared canvas: stack them at the same rect; tint the icon with `accent` and the type with `screen` |
 | `skin.next/media/logo/logo-*.png`, `logo-*-negative.png` | Fixed-colour renders (splash, credits) |
+| `brand/next-logo.png` | Next's own logo, the 2048 px master |
+| `skin.next/resources/icon.png` | The add-on icon, 512 px, from that master (`tools/brand/build_icon.py`) |
+| `brand/next-fanart.png` | Next's fanart, the 1920x1080 master |
+| `skin.next/resources/fanart.jpg` | The add-on fanart: that master through ImageMagick, `-strip -sampling-factor 4:4:4 -quality 92` |
 | `skin.next/media/logo/icon.png`, `icon-color.png` | 512 px mark, white (tintable) and Kodi blue |
 
 The vertical logo is meant for the splash, about and credits screens; the

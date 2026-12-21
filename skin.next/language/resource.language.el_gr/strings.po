@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Αναζήτηση στην τοπική βιβλιοθήκη"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Αναζήτηση στο Youtube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr ""
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Εισαγωγή Περιηγητή πρόσθετων"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Αναζήτηση προσθέτων"
 
 msgctxt "#31146"
 msgid "In cinemas"

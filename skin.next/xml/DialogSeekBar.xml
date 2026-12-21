@@ -46,16 +46,18 @@
 				<include>NextOsdFade</include>
 			</control>
 			<!-- The clock, where Home's sits. -->
-			<control type="label">
+			<control type="grouplist">
 				<right>120</right>
-				<top>48</top>
+				<top>66</top>
 				<width>400</width>
-				<height>96</height>
+				<height>60</height>
+				<orientation>horizontal</orientation>
 				<align>right</align>
-				<aligny>center</aligny>
-				<font>next_body_medium32</font>
-				<textcolor>$VAR[NextScreenDark]</textcolor>
-				<label>$VAR[NextClock]</label>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="NextClockItems">
+					<param name="textcolor" value="$VAR[NextScreenDark]" />
+				</include>
 				<visible>$EXP[NextPlayerInfo]</visible>
 				<include>NextOsdFade</include>
 			</control>

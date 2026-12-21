@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Helyi könyvtár keresése"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "YouTube keresés"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Felirat váltás"
@@ -517,10 +513,6 @@ msgstr "Még nem állítottad be a PVT-t. A PVR használata érdekében, válass
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Belépés a kiegészítő böngészőbe"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Kiegészítők keresése"
 
 msgctxt "#31146"
 msgid "In cinemas"

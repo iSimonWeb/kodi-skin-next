@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Lokale Bibliothek durchsuchen"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "YouTube durchsuchen"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Untertitel umschalten"
@@ -517,10 +513,6 @@ msgstr "Der Personal Video Recorder wurde noch nicht eingerichtet. Um den PVR nu
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Zum Addon-Browser ..."
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Addons durchsuchen"
 
 msgctxt "#31146"
 msgid "In cinemas"

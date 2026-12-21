@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "ローカルライブラリ検索"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "YouTube検索"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "字幕を切り替える"
@@ -517,10 +513,6 @@ msgstr "まだPVRを設定していません。PVRを使用するには、PVRク
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "アドオンブラウザー"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "アドオン選択"
 
 msgctxt "#31146"
 msgid "In cinemas"

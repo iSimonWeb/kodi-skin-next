@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Sök i det lokala biblioteket"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Sök på Youtube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Växla undertext"
@@ -517,10 +513,6 @@ msgstr "Du har inte konfigurerat PVR ännu. För att kunna nyttja PVR måste du 
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Gå till tilläggsutforskaren"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Sök bland tillägg"
 
 msgctxt "#31146"
 msgid "In cinemas"

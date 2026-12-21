@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Tìm kiếm thư viện nội bộ"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Tìm kiếm Youtube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Chuyển đổi phụ đề"
@@ -517,10 +513,6 @@ msgstr "Bạn chưa thiết lập PVR. Để sử dụng PVR, chọn một tiệ
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Truy cập trình duyệt tiện ích"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Tìm kiếm tiện ích"
 
 msgctxt "#31146"
 msgid "In cinemas"

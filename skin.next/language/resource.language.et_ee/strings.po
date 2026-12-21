@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Otsi kohalikust meediakogust"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Otsi YouTube-ist"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Vaheta subtiitrid"
@@ -517,10 +513,6 @@ msgstr "PVR on seadistamata. PVR-i kasutamiseks vali ja seadista PVR-i klientpro
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Mine lisamoodulite brauserisse"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Otsi lisamooduleid"
 
 msgctxt "#31146"
 msgid "In cinemas"

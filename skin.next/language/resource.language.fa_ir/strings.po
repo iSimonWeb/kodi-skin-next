@@ -404,10 +404,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "جست‌وجوی کتاب‌خانهٔ محلّی"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "جست‌وجوی یوتوب"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "تغییر وضعیت زیرنویس"
@@ -528,10 +524,6 @@ msgstr ""
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "ورود به مرورگر افزونه"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "جست‌وجوی افزونه‌ها"
 
 msgctxt "#31146"
 msgid "In cinemas"

@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Szukej w lokalnyj bibliŏtyce"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Szukej w YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr ""
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Wlyź do przeziyrŏczki przidŏwkōw"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr ""
 
 msgctxt "#31146"
 msgid "In cinemas"

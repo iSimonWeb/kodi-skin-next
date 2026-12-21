@@ -350,7 +350,7 @@
 					<left>202</left>
 					<top>29</top>
 					<visible>ListItem.IsPlaying</visible>
-					<include content="NextPVREqualiser">
+					<include content="NextEqualiser">
 						<param name="tone" value="$PARAM[tone]" />
 					</include>
 				</control>
@@ -467,54 +467,6 @@
 				<fadetime>$PARAM[fadetime]</fadetime>
 				<texture background="true" fallback="next/channel_radio.png">$PARAM[logo]</texture>
 				<visible>[$PARAM[radio]] + [$PARAM[visible]]</visible>
-			</control>
-		</definition>
-	</include>
-	<!-- The playing channel's equaliser: three accent bars standing on the
-	     name's baseline, as tall as its capitals. Each breathes at its own
-	     pace, so together they never repeat in step; paused, the
-	     animations ease back and the bars stand still at uneven heights. -->
-	<include name="NextPVREqualiser">
-		<param name="tone"></param>
-		<definition>
-			<include content="NextPVREqualiserBar">
-				<param name="left" value="0" />
-				<param name="top" value="12" />
-				<param name="height" value="8" />
-				<param name="peak" value="250" />
-				<param name="time" value="520" />
-				<param name="tone" value="$PARAM[tone]" />
-			</include>
-			<include content="NextPVREqualiserBar">
-				<param name="left" value="7" />
-				<param name="top" value="0" />
-				<param name="height" value="20" />
-				<param name="peak" value="35" />
-				<param name="time" value="680" />
-				<param name="tone" value="$PARAM[tone]" />
-			</include>
-			<include content="NextPVREqualiserBar">
-				<param name="left" value="14" />
-				<param name="top" value="7" />
-				<param name="height" value="13" />
-				<param name="peak" value="40" />
-				<param name="time" value="430" />
-				<param name="tone" value="$PARAM[tone]" />
-			</include>
-		</definition>
-	</include>
-	<!-- A bar stands still at its height, top over the foot, while paused;
-	     playing, it swings to peak percent of that and back, about its foot. -->
-	<include name="NextPVREqualiserBar">
-		<definition>
-			<control type="image">
-				<left>$PARAM[left]</left>
-				<top>$PARAM[top]</top>
-				<width>4</width>
-				<height>$PARAM[height]</height>
-				<texture border="2">next/disc6.png</texture>
-				<colordiffuse>$VAR[NextAccent$PARAM[tone]]</colordiffuse>
-				<animation effect="zoom" start="100,100" end="100,$PARAM[peak]" center="$PARAM[left],20" time="$PARAM[time]" tween="sine" easing="inout" pulse="true" condition="!Player.Paused + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 			</control>
 		</definition>
 	</include>
@@ -1986,9 +1938,10 @@
 				<param name="onup" value="noop" />
 				<param name="ondown" value="5102" />
 				<param name="label" value="$LOCALIZE[207]" />
-				<param name="onclick" value="SetProperty(TextViewer_Header,$LOCALIZE[207],home)" />
-				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)" />
-				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$ESCVAR[NextPVRInfoTitle],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Kind,$LOCALIZE[207],home)" />
+				<param name="onclick3" value="SetProperty(TextViewer_Text,$ESCINFO[ListItem.Plot],home)" />
+				<param name="onclick4" value="ActivateWindow(1102)" />
 				<param name="visible" value="$EXP[NextVideoInfoHasPlot]" />
 			</include>
 			<include content="$PARAM[row]">

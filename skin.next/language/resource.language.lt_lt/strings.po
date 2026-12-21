@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Ieškoti lokalioje bibliotekoje"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Ieškoti YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr "Perjungti subtitrus"
@@ -517,10 +513,6 @@ msgstr "Jūs kol kas nenustatėte PVR. Norėdami naudoti PVR, pasirinkite PVR kl
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Atidaryti priedų naršyklę"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Ieškoti priedų"
 
 msgctxt "#31146"
 msgid "In cinemas"

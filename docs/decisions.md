@@ -1,4 +1,8 @@
-# Decisions from the Phase 0 spikes
+# Decisions
+
+The Phase 0 spikes come first, then the decisions taken while polishing
+(from "Dialogs cast a shadow, not a glow" on). Open questions live in
+[PLAN.md](PLAN.md)'s "Polish backlog".
 
 Each spike from [PLAN.md](PLAN.md) §7 Phase 0 step 5 gets a yes/no, what we
 measured, and a screenshot. Measured on Kodi 22.0-RC2 (Windows laptop), skin.next
@@ -635,3 +639,85 @@ in dark mode and over the player, where it has to read over the video, and
 a lighter cool dark in light mode. Frames that are only a header over their
 own list (the search and power menus) and Lite mode draw none. Cards, rows
 and panels keep glow-lit depth.
+
+## Menus opened inside a dialog
+
+**Decided 2026-12-18 (0.82.10): a card's lit copy reads its own list, and
+its scrim draws between the dialog and the menu.**
+
+Inside a dialog, `ListItem` is the dialog's own item, not the focused
+card's, so the copy of a season or cast card in the video info reads
+`Container(5300|5400).ListItem.*` (`NextMenuCard*` in
+`Includes_NextLibraryViews.xml`). Kodi stable-sorts its dialogs by zorder,
+and a dialog takes 1 by default, so the menu spot window
+(`Custom_1111_MenuSpot.xml`) takes zorder 1, opening after the info dialog
+and so drawing over it, and `DialogContextMenu.xml` takes 2, above both.
+
+## Kodi's stepped settings keep their carets
+
+**Decided 2026-12-18: no option list beside a stepped setting, and no
+plus or minus icons.**
+
+Kodi draws every stepped setting, number or named option, from one
+spincontrolex template (id 9). The skin can't tell those rows apart, and
+can't give them a click action either: GUIControlFactory reads no onclick
+for a spincontrolex. A grouplist row's place on screen isn't exposed, so a
+list couldn't be placed beside it anyway. Kodi's carets stay. Our own
+stepped rows (Mode, Clock) take none, since each of Kodi's carets takes
+focus to step one way while our rows step forward on any press; we tried
+carets on them and took them out.
+
+## The rail's Sort by stays in Kodi's dialog
+
+**Decided 2026-12-18: the rail's Sort by opens Kodi's selection dialog,
+not a list beside its entry.**
+
+Placing it wasn't the problem: More's entries, and the rail's own Actions
+menu, are skin buttons inside their row's group, so they move with it. But
+Kodi builds the list of sort methods and shows it in a separate window.
+Drawing it in the row would need our own table of Kodi's methods per
+content type, kept in step with 21 and 22, and add-on listings would still
+need Kodi's dialog.
+
+## Our faces draw what they lacked, at their own fraction weight
+
+**Decided 2026-12-21 (0.83.2): we extend Atkinson and Bricolage with the
+characters real metadata uses, built from glyphs they already have.**
+
+Kodi has no per-glyph fallback, so each missing character is a box. We
+audited both test libraries and every language file against each face
+(the gap list stays in `.scratch/font-gaps.md`) and compose what the faces
+can carry: fractions, superiors, Latin letters with one accent placed by
+the face's own GPOS anchors, arrows, aliases and invisible characters.
+`tools/brand/patch_fonts.py` rebuilds the shipped files from upstream at
+pinned commits; the OFL allows it, as neither face reserves its name.
+
+Fraction figures follow the face's own small figures, not its full stem:
+scaled digits thin out, and designers draw them heavier than a plain
+scale but still lighter than the stem. Bricolage's drawn figures serve as
+components; Atkinson's missing ones come from its variable font at a
+heavier weight, fitted to its drawn ¹. Figures are in the CHANGELOG.
+
+## The fallback fontset is Kodi's Arial, chosen by the helper
+
+**Decided 2026-12-21 (0.84.0): no Noto; the helper sets the Arial fontset
+for languages our faces can't draw.**
+
+Kodi 21 and 22 pick a fontset only from `lookandfeel.font`: the fontset
+`unicode` attribute and the language add-ons' unicode flag are read and
+never used (GUIFontManager.cpp, LangInfo.cpp, Omega). A font role is one
+file, with no per-glyph fallback. Kodi's own `media/Fonts/arial.ttf`, a
+DejaVu Sans and Droid Sans Fallback merge on every platform, covers
+Greek, Cyrillic, Hebrew, Arabic and CJK at no cost to our zip, though in
+one weight. Noto would look better, but CJK alone costs several MB per
+region and weight, and the four regions can't share one font file.
+
+So the helper's service watches `System.Language`, and on a change (or
+with no record yet) sets Arial or Default, recording the language first
+so a fontset picked by hand holds. Which languages take Arial is
+`FALLBACK_LANGUAGES` in `script.next.helper/resources/lib/fontset.py`,
+checked by `tools/dev/check_fallback_languages.py` against the faces and
+the strings, with a threshold so a stray character in a mostly Latin
+translation doesn't move it. Indic, Thai, Myanmar and Ethiopic still show
+boxes, as arial.ttf lacks them too.
+

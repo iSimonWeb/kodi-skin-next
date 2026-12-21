@@ -63,12 +63,24 @@
 		</include>
 		<include>NextLibraryGlows</include>
 	</include>
+	<!-- The glows' drift while Next.Fanart.Pending is set: a slow swell
+	     anchored at center, a corner of the glow's own rect, so the image only
+	     grows over where it was and no edge shows. Kodi reads center in the
+	     parent's space, with "r" and "%" taken from the control's own size, so
+	     "0r" is the far edge of a glow that starts at 0 on every resolution.
+	     Clearing the flag reverses it from where it is. -->
+	<include name="NextFanartPendingDrift">
+		<definition>
+			<animation effect="zoom" start="100" end="112" time="8000" tween="sine" easing="inout" center="$PARAM[center]" pulse="true" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		</definition>
+	</include>
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
 	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
 	     pair from the helper (no art) draws the accent's default glow. A flip
 	     crossfades the two slots over 400 ms (the prototype's FLIP_MS), glows
 	     and fanart together, so nothing dips. Lite mode drops the glows and
-	     swaps the slots at once. -->
+	     swaps the slots at once. The glows drift while the fanart
+	     downloads. -->
 	<include name="NextBiasSlot">
 		<definition>
 			<control type="group">
@@ -81,11 +93,13 @@
 					<control type="image">
 						<include>FullScreenDimensions</include>
 						<aspectratio>scale</aspectratio>
+						<include content="NextFanartPendingDrift"><param name="center" value="0r,0" /></include>
 						<texture colordiffuse="$VAR[NextBias$PARAM[slot]]">next/bias_glow_tr.png</texture>
 					</control>
 					<control type="image">
 						<include>FullScreenDimensions</include>
 						<aspectratio>scale</aspectratio>
+						<include content="NextFanartPendingDrift"><param name="center" value="0,0r" /></include>
 						<texture colordiffuse="$VAR[NextBias2$PARAM[slot]]">next/bias_glow_bl.png</texture>
 					</control>
 				</control>
@@ -96,6 +110,8 @@
 					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
 					<visible>$PARAM[fanart_shown]</visible>
 					<include>NextHandoffFadeIn</include>
+					<!-- Hides the slot's last picture while the new one loads; alpha still loads it. -->
+					<animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending))">Conditional</animation>
 				</control>
 			</control>
 		</definition>
@@ -112,7 +128,10 @@
 	     takes the list's focus condition, and only then do the ring and the
 	     label show. menu_id is that list's id: while a context menu the
 	     helper anchored to it is open (DialogContextMenu.xml), the card stays
-	     lit. focus_motion passes through to NextCard. -->
+	     lit. focus_motion passes through to NextCard. label_width is the
+	     card's own width, so the label lines up with both its edges: a
+	     longer title clips there, and scrolls on the focused card. playing
+	     is the item playing, whose title has the bars before it. -->
 	<include name="NextPosterCard">
 		<param name="left">0</param>
 		<param name="top">0</param>
@@ -128,14 +147,17 @@
 		<param name="progress">ListItem.PercentPlayed</param>
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
-		<param name="label_width">640</param>
+		<param name="label_width">216</param>
 		<param name="logo">false</param>
 		<param name="labelled">false</param>
 		<param name="focus_motion">true</param>
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -145,7 +167,6 @@
 				<param name="ring_width" value="224" />
 				<param name="ring_height" value="332" />
 				<param name="inner_width" value="168" />
-				<param name="inner_height" value="276" />
 				<param name="logo_left" value="24" />
 				<param name="logo_top" value="24" />
 				<param name="logo_width" value="168" />
@@ -173,7 +194,10 @@
 				<param name="logo" value="$PARAM[logo]" />
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -193,15 +217,18 @@
 		<param name="progress">ListItem.PercentPlayed</param>
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
-		<param name="label_width">640</param>
+		<param name="label_width">400</param>
 		<!-- A channel logo, which the helper marks: shown whole, centred on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<param name="labelled">false</param>
 		<param name="focus_motion">true</param>
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -211,7 +238,6 @@
 				<param name="ring_width" value="408" />
 				<param name="ring_height" value="233" />
 				<param name="inner_width" value="352" />
-				<param name="inner_height" value="177" />
 				<param name="logo_left" value="80" />
 				<param name="logo_top" value="45" />
 				<param name="logo_width" value="240" />
@@ -239,7 +265,10 @@
 				<param name="logo" value="$PARAM[logo]" />
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -259,7 +288,7 @@
 		<param name="progress">ListItem.PercentPlayed</param>
 		<param name="has_progress">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="accent">$VAR[NextAccent]</param>
-		<param name="label_width">640</param>
+		<param name="label_width">250</param>
 		<!-- A channel logo, which the helper marks: shown whole, inset on the seat. -->
 		<param name="logo">!String.IsEmpty(ListItem.Property(Next.Logo))</param>
 		<param name="labelled">false</param>
@@ -267,8 +296,11 @@
 		<param name="label_align">left</param>
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<param name="art_tint">$VAR[NextCardArtTint]</param>
 		<param name="parent">ListItem.IsParentFolder</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -277,7 +309,6 @@
 				<param name="ring_width" value="258" />
 				<param name="ring_height" value="258" />
 				<param name="inner_width" value="202" />
-				<param name="inner_height" value="202" />
 				<param name="logo_left" value="24" />
 				<param name="logo_top" value="24" />
 				<param name="logo_width" value="202" />
@@ -307,19 +338,29 @@
 				<param name="label_align" value="$PARAM[label_align]" />
 				<param name="glyph" value="$PARAM[glyph]" />
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
+				<param name="type_icon" value="$PARAM[type_icon]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
 	</include>
 	<!-- A cast member in video info: a disc portrait, named and cast in the role
-	     beneath when focused. -->
+	     beneath when focused. The item's values are params for its copy over
+	     the context menu's scrim (Custom_1111_MenuSpot.xml). -->
 	<include name="NextCastCard">
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="focused">false</param>
 		<param name="has_focus">true</param>
 		<param name="menu_id">none</param>
+		<param name="preview">false</param>
+		<param name="art">$INFO[ListItem.Art(thumb)]</param>
+		<param name="title">$INFO[ListItem.Label]</param>
+		<param name="sub">$INFO[ListItem.Label2]</param>
+		<param name="art_tint">FFFFFFFF</param>
+		<param name="label_width">400</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="cast" />
@@ -328,7 +369,6 @@
 				<param name="ring_width" value="168" />
 				<param name="ring_height" value="168" />
 				<param name="inner_width" value="112" />
-				<param name="inner_height" value="112" />
 				<param name="logo_left" value="24" />
 				<param name="logo_top" value="24" />
 				<param name="logo_width" value="112" />
@@ -342,21 +382,298 @@
 				<param name="focused" value="$PARAM[focused]" />
 				<param name="has_focus" value="$PARAM[has_focus]" />
 				<param name="menu_id" value="$PARAM[menu_id]" />
-				<param name="preview" value="false" />
-				<param name="art" value="$INFO[ListItem.Art(thumb)]" />
+				<param name="preview" value="$PARAM[preview]" />
+				<param name="art" value="$PARAM[art]" />
 				<param name="has_art" value="true" />
 				<param name="fallback" value="DefaultActor.png" />
-				<param name="title" value="$INFO[ListItem.Label]" />
-				<param name="sub" value="$INFO[ListItem.Label2]" />
+				<param name="art_tint" value="$PARAM[art_tint]" />
+				<param name="title" value="$PARAM[title]" />
+				<param name="sub" value="$PARAM[sub]" />
 				<param name="progress" value="ListItem.PercentPlayed" />
 				<param name="has_progress" value="false" />
 				<param name="accent" value="$VAR[NextAccent]" />
-				<param name="label_width" value="400" />
+				<param name="label_width" value="$PARAM[label_width]" />
 				<param name="logo" value="false" />
 				<param name="aspect" value="scale" />
 			</include>
 		</definition>
 	</include>
+	<!-- A card that hasn't loaded yet: the seat in the card's shape, a sweep
+	     crossing it (tools/brand/build_skeletons.py, one per mask), and the
+	     no-image icon centred in the dim colour. Lite and Reduce motion keep
+	     the seat still. animate is when the sweep runs; the colours take the
+	     Dialog variants over the player. Use the shapes below. -->
+	<include name="NextCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultMovies.png</param>
+		<param name="icon_size">72</param>
+		<param name="animate">true</param>
+		<param name="seat">$VAR[NextSeat]</param>
+		<param name="line">$VAR[NextLine]</param>
+		<param name="dim">$VAR[NextDim]</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<control type="image">
+					<texture>next/$PARAM[mask]_mask.png</texture>
+					<colordiffuse>$PARAM[seat]</colordiffuse>
+				</control>
+				<control type="image">
+					<texture>next/$PARAM[mask]_sweep.apng</texture>
+					<colordiffuse>$PARAM[line]</colordiffuse>
+					<visible>[$PARAM[animate]] + !Skin.HasSetting(Next.Lite) + !Skin.HasSetting(Next.ReduceMotion)</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<aspectratio>keep</aspectratio>
+					<texture>$PARAM[icon]</texture>
+					<colordiffuse>$PARAM[dim]</colordiffuse>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- Each card shape's skeleton, named after its card, so a caller holding
+	     a card's include name adds Skeleton to it. tone Dialog takes the
+	     Dialog colours. -->
+	<include name="NextPosterCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultMovies.png</param>
+		<param name="animate">true</param>
+		<param name="tone"></param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="poster216" />
+				<param name="width" value="216" />
+				<param name="height" value="324" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="$PARAM[icon]" />
+				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextLandscapeCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultMovies.png</param>
+		<param name="animate">true</param>
+		<param name="tone"></param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="landscape" />
+				<param name="width" value="400" />
+				<param name="height" value="225" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="$PARAM[icon]" />
+				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextSquareCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="icon">DefaultFolder.png</param>
+		<param name="animate">true</param>
+		<param name="tone"></param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="square" />
+				<param name="width" value="250" />
+				<param name="height" value="250" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="$PARAM[icon]" />
+				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextCastCardSkeleton">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="animate">true</param>
+		<param name="tone">Dialog</param>
+		<definition>
+			<include content="NextCardSkeleton">
+				<param name="mask" value="cast" />
+				<param name="width" value="160" />
+				<param name="height" value="160" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="icon" value="DefaultActor.png" />
+				<param name="icon_size" value="56" />
+				<param name="animate" value="$PARAM[animate]" />
+				<param name="seat" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="line" value="$VAR[NextLine$PARAM[tone]]" />
+				<param name="dim" value="$VAR[NextDim$PARAM[tone]]" />
+			</include>
+		</definition>
+	</include>
+	<!-- A row's strip of skeletons, for a list that loads its content while
+	     it shows (Search's rows, video info's seasons and show cast), placed
+	     as its list places cards, while visible holds. Nine cards, enough to
+	     run past the row at the narrowest card's width, the cast's. A cast
+	     strip passes tone Dialog: the strip's empty tone would override the
+	     cast skeleton's own.
+	     Home's rows have their own, sized by the count the helper keeps
+	     (NextHomeRow). -->
+	<include name="NextSkeletonStrip">
+		<param name="icon">DefaultMovies.png</param>
+		<param name="tone"></param>
+		<param name="fade">300</param>
+		<definition>
+			<control type="grouplist">
+				<left>96</left>
+				<top>48</top>
+				<width>1824</width>
+				<height>$PARAM[list_height]</height>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<visible>$PARAM[visible]</visible>
+				<include>NextSkeletonDelay</include>
+				<!-- Crossfades with the cards as they arrive. -->
+				<animation effect="fade" start="100" end="0" time="$PARAM[fade]" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+				<include content="NextSkeletonStripCard">
+					<param name="card" value="$PARAM[card]" />
+					<param name="item_width" value="$PARAM[item_width]" />
+					<param name="list_height" value="$PARAM[list_height]" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="NextSkeletonStripCard">
+		<definition>
+			<control type="group">
+				<width>$PARAM[item_width]</width>
+				<height>$PARAM[list_height]</height>
+				<include content="$PARAM[card]Skeleton">
+					<param name="left" value="24" />
+					<param name="top" value="24" />
+					<param name="icon" value="$PARAM[icon]" />
+					<param name="tone" value="$PARAM[tone]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- When a skeleton strip appears once its condition holds: every strip
+	     includes this, so the wait is set here alone. A short wait keeps a
+	     load that finishes at once from flashing its strip; a strip hidden
+	     within it reverses its Visible fade, so its Hidden fade doesn't run. -->
+	<include name="NextSkeletonDelay">
+		<param name="delay">50</param>
+		<definition>
+			<animation effect="fade" start="0" end="100" time="0" delay="$PARAM[delay]">Visible</animation>
+			<animation effect="fade" start="0" end="100" time="0" delay="$PARAM[delay]">WindowOpen</animation>
+		</definition>
+	</include>
+
+	<!-- An art image's box. A card that zooms (focused or preview) draws its art
+	     108% of the card, centred, and cancels that with a constant zoom of
+	     100/108, so it looks the same at rest and at full zoom while Kodi
+	     decodes the larger size: it decodes an image at its control's size,
+	     and the card's own zoom would otherwise magnify a too-small decode.
+	     Keep 108 in step with NextCardFocusZoom and NextCardHeldZoom. -->
+	<include name="NextCardArtBox">
+		<param name="zoomed">false</param>
+		<definition>
+			<include content="NextCardArtBoxZoomed" condition="$PARAM[zoomed]" />
+			<include content="NextCardArtBoxResting" condition="![$PARAM[zoomed]]">
+				<param name="width" value="$PARAM[width]" />
+				<param name="height" value="$PARAM[height]" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextCardArtBoxZoomed">
+		<definition>
+			<centerleft>50%</centerleft>
+			<centertop>50%</centertop>
+			<width>108%</width>
+			<height>108%</height>
+			<animation effect="zoom" start="92.5926" end="92.5926" time="0" center="auto" condition="true" reversible="false">Conditional</animation>
+		</definition>
+	</include>
+	<include name="NextCardArtBoxResting">
+		<definition>
+			<width>$PARAM[width]</width>
+			<height>$PARAM[height]</height>
+		</definition>
+	</include>
+
 	<!-- The card itself; use the shapes above. The zoom group holds the art and
 	     the ring, so they can't drift apart. The bar sits 24 px in from the sides
 	     and bottom, clear of the corners, as its own controls: a progress control
@@ -369,16 +686,25 @@
 		     card drawn away from its list (Custom_1111_MenuSpot.xml). -->
 		<param name="glyph">$EXP[NextCardGlyph]</param>
 		<param name="glyph_text">$VAR[NextCardGlyphText]</param>
+		<param name="type_icon">$VAR[NextCardTypeIcon]</param>
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
+		<!-- The art's tint: a Kodi Default* icon standing in for art is a white glyph. -->
+		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
 		<param name="labelled">false</param>
 		<param name="label_align">left</param>
 		<param name="aspect">stretch</param>
 		<param name="focus_motion">true</param>
+		<param name="art_fade">200</param>
+		<!-- The item playing, whose title has the bars before it. -->
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
+				<include content="NextMenuSpotHides" condition="$PARAM[focused] + !$PARAM[preview]">
+					<param name="id" value="$PARAM[menu_id]" />
+				</include>
 				<control type="group">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
@@ -399,39 +725,76 @@
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
 							<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | [$PARAM[glyph]]</visible>
 						</control>
-						<!-- Stretched by default. The cast card scales, cropping a portrait
-						     to fill its disc: scalediffuse="false" fits the mask to the
-						     control, not to the cropped image, which shrank the shape. -->
+						<!-- While the helper sees art on screen still downloading, the
+						     skeleton's sweep runs under the art, which covers it once it
+						     lands. No icon: it would show through transparent art. -->
 						<control type="image">
 							<width>$PARAM[width]</width>
 							<height>$PARAM[height]</height>
+							<texture>next/$PARAM[mask]_sweep.apng</texture>
+							<colordiffuse>$VAR[NextLine]</colordiffuse>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + String.IsEqual(Window(Home).Property(Next.Art.Pending),1) + !Skin.HasSetting(Next.Lite) + !Skin.HasSetting(Next.ReduceMotion)</visible>
+						</control>
+						<!-- Stretched by default. The cast card scales, cropping a portrait
+						     to fill its disc: scalediffuse="false" fits the mask to the
+						     control, not to the cropped image, which shrank the shape.
+						     While the window settles the art fades in as it lands. A fresh
+						     image always fades, and Kodi draws a card's focused and resting
+						     looks apart, each made the first time it shows: so once settled,
+						     and in Lite, a twin that doesn't fade takes over, or each card
+						     would fade on first focus; a card whose own art is still
+						     downloading keeps the fading one (NextCardLanding). -->
+						<control type="image">
+							<include content="NextCardArtBox">
+								<param name="zoomed" value="$PARAM[focused] | $PARAM[preview]" />
+								<param name="width" value="$PARAM[width]" />
+								<param name="height" value="$PARAM[height]" />
+							</include>
+							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
+							<fadetime>$PARAM[art_fade]</fadetime>
+							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+							<colordiffuse>$PARAM[art_tint]</colordiffuse>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + ![$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
+						</control>
+						<control type="image">
+							<include content="NextCardArtBox">
+								<param name="zoomed" value="$PARAM[focused] | $PARAM[preview]" />
+								<param name="width" value="$PARAM[width]" />
+								<param name="height" value="$PARAM[height]" />
+							</include>
 							<aspectratio scalediffuse="false">$PARAM[aspect]</aspectratio>
 							<texture background="true" diffuse="next/$PARAM[mask]_mask.png" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]]</visible>
+							<colordiffuse>$PARAM[art_tint]</colordiffuse>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + [$PARAM[preview] | [$EXP[NextCardSettled] + ![$EXP[NextCardLanding]]]]</visible>
 						</control>
 						<!-- A logo keeps its shape in its own box, clear of the corners. A mostly
 						     white one, which the helper marks, is inked in the text colour in light mode. -->
-						<control type="image">
+						<control type="group">
 							<left>$PARAM[logo_left]</left>
 							<top>$PARAM[logo_top]</top>
 							<width>$PARAM[logo_width]</width>
 							<height>$PARAM[logo_height]</height>
-							<aspectratio>keep</aspectratio>
-							<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
-							<colordiffuse>$PARAM[logo_tint]</colordiffuse>
 							<visible>[$PARAM[has_art]] + [$PARAM[logo]] + ![$PARAM[glyph]]</visible>
+							<control type="image">
+								<include content="NextCardArtBox">
+									<param name="zoomed" value="$PARAM[focused] | $PARAM[preview]" />
+									<param name="width" value="$PARAM[logo_width]" />
+									<param name="height" value="$PARAM[logo_height]" />
+								</include>
+								<aspectratio>keep</aspectratio>
+								<texture background="true" fallback="$PARAM[fallback]">$PARAM[art]</texture>
+								<colordiffuse>$PARAM[logo_tint]</colordiffuse>
+							</control>
 						</control>
-						<!-- No art: the title on the seat. -->
-						<control type="label">
-							<left>24</left>
-							<top>24</top>
-							<width>$PARAM[inner_width]</width>
-							<height>$PARAM[inner_height]</height>
-							<aligny>bottom</aligny>
-							<wrapmultiline>true</wrapmultiline>
-							<font>next_body26</font>
-							<textcolor>$VAR[NextDim]</textcolor>
-							<label>$PARAM[title]</label>
+						<!-- No art: the media type's icon on the seat, as the skeleton draws it. -->
+						<control type="image">
+							<centerleft>50%</centerleft>
+							<centertop>50%</centertop>
+							<width>72</width>
+							<height>72</height>
+							<aspectratio>keep</aspectratio>
+							<texture>$PARAM[type_icon]</texture>
+							<colordiffuse>$VAR[NextDim]</colordiffuse>
 							<visible>![$PARAM[has_art]] + ![$PARAM[glyph]]</visible>
 						</control>
 						<!-- A glyph on the seat: a chevron for the More item Kodi ends a
@@ -446,26 +809,27 @@
 							<label>$PARAM[glyph_text]</label>
 							<visible>[$PARAM[glyph]]</visible>
 						</control>
-						<control type="image">
+						<control type="group">
 							<left>24</left>
 							<top>$PARAM[bar_top]</top>
-							<width>$PARAM[inner_width]</width>
-							<height>6</height>
-							<texture border="3">next/disc6.png</texture>
-							<colordiffuse>$VAR[NextLine]</colordiffuse>
+							<!-- With the card from its first frame, over the seat while the
+							     art loads: the progress comes with the item, not the art. -->
 							<visible>$PARAM[has_progress]</visible>
-						</control>
-						<control type="progress">
-							<left>24</left>
-							<top>$PARAM[bar_top]</top>
-							<width>$PARAM[inner_width]</width>
-							<height>6</height>
-							<!-- Kodi sizes the fill from the background's texture: an empty
-							     one drew it low. The track is the image above. -->
-							<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
-							<midtexture border="3" colordiffuse="$PARAM[accent]">next/disc6.png</midtexture>
-							<info>$PARAM[progress]</info>
-							<visible>$PARAM[has_progress]</visible>
+							<control type="image">
+								<width>$PARAM[inner_width]</width>
+								<height>6</height>
+								<texture border="3">next/disc6.png</texture>
+								<colordiffuse>$VAR[NextLine]</colordiffuse>
+							</control>
+							<control type="progress">
+								<width>$PARAM[inner_width]</width>
+								<height>6</height>
+								<!-- Kodi sizes the fill from the background's texture: an empty
+								     one drew it low. The track is the image above. -->
+								<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
+								<midtexture border="3" colordiffuse="$PARAM[accent]">next/disc6.png</midtexture>
+								<info>$PARAM[progress]</info>
+							</control>
 						</control>
 						<control type="image">
 							<left>-4</left>
@@ -491,15 +855,15 @@
 					<include content="NextCardLabelRise" condition="$PARAM[focused] + !$PARAM[preview] + $PARAM[labelled]">
 						<param name="drop" value="$PARAM[label_drop]" />
 					</include>
-					<control type="label">
-						<width>$PARAM[label_width]</width>
-						<height>34</height>
-						<align>$PARAM[label_align]</align>
-						<font>next_body_medium26</font>
-						<textcolor>$VAR[NextDim]</textcolor>
-						<selectedcolor>$VAR[NextCardSelectedDim]</selectedcolor>
-						<label>$PARAM[title]</label>
-					</control>
+					<include content="NextCardTitleLine">
+						<param name="width" value="$PARAM[label_width]" />
+						<param name="align" value="$PARAM[label_align]" />
+						<param name="color" value="$VAR[NextDim]" />
+						<param name="selected" value="$VAR[NextDim]" />
+						<param name="scroll" value="false" />
+						<param name="title" value="$PARAM[title]" />
+						<param name="playing" value="$PARAM[playing]" />
+					</include>
 					<control type="label">
 						<top>34</top>
 						<width>$PARAM[label_width]</width>
@@ -507,12 +871,15 @@
 						<align>$PARAM[label_align]</align>
 						<font>next_body_medium22</font>
 						<textcolor>$VAR[NextDim]</textcolor>
-						<selectedcolor>$VAR[NextCardSelectedDim]</selectedcolor>
+						<selectedcolor>$VAR[NextDim]</selectedcolor>
 						<label>$PARAM[sub]</label>
 					</control>
 				</control>
 				<!-- Otherwise only the focused card is labelled, clear of its zoom.
-				     A labelled card's lines don't fade: they only change colour. -->
+				     A labelled card's lines don't fade: they only change colour.
+				     Every card's lines keep their colour when Kodi selects its
+				     item, as it does the one playing (which the bars mark) and
+				     the active profile. -->
 				<control type="group">
 					<top>$PARAM[label_top]</top>
 					<visible>$PARAM[focused] + [[$PARAM[has_focus]] | [Window.IsVisible(contextmenu) + String.IsEqual(Window(Home).Property(Next.Menu.Control),$PARAM[menu_id])]] + ![$PARAM[labelled] + [$PARAM[parent]]]</visible>
@@ -523,16 +890,15 @@
 						<param name="drop" value="$PARAM[label_drop]" />
 						<param name="motion" value="$PARAM[focus_motion]" />
 					</include>
-					<control type="label">
-						<width>$PARAM[label_width]</width>
-						<height>34</height>
-						<align>$PARAM[label_align]</align>
-						<font>next_body_medium26</font>
-						<textcolor>$VAR[NextScreen]</textcolor>
-						<selectedcolor>$VAR[NextCardSelectedScreen]</selectedcolor>
-						<scroll>true</scroll>
-						<label>$PARAM[title]</label>
-					</control>
+					<include content="NextCardTitleLine">
+						<param name="width" value="$PARAM[label_width]" />
+						<param name="align" value="$PARAM[label_align]" />
+						<param name="color" value="$VAR[NextScreen]" />
+						<param name="selected" value="$VAR[NextScreen]" />
+						<param name="scroll" value="true" />
+						<param name="title" value="$PARAM[title]" />
+						<param name="playing" value="$PARAM[playing]" />
+					</include>
 					<control type="label">
 						<top>34</top>
 						<width>$PARAM[label_width]</width>
@@ -540,13 +906,117 @@
 						<align>$PARAM[label_align]</align>
 						<font>next_body_medium22</font>
 						<textcolor>$VAR[NextDim]</textcolor>
-						<selectedcolor>$VAR[NextCardSelectedDim]</selectedcolor>
+						<selectedcolor>$VAR[NextDim]</selectedcolor>
 						<label>$PARAM[sub]</label>
 					</control>
 				</control>
 			</control>
 		</definition>
 	</include>
+	<!-- A card's title line. The item playing has the bars before its
+	     title, which steps aside for them, as Live TV's channel names do;
+	     a card that shows no title shows no bars. -->
+	<include name="NextCardTitleLine">
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>34</height>
+				<control type="group">
+					<top>7</top>
+					<visible>$PARAM[playing]</visible>
+					<include>NextEqualiser</include>
+				</control>
+				<control type="label">
+					<width>$PARAM[width]</width>
+					<height>34</height>
+					<align>$PARAM[align]</align>
+					<font>next_body_medium26</font>
+					<textcolor>$PARAM[color]</textcolor>
+					<selectedcolor>$PARAM[selected]</selectedcolor>
+					<scroll>$PARAM[scroll]</scroll>
+					<label>$PARAM[title]</label>
+					<visible>![$PARAM[playing]]</visible>
+				</control>
+				<control type="label">
+					<left>30</left>
+					<right>0</right>
+					<height>34</height>
+					<align>$PARAM[align]</align>
+					<font>next_body_medium26</font>
+					<textcolor>$PARAM[color]</textcolor>
+					<selectedcolor>$PARAM[selected]</selectedcolor>
+					<scroll>$PARAM[scroll]</scroll>
+					<label>$PARAM[title]</label>
+					<visible>$PARAM[playing]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- The item playing: three accent bars as tall as a body line's
+	     capitals, 18 by 20 px, foot at the bottom. Each breathes at its own
+	     pace, so together they never repeat in step; paused, the
+	     animations ease back and the bars stand still at uneven heights.
+	     Live TV's channels, the List's rows and the cards' titles
+	     (NextCardTitleLine) share them. -->
+	<include name="NextEqualiser">
+		<param name="tone"></param>
+		<definition>
+			<include content="NextEqualiserBar">
+				<param name="left" value="0" />
+				<param name="top" value="12" />
+				<param name="height" value="8" />
+				<param name="peak" value="250" />
+				<param name="time" value="520" />
+				<param name="tone" value="$PARAM[tone]" />
+			</include>
+			<include content="NextEqualiserBar">
+				<param name="left" value="7" />
+				<param name="top" value="0" />
+				<param name="height" value="20" />
+				<param name="peak" value="35" />
+				<param name="time" value="680" />
+				<param name="tone" value="$PARAM[tone]" />
+			</include>
+			<include content="NextEqualiserBar">
+				<param name="left" value="14" />
+				<param name="top" value="7" />
+				<param name="height" value="13" />
+				<param name="peak" value="40" />
+				<param name="time" value="430" />
+				<param name="tone" value="$PARAM[tone]" />
+			</include>
+		</definition>
+	</include>
+	<!-- A bar stands still at its height, top over the foot, while paused;
+	     playing, it swings to peak percent of that and back, about its foot. -->
+	<include name="NextEqualiserBar">
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>4</width>
+				<height>$PARAM[height]</height>
+				<texture border="2">next/disc6.png</texture>
+				<colordiffuse>$VAR[NextAccent$PARAM[tone]]</colordiffuse>
+				<animation effect="zoom" start="100,100" end="100,$PARAM[peak]" center="$PARAM[left],20" time="$PARAM[time]" tween="sine" easing="inout" pulse="true" condition="!Player.Paused + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+	<!-- A card's art fades in while its window settles, or while its own art
+	     downloads (NextCardLanding): Kodi has no signal for an image landing.
+	     The helper names the window and folder once what
+	     they show has loaded, its art included, and a beat more for decoding
+	     (art_settled.py), the window by its xml file, which custom windows
+	     have and System.CurrentWindow lacks; a new window or folder doesn't
+	     match from its first frame. A layout drawn with the condition already
+	     true shows its art at once, so scrolling and focus don't fade it
+	     again. -->
+	<!-- A card whose own art is still downloading, or landed a moment ago,
+	     after the window settled: the helper puts such cards' paths in
+	     Next.Art.Landing.1 to 12 (art_pending.py, LANDING_SLOTS), and the
+	     card fades its art in. -->
+	<expression name="NextCardLanding">!Skin.HasSetting(Next.Lite) + !String.IsEmpty(Window(Home).Property(Next.Art.Landing.1)) + !String.IsEmpty(ListItem.FolderPath) + [String.IsEqual(Window(Home).Property(Next.Art.Landing.1),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.2),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.3),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.4),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.5),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.6),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.7),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.8),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.9),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.10),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.11),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.12),ListItem.FolderPath)]</expression>
+	<expression name="NextCardSettled">$EXP[NextHelperOff] | Skin.HasSetting(Next.Lite) | [String.IsEqual(Window(Home).Property(Next.Art.Settled),Window.Property(xmlfile)) + String.IsEqual(Window(Home).Property(Next.Art.SettledPath),Container.FolderPath)]</expression>
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->
 	<expression name="NextCardMore">String.IsEqual(ListItem.Property(node.type),target_folder)</expression>
@@ -557,6 +1027,20 @@
 	     takes a plus. -->
 	<expression name="NextCardAddProfile">Window.IsActive(profiles) + String.IsEqual(ListItem.Label,$LOCALIZE[20058])</expression>
 	<expression name="NextCardGlyph">$EXP[NextCardMore] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph)) | $EXP[NextCardMusicBare] | $EXP[NextCardAddProfile]</expression>
+	<!-- A card without art shows its media type's icon: the item's type, else
+	     its own icon when it is one of Kodi's Default ones (a folder's is
+	     DefaultFolder.png, which a TV show would not want), else a video. -->
+	<variable name="NextCardTypeIcon">
+		<value condition="String.IsEqual(ListItem.DBType,movie)">DefaultMovies.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">DefaultSets.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">DefaultTVShows.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,musicvideo)">DefaultMusicVideos.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,artist)">DefaultMusicArtists.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,album)">DefaultMusicAlbums.png</value>
+		<value condition="String.IsEqual(ListItem.DBType,song)">DefaultMusicSongs.png</value>
+		<value condition="String.StartsWith(ListItem.Icon,Default)">$INFO[ListItem.Icon]</value>
+		<value>DefaultVideo.png</value>
+	</variable>
 	<!-- A library's parent folder item takes an arrow up. -->
 	<variable name="NextCardGlyphText">
 		<value condition="$EXP[NextCardMore]">&#xE13A;</value>
@@ -564,17 +1048,6 @@
 		<value condition="ListItem.IsParentFolder">&#xE08E;</value>
 		<value condition="!String.IsEmpty(ListItem.Property(Next.Glyph))">$INFO[ListItem.Property(Next.Glyph)]</value>
 		<value condition="$EXP[NextCardMusicBare]">&#xE33C;</value>
-	</variable>
-	<!-- Kodi marks the active profile as selected in the profiles panel, which
-	     would paint its lines in the labels' default accent: there they keep
-	     their colour, as on the login screen. -->
-	<variable name="NextCardSelectedScreen">
-		<value condition="Window.IsActive(profiles)">$VAR[NextScreen]</value>
-		<value>$VAR[NextAccent]</value>
-	</variable>
-	<variable name="NextCardSelectedDim">
-		<value condition="Window.IsActive(profiles)">$VAR[NextDim]</value>
-		<value>$VAR[NextAccent]</value>
 	</variable>
 	<!-- The active profile has no picture of its own (Home's bar avatar). -->
 	<expression name="NextProfileNoThumb">String.IsEmpty(System.ProfileThumb) | String.StartsWith(System.ProfileThumb,Default)</expression>
@@ -610,8 +1083,24 @@
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
 	<!-- Landscape art, as landscapeOf: an episode's own still, then its show's
-	     landscape and fanart; anything else its landscape, fanart, thumb. -->
+	     landscape and fanart; anything else its landscape, fanart, thumb. On
+	     Kodi 21 a small copy of it draws clean where the full picture looks
+	     jagged: our feeds name one in Next.Wide, and for Kodi's own lists the
+	     helper keeps some and lists the art whose copy is ready in
+	     Next.Small.Ready (small_copies.py). The copy is named by the item's
+	     type and id alone, so it shows only while the art the item has now is
+	     listed. A card falls back on NextLandscapeOwnArt, never a copy, when
+	     the file isn't there. Kodi reads a card's art again only when its
+	     list changes, so the layouts that show copies set infoupdate="500":
+	     cards already on screen change over within half a second of being
+	     listed. -->
+	<expression name="NextSmallReady">!String.IsEmpty(ListItem.DBID) + [[String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(thumb))] | [[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,musicvideo)] + [[!String.IsEmpty(ListItem.Art(landscape)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(landscape))] | [String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Art(fanart)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(fanart))] | [String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(fanart)) + !String.IsEmpty(ListItem.Art(thumb)) + String.Contains(Window(Home).Property(Next.Small.Ready),ListItem.Art(thumb))]]]]</expression>
 	<variable name="NextLandscapeArt">
+		<value condition="!String.IsEmpty(ListItem.Property(Next.Wide))">$INFO[ListItem.Property(Next.Wide)]</value>
+		<value condition="$EXP[NextSmallReady]">$INFO[ListItem.DBType,special://thumbnails/next/,-]$INFO[ListItem.DBID,,.jpg]</value>
+		<value>$VAR[NextLandscapeOwnArt]</value>
+	</variable>
+	<variable name="NextLandscapeOwnArt">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
@@ -1304,11 +1793,6 @@
 					<param name="gap" value="48" />
 					<param name="value" value="$VAR[NextAccentName]" />
 				</include>
-				<include content="NextSkinDoorFact">
-					<param name="label" value="$LOCALIZE[31903]" />
-					<param name="gap" value="48" />
-					<param name="value" value="$VAR[NextZoomLabel]" />
-				</include>
 			</control>
 			<control type="grouplist">
 				<left>64</left>
@@ -1433,7 +1917,8 @@
 			<include>NextBarCompactOut</include>
 		</definition>
 	</include>
-	<!-- Search and settings: a Phosphor glyph on a round pill. -->
+	<!-- Search and settings: a Phosphor glyph on a round pill. Its width is
+	     copied in NextHomeBarProbe: change both together. -->
 	<include name="NextBarIcon">
 		<definition>
 			<width>60</width>
@@ -1460,9 +1945,6 @@
 	     content where the caller's grouplist can't place it; visible adds the
 	     caller's own condition. -->
 	<expression name="NextMiniPlayerShown">Player.HasMedia + !Window.IsActive(fullscreenvideo) + !Window.IsActive(visualisation) + !Window.IsActive(fullscreengame) + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
-	<!-- Home's bar is full with the avatar and the miniplayer both in it, so
-	     Add-ons moves from the top row into the More list. -->
-	<expression name="NextAddonsInMore">Integer.IsGreater(System.ProfileCount,1) + $EXP[NextMiniPlayerShown]</expression>
 	<!-- Home's weather chip takes the miniplayer's seat while nothing plays,
 	     with a weather add-on set; the skin setting is stored inverted, so it
 	     starts on. -->
@@ -1471,6 +1953,7 @@
 		<param name="top">0</param>
 		<param name="visible">true</param>
 		<definition>
+			<!-- Its width is copied in NextHomeBarProbe: change both together. -->
 			<control type="group" id="9189">
 				<width>360</width>
 				<height>60</height>
@@ -1563,7 +2046,9 @@
 		</definition>
 	</include>
 	<!-- The title over the artist, show or channel; with reduce motion they
-	     truncate instead of scrolling. -->
+	     truncate instead of scrolling. A channel with no programme shows its
+	     name over its number, and a game its title over its platform or
+	     game client. -->
 	<include name="NextMiniPlayerLines">
 		<control type="group">
 			<visible>!Skin.HasSetting(Next.ReduceMotion)</visible>
@@ -1587,7 +2072,9 @@
 			<font>next_body_medium22</font>
 			<textcolor>$VAR[NextMiniPlayerTitleColor]</textcolor>
 			<scroll>$PARAM[scroll]</scroll>
-			<label>$INFO[Player.Title]</label>
+			<label>$VAR[NextMiniPlayerTitle]</label>
+			<!-- Alone, the title centres in the pill. -->
+			<animation effect="slide" end="0,11" time="0" condition="$EXP[NextMiniPlayerOneLine]">Conditional</animation>
 		</control>
 		<control type="label">
 			<top>30</top>
@@ -1604,17 +2091,24 @@
 	     Live TV and radio show the channel's icon instead. -->
 	<expression name="NextMiniPlayerChannel">[VideoPlayer.Content(livetv) | PVR.IsPlayingRadio]</expression>
 	<expression name="NextMiniPlayerHasCover">!$EXP[NextMiniPlayerChannel] + [[Player.HasAudio + !String.IsEmpty(Player.Art(thumb))] | [Player.HasVideo + [!String.IsEmpty(Player.Art(poster)) | !String.IsEmpty(Player.Art(tvshow.poster)) | !String.IsEmpty(Player.Art(thumb))]]]</expression>
-	<expression name="NextMiniPlayerHasIcon">$EXP[NextMiniPlayerChannel] + !String.IsEmpty(Player.Icon) + !String.StartsWith(Player.Icon,Default)</expression>
+	<!-- Kodi wraps a channel's icon as image://pvrchannel_*@<path>/: a path
+	     with no scheme, drive or root (%3a, @%2f) never loads, so the channel
+	     keeps the glyph tile. -->
+	<expression name="NextMiniPlayerHasIcon">$EXP[NextMiniPlayerChannel] + !String.IsEmpty(Player.Icon) + !String.StartsWith(Player.Icon,Default) + [String.Contains(Player.Icon,%3a) | String.Contains(Player.Icon,@%2f)]</expression>
+	<expression name="NextMiniPlayerChannelOnly">$EXP[NextMiniPlayerChannel] + String.IsEmpty(Player.Title)</expression>
+	<!-- When NextMiniPlayerSub comes out empty for a game or a bare channel. -->
+	<expression name="NextMiniPlayerOneLine">[Player.HasGame + String.IsEmpty(Game.Platform) + String.IsEmpty(Game.GameClient)] | [!Player.HasGame + $EXP[NextMiniPlayerChannelOnly] + [[PVR.IsPlayingRadio + String.IsEmpty(MusicPlayer.ChannelNumberLabel)] | [!PVR.IsPlayingRadio + String.IsEmpty(VideoPlayer.ChannelNumberLabel)]]]</expression>
 	<variable name="NextMiniPlayerArt">
 		<value condition="Player.HasAudio">$INFO[Player.Art(thumb)]</value>
 		<value condition="!String.IsEmpty(Player.Art(poster))">$INFO[Player.Art(poster)]</value>
 		<value condition="!String.IsEmpty(Player.Art(tvshow.poster))">$INFO[Player.Art(tvshow.poster)]</value>
 		<value>$INFO[Player.Art(thumb)]</value>
 	</variable>
-	<!-- The placeholder's glyph: radio, broadcast for live TV, film-strip for
-	     films, television for episodes, video for any other video, and
-	     music-note for the rest. -->
+	<!-- The placeholder's glyph: game-controller for games, radio, broadcast
+	     for live TV, film-strip for films, television for episodes, video for
+	     any other video, and music-note for the rest. -->
 	<variable name="NextMiniPlayerKind">
+		<value condition="Player.HasGame">&#xE26E;</value>
 		<value condition="PVR.IsPlayingRadio">&#xE77E;</value>
 		<value condition="VideoPlayer.Content(livetv)">&#xE0F2;</value>
 		<value condition="VideoPlayer.Content(movies)">&#xE792;</value>
@@ -1622,7 +2116,22 @@
 		<value condition="Player.HasVideo">&#xE740;</value>
 		<value>&#xE33C;</value>
 	</variable>
+	<!-- Kodi 22 leaves Game.* empty for a game started from a file, where
+	     Player.Title holds the file name, and leaves both empty for a
+	     standalone game client. -->
+	<variable name="NextMiniPlayerTitle">
+		<value condition="Player.HasGame + !String.IsEmpty(Game.Title)">$INFO[Game.Title]</value>
+		<value condition="Player.HasGame + !String.IsEmpty(Player.Title)">$INFO[Player.Title]</value>
+		<value condition="Player.HasGame">$LOCALIZE[31950]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly] + PVR.IsPlayingRadio">$INFO[MusicPlayer.ChannelName]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly]">$INFO[VideoPlayer.ChannelName]</value>
+		<value>$INFO[Player.Title]</value>
+	</variable>
 	<variable name="NextMiniPlayerSub">
+		<value condition="Player.HasGame + !String.IsEmpty(Game.Platform)">$INFO[Game.Platform]</value>
+		<value condition="Player.HasGame">$INFO[Game.GameClient]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly] + PVR.IsPlayingRadio">$INFO[MusicPlayer.ChannelNumberLabel,$LOCALIZE[31949] ,]</value>
+		<value condition="$EXP[NextMiniPlayerChannelOnly]">$INFO[VideoPlayer.ChannelNumberLabel,$LOCALIZE[31949] ,]</value>
 		<value condition="PVR.IsPlayingRadio">$INFO[MusicPlayer.ChannelName]</value>
 		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.ChannelName]</value>
 		<value condition="VideoPlayer.Content(episodes)">$INFO[VideoPlayer.TvShowTitle]</value>
@@ -1660,83 +2169,173 @@
 	<!-- The compact bar's section: the last row to take focus stores its key. -->
 	<variable name="NextBarSection">
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),movies)">$LOCALIZE[342]</value>
-		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),tvshows)">$LOCALIZE[31861]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),tvshows)">$LOCALIZE[20343]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),music)">$LOCALIZE[2]</value>
-		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),livetv)">$LOCALIZE[31862]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),livetv)">$LOCALIZE[19020]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Bar.Section),radio)">$LOCALIZE[19021]</value>
 		<value>$LOCALIZE[10000]</value>
 	</variable>
-	<!-- Home's section pills, Movies to More, for Home's bar and the More
-	     dialog (1109). ghost keeps their layout but draws nothing and takes
-	     no focus, so the dialog's list hangs from where More is on Home. -->
-	<include name="NextHomeBarPills">
-		<param name="ghost">false</param>
+	<!-- Home's section pills (NextHomeBarPills, generated in
+	     Includes_NextBar.xml from our skin settings' order), for Home's bar and
+	     the More dialog (1109). ghost keeps their layout but draws nothing and
+	     takes no focus, so the dialog's list hangs from where More is on Home.
+	     The first pill and More always show; the others show while they fit
+	     (NextBarFits_<key>), so the bar keeps NextBarGap (NextBarGapPlaying
+	     beside the miniplayer) before its right side, and the rest move into
+	     More. A pill that has focus when it stops fitting (playback starts)
+	     stays until focus leaves, so focus isn't dropped on the hero. The
+	     caller's onclicks are the pill's. -->
+	<include name="NextBarEntryPill">
+		<param name="visible">true</param>
 		<definition>
-			<control type="button" id="9103">
+			<control type="button" id="$PARAM[id]">
 				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[342]" />
+					<param name="label" value="$PARAM[label]" />
 				</include>
 				<enable>!$PARAM[ghost]</enable>
 				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
-				<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
+				<nested />
+				<visible>$PARAM[visible]</visible>
 			</control>
-			<control type="button" id="9104">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[31861]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-				<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
-			</control>
-			<control type="button" id="9105">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[2]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(Music,root,return)</onclick>
-			</control>
-			<control type="button" id="9106">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[31862]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(TVChannels)</onclick>
-			</control>
-			<control type="button" id="9107">
-				<include content="NextBarPill">
-					<param name="label" value="$LOCALIZE[24001]" />
-				</include>
-				<enable>!$PARAM[ghost]</enable>
-				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
-				<onclick>ActivateWindow(1100)</onclick>
-				<!-- When the miniplayer would reach More, Add-ons moves into the
-				     More list. A pill that has focus when playback starts stays
-				     until focus leaves, so focus isn't dropped on the hero. -->
-				<visible>!$EXP[NextAddonsInMore] | Control.HasFocus(9107)</visible>
-			</control>
-			<!-- Select opens the More list, a dialog so that Back and Esc reach
-			     it while something plays: Home sends Back to the player first. -->
+		</definition>
+	</include>
+	<!-- More: Select notes how many pills fit (the caller's onclicks), then
+	     opens the More list, a dialog so that Back and Esc reach it while
+	     something plays: Home sends Back to the player first. -->
+	<include name="NextBarMorePill">
+		<definition>
 			<control type="button" id="9108">
 				<include content="NextBarPill">
 					<param name="label" value="$LOCALIZE[31850]" />
 				</include>
 				<enable>!$PARAM[ghost]</enable>
 				<animation effect="fade" start="0" end="0" time="0" condition="$PARAM[ghost]">Conditional</animation>
+				<nested />
 				<onclick>ActivateWindow(1109)</onclick>
 			</control>
 		</definition>
 	</include>
+	<!-- The room Home's bar keeps between its last pill and its right side,
+	     and the shorter room it keeps beside the miniplayer, which still
+	     leaves Radio on the bar with the 24 h clock on the 1920 canvas. -->
+	<constant name="NextBarGap">67</constant>
+	<constant name="NextBarGapPlaying">54</constant>
+	<!-- The clock's widest form in our font, so the probes don't change
+	     their verdict as the minutes go by. Atkinson's digits are not
+	     tabular: 0 is the widest, so 00:00 on the 24 h clock and 08:00 on the
+	     12 h one, whose hours run 01 to 12. The time is measured in 32 and,
+	     on the 12 h clock, the meridiem (the current one, as only that is to
+	     hand: AM and PM differ by about a pixel) in 16 after the same gap
+	     as NextClockItems has, the item gap of 8. -->
+	<variable name="NextClockWidest">
+		<value>08:00</value>
+	</variable>
+	<!-- Probes for Home's bar (NextBarFits_<key>), in Home; the generated
+	     NextHomeBarProbes holds one per pill that can collapse. Each lays
+	     out the pills up to the one it decides, More, the gap and the right
+	     side as Home shows it, and scrolls (HasNext) when that is wider than
+	     the bar. They span the bar from 9102's left edge to the right margin,
+	     plus the two item gaps around the gap's spacer. -->
+	<include name="NextHomeBarProbePill">
+		<param name="visible">true</param>
+		<definition>
+			<control type="button">
+				<include content="NextBarPill">
+					<param name="label" value="$PARAM[label]" />
+				</include>
+				<enable>false</enable>
+				<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The ghosts fade one by one: a grouplist faded as a whole stops
+	     laying out, and its HasNext goes stale. The right side's widths copy
+	     Home's 9150 (NextMiniPlayer, the weather chip 9187, NextBarIcon, the
+	     avatar, the spacer, the clock's font): change them together. -->
+	<include name="NextHomeBarProbe">
+		<definition>
+			<control type="grouplist" id="$PARAM[id]">
+				<left>366</left>
+				<top>0</top>
+				<right>104</right>
+				<height>1</height>
+				<orientation>horizontal</orientation>
+				<itemgap>8</itemgap>
+				<nested />
+				<include content="NextHomeBarProbePill"><param name="label" value="$LOCALIZE[31850]" /></include>
+				<control type="image">
+					<width>NextBarGap</width>
+					<height>1</height>
+					<texture />
+					<visible>!$EXP[NextMiniPlayerShown]</visible>
+				</control>
+				<control type="image">
+					<width>NextBarGapPlaying</width>
+					<height>1</height>
+					<texture />
+					<visible>$EXP[NextMiniPlayerShown]</visible>
+				</control>
+				<control type="image">
+					<width>360</width>
+					<height>1</height>
+					<texture />
+					<visible>$EXP[NextMiniPlayerShown]</visible>
+				</control>
+				<control type="image">
+					<width>148</width>
+					<height>1</height>
+					<texture />
+					<visible>$EXP[NextWeatherChipShown]</visible>
+				</control>
+				<control type="image">
+					<width>60</width>
+					<height>1</height>
+					<texture />
+				</control>
+				<control type="image">
+					<width>60</width>
+					<height>1</height>
+					<texture />
+				</control>
+				<control type="image">
+					<width>62</width>
+					<height>1</height>
+					<texture />
+					<visible>Integer.IsGreater(System.ProfileCount,1)</visible>
+				</control>
+				<control type="image">
+					<width>16</width>
+					<height>1</height>
+					<texture />
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>1</height>
+					<font>next_body_medium32</font>
+					<label>$VAR[NextClockWidest]</label>
+					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+				</control>
+				<control type="label">
+					<width>auto</width>
+					<height>1</height>
+					<font>next_body_medium16</font>
+					<label>$INFO[System.Time(xx)]</label>
+					<visible>Skin.HasSetting(Next.Clock12)</visible>
+					<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<!-- The More list's rows and entries (Home's More dialog, the library
-	     rail's More row): the sections Home's bar has no room for. Each entry
-	     first runs back, which closes the list or moves focus off it, so
-	     returning finds it closed. addons shows an Add-ons entry, for a bar
-	     that hides its pill (the rail has its own row). -->
+	     rail's More row). The entries (NextMoreListItems, generated in
+	     Includes_NextBar.xml) are our skin settings' unticked ones in their
+	     order, with on Home the pills the bar has collapsed, and in the rail
+	     less the page the rail's guest row shows. Each entry first runs back,
+	     which closes the list or moves focus off it, so returning finds it
+	     closed. rail is true in the library rail. -->
 	<include name="NextMoreList">
-		<param name="addons">false</param>
+		<param name="rail">false</param>
 		<definition>
 			<itemlayout width="368" height="80">
 				<control type="label">
@@ -1775,49 +2374,10 @@
 				</control>
 			</focusedlayout>
 			<content>
-				<item>
-					<label>$LOCALIZE[24001]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ActivateWindow(1100)</onclick>
-					<visible>$PARAM[addons]</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[20389]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Videos,musicvideos,return)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[19021]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(RadioChannels)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[15016]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Games)</onclick>
-					<visible>System.GetBool(gamesgeneral.enable)</visible>
-				</item>
-				<item>
-					<label>$LOCALIZE[1]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Pictures)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[3]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(Videos,root)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[10134]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick>ReplaceWindow(favouritesbrowser)</onclick>
-				</item>
-				<item>
-					<label>$LOCALIZE[8]</label>
-					<onclick>$PARAM[back]</onclick>
-					<onclick condition="!String.IsEmpty(Weather.Plugin)">ReplaceWindow(Weather)</onclick>
-					<onclick condition="String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
-				</item>
+				<include content="NextMoreListItems">
+					<param name="back" value="$PARAM[back]" />
+					<param name="rail" value="$PARAM[rail]" />
+				</include>
 			</content>
 		</definition>
 	</include>
@@ -1842,10 +2402,15 @@
 	     list_height its height plus 120, height its height plus 168. A row
 	     whose loader (NextHomeRowLoader) has no items hides, and navigation
 	     passes over it: a hidden list never reloads, so it can't decide.
+	     A row the helper last saw empty (Next.Row.<list_id>.Count 0)
+	     stays hidden while it loads, and shows if items arrive.
 	     Focus animates only after input: the helper moves the rows' stamp
-	     after library changes, and Kodi replays Focus on the rebound card. -->
+	     after library changes, and Kodi replays Focus on the rebound card.
+	     Under the list, a strip of skeleton cards that never takes focus
+	     shows while the row loads with nothing yet; icon is their glyph. -->
 	<include name="NextHomeRow">
 		<param name="visible">true</param>
+		<param name="info_update">0</param>
 		<param name="sortby"></param>
 		<param name="sortorder">descending</param>
 		<param name="has_onclick">false</param>
@@ -1854,10 +2419,12 @@
 		<param name="ondown"></param>
 		<param name="onup_alt"></param>
 		<param name="onup_alt_when">false</param>
+		<param name="icon">DefaultMovies.png</param>
+		<param name="fade">300</param>
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
-				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | Container($PARAM[loader_id]).IsUpdating]</visible>
+				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | [Container($PARAM[loader_id]).IsUpdating + !String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0)]]</visible>
 				<!-- Rows above the focused one fade, so they don't run under the bar. -->
 				<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[above]">Conditional</animation>
 				<control type="label">
@@ -1869,12 +2436,150 @@
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$PARAM[title]</label>
 				</control>
+				<!-- While the row loads with nothing in it yet, skeletons of its
+				     card stand where its cards will, as many as fill the row. -->
+				<control type="grouplist">
+					<left>96</left>
+					<top>48</top>
+					<width>1824</width>
+					<height>$PARAM[list_height]</height>
+					<orientation>horizontal</orientation>
+					<itemgap>0</itemgap>
+					<visible>Integer.IsEqual(Container($PARAM[list_id]).NumItems,0) + [Container($PARAM[list_id]).IsUpdating | Container($PARAM[loader_id]).IsUpdating]</visible>
+					<include>NextSkeletonDelay</include>
+					<!-- Crossfades with the cards as they arrive. -->
+					<animation effect="fade" start="100" end="0" time="$PARAM[fade]" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="0" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="1" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="2" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="3" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="4" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="5" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="6" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="7" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="8" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="9" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="10" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="11" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="12" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="13" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+					<include content="NextHomeRowSkeletonCard">
+						<param name="index" value="14" />
+						<param name="list_id" value="$PARAM[list_id]" />
+						<param name="card" value="$PARAM[card]" />
+						<param name="item_width" value="$PARAM[item_width]" />
+						<param name="list_height" value="$PARAM[list_height]" />
+						<param name="icon" value="$PARAM[icon]" />
+					</include>
+				</control>
 				<control type="list" id="$PARAM[list_id]">
 					<left>96</left>
 					<top>48</top>
 					<width>1824</width>
 					<height>$PARAM[list_height]</height>
-					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | Container($PARAM[loader_id]).IsUpdating]</visible>
+					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | [Container($PARAM[loader_id]).IsUpdating + !String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0)]]</visible>
+					<!-- Cards fade in as they arrive in an empty row. A row already
+					     filled when Home opens takes the end state at once, and a
+					     reload keeps its items, so neither fades. -->
+					<animation effect="fade" start="0" end="100" time="$PARAM[fade]" condition="Integer.IsGreater(Container($PARAM[list_id]).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>
@@ -1887,14 +2592,14 @@
 					<onback condition="!$EXP[NextHeroHasSlides]">SetFocus(9100)</onback>
 					<onfocus>SetProperty(Next.Bar.Section,$PARAM[section],home)</onfocus>
 					<onclick condition="$PARAM[has_onclick]">$PARAM[onclick]</onclick>
-					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />
 							<param name="fallback" value="$PARAM[fallback]" />
 						</include>
 					</itemlayout>
-					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]">
+					<focusedlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
 						<include content="$PARAM[card]">
 							<param name="left" value="24" />
 							<param name="top" value="24" />
@@ -1907,6 +2612,25 @@
 					</focusedlayout>
 					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="15">$PARAM[content]</content>
 				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- One skeleton in a Home row's strip, at a card's place in the list.
+	     The skeletons fill the row unless the row's count is known: then only
+	     the first Next.Row.<list_id>.Count of them show. A row stored empty
+	     that now has items fills too. -->
+	<include name="NextHomeRowSkeletonCard">
+		<definition>
+			<control type="group">
+				<width>$PARAM[item_width]</width>
+				<height>$PARAM[list_height]</height>
+				<visible>String.IsEmpty(Window(Home).Property(Next.Row.$PARAM[list_id].Count)) | String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0) | Integer.IsGreater(Window(Home).Property(Next.Row.$PARAM[list_id].Count),$PARAM[index])</visible>
+				<include content="$PARAM[card]Skeleton">
+					<param name="left" value="24" />
+					<param name="top" value="24" />
+					<param name="icon" value="$PARAM[icon]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -2195,40 +2919,88 @@
 	     tools/dev/build_menu_placement.py writes NextContextMenuAt,
 	     NextMenuSpotAt and NextMenuRowTop. -->
 	<include name="NextContextMenuAt">
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-195.7" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="252.3" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="-284.3" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="163.7" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-387" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="-123" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="141" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="405" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)"><param name="x" value="-117" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)"><param name="x" value="147" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-200" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="248" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="-280" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="168" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-384" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="-120" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="144" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="408" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)"><param name="x" value="-120" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)"><param name="x" value="144" /></include>
 		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-351.7" /></include>
 		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="-53.7" /></include>
 		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="244.3" /></include>
 		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="542.3" /></include>
 		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)"><param name="x" value="17.7" /></include>
 		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)"><param name="x" value="315.7" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-15" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="249" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="513" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="777" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-15" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="249" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="513" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="777" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="176.3" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="624.3" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-279" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="-15" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="249" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="513" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),4)"><param name="x" value="-9" /></include>
-		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),5)"><param name="x" value="255" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-12" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="252" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="516" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="780" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-12" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="252" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="516" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),square) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="780" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="172" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="620" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),0)"><param name="x" value="-276" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),1)"><param name="x" value="-12" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),2)"><param name="x" value="252" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),3)"><param name="x" value="516" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),4)"><param name="x" value="-12" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),5)"><param name="x" value="252" /></include>
 		<include content="NextContextMenuLeft" condition="[String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) | String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88)]"><param name="x" value="801" /></include>
-		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_)"><param name="y" value="-36" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-384" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="-120" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="144" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="408" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)"><param name="x" value="-120" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)"><param name="x" value="144" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)"><param name="x" value="-445.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)"><param name="x" value="-237.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)"><param name="x" value="-29.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)"><param name="x" value="178.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)"><param name="x" value="386.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)"><param name="x" value="-130.7" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6)"><param name="x" value="77.3" /></include>
+		<include content="NextContextMenuLeft" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7)"><param name="x" value="285.3" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),0)"><param name="y" value="-36" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),417)"><param name="y" value="381" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),442)"><param name="y" value="406" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),516)"><param name="y" value="480" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),834)"><param name="y" value="798" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),859)"><param name="y" value="823" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),884)"><param name="y" value="848" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),933)"><param name="y" value="897" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),958)"><param name="y" value="922" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1032)"><param name="y" value="996" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1251)"><param name="y" value="1215" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1276)"><param name="y" value="1240" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1301)"><param name="y" value="1265" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1350)"><param name="y" value="1314" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1375)"><param name="y" value="1339" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1400)"><param name="y" value="1364" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1449)"><param name="y" value="1413" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1474)"><param name="y" value="1438" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1668)"><param name="y" value="1632" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1693)"><param name="y" value="1657" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1718)"><param name="y" value="1682" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1767)"><param name="y" value="1731" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1792)"><param name="y" value="1756" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1817)"><param name="y" value="1781" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1866)"><param name="y" value="1830" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1891)"><param name="y" value="1855" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),1916)"><param name="y" value="1880" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2110)"><param name="y" value="2074" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2184)"><param name="y" value="2148" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2209)"><param name="y" value="2173" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2234)"><param name="y" value="2198" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2308)"><param name="y" value="2272" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2333)"><param name="y" value="2297" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2626)"><param name="y" value="2590" /></include>
+		<include content="NextContextMenuTop" condition="String.StartsWith(Window(Home).Property(Next.Menu.Cell),home_) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),2750)"><param name="y" value="2714" /></include>
 		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="-278" /></include>
 		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)"><param name="y" value="166" /></include>
 		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="-338" /></include>
@@ -2293,6 +3065,9 @@
 		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="236" /></include>
 		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="324" /></include>
 		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)"><param name="y" value="412" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),0)"><param name="y" value="-36" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),0)"><param name="y" value="-118" /></include>
+		<include content="NextContextMenuTop" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),352)"><param name="y" value="234" /></include>
 	</include>
 	<include name="NextMenuSpotAt">
 		<animation effect="slide" end="320,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)">Conditional</animation>
@@ -2328,21 +3103,44 @@
 		<animation effect="slide" end="1284,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),4)">Conditional</animation>
 		<animation effect="slide" end="1548,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),launcher) + Integer.IsEqual(Window(Home).Property(Next.Menu.Column),5)">Conditional</animation>
 		<animation effect="slide" end="677,0" time="0" condition="[String.IsEqual(Window(Home).Property(Next.Menu.Cell),row72) | String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88)]">Conditional</animation>
+		<animation effect="slide" end="228,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)">Conditional</animation>
+		<animation effect="slide" end="492,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)">Conditional</animation>
+		<animation effect="slide" end="756,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)">Conditional</animation>
+		<animation effect="slide" end="1020,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)">Conditional</animation>
+		<animation effect="slide" end="1284,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)">Conditional</animation>
+		<animation effect="slide" end="1548,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)">Conditional</animation>
+		<animation effect="slide" end="200,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),0)">Conditional</animation>
+		<animation effect="slide" end="408,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),1)">Conditional</animation>
+		<animation effect="slide" end="616,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),2)">Conditional</animation>
+		<animation effect="slide" end="824,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),3)">Conditional</animation>
+		<animation effect="slide" end="1032,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),4)">Conditional</animation>
+		<animation effect="slide" end="1240,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)">Conditional</animation>
+		<animation effect="slide" end="1448,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6)">Conditional</animation>
+		<animation effect="slide" end="1656,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7)">Conditional</animation>
 		<animation effect="slide" end="0,360.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,384.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
 		<animation effect="slide" end="0,777.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,801.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,802.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,826.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
 		<animation effect="slide" end="0,876.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,900.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,410" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,434" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
 		<animation effect="slide" end="0,827" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,851" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,852" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,876" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
 		<animation effect="slide" end="0,926" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,950" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,373" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,397" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
 		<animation effect="slide" end="0,790" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,814" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,815" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,839" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
 		<animation effect="slide" end="0,889" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
+		<animation effect="slide" end="0,913" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
 		<animation effect="slide" end="0,782" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
 		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
@@ -2407,9 +3205,41 @@
 		<animation effect="slide" end="0,924" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),8) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
 		<animation effect="slide" end="0,1012" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),9) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
 		<animation effect="slide" end="0,1100" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),row88) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),10) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,410" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,530" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,864" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,984" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
+		<animation effect="slide" end="0,1216" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),352) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
+		<animation effect="slide" end="0,1336" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),352) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
 	</include>
 	<variable name="NextMenuRowTop">
-		<value condition="Window.IsActive(1107)">200</value>
+		<value condition="Control.HasFocus(4100) + [Control.IsVisible(4210) | Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4200) + [Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4300) + [Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4400) + [Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4500) + [Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4600) + [Control.IsVisible(4710)]">200</value>
+		<value condition="Control.HasFocus(4200) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4300) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4300) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4400) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4400) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4400) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4410)">617</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4500) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4510)">642</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4410)">617</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4600) + Control.IsVisible(4110)">716</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4610)">642</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4510)">642</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4410)">617</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4310)">617</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4210)">716</value>
+		<value condition="Control.HasFocus(4700) + Control.IsVisible(4110)">716</value>
 		<value condition="Control.HasFocus(2100) + [Control.IsVisible(2210) | Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
 		<value condition="Control.HasFocus(2200) + [Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
 		<value condition="Control.HasFocus(2300) + [Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
@@ -2437,16 +3267,23 @@
 		<value condition="Control.HasFocus(2700) + Control.IsVisible(2310)">593</value>
 		<value condition="Control.HasFocus(2700) + Control.IsVisible(2210)">692</value>
 		<value condition="Control.HasFocus(2700) + Control.IsVisible(2110)">593</value>
+		<value condition="Window.IsActive(1107)">200</value>
 		<value>176</value>
 	</variable>
-	<expression name="NextMenuPlaced">!String.IsEmpty(Window(Home).Property(Next.Menu.Cell))</expression>
-	<!-- The menu's fill: on Kodi's 999 inside its clear border, or for a
-	     placed menu one image per row count, up to the twelve that fit. -->
-	<include name="NextContextMenuFill">
-		<bordertexture colordiffuse="00FFFFFF">colors/white.png</bordertexture>
-		<bordersize>120,72,120,72</bordersize>
-		<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
+	<!-- A note is in effect while it has a Control; an armed one has its id
+	     in Armed, which nothing draws (menu_anchor.py). A menu takes a note
+	     only of the focused control and, by its label, the focused item.
+	     Kodi asks again once the menu is open and hides the card, and a
+	     changed answer would reload the menu without its rows: control 1099,
+	     put in by the first yes, gives the second. A first no stays no: with
+	     the menu open no control has focus, which an empty note would match. -->
+	<expression name="NextMenuPlaced">!String.IsEmpty(Window(Home).Property(Next.Menu.Control))</expression>
+	<expression name="NextMenuTakes">[!String.IsEmpty(System.CurrentControlId) + String.IsEqual(System.CurrentControl,Window(Home).Property(Next.Menu.Label)) + [String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Armed)) | String.IsEqual(System.CurrentControlId,Window(Home).Property(Next.Menu.Control))]] | Control.IsVisible(1099)</expression>
+	<include name="NextMenuTaken">
+		<control type="group" id="1099" />
 	</include>
+	<!-- The menu's fill, one image per row count, up to the twelve that
+	     fit: Kodi's 999 stays clear (DialogContextMenu.xml). -->
 	<include name="NextContextMenuFills">
 		<control type="image">
 			<width>480</width>
@@ -2706,6 +3543,17 @@
 		<value>9914151B</value>
 	</variable>
 	<!-- The noted card's logo tint, for its copy over the scrim. -->
+	<!-- A square card whose art is Kodi's Default* icon, or the row's
+	     fallback for none: a white glyph, dimmed on a light seat. -->
+	<variable name="NextCardArtTint">
+		<value condition="Skin.HasSetting(Next.Light) + String.IsEmpty(ListItem.Art(thumb)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]">$VAR[NextDim]</value>
+		<value>FFFFFFFF</value>
+	</variable>
+	<!-- The same for the card over the menu's scrim, from the helper's note. -->
+	<variable name="NextMenuSpotArtTint">
+		<value condition="Skin.HasSetting(Next.Light) + [String.IsEmpty(Window(Home).Property(Next.Menu.Art)) | String.StartsWith(Window(Home).Property(Next.Menu.Art),Default)]">$VAR[NextDim]</value>
+		<value>FFFFFFFF</value>
+	</variable>
 	<variable name="NextMenuSpotTint">
 		<value>$INFO[Window(Home).Property(Next.Menu.Tint)]</value>
 	</variable>
@@ -2762,12 +3610,60 @@
 		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),3D]</value>
 		<value>3D30AEE0</value>
 	</variable>
-	<!-- The clock in the format Skin.HasSetting(Next.Clock12) picks, which the
-	     helper publishes: System.Time follows only the region's format. -->
-	<variable name="NextClock">
-		<value condition="!String.IsEmpty(Window(Home).Property(Next.Clock))">$INFO[Window(Home).Property(Next.Clock)]</value>
+	<!-- The clock's time, in the format Skin.HasSetting(Next.Clock12) picks,
+	     which the helper publishes (System.Time follows only the region's
+	     format), and without the meridiem, which has its own labels. -->
+	<variable name="NextClockTime">
+		<value condition="!String.IsEmpty(Window(Home).Property(Next.ClockTime))">$INFO[Window(Home).Property(Next.ClockTime)]</value>
 		<value>$INFO[System.Time]</value>
 	</variable>
+	<!-- The clock for a horizontal grouplist: the time, then on the 12 h clock
+	     the current meridiem at half its size, AM level with the top half of
+	     the time's digits and PM with the bottom half. The grouplist needs
+	     usecontrolcoords for the offsets and an itemgap of 8, which is the
+	     time's gap to the meridiem, and each item an id (the list links
+	     moves by id; 0 ends the chain). top, amtop and pmtop place the time
+	     and the two meridiems for a site that sits off the list's top. -->
+	<include name="NextClockItems">
+		<param name="textcolor">$VAR[NextScreen]</param>
+		<param name="top">0</param>
+		<param name="amtop">-8</param>
+		<param name="pmtop">4</param>
+		<param name="id">0</param>
+		<param name="idam">0</param>
+		<param name="idpm">0</param>
+		<definition>
+			<control type="label" id="$PARAM[id]">
+				<top>$PARAM[top]</top>
+				<width>auto</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body_medium32</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$VAR[NextClockTime]</label>
+			</control>
+			<control type="label" id="$PARAM[idam]">
+				<top>$PARAM[amtop]</top>
+				<width>auto</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body_medium16</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$INFO[Window(Home).Property(Next.ClockAM)]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(Next.ClockAM))</visible>
+			</control>
+			<control type="label" id="$PARAM[idpm]">
+				<top>$PARAM[pmtop]</top>
+				<width>auto</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body_medium16</font>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<label>$INFO[Window(Home).Property(Next.ClockPM)]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(Next.ClockPM))</visible>
+			</control>
+		</definition>
+	</include>
 
 	<!-- The skin settings page (SkinSettings.xml). Its swatches and the
 	     variables that follow the focused swatch are generated, in
@@ -2775,18 +3671,18 @@
 	<variable name="NextSettingsHelp">
 		<value condition="Control.HasFocus(100)">$LOCALIZE[31811]</value>
 		<value condition="Control.HasFocus(105)">$LOCALIZE[31847]</value>
+		<value condition="Control.HasFocus(112)">$LOCALIZE[31952]</value>
 		<value condition="Control.HasFocus(102)">$LOCALIZE[31813]</value>
 		<value condition="Control.HasFocus(103)">$LOCALIZE[31814]</value>
 		<value condition="Control.HasFocus(104)">$LOCALIZE[31815]</value>
 		<value condition="Control.HasFocus(110)">$LOCALIZE[31915]</value>
 		<value condition="Control.HasFocus(106)">$LOCALIZE[31855]</value>
 		<value condition="Control.HasFocus(107)">$LOCALIZE[31856]</value>
-		<value condition="Control.HasFocus(108)">$LOCALIZE[31905]</value>
 		<value condition="Control.HasFocus(109)">$LOCALIZE[31906]</value>
 		<value condition="Control.HasFocus(111)">$LOCALIZE[31923]</value>
 		<value>$LOCALIZE[31812]</value>
 	</variable>
-	<!-- The list scrolls a row per focused row past the eleventh, on the
+	<!-- The list scrolls a row once focus is past the eleventh, on the
 	     1080-high canvases only: the taller ones (4:3, 3:2, 16:10) fit
 	     every row. -->
 	<expression name="NextSettingsShort">!String.IsEqual(Skin.AspectRatio,4:3) + !String.IsEqual(Skin.AspectRatio,3:2) + !String.IsEqual(Skin.AspectRatio,16:10)</expression>
@@ -2795,6 +3691,18 @@
 		<visible>!$EXP[NextSettingsScroll1]</visible>
 		<animation effect="fade" time="200">VisibleChange</animation>
 	</include>
+	<!-- The preview and the help, which would peek out beside the bar
+	     dialog's panel (script-next-bar.xml): hidden while it is open. -->
+	<include name="NextSettingsUnderBarDialog">
+		<visible>!Window.IsVisible(script-next-bar.xml)</visible>
+		<animation effect="fade" time="200">VisibleChange</animation>
+	</include>
+	<!-- Home's bar and the rail: how many entries are selected, which the
+	     helper words in Next.Bar.Summary, or why the order can't change. -->
+	<variable name="NextBarRowValue">
+		<value condition="Skin.HasSetting(Next.Bar.ReadOnly)">$LOCALIZE[31958]</value>
+		<value>$INFO[Skin.String(Next.Bar.Summary)]</value>
+	</variable>
 	<!-- Recent searches to clear: the helper's list, as read when the page
 	     opened, unless Clear recent searches has run since. -->
 	<expression name="NextSettingsHasRecents">Integer.IsGreater(Container(303).NumItems,0) + String.IsEmpty(Window(Home).Property(Next.Search.Cleared))</expression>
@@ -2852,11 +3760,6 @@
 		<value condition="!String.IsEmpty(Skin.String(Next.RadioSources.Label))">$INFO[Skin.String(Next.RadioSources.Label)]</value>
 		<value condition="System.HasPVRAddon">$LOCALIZE[31857]</value>
 		<value>$LOCALIZE[31848]</value>
-	</variable>
-	<!-- Kodi's skin zoom, which the helper copies into Next.Zoom. -->
-	<variable name="NextZoomLabel">
-		<value condition="!String.IsEmpty(Skin.String(Next.Zoom))">$INFO[Skin.String(Next.Zoom),, %]</value>
-		<value>0 %</value>
 	</variable>
 	<variable name="NextClockFormatLabel">
 		<value condition="Skin.HasSetting(Next.Clock12)">$LOCALIZE[31810]</value>
@@ -2946,6 +3849,105 @@
 					<texture>next/disc28.png</texture>
 					<colordiffuse>$VAR[NextDim]</colordiffuse>
 					<visible>![$PARAM[on]]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A row of the bar dialog (script-next-bar.xml): the entry's glyph and
+	     label, and its toggle. state is the condition-free infolabel of
+	     on, off, locked (on, and the last that always shows) or capped (off,
+	     with the bar full), which draw the toggle as on, off, on in dim,
+	     and off faded with a dim label. -->
+	<include name="NextBarDialogRow">
+		<definition>
+			<control type="label">
+				<left>24</left>
+				<width>40</width>
+				<height>60</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[glyph]</label>
+				<visible>!String.IsEqual($PARAM[state],capped)</visible>
+			</control>
+			<control type="label">
+				<left>88</left>
+				<width>440</width>
+				<height>60</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>!String.IsEqual($PARAM[state],capped)</visible>
+			</control>
+			<control type="group">
+				<visible>String.IsEqual($PARAM[state],capped)</visible>
+				<control type="label">
+					<left>24</left>
+					<width>40</width>
+					<height>60</height>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>next_icon32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$PARAM[glyph]</label>
+				</control>
+				<control type="label">
+					<left>88</left>
+					<width>440</width>
+					<height>60</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextDim]</textcolor>
+					<label>$PARAM[label]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>560</left>
+				<control type="image">
+					<top>12</top>
+					<width>64</width>
+					<height>36</height>
+					<texture border="18">next/disc36.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<visible>String.IsEqual($PARAM[state],on)</visible>
+				</control>
+				<control type="image">
+					<top>12</top>
+					<width>64</width>
+					<height>36</height>
+					<texture border="18">next/disc36.png</texture>
+					<colordiffuse>$VAR[NextDim]</colordiffuse>
+					<visible>String.IsEqual($PARAM[state],locked)</visible>
+				</control>
+				<control type="image">
+					<left>32</left>
+					<top>16</top>
+					<width>28</width>
+					<height>28</height>
+					<texture>next/disc28.png</texture>
+					<colordiffuse>$VAR[NextRoom]</colordiffuse>
+					<visible>String.IsEqual($PARAM[state],on) | String.IsEqual($PARAM[state],locked)</visible>
+				</control>
+				<control type="group">
+					<visible>String.IsEqual($PARAM[state],off) | String.IsEqual($PARAM[state],capped)</visible>
+					<animation effect="fade" start="40" end="40" time="0" condition="String.IsEqual($PARAM[state],capped)">Conditional</animation>
+					<control type="image">
+						<top>12</top>
+						<width>64</width>
+						<height>36</height>
+						<texture border="18">next/disc36.png</texture>
+						<colordiffuse>$VAR[NextLine]</colordiffuse>
+					</control>
+					<control type="image">
+						<left>4</left>
+						<top>16</top>
+						<width>28</width>
+						<height>28</height>
+						<texture>next/disc28.png</texture>
+						<colordiffuse>$VAR[NextDim]</colordiffuse>
+					</control>
 				</control>
 			</control>
 		</definition>

@@ -208,9 +208,10 @@
 				<param name="onup" value="5101" />
 				<param name="ondown" value="5103" />
 				<param name="label" value="$VAR[NextMusicInfoTextTitle]" />
-				<param name="onclick" value="SetProperty(TextViewer_Header,$VAR[NextMusicInfoTextTitle],home)" />
-				<param name="onclick2" value="SetProperty(TextViewer_Text,$ESCVAR[NextMusicInfoText],home)" />
-				<param name="onclick3" value="ActivateWindow(1102)" />
+				<param name="onclick" value="SetProperty(TextViewer_Header,$ESCVAR[NextMusicInfoTitle],home)" />
+				<param name="onclick2" value="SetProperty(TextViewer_Kind,$VAR[NextMusicInfoTextTitle],home)" />
+				<param name="onclick3" value="SetProperty(TextViewer_Text,$ESCVAR[NextMusicInfoText],home)" />
+				<param name="onclick4" value="ActivateWindow(1102)" />
 				<param name="visible" value="$EXP[NextMusicInfoHasText] | $EXP[NextMusicInfoHasComment]" />
 			</include>
 			<include content="$PARAM[row]">

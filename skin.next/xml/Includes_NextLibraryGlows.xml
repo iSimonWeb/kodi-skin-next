@@ -10,7 +10,8 @@
      left; the top-left and top-right glows from the top, the bottom-right one
      from the bottom. The video, album and song info dialogs draw their own
      backdrop over this, and Lite mode drops the glows as it does the bias
-     backdrop's. -->
+     backdrop's. They drift with the bias glows while the fanart downloads, each
+     swelling from its own outer corner. -->
 <includes>
 	<include name="NextLibraryGlows">
 		<control type="group">
@@ -23,6 +24,7 @@
 				<top>0</top>
 				<width>1240</width>
 				<height>1440</height>
+				<include content="NextFanartPendingDrift"><param name="center" value="0,0" /></include>
 				<texture>next/glow_tl.png</texture>
 				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
 			</control>
@@ -31,16 +33,24 @@
 				<top>0</top>
 				<width>1380</width>
 				<height>780</height>
+				<include content="NextFanartPendingDrift"><param name="center" value="2480,0" /></include>
 				<texture>next/glow_tr.png</texture>
 				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
 			</control>
-			<control type="image">
-				<left>520</left>
-				<bottom>0</bottom>
-				<width>2040</width>
-				<height>1460</height>
-				<texture>next/glow_br.png</texture>
-				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+			<!-- A full-canvas group carries the bottom-right glow's drift, so
+			     its pivot can sit on the canvas's bottom edge (0r) whatever
+			     the height. -->
+			<control type="group">
+				<include>FullScreenDimensions</include>
+				<include content="NextFanartPendingDrift"><param name="center" value="2560,0r" /></include>
+				<control type="image">
+					<left>520</left>
+					<bottom>0</bottom>
+					<width>2040</width>
+					<height>1460</height>
+					<texture>next/glow_br.png</texture>
+					<colordiffuse>$VAR[NextRoomWash]</colordiffuse>
+				</control>
 			</control>
 		</control>
 	</include>

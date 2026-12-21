@@ -6,11 +6,954 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- We dropped the plan to open stepped settings as a list beside the row:
+  Kodi draws every stepped setting, number or named option, from one spin
+  template that the skin can't tell apart or give a click action, and a
+  settings row's place on screen isn't exposed. We dropped the library
+  rail's Sort by list beside its entry too: Kodi builds the list of sort
+  methods and shows it in its own dialog, and drawing it in the row as
+  More does would need our own copy of Kodi's methods per content type,
+  with add-on listings still left to Kodi's dialog.
+
+## [0.84.0] - 2026-12-21
+
+### Added
+
+- The helper (0.37.0) follows Kodi's interface language with the skin's
+  fontset: a language our faces can't draw takes the Arial fontset, Kodi's
+  own arial.ttf, and a Latin one goes back to Default. It switches only
+  when the language changes, so a fontset picked by hand holds until the
+  next change. 30 of Kodi's 80 languages take Arial: those where at least
+  5 % of the translated strings, ours and Kodi's own, hold a character our
+  faces lack (Azerbaijani for its ə, Vietnamese for its horned letters,
+  and every non-Latin script). `tools/dev/check_fallback_languages.py`
+  recomputes the list. Kodi never switches a fontset by itself, so before
+  this Chinese, Russian or Greek showed boxes unless one knew to change it.
+  On its first run the helper counts the current language as a change, so
+  a Latin setup that had picked Arial by hand goes back to Default once.
+- arial.ttf lacks Devanagari, Tamil, Kannada, Malayalam, Telugu, Sinhala,
+  Thai, Myanmar and Ethiopic, so those languages still show boxes. We
+  chose not to ship Noto: Chinese, Japanese and Korean alone need about
+  4.5 to 8.5 MB per region and weight, and Kodi's arial.ttf covers them.
+
+## [0.83.2] - 2026-12-21
+
+### Fixed
+
+- Our faces draw the characters real titles and translations use that they
+  lacked, where Kodi showed boxes: the vulgar fractions (Naked Gun 33⅓,
+  Bricolage lacked eleven and Atkinson all seventeen), Atkinson's
+  superiors ⁰ and ⁴ to ⁹, Latin letters with one accent (Esperanto's ĉ ĝ,
+  Silesian's ō ŏ, Vietnamese ĩ, Yoruba's ẹ ṣ and their kind, placed by
+  each face's own anchors), arrows for Atkinson, µ μ Ω Δ, Unicode spaces,
+  and invisible soft hyphens and zero-width characters. We audited both
+  test libraries (titles, plots, cast, albums, add-ons, channels) and every
+  language file against each face. `tools/brand/patch_fonts.py` rebuilds
+  the five faces from upstream at pinned commits, and `check_fonts.py`
+  checks the coverage.
+- Fraction figures match each face's own, which both designers draw lighter
+  than the full-size stem: Atkinson's ¹ has 67, 78 and 94 units against
+  stems of 84, 106 and 140 (Regular, Medium, Bold), and Bricolage's
+  denominators run at about 85 %. Bricolage builds them from its own drawn
+  figures. Atkinson takes the rest from its upstream variable font at a
+  heavier weight (587, 701 and 800, fitted to its drawn ¹), scaled to
+  0.563, and lands within a few units of its drawn figures. The faces grow
+  by 5 to 8 KB each.
+- Still boxes in our faces: □ △ ○, which neither face has anything to
+  build from, Vietnamese's horned and hooked letters in Atkinson, and
+  other scripts, which Kodi's Arial fontset covers.
+
+## [0.83.1] - 2026-12-21
+
+### Fixed
+
+- The music visualisation's backdrop fills the screen on any shape of
+  screen. It was fixed at 1920 by 1080, which left a band uncovered at the
+  foot of a 16:10 screen, whose canvas is taller.
+
+## [0.83.0] - 2026-12-21
+
+### Added
+
+- The item now playing shows Live TV's animated bars before its title, on
+  Home's rows and in every library view, cards and list rows alike, and on
+  the card's copy beside its context menu. The bars stand where the title
+  does, never on the art, so a card shows them wherever its title shows:
+  on the focused card, and on every card of a labelled grid. They now live
+  in one shared include, which the channel rows use too. The playing song's
+  play glyph in the music playlist gives way to them, and track numbers stay.
+
+### Changed
+
+- The playing item's text keeps its own colours, idle or focused. Kodi
+  selects the playing item in the library's lists and grids, not only in
+  the playlists, which lit its title in the accent while nothing had focus.
+  The file manager's marked rows keep the accent.
+- The helper (0.36.7) notes any playing item behind a context menu, not
+  only a playlist's, so the card's copy shows the bars too.
+
+## [0.82.10] - 2026-12-18
+
+### Fixed
+
+- The context menu of a season, or of a cast member under a season, in the
+  video info opens beside its card, which stays lit over the dimmed page,
+  as on Home. Inside a dialog `ListItem` is the dialog's own item, so the
+  card's copy reads its values from its own list, and the copy's scrim now
+  draws over the dialog the menu came from and under the menu (z-order 1
+  between Kodi's dialogs and the menu's 2). The helper (0.36.6) notes a
+  menu opened from the video info, and the room the rows above it take. A
+  cast member's copy keeps its name to the zoomed disc's width and
+  scrolls it, so a long name stays clear of the menu. Kodi 21 gives the
+  cast of a film or show, and a set's films, no menu, so those rows need
+  no place.
+
+## [0.82.9] - 2026-12-17
+
+### Fixed
+
+- The context menu of an item in a dialog, such as a season or a similar
+  title in the video info, opens with its options again. It dimmed the
+  screen and showed nothing: with no note of the card, our check whether
+  the menu sits beside a card said no as Kodi built the rows and yes once
+  the menu was open, as no control had focus to tell it apart from the
+  empty note, and Kodi reloads a window whose include conditions change,
+  dropping the rows it had just added.
+
+## [0.82.8] - 2026-12-17
+
+### Fixed
+
+- The context menu opens beside its card on every row of Home and Search.
+  Kodi centres it on the focused row as if the rows above took no room, as
+  a grouplist places its rows only while drawing them: on a last row,
+  which stays under its predecessor, the menu opened a row or more too
+  high, or was pushed against the top of the screen. The helper (0.36.5)
+  notes that room when the menu opens, and the skin adds it back. Rows that
+  lift to the top were right only because Kodi clamped them there.
+
+## [0.82.7] - 2026-12-17
+
+### Fixed
+
+- A card with no art of its own draws its row's icon on the context menu's
+  copy too, where it came out blank: the helper (0.36.4) notes the row's
+  icon with the card, and every copy falls back on it.
+- In light mode the white icon a square card shows for missing art is
+  dimmed, on Home's Music and Radio rows and on the menu's copy, as the
+  channel logos and type icons already were.
+- A radio or TV channel whose playlist gives a bare name for its logo, such
+  as `Virgin%20Radio%20Classic%20Rock`, no longer counts as having one: its
+  card shows the row's icon. The helper set it as a logo, which Kodi failed
+  to load and replaced with an icon the skin couldn't dim.
+
+## [0.82.6] - 2026-12-17
+
+### Fixed
+
+- On Search's last row of hits the context menu's copy of its card sits on
+  the card again, not a row higher. The placement table took every focused
+  row as lifted to the top, as it was while the add-on pills formed a row
+  of their own; since they moved up beside the query, the last row stays
+  under the one before it. The table now follows Search's own lift rule,
+  as it does Home's. The menu itself still opens about a row too high
+  there, and on Home's last row: it is placed from Kodi's reading of the
+  row's position, which is next.
+
+## [0.82.5] - 2026-12-17
+
+### Fixed
+
+- The context menu's copy of its card no longer fades in and out over the
+  card itself: only the scrim fades. The copy shows at once, exactly over
+  the card, and stays until the scrim has gone, so the two never blend.
+
+## [0.82.4] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the wide cards at rest change over to their small copies as
+  soon as these are ready, as the focused card did. Kodi reads a card's art
+  again only when its list changes, so a season's first visit kept its
+  jagged cards until focus reached them or they scrolled. The layouts that
+  show copies (the episode and music videos grid, Home's episode and TV
+  show rows, Search's episodes and music videos) now have Kodi read their
+  art again every half second (`infoupdate`, Kodi's own), which does what
+  the helper's `redraw()` did without its crash. On our PC a season's idle
+  cards changed over about six seconds after its first visit opened, with
+  focus left where it was.
+
+## [0.82.3] - 2026-12-17
+
+### Removed
+
+- The skin settings' Zoom row. Kodi's zoom scales the whole interface, its
+  backdrop included: below 0 it left bars around the backdrop with cards
+  showing past it, and above 0 it cut the edges off. A TV that cuts edges is
+  what Kodi's own screen calibration is for (System, Display, at the Expert
+  level), which moves the video along with the interface. With no row left to
+  undo it, the helper (0.36.3) sets the zoom to 0 each time Next comes into
+  use. Kodi keeps one zoom for every skin, so another skin loses its own too.
+
+## [0.82.2] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the wide cards left over no longer look jagged: Home's recently
+  added episodes and TV shows, Search's episodes and music videos, and the
+  music videos grid. The helper (0.36.2) now looks after every wide list on
+  screen at once, the focused one first. Items that share one picture, as an
+  artist's music videos do, can't show each other's older copy: a copy bears
+  the name the skin looks for only while its item is listed. Cards on screen
+  when their copies become ready change over once their list gains or loses
+  focus, or they scroll in. We tried having the helper make them change at
+  once, and left it out after a crash we couldn't explain. Music videos are
+  checked only outside Kodi, as our test library has none.
+- The small copies fit the interface. At 1080p they are 432x243, a focused
+  card's own pixels, in place of 864x486: Kodi 21 skipped pixels on the cards
+  at rest, which looked slightly crisp. In a simulation over 25 backdrops the
+  error at rest goes from 2.8 to 2.2, and from 1.6 to none on the focused
+  card. Taller interfaces keep 864x486. Copies made before are made again.
+
+## [0.82.1] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the episode grid's cards no longer look jagged. The list comes
+  straight from Kodi, so we can't name Kodi's own resized copy on its items,
+  as Continue watching does; the helper (0.36.1) saves copies of at most
+  864x486 in a folder under Kodi's thumbnails instead, named by the episode's
+  id, and a card shows its copy only while the still it has now is one whose
+  copy we checked. A season's first visit starts on the full pictures and
+  changes over about a second after its list shows, on our PC; later visits
+  open clean. The folder holds 200 MB at most, and the copies used longest ago
+  go first. In a long list only the episodes around the focused one get
+  copies. Episodes without a still of their own, and the show fanart standing
+  in for a hidden spoiler, keep the full picture. Kodi 22 needs none of this.
+
+## [0.82.0] - 2026-12-17
+
+### Added
+
+- A picture of ours fills the screen while Kodi installs an update of the
+  skin, which used to leave it black. Kodi drops the skin before it unpacks
+  the new one, so the helper (0.36.0) watches for that and draws the picture
+  itself; no fonts are loaded then, so "Updating..." is part of it. On Kodi 21
+  on Windows up to a quarter second of black is left at the start, and the
+  picture holds until the new skin is on screen, also through the second
+  reload that brings back our own bar order. Keys don't close it, and it goes
+  after three minutes, or as soon as Kodi falls back to another skin. It shows
+  from the next update on, since the helper has to be running first. Android
+  and Kodi 22 aren't tested yet.
+  Our first version froze Kodi 21 for good when the helper was stopped while
+  the picture was up, as a repository updating both add-ons could do: a
+  Python dialog waits for Kodi's main thread when it opens and closes, and
+  that thread waits for a script being stopped. The picture now runs as a
+  script of its own, which Kodi doesn't stop with the helper, and closes
+  without waiting. Disabling or restarting the helper at several points of a
+  17 second update no longer hangs it.
+
+## [0.81.7] - 2026-12-17
+
+### Fixed
+
+- On Kodi 21 the wide cards in Continue watching no longer look jagged. 21
+  shrinks the full 1920 px picture by skipping pixels; the helper (0.35.6)
+  now has Kodi make an 864x486 copy of each and names it for the card. Home's
+  Live TV row does the same for streams with wide art, once their copies are
+  made. Each copy is one more cached file, about 68 KB, and one more download
+  of the original. Kodi 22 decodes art at the card's size and makes none.
+  Wide cards whose lists come straight from Kodi (Home's and Search's
+  episodes, the wide grids) are unchanged.
+
+## [0.81.6] - 2026-12-17
+
+### Fixed
+
+- The weather page's temperature curves draw on Kodi 21, whose older Pillow
+  lacks the call we shrank them with; the page had none there (helper
+  0.35.5).
+
+## [0.81.5] - 2026-12-17
+
+### Fixed
+
+- Music and Music videos, on Home's bar, the rail and in More, open their
+  sources while the library has none, where Kodi offers to add one, as
+  Movies and TV shows do (helper 0.35.4).
+
+## [0.81.4] - 2026-12-17
+
+### Fixed
+
+- Home's bar and the rail keep our selection through a skin update. The
+  update brings the default order's file back, and the helper only looked at
+  its own start; as its zip goes in first, the skin's always came after. The
+  helper (0.35.3) now looks whenever that file changes, and reloads the skin
+  once, waiting while Kodi still has the skin out of its add-ons, the
+  screensaver is on or a video plays.
+
+## [0.81.3] - 2026-12-17
+
+### Fixed
+
+- Select on the rail's section rows opens them again; it only clicked. Since
+  0.72.2 their actions sat a level deeper than Kodi fills in
+  an include's `<nested />`, on 21 and 22 alike, and it drops them without a
+  word in the log. The helper (0.35.2) now writes the rows with their button
+  as an include of its own, and `tools/dev/check_includes.py` finds such
+  misplaced tags.
+- Left reaches the rail again after opening a page from its More list. The
+  rail notes the row focus was on, and asked Kodi which control that was;
+  Kodi answered once the new page had focus, so the rail stored the page's
+  own list and handed focus straight back to it. Each row now stores its own
+  id.
+
+## [0.81.2] - 2026-12-17
+
+### Changed
+
+- The add-on's fanart is Next's own, the logo's glyphs over its dark
+  gradient at 1920x1080, in place of Estuary's 1280x720 one. Its master is
+  `brand/next-fanart.png`.
+
+## [0.81.1] - 2026-12-15
+
+### Fixed
+
+- The menu Kodi opens on a partly watched item (Resume, Play from
+  beginning) sits beside its card or row, with the dimmed backdrop and the
+  card kept lit, as the other context menus do; it used to open centred on
+  the row. Kodi opens it by itself on Select, so no script of ours runs
+  first, and a script on that key would have slowed every press. The helper
+  (0.35.1) keeps the focused item's place ready instead, and the menu uses
+  it only if focus is still there: OK pressed within about a tenth of a
+  second of a move mostly gets Kodi's centred menu, never the place of the
+  card before.
+- Closing a context menu and opening it again at once made Back reopen it,
+  as if it had been a submenu.
+
+## [0.81.0] - 2026-12-15
+
+### Added
+
+- The weather page draws the temperatures as curves: one line under the
+  hours, and a high and a low line under the days. Kodi can't draw a line,
+  so the helper (0.35.0) draws each curve as one image per column when the
+  forecast changes, and the skin colours them and scrolls them with their
+  list.
+- While an hour or a day has focus, the top of the page and the room's glow
+  show that hour's or day's weather; "Now" shows the current one.
+
+### Changed
+
+- The hours and days are strips of narrow columns with Phosphor glyphs in
+  place of two rows of square cards with photographic icons, and the page
+  fits one screen; only a provider's maps lift it. The facts beside Next
+  location, which looked like buttons, are plain text. Home's weather chip
+  takes the same glyphs.
+
+### Known issues
+
+- Switching between light and dark while the page is open leaves the
+  focused column in the old mode's colours until focus moves.
+
+## [0.80.0] - 2026-12-15
+
+### Changed
+
+- The dialogs that hold a title and some text (a plot, a biography, a
+  review, an add-on's changes) have a design of their own, shared with
+  Kodi's text viewer, which shows changelogs and logs. The title names the
+  item, with what the text is in small under it, where the heading used to
+  say just "Plot". The text is set larger, in a column of about 70
+  characters, and the panel is as tall as the text needs, from 2 to 17
+  lines; longer texts scroll, and only then is there a scrollbar. Kodi
+  can't size a panel to its text, so a hidden copy of the text, one line to
+  a page, counts the lines. The page count under the text went: the
+  scrollbar says as much.
+
+## [0.79.7] - 2026-12-15
+
+### Fixed
+
+- The art of a card in focus is sharp at its full zoom on Kodi 22, which
+  decodes an image at the size of the control that shows it: the 108% zoom
+  stretched a decode made for 100%. A zooming card now asks for its art at 108% and
+  shrinks it back, which leaves the card's geometry as it was. On one poster
+  on Home, edge detail (RMS of the Laplacian) went from 24.4 to 31.7. Kodi
+  21 decodes at the screen's size, so nothing changes there: the pixelated
+  zoomed cards we saw on an 85" TV running 21.2 have another cause, still
+  open.
+
+## [0.79.6] - 2026-12-15
+
+### Changed
+
+- A card without art shows its media type's icon, drawn as the skeletons
+  draw it, instead of its title written on the seat; the title still shows
+  under the card in focus. The item's type picks the icon, since Kodi gives
+  a TV show without a poster its plain folder icon. The card repainted
+  under an open context menu follows (helper 0.34.6).
+
+## [0.79.5] - 2026-12-15
+
+### Changed
+
+- Live TV's entry on Home's bar and in the rail, and the channels window's
+  heading, say TV, Kodi's own name for the section, one version after we
+  had spelled it out as Live TV. With TV shows beside it, both names now
+  come from Kodi and arrive translated. Home's row of channels keeps its
+  Live TV title, which says what the row holds. Helper 0.34.5.
+
+## [0.79.4] - 2026-12-15
+
+### Changed
+
+- Next has its own logo: the add-on icon, Estuary's until now, is drawn
+  from `brand/next-logo.png` by `tools/brand/build_icon.py` at the 512 px
+  Kodi asks for. The shrink is dithered, since the dark gradients span few
+  8-bit steps and would band on a large TV.
+
+## [0.79.3] - 2026-12-15
+
+### Changed
+
+- Home's bar, the library rail and the headers say TV shows and Live TV
+  again, in place of Series and TV. We had shortened them by hand to make
+  room for the miniplayer; since the bar moves pills that don't fit into
+  More by itself, the full names cost nothing. TV shows is Kodi's own
+  string, so it comes translated. Helper 0.34.4, which writes the bar.
+
+## [0.79.2] - 2026-12-13
+
+### Removed
+
+- Estuary's view types, which no window reached since Next kept only its
+  own List and Grid (5100 and 5200): View_50 to 55 and View_500 to 503,
+  with the includes, animations, constants, variables and media only they
+  used, Estuary's home images among them; about 2,500 lines. The six
+  windows that still list view 50 keep it, since each has its own
+  container 50 (the Live TV lists, the guide's grid, the playlist editor's
+  pane). Estuary code that was already dead before this, about 125
+  definitions, waits for a cleanup of its own.
+
+## [0.79.1] - 2026-12-13
+
+### Fixed
+
+- An add-on whose icon fails to load showed a white glyph on its info card
+  in light mode, invisible on the light seat: the card shows
+  `DefaultNoPreview.png` as a plain fallback, which the skin can't tint.
+  That image alone is now drawn in the channel stand-ins' dim grey, which
+  reads on either seat; `default_icons.txt` takes an optional ink column
+  for it. The player's `DefaultVideo.png` fallbacks stay white, since the
+  player is always dark.
+
+## [0.79.0] - 2026-12-13
+
+### Changed
+
+- Kodi's `Default*` images, the 124 icons it picks by name for folders,
+  sources, genres, add-on types, discs and the like, are Phosphor Bold
+  glyphs instead of Estuary's, so lists and cards draw them in the same
+  hand as the rest of the skin. Where the skin already shows a glyph for an
+  idea, the image takes that glyph (film strip for movies, television for
+  TV shows, broadcast for Live TV); images that mean the same thing share
+  one (every disc type, the recently added sets, the three Top 100s, the
+  back folders). Phosphor has no theatre masks, so Genre takes `mask-happy`.
+  They are white on a clear canvas and keep each image's canvas size, so
+  `NextCardLogoTint` dims them on a light seat as it did Estuary's. Each
+  glyph's em is 0.65 of the canvas's shorter side, about the extent of
+  Estuary's glyphs. The poster, banner and no-preview stand-ins, opaque
+  tiles in Estuary, are clear now like the rest.
+- `tools/brand/build_default_icons.sh` draws them from
+  `tools/brand/default_icons.txt`, fetching the pinned Phosphor 2.1.2
+  release as `build_icons.sh` does and looking each glyph up by name, so a
+  name missing upstream fails the build. Its output is byte-identical from
+  run to run: ImageMagick 6.9 writes the date as text chunks whatever
+  `exclude-chunks=date` says, as `tEXt` and, with that excluded, as `zTXt`,
+  so the script excludes every text chunk and `tIME`.
+
+## [0.78.6] - 2026-12-13
+
+### Fixed
+
+- A card whose art downloads after its window has settled fades it in,
+  instead of popping in beside cards whose art was already cached, on Home,
+  in the library grid and in Search. Settling still keeps cached art from
+  fading as cards scroll in or take focus; now the helper (0.34.3) also
+  puts the path of each card on screen whose art is pending, then for
+  0.6 s after it lands, in one of twelve slots, Next.Art.Landing.1 to 12,
+  and such a card keeps the fading copy of its art (NextCardLanding). One
+  path a slot, matched whole: a library movie's path,
+  videodb://movies/titles/6, begins another's, …/67, and a channel's
+  &id=51 begins &id=513's, so a single list matched by substring would
+  have faded the wrong cards. The helper now follows Search's rows for
+  pending art too, so Search waits for its art before settling, as Home
+  and the grid do. check_art_pending covers the slots and Search's rows,
+  and fails when either drifts from the skin.
+
+## [0.78.5] - 2026-12-13
+
+### Changed
+
+- Search's header pills read just "Add-ons" (Kodi's own string) and
+  "YouTube": the query beside them already says what they search for. The
+  skin's "Search add-ons" and "Search YouTube" strings are gone from every
+  language.
+- The query pill takes the room the header line actually leaves it,
+  instead of a fixed 840 px cap. Kodi fixes an auto-width button's cap as it
+  loads the window, and Python's setWidth doesn't move it, so the helper
+  (0.34.2) measures the add-on pills, the spacer and the clock as their
+  grouplist lays them out, keeps the room as Skin.String(Next.SearchCap) in
+  20 px steps, and the skin picks the cap from that ladder as the window
+  loads, which Kodi does again when the string changes. On Kodi 22 in
+  English with YouTube and a 24-hour clock the cap is 1020 px. The room
+  adapts to the language, YouTube and the time format from the next visit;
+  until the first measurement the cap is 960 px.
+
+## [0.78.4] - 2026-12-13
+
+### Changed
+
+- Search's "Search add-ons" and "Search YouTube" pills now sit in the
+  header, right-aligned before the clock on the query pill's line, instead
+  of under the results or beside the empty state's pill. They show whenever
+  there is a query, hits or none, so they are one Right away from the query
+  and Clear, and Down from them goes back to the rows or to Search again.
+  The query pill is capped so a long query ends in an ellipsis before
+  both pills and a 12-hour clock. With the pills no longer a row of their
+  own, the last two rows never lift out of view.
+
+## [0.78.3] - 2026-12-13
+
+### Changed
+
+- A skeleton strip waits 50 ms before it shows, so a row that fills at once
+  (cached Home rows, Search's library rows, the info dialog's) no longer
+  flashes its strip and fades it out. Kodi reverses a Visible animation
+  still in its delay rather than running the Hidden one, so a strip hidden
+  within the wait never shows. Home's helper rows that take longer (we saw
+  about 0.2 to 0.75 s for Continue watching, up to 1.7 s for the hero) still
+  show theirs almost at once.
+
+## [0.78.2] - 2026-12-13
+
+### Fixed
+
+- Search's cards fade their art in as it lands, as Home and the library
+  already did. The helper (0.34.1) named the settled window by
+  System.CurrentWindow, which Kodi leaves empty in custom windows such as
+  Search: an empty name matched from the first frame, so the art never
+  faded, and since Kodi stores an empty property as none, the helper took
+  it for a skin reload and named it again on every tick. We now name the
+  window by its xml file, which every window has, dialogs included, and
+  never name a window without one. Art Search downloads still pops in
+  without a fade: the helper doesn't follow Search's rows for pending art,
+  so it names the window before a slow download lands.
+
+## [0.78.1] - 2026-12-13
+
+### Changed
+
+- A card's progress bar shows from the card's first frame again, over its
+  seat while the art loads, since the progress comes with the item and not
+  with the art. In 0.78.0 every bar on screen waited while any art in the
+  focused row was pending, so scrolling onto a card still downloading its
+  art blinked off the bars of the cards that had theirs. The art still fades
+  in only while its window settles.
+
+## [0.78.0] - 2026-12-13
+
+### Added
+
+- A card's progress bar fades in with its art instead of sitting over an
+  empty seat. Art loads in the background and fades in, and Kodi has no
+  signal for it landing, so the helper (0.34.0) names the window and folder
+  on screen once what they show has loaded, no art on screen is pending, and
+  a quarter second more has passed for cached art to decode. Until then
+  every bar waits; a pending card's bar waits again for its own art. Cards
+  drawn after that, as they scroll in or take focus, show their bars at once,
+  and Lite shows them straight away.
+- The art fades in only while the window settles. Kodi makes a card's
+  focused and resting looks apart, each the first time it shows, so once
+  settled a twin image that doesn't fade takes over, or every card would
+  fade on its first focus.
+
+The helper now follows the first row on screen when focus sits on Home's
+hero or bar, so art pending under the hero counts too. A library fills its
+cards' art just after its window shows, so a card that reads no art is
+looked at again for up to a second before the helper believes it.
+
+## [0.77.0] - 2026-12-13
+
+### Added
+
+- Search's rows and the video info dialog's seasons and show cast show a
+  strip of skeleton cards in their row's shape while they load with nothing
+  in them yet, as Home's rows do, and the cards fade in over them as they
+  arrive. Search's rows have no stored count, so their skeletons fill the
+  row, each with the icon of what the row holds. The info dialog's strips
+  take the Dialog colours, so they hold up over the player. Kodi's own cast
+  list is filled before it shows and gets none.
+- The skeleton shapes take a `tone`, so a caller picks the Dialog colours
+  with one parameter, as the buttons do.
+
+In light mode the sweep reads clearly over the white seat; an earlier blank
+still had caught the hold between passes. We dropped the label bars we had
+planned under skeleton cards: labels arrive almost with the cards.
+
+## [0.76.1] - 2026-12-13
+
+### Changed
+
+- Search's results label every card under it, as the library does, rather
+  than only the focused one: a hit is found by its name, and a row of
+  posters alone made that a hunt. The resting labels sit in the dim colour
+  and the focused card's drop below its zoom, in the space the rows already
+  kept for the focused label, so the page's spacing is unchanged.
+
+## [0.76.0] - 2026-12-13
+
+### Added
+
+- A card whose art is still downloading shows its shape's sweep under the
+  art, which covers it once the art lands. It runs on Home's rows and in the
+  library grid, not on logo or glyph cards, and Lite and Reduce motion keep
+  the seat still. No icon sits under the art, as it would show through
+  transparent art.
+- The helper (0.33.0) sets `Next.Art.Pending` while a card on screen in the
+  focused container has art Kodi hasn't cached. It works out the art each
+  card shows as the skin's variables pick it, counts only the cards the
+  container draws, since Kodi fetches art for nothing else, and looks again
+  each second until it is all cached. Art that hasn't landed within a minute
+  stops being waited for. Nothing is looked at while the container scrolls,
+  nor while nothing could be pending and nothing on screen changed, and the
+  flag clears when focus leaves Home's rows or the grid, outside the windows
+  the helper follows, and for another skin. Over a slow test server the flag
+  stayed up until both posters landed (8 s and 12 s) and cleared within the
+  next look; rows of cached art never set it.
+
+## [0.75.1] - 2026-12-13
+
+### Fixed
+
+- While a new fanart downloads, its backdrop slot no longer shows the
+  picture it held before: Kodi keeps a slot's last texture until the new
+  one loads, so the slot's fanart fades out while the pending flag is set
+  and fades in once the fanart lands, leaving only the drifting glows in
+  between. The fade works by alpha, which still lets Kodi load the image.
+  The helper (0.32.1) raises the flag before it flips the slot.
+- A fanart that lands after the helper's short retries is measured once it
+  is cached, so the glows take its colours instead of keeping the poster's.
+  One that takes longer than the pending flag's minute keeps the colours it
+  had.
+
+## [0.75.0] - 2026-12-12
+
+### Added
+
+- While a fanart is still downloading, the room's glows drift: each zooms
+  slowly from its own corner and back, on Home, in the hero and in the
+  library, and eases back to rest from wherever it is once the fanart
+  lands. Lite and Reduce motion keep them still.
+- The helper (0.32.0) flags a fanart it publishes before Kodi has cached
+  it, looks again each second, and clears the flag when the fanart is
+  cached, replaced, or after a minute, so a fanart that never arrives
+  doesn't drift forever, nor again until another fanart has been shown.
+  Nothing runs while no fanart is pending, and the flag clears when Kodi
+  switches to another skin.
+- Each glow swells from a corner of its own box. Kodi reads an animation's
+  centre in the parent's space, with `r` measured against the control's
+  own size, so `0r` pivots hold on every canvas the skin declares, not only
+  1920 x 1080.
+
+## [0.74.2] - 2026-12-12
+
+### Changed
+
+- A loading Home row shows as many skeleton cards as it held last time,
+  and a row that was empty last time stays hidden while it loads, instead
+  of flashing its title. The helper (0.31.2) records each row's count once
+  its lists settle, keeps them in its `rows.json` and publishes them at
+  start, ahead of the slow imports, so the rows find them on the first
+  load. Rows with no stored count still fill the row.
+- We found that a list hidden while it loads keeps reporting that it's
+  updating, so a row's list counts as loading only while its row shows.
+- A row's loader reads 0 items before it has run, so the helper trusts a
+  0 only from a loader it saw update; a row stored empty that now has items
+  fills with skeletons while its list loads.
+
+## [0.74.1] - 2026-12-12
+
+### Changed
+
+- A Home row's cards fade in over 300 ms when they arrive, as its skeleton
+  fades out, instead of appearing at once. A row already filled when Home
+  opens, or one reloading after a library change, doesn't fade; Lite skips
+  the fade. Watching rows load on a laptop, no fast row flashed its
+  skeleton, so skeletons keep showing from the first frame.
+
+## [0.74.0] - 2026-12-12
+
+### Added
+
+- Skeleton loading, its first part: while one of Home's rows loads and has
+  nothing yet, it shows skeleton cards in its own shape, enough to run off
+  the screen's edge, each with the row's kind of icon at its centre and a
+  light sweep passing over it. A row that reloads keeps its cards and shows
+  no skeleton. With Lite or Reduce motion the skeletons stay still.
+- The sweep is a looping APNG per card shape (poster, landscape, square,
+  cast), white on alpha and tinted with our line colour, written by
+  `tools/brand/build_skeletons.py`. Each decodes to between 1.3 and 4.7 MB
+  of frames, shared by every card of its shape. Animated WebP draws nothing
+  in Kodi and GIF has no soft edges, so we chose APNG; we wrote its chunks
+  ourselves because ffmpeg's muxer rounds frame delays to 1/25 s.
+- Skeletons show from the first frame. The delay lives in one place
+  (`NextSkeletonDelay`) in case a fast row's flash says otherwise.
+
+## [0.73.2] - 2026-12-12
+
+### Changed
+
+- The 12-hour clock's AM or PM is a label of its own beside the time, at
+  half the time's size: AM in the top half of the digits' height, PM in
+  the bottom half. Every window that shows the clock takes it, the player's
+  info included, from one include; the 24-hour clock looks as before.
+- The helper (0.31.1) publishes the time and the meridiem apart, beside the
+  whole clock it already wrote. Without the helper the clock falls back to
+  Kodi's own time, meridiem inline.
+- Home's bar measures the new shape for its collapse: the ghost clock is the
+  widest time in the big size and, on the 12-hour clock, the meridiem in
+  the small one.
+
+## [0.73.1] - 2026-12-12
+
+### Changed
+
+- Home's bar wraps focus: Right from its last item on the right goes to
+  Kodi's logo, and Left from the logo comes back. With two or more
+  profiles that item is the profile avatar, which now takes focus, rings
+  itself in accent and opens the profiles page of Kodi's settings.
+- We found why Right from the settings icon had stopped there: a grouplist
+  overwrites its items' Left and Right with their neighbours' ids, so an
+  item without an id ends the chain. The avatar's group, the spacer and
+  the clock now carry ids, and the move passes through them when the
+  avatar is hidden.
+
+## [0.73.0] - 2026-12-12
+
+### Added
+
+- Home's bar and the rail can be chosen and ordered: a new row in our skin
+  settings, "Home's bar and the rail", opens a dialog beside it with every
+  entry in one list. Select shows or hides an entry, Right picks it up so
+  up and down move it, Select puts it down and Back undoes the move. At
+  most six entries are selected besides More, which stays last; at the cap
+  the other toggles grey out, and the last selected entry can't be
+  cleared. The row reads how many are selected.
+- One order drives both places: the bar shows the selected entries and
+  collapses from the bottom of the list, More lists the rest in list
+  order, and the rail shows the selected entries as rows, with a guest row
+  for a page opened from More.
+- The helper (0.31.0) saves the order in a skin string, renders
+  `Includes_NextBar.xml` into the installed skin and reloads it once when
+  the dialog closes with a change. At every start it checks the installed
+  file against the saved order, so a skin update that brings back the
+  default costs one reload. Where the skin's folder can't be written, the
+  row turns itself off.
+
+### Changed
+
+- The bar's first pill is the first selected entry that always shows, so
+  Games leading with games turned off leaves a pill to land on.
+- The rail's More list opens upward when it would pass the safe bottom.
+- Weather has its own cloud-sun glyph; the icon font was rebuilt for it.
+
+## [0.72.2] - 2026-12-12
+
+### Changed
+
+- Home's bar, its collapse probes, More's list and the rail's section rows
+  now come from one generated include, `Includes_NextBar.xml`, rendered
+  from an order by the helper's `bar.py`; the repo tracks it for the
+  default order, and `tools/dev/gen-bar.sh` checks it hasn't drifted. This
+  is the groundwork for choosing and ordering the entries; the default
+  renders Home exactly as before.
+- The rail follows the bar's entries, so Add-ons is a row of its own after
+  Radio. A page opened from More shows in a guest row after the section
+  rows, rather than taking the fifth row's place, and the rail's More
+  panel sizes to its list.
+
+## [0.72.1] - 2026-12-12
+
+### Changed
+
+- The pill around Kodi's logo stands taller than the bar's, 72 px against
+  60, on Home and in the rail, with fully round ends and centred on the same
+  line. On Home it also widens to 36 px either side of the logo, from 24;
+  in the rail it keeps the rows' width and the rows below don't move.
+
+## [0.72.0] - 2026-12-12
+
+### Changed
+
+- Home's bar collapses pills into More by itself when they would run into
+  the right side, from the end: Add-ons, Radio, TV, Music, then Series.
+  Movies and More always stay. Add-ons is a pill again, the one before
+  More, whenever it fits, and collapsed pills head More's list in bar
+  order.
+- Hidden copies of the bar measure each pill set against the real right
+  side (miniplayer, weather, profile avatar, the clock at its widest
+  form), so translated labels and canvases wider than 1920 measure
+  themselves. The right side is now anchored to the right margin.
+- The gap kept between the pills and the right side is 67 px, today's
+  tightest. While the miniplayer shows it is 54 px, so Radio still fits
+  beside it with the 24 h clock; with the 12 h clock, which is about 50 px
+  wider, Radio goes into More.
+- Home's More panel grows with its list and stops at the safe bottom, where
+  the list scrolls.
+
+## [0.71.0] - 2026-12-12
+
+### Changed
+
+- Radio is the fifth item of Home's bar and of the library rail, and
+  Add-ons moves to the top of More. When Home's bar collapses, Radio is
+  the pill that goes into More, as Add-ons did before.
+- In the rail, the fifth slot shows the page opened from More while it is
+  open (Add-ons, Music videos, Games, Pictures, Videos or Favourites), and
+  Radio moves into the rail's More list meanwhile. The slot is worked out
+  from the open window and folder path, so it can't go stale.
+- The rail opens on the open view's entry, or on the row focus last left
+  it on in that same view; this replaces the Search or Filter default from
+  0.67.7, which only the event log keeps. We first leaned on Kodi's own
+  focus memory, but it lasts until the skin reloads, and Movies, TV and
+  Music videos share one window, so Movies could reopen the rail on a row
+  left in TV. The rail now keeps its
+  row in a Home property keyed on the window and folder path, and Home
+  clears it.
+- Pictures has its own image glyph; the icon font was rebuilt for it.
+
+## [0.70.14] - 2026-12-12
+
+### Fixed
+
+- The library rail's focused entry no longer slides in again the first
+  time focus leaves it. Its resting labels revealed with the rail from
+  inside a group that hides while the entry has focus, and Kodi doesn't
+  process a hidden group's children: on the entry that held focus as the
+  rail opened, the reveal waited and played once focus moved away. The
+  reveal now sits on the whole entry, and only the labels hide while it
+  has focus.
+
+## [0.70.13] - 2026-12-12
+
+### Fixed
+
+- A card's label now runs exactly the card's width. Home's rows, Search's
+  rows, the info screen's poster rows and the spotlight's copy of a card
+  beside an open context menu passed no width and took a page-wide default,
+  so the focused title ran out over the neighbouring cards and scrolled only
+  when it was longer than that. The library grid, the music and add-on
+  cards and the launcher set the card's width plus the zoom's margin, all
+  of it on the right, so a label sat flush with the card's left edge but
+  overshot its right. Every card shape now takes its own width as the
+  default, and a longer title clips at both edges and scrolls when focused.
+
+## [0.70.12] - 2026-12-12
+
+### Fixed
+
+- A context menu anchored beside a card no longer leaves a sliver of
+  another card showing at its edge. On landscape rows the menu reached a
+  few px past the next card's edge, so a thin strip of it showed between
+  the menu and the spotlight; the menu now stops at that edge. On poster,
+  square and launcher rows the near side was clean but the menu's far end
+  stopped just short of the card after next; there the menu moves a few px
+  outward to that card's edge. The placement script now takes each
+  container's slot and card widths, and past the menu's far end it shows
+  either a usable part of a card or none of it. Both sides, light and
+  dark.
+
+## [0.70.11] - 2026-12-12
+
 ### Added
 
 - `k.sh mode light|dark|auto` switches the skin's mode through the helper
   and prints the mode and `Next.Light`, in place of walking to the Mode
   row in the skin settings.
+
+### Fixed
+
+- Switching to dark through the helper (auto mode, and the helper's mode
+  command) left the skin light on Kodi 22 when a skin string named
+  `Next.Light` sat beside the bool: `Skin.Reset` clears a skin string of
+  that name first, matching case-insensitively, and leaves the bool alone.
+  Reading `Skin.String(Next.Light)` once is enough to create that string,
+  which is how ours got there. Helper 0.30.5 sets the bool with
+  `Skin.SetBool(Next.Light,false)` instead, so a stray string no longer
+  matters.
+
+## [0.70.10] - 2026-12-11
+
+### Fixed
+
+- When Kodi's context menu opens beside a card or row, the card itself now
+  hides under the menu's spotlight while the spotlight draws it again above
+  the dim, so its title no longer scrolls under its own copy. The card goes
+  only once the spotlight has faded in, stays hidden through the hop to a
+  submenu, and is back as the menu starts to close.
+- Home's backdrop no longer blinks to the default glow as a context menu
+  closes. For about a third of a second Kodi shows no dialog and the
+  focused card reads blank, and helper 0.30.3 took that as a move to a card
+  without art. Helper 0.30.4 waits a second before believing a blank card,
+  unless it turns out to be a different item, on Home and in the library,
+  the hop to Manage… and back included.
+
+## [0.70.9] - 2026-12-11
+
+### Fixed
+
+- Menus that Kodi places itself, opened from a dialog, a remote app or
+  anywhere our helper doesn't anchor them, now land centred on what opened
+  them. Before, they sat 120 px right of and 72 px below that point. We
+  measured the cause in Kodi's own placement: it centres and clamps the
+  menu by its background's size, but for a bordered background it takes
+  the size inside the border while positioning the outer corner, so the
+  panel drifted by our safe margins. Every menu now uses the clear,
+  margin-wide background the anchored menus already had, with the panel
+  filled per row count, so Kodi's centring lands on the panel and its clamp
+  keeps the safe margins. Menus beside their card are unchanged.
+
+## [0.70.8] - 2026-12-11
+
+### Fixed
+
+- With Manage… open from a movie in the library, the info panel's
+  clearlogo no longer disappears until the menus close. When Kodi moves
+  from a context menu to its submenu and back, no dialog covers the library
+  for a moment, and the focused item reads empty, or without its art, for a
+  tick. Helper 0.30.2 took that as a new item and withdrew the logo, and
+  kept it withdrawn while the menus were open. Helper 0.30.3 ignores an item
+  with no label, and keeps a logo until its item has read without art for
+  half a second.
+
+## [0.70.7] - 2026-12-11
+
+### Fixed
+
+- The miniplayer on a TV or radio channel with no programme name now shows
+  the channel's name as its title, with "Channel" and its number below it,
+  or the name alone and centred when the channel has none. Channels whose
+  logo is a bare name rather than a path, which Kodi can never load, get the
+  radio or broadcast tile in place of an empty slot: on our test lists that
+  was about half the radio channels and 25 TV channels. A game playing
+  behind a window shows its title over its platform or game client, with a
+  game-controller tile when it has no art. On Kodi 22 a game started from a
+  file carries no game metadata, so its file name stands in as the title,
+  and a standalone game client shows "Game".
 
 ## [0.70.6] - 2026-12-10
 

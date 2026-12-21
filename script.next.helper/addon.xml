@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.30.2" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.37.0" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -12,7 +12,18 @@
 		<platform>all</platform>
 		<license>GPL-2.0-only</license>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.30.1: the watched tick and the playing mark show on a list row repainted under its context menu.
+		<news>0.36.5: notes the room the rows above take, so the context menu opens beside a card on any row of Home and Search.
+0.36.2: on Kodi 21, the other wide cards draw from small copies too, and the copies match the interface's size.
+0.36.1: on Kodi 21, the episode grid's cards draw from small copies of their art, without jagged edges.
+0.36.0: a full-screen picture covers the blank screen while Kodi installs an update of the skin.
+0.35.6: on Kodi 21, Continue watching's cards draw from small copies of their art, without jagged edges.
+0.35.5: the weather page's temperature curves draw on Kodi 21.
+0.35.4: Music and Music videos open their sources when the library has none.
+0.35.3: a skin update installed while Kodi runs keeps Home's bar and the rail in the saved order.
+0.35.2: the rail's section rows open their sections again.
+0.35.1: the Resume menu opens beside its card, as the context menus do.
+0.35.0: draws the weather page's temperature curves, and names the outlook's glyph for it and for Home's weather chip.
+0.30.1: the watched tick and the playing mark show on a list row repainted under its context menu.
 0.30.0: the context-menu keys note the card that opened Kodi's context menu, so the skin can open it beside that card and keep the card lit, and Back in a submenu such as Manage... opens its menu again.
 0.25.0: focus left on a hidden miniplayer in the add-on launcher returns to its My add-ons shortcut.
 0.24.0: the backdrop follows the focused add-on in the add-on browser and the add-on in its info dialog, from its fanart or else its icon.

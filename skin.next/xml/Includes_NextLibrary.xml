@@ -20,10 +20,11 @@
      26, save 21, clear 22). eventlog is true in the event log, whose
      buttons are rows there too (level 21, the show higher levels radio 22,
      clear_events 20), with sort_order clicking Kodi's order button (4) and
-     logging opening the logging settings. rail_default is the row the
-     rail opens on: Search, so a caller that moves search passes it too, or
-     Filter where the window has no search (Pictures, Programs, Games,
-     Favourites, the playlists, the event log). -->
+     logging opening the logging settings. The rail opens on the row focus
+     last left it on in this view (window and folder), else on the view's
+     section row; rail_default is the row it opens on where no section row
+     is current (the event log): Search, so a caller that moves search
+     passes it too, or Filter where the window has no search. -->
 <includes>
 	<!-- The frame over the views: header, the scrim while the rail is open,
 	     then the rail. library is video or music, for its actions. -->
@@ -189,23 +190,23 @@
 					<visible>Container.Filtered</visible>
 				</control>
 			</control>
-			<control type="label">
+			<control type="grouplist">
 				<left>1300</left>
 				<top>66</top>
 				<width>500</width>
 				<height>60</height>
+				<orientation>horizontal</orientation>
 				<align>right</align>
-				<aligny>center</aligny>
-				<font>next_body_medium32</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label>$VAR[NextClock]</label>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>NextClockItems</include>
 				<visible>!Window.IsActive(musicplaylisteditor)</visible>
 			</control>
 		</control>
 	</include>
 	<!-- The section the folder belongs to, by the rail's names, then where in it. -->
 	<variable name="NextLibraryTitle">
-		<value condition="Window.IsActive(tvchannels)">$LOCALIZE[31851]</value>
+		<value condition="Window.IsActive(tvchannels)">$LOCALIZE[19020]</value>
 		<value condition="Window.IsActive(radiochannels)">$LOCALIZE[19021]</value>
 		<value condition="Window.IsActive(tvguide)">$LOCALIZE[19273]</value>
 		<value condition="Window.IsActive(radioguide)">$LOCALIZE[19274]</value>
@@ -228,7 +229,7 @@
 		<value condition="Window.IsActive(addonbrowser) | String.StartsWith(Container.FolderPath,addons://)">$LOCALIZE[24001]</value>
 		<value condition="Window.IsActive(music)">$LOCALIZE[2]</value>
 		<value condition="$EXP[NextRailMovies]">$LOCALIZE[342]</value>
-		<value condition="$EXP[NextRailTVShows]">$LOCALIZE[31861]</value>
+		<value condition="$EXP[NextRailTVShows]">$LOCALIZE[20343]</value>
 		<value>$VAR[BreadcrumbsVideoVar]</value>
 	</variable>
 	<!-- The playlist editor's library pane, headed by the folder it shows. -->
@@ -315,7 +316,7 @@
 		<definition>
 			<control type="group" id="9000">
 				<depth>DepthSideBlade</depth>
-				<defaultcontrol always="false">$PARAM[rail_default]</defaultcontrol>
+				<defaultcontrol always="true">9009</defaultcontrol>
 				<control type="image">
 					<left>-40</left>
 					<width>480</width>
@@ -324,6 +325,17 @@
 					<colordiffuse>$VAR[NextSeat]</colordiffuse>
 					<visible>ControlGroup(9000).HasFocus</visible>
 					<include>NextRailSlide</include>
+				</control>
+				<!-- Where the rail opens, every time: this hands focus on to the
+				     view's section row, then to the row the rail last had in this
+				     view (NextRailButton keeps it), which wins where it can take
+				     focus. Kodi reads the conditions and the row before either
+				     move runs. -->
+				<control type="button" id="9009">
+					<include>HiddenObject</include>
+					<include>NextRailRouter</include>
+					<onfocus condition="!$EXP[NextRailHasSection]">SetFocus($PARAM[rail_default])</onfocus>
+					<onfocus condition="$EXP[NextRailSameView]">SetFocus($INFO[Window(Home).Property(Next.Rail.Row)])</onfocus>
 				</control>
 				<!-- Kodi's sort and order buttons, clicked by the rail's rows. -->
 				<control type="button" id="3">
@@ -335,25 +347,26 @@
 				<!-- Wide and tall enough not to clip the More list and the
 				     three-dot menu. -->
 				<control type="grouplist" id="9001">
-					<top>66</top>
+					<top>60</top>
 					<width>1500</width>
 					<height>1014</height>
 					<orientation>vertical</orientation>
 					<itemgap>4</itemgap>
 					<!-- The logo: the mark alone, and the logotype beside it once the
-					     rail opens. -->
+					     rail opens. Its pill stands taller than the rows', on the
+					     line of Home's logo. -->
 					<control type="group">
 						<width>440</width>
-						<height>60</height>
+						<height>72</height>
 						<control type="button" id="9010">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9010" /><param name="view" value="$PARAM[view]" /><param name="height" value="72" /><param name="radius" value="36" /></include>
 							<onup>noop</onup>
-							<ondown>9003</ondown>
+							<include>NextRailLogoDown</include>
 							<onclick>ActivateWindow(home)</onclick>
 						</control>
 						<control type="image">
 							<left>34</left>
-							<top>4</top>
+							<top>10</top>
 							<width>190</width>
 							<height>52</height>
 							<texture>logo/logo-horizontal-icon.png</texture>
@@ -361,7 +374,7 @@
 						</control>
 						<control type="image">
 							<left>34</left>
-							<top>4</top>
+							<top>10</top>
 							<width>190</width>
 							<height>52</height>
 							<texture>logo/logo-horizontal-type.png</texture>
@@ -370,98 +383,19 @@
 							<include>NextRailReveal</include>
 						</control>
 					</control>
-					<include content="NextRailGap"><param name="height" value="12" /></include>
-					<!-- Home's sections. The rail and its More list switch areas with
-					     ReplaceWindow, so Kodi's history holds only Home and Esc (Kodi's
-					     PreviousMenu) leads there rather than to the area before. -->
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9003">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9010</onup>
-							<ondown>9004</ondown>
-							<onclick condition="Library.HasContent(movies)">ReplaceWindow(Videos,videodb://movies/titles/,return)</onclick>
-							<onclick condition="!Library.HasContent(movies)">ReplaceWindow(Videos,sources://video/,return)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9003" />
-							<param name="glyph" value="&#xE792;" />
-							<param name="label" value="$LOCALIZE[342]" />
-							<param name="current" value="$EXP[NextRailMovies]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9004">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9003</onup>
-							<ondown>9005</ondown>
-							<onclick condition="Library.HasContent(tvshows)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
-							<onclick condition="!Library.HasContent(tvshows)">ReplaceWindow(Videos,sources://video/,return)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9004" />
-							<param name="glyph" value="&#xE754;" />
-							<param name="label" value="$LOCALIZE[31861]" />
-							<param name="current" value="$EXP[NextRailTVShows]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9005">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9004</onup>
-							<ondown>9006</ondown>
-							<onclick>ReplaceWindow(Music,root,return)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9005" />
-							<param name="glyph" value="&#xE340;" />
-							<param name="label" value="$LOCALIZE[2]" />
-							<param name="current" value="$EXP[NextRailMusic]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9006">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9005</onup>
-							<ondown>9007</ondown>
-							<onclick>ReplaceWindow(TVChannels)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9006" />
-							<param name="glyph" value="&#xE0F2;" />
-							<param name="label" value="$LOCALIZE[31862]" />
-							<param name="current" value="[$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | $EXP[NextPVRLists]]" />
-						</include>
-					</control>
-					<control type="group">
-						<width>440</width>
-						<height>60</height>
-						<control type="button" id="9007">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
-							<onup>9006</onup>
-							<ondown>9008</ondown>
-							<onclick>ActivateWindow(1100)</onclick>
-						</control>
-						<include content="NextRailRowFront">
-							<param name="id" value="9007" />
-							<param name="glyph" value="&#xE596;" />
-							<param name="label" value="$LOCALIZE[24001]" />
-							<param name="current" value="$EXP[NextRailAddons]" />
-						</include>
-					</control>
+					<include content="NextRailGap"><param name="height" value="6" /></include>
+					<!-- Home's sections, in our skin settings' order, and the guest
+					     row (NextRailSections, generated in Includes_NextBar.xml). The
+					     rail and its More list switch areas with ReplaceWindow, so
+					     Kodi's history holds only Home and Esc (Kodi's PreviousMenu)
+					     leads there rather than to the area before. -->
+					<include content="NextRailSections"><param name="view" value="$PARAM[view]" /></include>
 					<!-- More: Home's More list, hanging beside the row. -->
 					<control type="group">
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9008">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9008" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9007</onup>
 							<ondown>9019</ondown>
 							<onclick>SetFocus(9310)</onclick>
@@ -470,7 +404,6 @@
 							<param name="id" value="9008" />
 							<param name="glyph" value="&#xE1FC;" />
 							<param name="label" value="$LOCALIZE[31850]" />
-							<param name="current" value="$EXP[NextRailMoreWindow]" />
 							<param name="lit" value="Control.HasFocus(9310)" />
 						</include>
 						<include content="NextRailMore"><param name="view" value="$PARAM[view]" /></include>
@@ -546,7 +479,7 @@
 						<height>60</height>
 						<visible>$PARAM[pvr] | $PARAM[addons] | Window.IsActive(videos) | Window.IsActive(music)</visible>
 						<control type="button" id="$PARAM[search]">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="$PARAM[search]" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9022</onup>
 							<ondown>9023</ondown>
 							<onclick condition="$PARAM[pvr] + !$EXP[NextPVRSearch] + String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(TVSearch)</onclick>
@@ -570,7 +503,7 @@
 						<height>60</height>
 						<visible>$EXP[NextPVRGuide]</visible>
 						<control type="button" id="9023">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9023" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>$PARAM[search]</onup>
 							<ondown>9012</ondown>
 							<onclick>ActivateWindow(PVRGuideControls)</onclick>
@@ -590,7 +523,7 @@
 						<height>60</height>
 						<visible>Control.IsEnabled(3) + !$EXP[NextPVRGuide] + !$PARAM[eventlog]</visible>
 						<control type="button" id="9012">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9012" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9023</onup>
 							<ondown>9013</ondown>
 							<onclick>SendClick(3)</onclick>
@@ -607,7 +540,7 @@
 						<height>60</height>
 						<visible>Control.IsEnabled(4) + !$EXP[NextPVRGuide] + !$PARAM[eventlog]</visible>
 						<control type="button" id="9013">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9013" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9012</onup>
 							<ondown>19</ondown>
 							<onclick>SendClick(4)</onclick>
@@ -627,7 +560,7 @@
 						<height>60</height>
 						<visible>Container.CanFilter + !Container.CanFilterAdvanced + !$EXP[NextPVRLists]</visible>
 						<control type="button" id="19">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="19" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9013</onup>
 							<ondown>199</ondown>
 							<onclick condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onclick>
@@ -645,7 +578,7 @@
 						<height>60</height>
 						<visible>Container.CanFilterAdvanced</visible>
 						<control type="button" id="199">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="199" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>19</onup>
 							<ondown>9015</ondown>
 							<onclick condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onclick>
@@ -667,7 +600,7 @@
 						<height>60</height>
 						<visible>$EXP[NextViewToggles]</visible>
 						<control type="button" id="9015">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9015" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>199</onup>
 							<ondown>9016</ondown>
 							<onclick>Skin.SetString($VAR[NextViewKey],$VAR[NextViewOther])</onclick>
@@ -690,7 +623,7 @@
 						<height>60</height>
 						<visible>[!$PARAM[pvr] + !Window.IsActive(favouritesbrowser)] | $EXP[NextPVRRecordings] | $EXP[NextPVRTimers]</visible>
 						<control type="button" id="9016">
-							<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9016" /><param name="view" value="$PARAM[view]" /></include>
 							<onup>9015</onup>
 							<ondown condition="$EXP[NextMiniPlayerShown]">9190</ondown>
 							<ondown condition="!$EXP[NextMiniPlayerShown]">noop</ondown>
@@ -746,7 +679,7 @@
 				<height>60</height>
 				<visible>$PARAM[pvr]</visible>
 				<control type="button" id="$PARAM[id]">
-					<include content="NextRailButton"><param name="view" value="$PARAM[view]" /></include>
+					<include content="NextRailButton"><param name="id" value="$PARAM[id]" /><param name="view" value="$PARAM[view]" /></include>
 					<onup>$PARAM[up]</onup>
 					<ondown>$PARAM[down]</ondown>
 					<onclick condition="String.IsEmpty(Window.Property(IsRadio))">ReplaceWindow(TV$PARAM[area])</onclick>
@@ -772,8 +705,22 @@
 	<!-- Kodi calls the video playlist's content files, whatever it holds:
 	     it is TV shows' when its first item is an episode. -->
 	<expression name="NextPlaylistEpisodes">String.IsEqual(Container(5200).ListItemAbsolute(0).DBType,episode)</expression>
-	<!-- The windows reached from the More list. -->
-	<expression name="NextRailMoreWindow">$EXP[NextRailLibraryless] + !$EXP[NextRailAddons]</expression>
+	<!-- Live TV's windows or Radio's, as Kodi's IsRadio says. -->
+	<expression name="NextRailPVR">$EXP[NextRailLiveTV] | $EXP[NextPVRGuide] | $EXP[NextPVRLists]</expression>
+	<expression name="NextRailTV">$EXP[NextRailPVR] + String.IsEmpty(Window.Property(IsRadio))</expression>
+	<expression name="NextRailRadio">$EXP[NextRailPVR] + !String.IsEmpty(Window.Property(IsRadio))</expression>
+	<!-- The pages past Home's sections, which the rail's guest row shows
+	     while one is open and unticked in our skin settings. Programs opens
+	     from the add-on launcher, so it counts as Add-ons; Videos is the rest
+	     of the videos window (its root, the sources and files). -->
+	<expression name="NextRailPageAddons">$EXP[NextRailAddons] | Window.IsActive(programs)</expression>
+	<expression name="NextRailPageMusicVideos">Window.IsActive(videos) + !$EXP[NextRailAddons] + [Container.Content(musicvideos) | String.StartsWith(Container.FolderPath,videodb://musicvideos/) | String.StartsWith(Container.FolderPath,library://video/musicvideos/)]</expression>
+	<expression name="NextRailPageFiles">Window.IsActive(videos) + !$EXP[NextRailAddons] + !$EXP[NextRailMovies] + !$EXP[NextRailTVShows] + !$EXP[NextRailPageMusicVideos]</expression>
+	<expression name="NextRailPagePictures">Window.IsActive(pictures) + !$EXP[NextRailPageAddons]</expression>
+	<!-- The rail's stored row is this view's: same window, same folder. -->
+	<expression name="NextRailSameView">!String.IsEmpty(Window(Home).Property(Next.Rail.Row)) + String.IsEqual(System.CurrentWindow,Window(Home).Property(Next.Rail.Window)) + String.IsEqual(Container.FolderPath,Window(Home).Property(Next.Rail.Path))</expression>
+	<!-- NextRailHasSection, whether the page is one of our entries', is
+	     generated with them, in Includes_NextBar.xml. -->
 	<!-- The windows with no library to update or queue from. -->
 	<expression name="NextRailLibraryless">Window.IsActive(pictures) | Window.IsActive(programs) | Window.IsActive(games) | Window.IsActive(favouritesbrowser)</expression>
 	<expression name="NextRailLiveTV">Window.IsActive(tvchannels) | Window.IsActive(radiochannels)</expression>
@@ -806,17 +753,37 @@
 		</definition>
 	</include>
 	<!-- A row's button: no fill at rest, the accent pill when focused, which
-	     only happens with the rail open. Its text is drawn by the row. -->
+	     only happens with the rail open. Its text is drawn by the row. Focus
+	     stores the row with its view, for the rail's next opening (9009): its
+	     own id, as Kodi may read the focused one only once a page that Select
+	     opened has taken focus. -->
 	<include name="NextRailButton">
+		<param name="height">60</param>
+		<param name="radius">30</param>
 		<definition>
+			<onfocus>SetProperty(Next.Rail.Row,$PARAM[id],home)</onfocus>
+			<onfocus>SetProperty(Next.Rail.Window,"$INFO[System.CurrentWindow]",home)</onfocus>
+			<onfocus>SetProperty(Next.Rail.Path,"$INFO[Container.FolderPath]",home)</onfocus>
 			<left>16</left>
 			<width>408</width>
-			<height>60</height>
-			<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+			<height>$PARAM[height]</height>
+			<texturefocus border="$PARAM[radius]" colordiffuse="$VAR[NextAccent]">next/disc$PARAM[height].png</texturefocus>
 			<texturenofocus />
 			<label />
 			<onleft>noop</onleft>
 			<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
+		</definition>
+	</include>
+	<!-- The button of one of the rail's section rows (NextRailSections), with
+	     the caller's onclicks. -->
+	<include name="NextRailSectionButton">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<include content="NextRailButton"><param name="id" value="$PARAM[id]" /><param name="view" value="$PARAM[view]" /></include>
+				<onup>$PARAM[up]</onup>
+				<ondown>$PARAM[down]</ondown>
+				<nested />
+			</control>
 		</definition>
 	</include>
 	<include name="NextRailGap">
@@ -902,9 +869,15 @@
 					<label>$PARAM[glyph]</label>
 					<visible>!$PARAM[current]</visible>
 				</control>
+			</control>
+			<!-- The resting labels reveal with the rail at row level: inside the
+			     unfocused glyph group above, Kodi skips their visibility while the row has focus
+			     and plays the reveal late, when focus leaves it. -->
+			<control type="group">
+				<visible>ControlGroup(9000).HasFocus</visible>
+				<include>NextRailReveal</include>
 				<control type="group">
-					<visible>ControlGroup(9000).HasFocus</visible>
-					<include>NextRailReveal</include>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
 					<control type="label">
 						<left>104</left>
 						<width>300</width>
@@ -971,18 +944,68 @@
 	</include>
 
 	<!-- The rail's More list: Home's rows and entries on a seat panel beside
-	     the open rail, its first row level with More. Left and Back return to
-	     More, Right to the view. -->
+	     the open rail, its first row level with More, or its last when it
+	     would pass the safe bottom (NextRailMoreUp, generated with the rows
+	     above More). The panel takes the list's rows, up to seven; past
+	     those the list scrolls. Left and Back return to More, Right to the
+	     view. -->
 	<include name="NextRailMore">
 		<definition>
+		<control type="group">
+		<animation effect="slide" end="0,-80" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,2)">Conditional</animation>
+		<animation effect="slide" end="0,-160" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,3)">Conditional</animation>
+		<animation effect="slide" end="0,-240" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,4)">Conditional</animation>
+		<animation effect="slide" end="0,-320" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,5)">Conditional</animation>
+		<animation effect="slide" end="0,-400" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsEqual(Container(9310).NumItems,6)">Conditional</animation>
+		<animation effect="slide" end="0,-480" time="0" condition="$EXP[NextRailMoreUp] + Integer.IsGreater(Container(9310).NumItems,6)">Conditional</animation>
 		<control type="image">
 			<left>456</left>
 			<top>-26</top>
 			<width>400</width>
-			<height>592</height>
+			<height>112</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + System.GetBool(gamesgeneral.enable)</visible>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,1)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>192</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,2)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>272</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,3)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>352</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,4)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>432</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,5)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -992,7 +1015,17 @@
 			<height>512</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + !System.GetBool(gamesgeneral.enable)</visible>
+			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,6)</visible>
+			<include>NextRailFade</include>
+		</control>
+		<control type="image">
+			<left>456</left>
+			<top>-26</top>
+			<width>400</width>
+			<height>592</height>
+			<texture border="28">next/disc56.png</texture>
+			<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			<visible>Control.HasFocus(9310) + Integer.IsGreater(Container(9310).NumItems,6)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="list" id="9310">
@@ -1010,7 +1043,9 @@
 			<onback>9008</onback>
 			<include content="NextMoreList">
 				<param name="back" value="SetFocus(9008)" />
+				<param name="rail" value="true" />
 			</include>
+		</control>
 		</control>
 		</definition>
 	</include>

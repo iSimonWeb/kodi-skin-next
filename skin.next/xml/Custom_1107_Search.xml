@@ -53,23 +53,29 @@
 		<control type="group">
 			<include>NextWindowOpenClose</include>
 
-			<!-- The query and the clock, sharing a centre line; they fade as the
-			     page lifts past them. The query pill is one button with Home's
-			     search glyph drawn over its start, where the label leaves room
-			     (NextSearchQueryLabel). Clear shows beside it while either has
-			     focus. -->
+			<!-- The query, the add-on pills and the clock, sharing a centre
+			     line; they fade as the page lifts past them. The query pill is
+			     one button with Home's search glyph drawn over its start, where
+			     the label leaves room (NextSearchQueryLabel). Clear shows beside
+			     it while it, Clear or an add-on pill has focus. The query pill's
+			     cap is the room the right side leaves, as the helper measures
+			     it (search_fit.py): keep the ids it reads in step. -->
 			<control type="group">
 				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchLifted]">Conditional</animation>
 				<control type="grouplist">
 					<left>120</left>
 					<top>68</top>
-					<width>1400</width>
+					<width>1680</width>
 					<height>88</height>
 					<orientation>horizontal</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
+					<!-- The grouplist links its items' moves, so its own carry
+					     Right on to the add-on pills, and theirs Left back. -->
+					<onleft>9001</onleft>
+					<onright>4901</onright>
 					<control type="button" id="9001">
-						<width>auto</width>
+						<include>NextSearchQueryWidth</include>
 						<height>88</height>
 						<textoffsetx>36</textoffsetx>
 						<aligny>center</aligny>
@@ -97,7 +103,7 @@
 						<texturefocus border="44" colordiffuse="$VAR[NextAccent]">next/disc88.png</texturefocus>
 						<texturenofocus border="44" colordiffuse="$VAR[NextSeat]">next/disc88.png</texturenofocus>
 						<label>&#xE4F6;</label>
-						<visible>[Control.HasFocus(9001) | Control.HasFocus(9002)] + !String.IsEmpty(Window(Home).Property(Next.Search.Query))</visible>
+						<visible>[Control.HasFocus(9001) | Control.HasFocus(9002) | Control.HasFocus(4901) | Control.HasFocus(4902)] + !String.IsEmpty(Window(Home).Property(Next.Search.Query))</visible>
 						<onclick>SetFocus(9001)</onclick>
 						<onclick>ClearProperty(Next.Search.Query,home)</onclick>
 						<onclick>ClearProperty(Next.Search.Label,home)</onclick>
@@ -125,15 +131,39 @@
 					<textcolor>$VAR[NextSearchGlyphColour]</textcolor>
 					<label>&#xE30C;</label>
 				</control>
-				<control type="label">
+				<!-- The add-on pills before the clock, right-aligned on the
+				     header's line; as on Home, a 16 px spacer and the item gaps
+				     leave 32 px before the clock. -->
+				<control type="grouplist">
 					<right>120</right>
-					<top>94</top>
-					<width>400</width>
-					<height>38</height>
+					<top>68</top>
+					<width>1000</width>
+					<height>88</height>
+					<orientation>horizontal</orientation>
 					<align>right</align>
-					<font>next_body_medium32</font>
-					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$VAR[NextClock]</label>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<onleft>9002</onleft>
+					<onright>noop</onright>
+					<include content="NextSearchAddonPills">
+						<param name="id" value="490" />
+						<param name="top" value="8" />
+						<param name="ondown" value="2001" />
+						<param name="ondown_empty" value="4900" />
+					</include>
+					<control type="image" id="4903">
+						<width>16</width>
+						<height>88</height>
+						<texture />
+					</control>
+					<include content="NextClockItems">
+						<param name="id" value="4904" />
+						<param name="idam" value="4905" />
+						<param name="idpm" value="4906" />
+						<param name="top" value="15" />
+						<param name="amtop" value="7" />
+						<param name="pmtop" value="19" />
+					</include>
 				</control>
 			</control>
 
@@ -167,10 +197,6 @@
 						<param name="n" value="5" />
 						<param name="y" value="442" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="n" value="6" />
-						<param name="y" value="442" />
-					</include>
 					<include content="NextSearchRow">
 						<param name="n" value="41" />
 						<param name="row" value="1" />
@@ -189,6 +215,7 @@
 						<param name="n" value="42" />
 						<param name="row" value="2" />
 						<param name="kind" value="TVShows" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="title" value="$LOCALIZE[20343]" />
 						<param name="card" value="NextPosterCard" />
 						<param name="item_width" value="264" />
@@ -205,8 +232,11 @@
 						<param name="n" value="43" />
 						<param name="row" value="3" />
 						<param name="kind" value="Episodes" />
+						<param name="info_update" value="500" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="title" value="$LOCALIZE[20360]" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
@@ -219,8 +249,11 @@
 						<param name="n" value="44" />
 						<param name="row" value="4" />
 						<param name="kind" value="MusicVideos" />
+						<param name="info_update" value="500" />
+						<param name="icon" value="DefaultMusicVideos.png" />
 						<param name="title" value="$LOCALIZE[20389]" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
@@ -233,6 +266,7 @@
 						<param name="n" value="45" />
 						<param name="row" value="5" />
 						<param name="kind" value="Artists" />
+						<param name="icon" value="DefaultMusicArtists.png" />
 						<param name="title" value="$LOCALIZE[133]" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
@@ -248,6 +282,7 @@
 						<param name="n" value="46" />
 						<param name="row" value="6" />
 						<param name="kind" value="Albums" />
+						<param name="icon" value="DefaultMusicAlbums.png" />
 						<param name="title" value="$LOCALIZE[132]" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
@@ -265,6 +300,7 @@
 						<param name="n" value="47" />
 						<param name="row" value="7" />
 						<param name="kind" value="Songs" />
+						<param name="icon" value="DefaultMusicSongs.png" />
 						<param name="title" value="$LOCALIZE[134]" />
 						<param name="card" value="NextSquareCard" />
 						<param name="item_width" value="298" />
@@ -274,12 +310,12 @@
 						<param name="target" value="music" />
 						<param name="fallback" value="DefaultMusicSongs.png" />
 						<param name="onup" value="4600" />
-						<param name="ondown" value="4810" />
+						<param name="ondown" value="noop" />
 					</include>
 
 					<!-- No hits, or no query once cleared: what to do and a pill to
 					     ask, centred at the heights of Home's empty state (the page
-					     starts at 200), with no hits beside the add-on pills. -->
+					     starts at 200). -->
 					<control type="group" id="4910">
 						<height>620</height>
 						<visible>$EXP[NextSearchEmpty]</visible>
@@ -320,30 +356,6 @@
 								<onup>9001</onup>
 								<ondown>noop</ondown>
 							</control>
-							<include content="NextSearchAddonPills">
-								<param name="id" value="490" />
-								<param name="onup" value="9001" />
-							</include>
-						</control>
-					</control>
-
-					<!-- With hits, under them: the same query in Kodi's add-on
-					     search, and in YouTube's when it's installed. -->
-					<control type="group" id="4820">
-						<height>72</height>
-						<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + ![$EXP[NextSearchEmpty]]</visible>
-						<control type="grouplist" id="4810">
-							<left>120</left>
-							<width>1680</width>
-							<height>72</height>
-							<orientation>horizontal</orientation>
-							<itemgap>16</itemgap>
-							<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + ![$EXP[NextSearchEmpty]]</visible>
-							<onup>4700</onup>
-							<include content="NextSearchAddonPills">
-								<param name="id" value="481" />
-								<param name="onup" value="4700" />
-							</include>
 						</control>
 					</control>
 				</control>

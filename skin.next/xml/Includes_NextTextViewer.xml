@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The text viewer: a title, what the text is, and the text. Ours (1102,
+     opened by the info windows' More) and Kodi's (DialogTextViewer) share it. -->
+<includes>
+	<!-- Ours is opened through three home properties: TextViewer_Header names
+	     the item, TextViewer_Kind says what the text is (Plot, Review, a
+	     version), TextViewer_Text holds it. An opener sets all three. -->
+
+	<!-- The text takes one page: no scrolling. -->
+	<expression name="NextTextViewerFits">!Integer.IsGreater(Container(5).NumPages,1)</expression>
+
+	<!-- The panel fits its text. No control can follow a textbox's height, so
+	     9000 holds the text again, unseen, one line to a page: its page count
+	     is the number of lines, and picks one of the sizes below. The content
+	     is laid out for the tallest, and drops to stay in the panel's place.
+	     kind is the small line under the title; without one, lift takes its
+	     height off the panel's top and top recentres the rest. A mono text is
+	     measured in the body font, so its panel can end up a little tall. -->
+	<include name="NextTextViewer">
+		<param name="title"></param>
+		<param name="kind"></param>
+		<param name="text"></param>
+		<param name="measure"></param>
+		<param name="lift">0</param>
+		<param name="top">72</param>
+		<definition>
+			<control type="image">
+				<left>-2000</left>
+				<top>-2000</top>
+				<width>6000</width>
+				<height>6000</height>
+				<texture colordiffuse="$VAR[NextScrimDialog]">colors/white.png</texture>
+			</control>
+			<control type="textbox" id="9000">
+				<left>-3000</left>
+				<top>0</top>
+				<width>1040</width>
+				<height>63</height>
+				<font>next_body32</font>
+				<label>$PARAM[measure]</label>
+				<visible>$EXP[NextTextViewerFits]</visible>
+			</control>
+			<control type="group">
+				<left>376</left>
+				<top>$PARAM[top]</top>
+				<width>1168</width>
+				<height>936</height>
+				<include content="NextTextViewerSizes">
+					<param name="part" value="NextTextViewerDrop" />
+				</include>
+				<include content="NextTextViewerSizes">
+					<param name="part" value="NextTextViewerPanel" />
+					<param name="lift" value="$PARAM[lift]" />
+				</include>
+				<control type="group">
+					<top>$PARAM[lift]</top>
+					<control type="label" id="1">
+						<left>64</left>
+						<top>56</top>
+						<width>1016</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>next_display40</font>
+						<textcolor>$VAR[NextScreenDialog]</textcolor>
+						<label>$PARAM[title]</label>
+					</control>
+				</control>
+				<control type="label">
+					<left>64</left>
+					<top>108</top>
+					<width>1016</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>next_body26</font>
+					<textcolor>$VAR[NextDimDialog]</textcolor>
+					<label>$PARAM[kind]</label>
+				</control>
+				<control type="textbox" id="5">
+					<left>64</left>
+					<top>172</top>
+					<width>1040</width>
+					<height>709</height>
+					<font>next_body32</font>
+					<monofont>Mono26</monofont>
+					<textcolor>$VAR[NextScreenDialog]</textcolor>
+					<pagecontrol>3000</pagecontrol>
+					<label>$PARAM[text]</label>
+				</control>
+				<control type="scrollbar" id="3000">
+					<left>1124</left>
+					<top>172</top>
+					<width>24</width>
+					<height>709</height>
+					<orientation>vertical</orientation>
+					<showonepage>false</showonepage>
+					<texturesliderbackground border="0,3,0,3" colordiffuse="$VAR[NextLineDialog]">next/scroll24.png</texturesliderbackground>
+					<texturesliderbar border="0,3,0,3" colordiffuse="$VAR[NextDimDialog]">next/scroll24.png</texturesliderbar>
+					<texturesliderbarfocus border="0,3,0,3" colordiffuse="$VAR[NextAccentDialog]">next/scroll24.png</texturesliderbarfocus>
+					<ondown>3000</ondown>
+					<onup>3000</onup>
+				</control>
+			</control>
+			<!-- Focus rests here: Up and Down turn the pages, the pointer drags
+			     the bar. -->
+			<control type="button" id="1000">
+				<include>HiddenObject</include>
+				<onclick>Action(Close)</onclick>
+				<onup>PageUp(3000)</onup>
+				<ondown>PageDown(3000)</ondown>
+			</control>
+		</definition>
+	</include>
+
+	<include name="NextTextViewerPanel">
+		<definition>
+			<control type="group">
+				<top>$PARAM[lift]</top>
+				<height>$PARAM[height]</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="group">
+					<bottom>$PARAM[lift]</bottom>
+					<top>0</top>
+					<include content="DialogBackgroundCommons">
+						<param name="width" value="1168" />
+						<param name="height" value="100%" />
+						<param name="header_label" value="" />
+						<param name="header_id" value="" />
+						<param name="tone" value="Dialog" />
+						<param name="darken_bg" value="false" />
+						<param name="close_top" value="40" />
+						<param name="close_right" value="40" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="NextTextViewerDrop">
+		<definition>
+			<animation effect="slide" end="0,$PARAM[drop]" time="0" condition="$PARAM[visible]">Conditional</animation>
+		</definition>
+	</include>
+
+	<!-- One size per line of text, from 2 to 17, at body 32's line height; more
+	     scrolls. 5's height is 17 of those lines and also 23 of Mono26's, so no
+	     page ends on a cut line in either. -->
+	<include name="NextTextViewerSizes">
+		<param name="lift">0</param>
+		<definition>
+			<include content="$PARAM[part]">
+				<param name="height" value="316" />
+				<param name="drop" value="310" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + !Integer.IsGreater(Container(9000).NumPages,2)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="358" />
+				<param name="drop" value="289" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,3)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="398" />
+				<param name="drop" value="269" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,4)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="440" />
+				<param name="drop" value="248" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,5)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="482" />
+				<param name="drop" value="227" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,6)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="522" />
+				<param name="drop" value="207" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,7)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="564" />
+				<param name="drop" value="186" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,8)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="606" />
+				<param name="drop" value="165" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,9)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="646" />
+				<param name="drop" value="145" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,10)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="688" />
+				<param name="drop" value="124" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,11)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="730" />
+				<param name="drop" value="103" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,12)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="770" />
+				<param name="drop" value="83" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,13)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="812" />
+				<param name="drop" value="62" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,14)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="854" />
+				<param name="drop" value="41" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,15)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="894" />
+				<param name="drop" value="21" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="$EXP[NextTextViewerFits] + Integer.IsEqual(Container(9000).NumPages,16)" />
+			</include>
+			<include content="$PARAM[part]">
+				<param name="height" value="936" />
+				<param name="drop" value="0" />
+				<param name="lift" value="$PARAM[lift]" />
+				<param name="visible" value="!$EXP[NextTextViewerFits] | Integer.IsGreater(Container(9000).NumPages,16)" />
+			</include>
+		</definition>
+	</include>
+</includes>

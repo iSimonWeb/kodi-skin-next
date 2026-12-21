@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Kodi's context menu, opened from our keymap's context-menu keys.
+"""Kodi's context menu, opened from our keymap's context-menu keys, or by
+Kodi itself on Select over a partly watched item (Resume, Play from beginning).
 
 Kodi centres the menu on the whole focused container, and once it is open
 the skin can no longer read the card. So we note the opener first, in
@@ -8,7 +9,14 @@ position, row and column, the skin's name for the cell ($VAR[NextMenuCell]),
 Home's focused row's place ($VAR[NextMenuRowTop]) and the skin's height on
 this screen, and the card's own values. DialogContextMenu.xml places itself
 beside that card and keeps it lit, and Custom_1111_MenuSpot.xml draws the
-backdrop with the card again over it (a list row: an opening round it).
+backdrop with the card again over it.
+
+A script on Select would delay every press, so for Kodi's own menu the service
+keeps a note armed while a resumable item has focus (Armed): its id is in Armed
+rather than Control, and nothing draws a note without a Control. A menu that
+opens on the noted item moves the id over, and the service then follows it as
+below; one that opens before we have noted the next item drops the note and
+gets Kodi's place, never the last card's (NextMenuTakes in Includes_Next.xml).
 
 While the menu is up we follow it. Kodi opens a submenu (Manage...) only
 after closing its menu, and closes both on Back; we count the menus the
@@ -16,8 +24,9 @@ dialog reports opening (Fresh), and when Back closes a submenu (Hold is
 "back") we open the menu again on the row that led there. Hold also keeps
 the backdrop up across these hops. We clear the note once no menu is open,
 so a remote app's menu later keeps Kodi's place. An opener in a modal
-dialog, or one the skin has no place for, gets no note, so its menu keeps
-Kodi's place."""
+dialog other than the video info, or one the skin has no place for, gets
+no note, and its menu keeps Kodi's place."""
+import threading
 import time
 
 import xbmc
@@ -27,13 +36,16 @@ HOME_WINDOW_ID = 10000
 PREFIX = "Next.Menu."
 SKIN_WIDTH = 1920   # Kodi keeps the skin's width and fits its height to the screen
 TOKEN = "Token"     # which run wrote the note, so an older run can't clear a newer one
-NOTE = ("Control", "Position", "Row", "Column", "Cell", "RowTop", "Screen", TOKEN)
+ARMED = "Armed"     # the control's id in a note no menu has opened on yet
+NOTE = ("Control", ARMED, "Position", "Row", "Column", "Cell", "RowTop", "Shift",
+        "Screen", "Label", "Path", TOKEN)
 # The card itself, for Custom_1111_MenuSpot.xml to draw it again over its
 # scrim: the skin picks the card and its values ($VAR[NextMenuCard...] in
 # Includes_NextLibraryViews.xml) from the cell, so Cell is written first.
 CARD = {
     "Card": "$VAR[NextMenuCard]",
     "Art": "$VAR[NextMenuCardArt]",
+    "Fallback": "$VAR[NextMenuCardFallback]",   # the row's icon, for art that fails
     "HasArt": "$VAR[NextMenuCardHasArt]",
     "Title": "$VAR[NextMenuCardTitle]",
     "Sub": "$VAR[NextMenuCardSub]",
@@ -41,6 +53,7 @@ CARD = {
     "HasProgress": "$VAR[NextMenuCardHasProgress]",
     "Logo": "$VAR[NextMenuCardLogo]",
     "Glyph": "$VAR[NextMenuCardGlyph]",
+    "TypeIcon": "$VAR[NextCardTypeIcon]",
     "Tint": "$VAR[NextCardLogoTint]",
     # A List row's columns ($VAR[NextMenuRow...] and plain item labels).
     "Lead": "$VAR[NextMenuRowLead]",
@@ -56,7 +69,7 @@ CARD = {
 # The rows' conditions, noted as 1 or nothing (Includes_NextLibraryViews.xml,
 # the List's row includes' defaults). getCondVisibility doesn't expand $EXP,
 # so the skin's expressions are spelled out: Watched is NextInfoWatched with
-# NextInfoShowCount and NextInfoSetCount inlined, Playing NextPlaylistWindow.
+# NextInfoShowCount and NextInfoSetCount inlined.
 _SHOW_COUNT = ("[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)]"
                " + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)")
 _SET_COUNT = "String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(Total),0)"
@@ -69,8 +82,7 @@ FLAGS = {
                 f" | [{_SET_COUNT} + String.IsEqual(ListItem.Property(Watched),"
                 "ListItem.Property(Total))]"),
     "HasPercent": "!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)",
-    "Playing": ("[Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist)]"
-                " + ListItem.IsPlaying"),
+    "Playing": "ListItem.IsPlaying",
     "Parent": "ListItem.IsParentFolder",
     "IconDefault": "String.StartsWith(ListItem.Icon,Default)",
 }
@@ -82,7 +94,7 @@ POLL_MS = 20
 # not wait for a menu opened another way.
 OPEN_WAIT_MS = 1000
 # Fades in the skin, in ms: the backdrop's WindowClose in
-# Custom_1111_MenuSpot.xml (its outer group) and the menu's own close
+# Custom_1111_MenuSpot.xml (its scrim) and the menu's own close
 # (Animation_DialogPopupOpenClose, NextWindowOpenClose in Includes_Next.xml).
 # Change them together.
 SPOT_CLOSE_MS = 200
@@ -98,9 +110,40 @@ HOLD_CAP_MS = 1800 * 1000   # ends a forgotten run
 SPOT_FADE_MS = SPOT_CLOSE_MS + 50   # and a few frames
 
 
+# The rows of the pages whose rows sit in a grouplist, in order: the list,
+# its row's group and the room the row takes, its height and the
+# grouplist's gap (Home.xml, Custom_1107_Search.xml, DialogVideoInfo.xml;
+# build_menu_placement.py has the same tables). A grouplist places its rows
+# only as it draws them, so Kodi centres the menu on a row as if those above
+# it took no room.
+ROW_PITCH = {2100: 417, 2200: 516, 2300: 417, 2400: 417, 2500: 442, 2600: 417, 2700: 442,
+             4100: 516, 4200: 516, 4300: 417, 4400: 417, 4500: 442, 4600: 442, 4700: 442}
+PAGES = (
+    tuple((rid, rid + 10, pitch) for rid, pitch in ROW_PITCH.items() if rid < 4000),
+    tuple((rid, rid + 10, pitch) for rid, pitch in ROW_PITCH.items() if rid >= 4000),
+    # The video info: list 50 has no menu, but its row lies above 5400's.
+    ((5300, 5310, 516), (50, 5320, 352), (5400, 5330, 352)),
+)
+# Modal dialogs whose rows have a place beside them ($VAR[NextMenuCell]).
+PLACED_DIALOG = "Window.IsModalDialogTopMost(movieinformation)"
+
+
+def _shift(control):
+    """The room the visible rows above control's row take, or "" off a row."""
+    if not control.isdigit():
+        return ""
+    for page in PAGES:
+        lists = [row[0] for row in page]
+        if int(control) in lists:
+            above = page[:lists.index(int(control))]
+            return str(sum(pitch for _, group, pitch in above
+                           if xbmc.getCondVisibility(f"Control.IsVisible({group})")))
+    return ""
+
+
 def _note():
     """The opener, or nothing when the skin has no place for it: then the
-    menu keeps Kodi's place, and no card is lit from a stale note."""
+    menu keeps Kodi's place, and no card is lit."""
     cell = xbmc.getInfoLabel("$VAR[NextMenuCell]")
     if not cell:
         return {}
@@ -112,9 +155,27 @@ def _note():
         "Column": xbmc.getInfoLabel(f"Container({control}).Column"),
         "Cell": cell,
         "RowTop": xbmc.getInfoLabel("$VAR[NextMenuRowTop]"),
+        "Shift": _shift(control),
         "Screen": str(round(SKIN_WIDTH * xbmcgui.getScreenHeight() / xbmcgui.getScreenWidth())),
-        TOKEN: str(time.monotonic_ns()),
+        "Label": xbmc.getInfoLabel("System.CurrentControl"),
+        "Path": xbmc.getInfoLabel("ListItem.FileNameAndPath"),
     }
+
+
+def _write(home, note):
+    """The note and its card, all but the id, whose property (Control, or
+    Armed) puts it in use: the caller sets that last."""
+    for name, value in note.items():
+        home.setProperty(PREFIX + name, value)
+    for name, label in CARD.items():     # in order: Card picks the rest
+        home.setProperty(PREFIX + name, xbmc.getInfoLabel(label))
+    for name, condition in FLAGS.items():
+        home.setProperty(PREFIX + name, "1" if xbmc.getCondVisibility(condition) else "")
+
+
+def _clear(home):
+    for name in NOTE + tuple(CARD) + tuple(FLAGS) + STATE:
+        home.clearProperty(PREFIX + name)
 
 
 def _opener():
@@ -142,7 +203,9 @@ def _follow(home, token, opener, monitor):
             return
         if get("Fresh"):
             home.clearProperty(PREFIX + "Fresh")
-            depth += 1
+            # Only a choice leads to a submenu; without one the menu was closed
+            # and opened again before we called it closed.
+            depth = depth + 1 if get("Hold") == "click" else 1
             if depth == 2:
                 parent_row = get("Clicked")
             home.setProperty(PREFIX + "Depth", str(depth))
@@ -173,39 +236,101 @@ def _follow(home, token, opener, monitor):
 
 def clear():
     """Drop any note and state, as the service starts: a run killed mid-menu
-    would otherwise leave the backdrop up (it shows while Cell and Hold are
+    would otherwise leave the backdrop up (it shows while Control and Hold are
     set)."""
-    home = xbmcgui.Window(HOME_WINDOW_ID)
-    for name in NOTE + tuple(CARD) + tuple(FLAGS) + STATE:
-        home.clearProperty(PREFIX + name)
+    _clear(xbmcgui.Window(HOME_WINDOW_ID))
+
+
+def _see_through(home, token, opener, monitor):
+    """Follow the note's menus, then let the backdrop fade and clear the note."""
+    try:
+        while True:
+            _follow(home, token, opener, monitor)
+            if home.getProperty(PREFIX + TOKEN) != token:
+                return
+            # The backdrop goes with Hold; its card keeps its place from
+            # the note until it has faded.
+            home.clearProperty(PREFIX + "Hold")
+            if (monitor.waitForAbort(SPOT_FADE_MS / 1000)
+                    or not home.getProperty(PREFIX + "Fresh")):
+                return
+            # A menu opened on the same card meanwhile: follow that one too.
+    finally:
+        if home.getProperty(PREFIX + TOKEN) == token:
+            _clear(home)
 
 
 def open_menu():
-    note = {} if xbmc.getCondVisibility("System.HasActiveModalDialog") else _note()
+    modal = xbmc.getCondVisibility(f"System.HasActiveModalDialog + !{PLACED_DIALOG}")
+    note = {} if modal else _note()
     home = xbmcgui.Window(HOME_WINDOW_ID)
+    token = str(time.monotonic_ns())
     if note:
-        for name in STATE:
+        home.setProperty(PREFIX + TOKEN, token)     # first: the service leaves the note to us
+        for name in STATE + (ARMED,):
             home.clearProperty(PREFIX + name)
-    for name, value in note.items():
-        home.setProperty(PREFIX + name, value)
-    if note:
-        for name, label in CARD.items():     # in order: Card picks the rest
-            home.setProperty(PREFIX + name, xbmc.getInfoLabel(label))
-        for name, condition in FLAGS.items():
-            home.setProperty(PREFIX + name, "1" if xbmc.getCondVisibility(condition) else "")
+        home.clearProperty(PREFIX + "Control")
+        control = note.pop("Control")
+        _write(home, note)
+        home.setProperty(PREFIX + "Control", control)
     opener = _opener() if note else None
     xbmc.executebuiltin("Action(ContextMenu)")
-    if not note:
-        return
-    monitor = xbmc.Monitor()
-    try:
-        _follow(home, note[TOKEN], opener, monitor)
-        if home.getProperty(PREFIX + TOKEN) == note[TOKEN]:
-            # The backdrop goes with Hold; its opening keeps its place from
-            # the note until it has faded.
-            home.clearProperty(PREFIX + "Hold")
-            monitor.waitForAbort(SPOT_FADE_MS / 1000)
-    finally:
-        if home.getProperty(PREFIX + TOKEN) == note[TOKEN]:
-            for name in NOTE + tuple(CARD) + tuple(FLAGS) + STATE:
-                home.clearProperty(PREFIX + name)
+    if note:
+        _see_through(home, token, opener, xbmc.Monitor())
+
+
+class Armed:
+    """The service's side: keeps a note armed on the focused resumable item,
+    and follows the menu that opens on it. With nothing resumable in focus a
+    tick is one condition."""
+
+    WANTED = "ListItem.IsResumable + !System.HasActiveModalDialog"
+    # The note is still of the focused item, at the same place and progress.
+    HOLDS = (f"String.IsEqual(System.CurrentControlId,Window(Home).Property({PREFIX}{ARMED}))"
+             f" + String.IsEqual(System.CurrentControl,Window(Home).Property({PREFIX}Label))"
+             f" + String.IsEqual(ListItem.FileNameAndPath,Window(Home).Property({PREFIX}Path))"
+             f" + String.IsEqual(ListItem.PercentPlayed,Window(Home).Property({PREFIX}Progress))"
+             f" + String.IsEqual(Container({{0}}).Position,Window(Home).Property({PREFIX}Position))"
+             f" + String.IsEqual(Container({{0}}).Row,Window(Home).Property({PREFIX}Row))"
+             f" + String.IsEqual(Container({{0}}).Column,Window(Home).Property({PREFIX}Column))")
+
+    def __init__(self):
+        self.opener = None      # of the note we armed
+        self.holds = ""
+
+    def tick(self, home):
+        if self.opener and not home.getProperty(PREFIX + ARMED):
+            # A menu took it, the context-menu keys wrote their own note
+            # over it (and follow it themselves), or a skin reload wiped it.
+            opener, self.opener = self.opener, None
+            if home.getProperty(PREFIX + "Control") and not home.getProperty(PREFIX + TOKEN):
+                token = str(time.monotonic_ns())
+                home.setProperty(PREFIX + TOKEN, token)
+                threading.Thread(target=_see_through, daemon=True,
+                                 args=(home, token, opener, xbmc.Monitor())).start()
+                return
+        if not xbmc.getCondVisibility(self.WANTED):
+            self.drop(home)
+        elif not (self.opener and xbmc.getCondVisibility(self.holds)):
+            self.drop(home)
+            self._arm(home)
+
+    def drop(self, home):
+        if self.opener:
+            self.opener = None
+            home.clearProperty(PREFIX + ARMED)
+
+    def _arm(self, home):
+        if home.getProperty(PREFIX + TOKEN):
+            return      # a note is in effect, or still fading
+        opener = _opener()
+        note = _note()
+        if not note:
+            return
+        control = note.pop("Control")
+        _write(home, note)
+        # Focus may have moved as we read: then the next tick notes it.
+        if _opener() == opener and not home.getProperty(PREFIX + TOKEN):
+            home.setProperty(PREFIX + ARMED, control)
+            self.opener = opener
+            self.holds = self.HOLDS.format(control)

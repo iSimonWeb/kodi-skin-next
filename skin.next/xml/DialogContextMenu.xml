@@ -7,19 +7,28 @@
      menu on the focused control, offset by our coordinates: beside the card
      that opened it, from NextContextMenuAt. -->
 <window>
+	<!-- Over Custom_1111_MenuSpot.xml, which draws its scrim over the
+	     dialog the menu opened from. -->
+	<zorder>2</zorder>
 	<defaultcontrol>996</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<!-- For the helper's note (menu_anchor.py): Fresh counts each menu Kodi
 	     opens, so the helper knows a submenu from its menu, and Return is the
-	     row a reopened menu goes back to, the one that opened its submenu. -->
-	<onload condition="$EXP[NextMenuPlaced]">SetProperty(Next.Menu.Fresh,1,home)</onload>
-	<onload condition="$EXP[NextMenuPlaced] + !String.IsEmpty(Window(Home).Property(Next.Menu.Return))">SetFocus($INFO[Window(Home).Property(Next.Menu.Return)])</onload>
+	     row a reopened menu goes back to, the one that opened its submenu.
+	     An armed note's id moves to Control, which puts it in effect; a
+	     note of another card is dropped (NextMenuTakes). -->
+	<onload condition="$EXP[NextMenuTakes]">SetProperty(Next.Menu.Fresh,1,home)</onload>
+	<onload condition="$EXP[NextMenuTakes] + !String.IsEmpty(Window(Home).Property(Next.Menu.Armed))">SetProperty(Next.Menu.Control,$INFO[Window(Home).Property(Next.Menu.Armed)],home)</onload>
+	<onload condition="!$EXP[NextMenuTakes]">ClearProperty(Next.Menu.Control,home)</onload>
+	<onload>ClearProperty(Next.Menu.Armed,home)</onload>
+	<onload condition="$EXP[NextMenuTakes] + !String.IsEmpty(Window(Home).Property(Next.Menu.Return))">SetFocus($INFO[Window(Home).Property(Next.Menu.Return)])</onload>
 	<coordinates>
-		<include>NextContextMenuAt</include>
+		<include condition="$EXP[NextMenuTakes]">NextContextMenuAt</include>
 		<left>0</left>
 		<top>0</top>
 	</coordinates>
 	<controls>
+		<include condition="$EXP[NextMenuTakes]">NextMenuTaken</include>
 		<!-- A menu beside its card leaves the scrim to Custom_1111_MenuSpot.xml,
 		     which keeps the card out of it. -->
 		<control type="image">
@@ -142,22 +151,21 @@
 				<texture border="116" colordiffuse="$VAR[NextShadowDialog]">next/dialog_shadow.png</texture>
 				<visible>Control.IsVisible(1012) + !Skin.HasSetting(Next.Lite)</visible>
 			</control>
-			<!-- Kodi centres the menu on the focused control and clamps it to
-			     the screen by 999's rect, which for a bordered image is the
-			     part inside the border: the panel. A menu we place beside its
-			     card (NextContextMenuAt) gets a clear 999 that reaches past the
-			     panel by the safe margins (PLAN §4.3), so the clamp leaves
-			     them, and its fill drawn per row count, as the shadows are.
-			     Other menus, the player's among them, keep Kodi's place. -->
+			<!-- Kodi centres the menu on the focused control (or the screen)
+			     and clamps it to the screen by 999's size, set at the window's
+			     origin. 999 is clear and reaches past the panel by the safe
+			     margins (PLAN §4.3), so the panel lands centred and the clamp
+			     leaves the margins; the fill is drawn per row count, as the
+			     shadows are. A bordered 999 would be measured inside its
+			     border and leave the panel off centre by the margins. -->
 			<control type="image" id="999">
 				<description>background image</description>
 				<left>-120</left>
 				<top>-72</top>
 				<width>720</width>
 				<height>1136</height>
-				<include condition="!$EXP[NextMenuPlaced]">NextContextMenuFill</include>
 			</control>
-			<include condition="$EXP[NextMenuPlaced]">NextContextMenuFills</include>
+			<include>NextContextMenuFills</include>
 			<control type="grouplist" id="996">
 				<description>grouplist for context buttons</description>
 				<left>0</left>

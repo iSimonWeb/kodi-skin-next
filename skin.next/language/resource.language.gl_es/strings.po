@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "Buscar na biblioteca local"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "Buscar no YouTube"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr "Aínda non configuraches un PVR. Para usalo, selecciona un complemento c
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "Introducir buscador de engadidos"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "Buscar complementos"
 
 msgctxt "#31146"
 msgid "In cinemas"

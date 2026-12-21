@@ -8,11 +8,15 @@ the old blocks.
 
 Geometry is the skin's (Home.xml rows, Includes_NextLibraryViews.xml views,
 NextLauncherGrid, Custom_1107_Search.xml's rows, which are Home's and take
-its home_* cells). Cards zoom to 108 % with a 4 px ring; the menu clears the
-zoomed ring by GAP, or the list row's seat by GAP.
+its home_* cells, and DialogVideoInfo.xml's seasons and cast). Cards zoom
+to 108 % with a 4 px ring; the menu clears the zoomed ring by GAP, or the list row's seat by GAP, but never past the
+neighbouring card's edge, so no sliver of it peeks between the menu and the
+card. Where the far end would leave less than PEEK of the next card
+showing, the panel reaches that card's edge instead.
 """
 PANEL_W = 480
 GAP = 32
+PEEK = 48
 SAFE = 120
 ZOOM = 1.08
 SCREENS = (1080, 1200)
@@ -39,11 +43,21 @@ def num(v):
     return str(int(v)) if v == int(v) else str(v)
 
 
-def panel_left(card_cx, ring_half):
-    right = card_cx + ring_half + GAP
+def panel_left(card_cx, ring_half, slot=None, card=None):
+    # slot, card: the row's pitch and card width, so the edge can stop at the
+    # next card's near edge and the panel's far end leave no sliver of the
+    # card it ends over (a peek under PEEK is a sliver).
+    edge = ring_half + GAP
+    if slot:
+        edge = min(edge, slot - card / 2)
+        far = edge + PANEL_W
+        over = round(far / slot) * slot + card / 2 - far
+        if 0 < over < PEEK and edge + over <= slot - card / 2:
+            edge += over
+    right = card_cx + edge
     if right + PANEL_W <= 1920 - SAFE:
         return right
-    return card_cx - ring_half - GAP - PANEL_W
+    return card_cx - edge - PANEL_W
 
 
 def ring_half(ring_w, zoom=True):
@@ -59,22 +73,57 @@ def kodi_x(container_cx, panel):
     return panel - (container_cx - 360 + 120)
 
 
-# Home's rows, and Search's in the same shape: list x 96, 1824 wide, card at
-# 24 in its slot. A focused row's title sits at one of HOME_TOPS (Home's
-# 176 and its last-row places, Search's 200).
+# Home's and Search's rows, by list id and height (Home.xml,
+# Custom_1107_Search.xml). A focused row's title sits at the page's top
+# (Home's 176, Search's 200) while another row shows below it; the last row
+# shown sits under the one before it instead (both pages' slides).
+HOME_ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2600, 393), (2700, 418)]
+SEARCH_ROWS = [(4100, 492), (4200, 492), (4300, 393), (4400, 393), (4500, 418), (4600, 418), (4700, 418)]
+HOME_TOP, SEARCH_TOP = 176, 200
+ROW_GAP = 24
+HOME_MENU_DY = -36   # the menu's centre above its row's
+
+
+def row_tops(rows, top):
+    """(condition, title y) for the focused row, the first that holds wins."""
+    out = []
+    for i, (rid, _) in enumerate(rows[:-1]):
+        below = " | ".join(f"Control.IsVisible({r + 10})" for r, _ in rows[i + 1:])
+        out.append((f"Control.HasFocus({rid}) + [{below}]", top))
+    for i, (rid, _) in enumerate(rows):
+        for prid, ph in reversed(rows[:i]):
+            out.append((f"Control.HasFocus({rid}) + Control.IsVisible({prid + 10})", top + ph + ROW_GAP))
+    return out
+
+
+ROW_TOPS = row_tops(SEARCH_ROWS, SEARCH_TOP) + row_tops(HOME_ROWS, HOME_TOP)
+
+# Their cards: list x 96, 1824 wide, card at 24 in its slot.
 HOME = [("home_landscape", 448, 400, 225, 408, 4),
         ("home_poster", 264, 216, 324, 224, 6),
         ("home_square", 298, 250, 250, 258, 6)]
-HOME_TOPS = (176, 200, 593, 618, 692)
+HOME_TOPS = sorted({y for _, y in ROW_TOPS})
 for name, iw, cw, ch, rw, slots in HOME:
     for p in range(slots):
         cx = 96 + 24 + p * iw + cw / 2
         lefts.append((f"{cell(name)} + {eq('Position', p)}",
-                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw)))))
+                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw), iw, cw))))
         spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
     for t in HOME_TOPS:
         spot_y.append((f"{cell(name)} + {eq('RowTop', t)}", t + 48 + 24 + ch / 2))
-tops.append((f"String.StartsWith({P('Cell')},home_)", -36))
+# Kodi centres the menu on the focused row as if the rows above it took no
+# room: a grouplist places its rows only as it draws them. The helper notes
+# that room as Shift (menu_anchor.py's ROW_PITCH), any sum of the pitches of
+# the rows above.
+def shifts(rows):
+    sums = {0}
+    for _, h in rows[:-1]:
+        sums |= {s + h + ROW_GAP for s in sums}
+    return sorted(sums)
+
+
+for s in sorted(set(shifts(HOME_ROWS)) | set(shifts(SEARCH_ROWS))):
+    tops.append((f"String.StartsWith({P('Cell')},home_) + {eq('Shift', s)}", HOME_MENU_DY + s))
 
 # The library Grid (5100): x 124, top 152, 1080 wide, to the screen's bottom.
 GRID = [("poster", 264, 444, 216, 324, 224),
@@ -84,7 +133,7 @@ for name, iw, ih, cw, ch, rw in GRID:
     for c in range(1080 // iw):
         cx = 124 + c * iw + 24 + cw / 2
         lefts.append((f"{cell(name)} + {eq('Column', c)}",
-                      kodi_x(124 + 540, panel_left(cx, ring_half(rw)))))
+                      kodi_x(124 + 540, panel_left(cx, ring_half(rw), iw, cw))))
         spot_x.append((f"{cell(name)} + {eq('Column', c)}", cx))
     for s in SCREENS:
         for r in range((s - 152) // ih):
@@ -97,7 +146,7 @@ for name, iw, ih, cw, ch, rw in GRID:
 for c in range(1608 // 264):
     cx = 96 + c * 264 + 24 + 108
     lefts.append((f"{cell('launcher')} + {eq('Column', c)}",
-                  kodi_x(96 + 804, panel_left(cx, ring_half(224)))))
+                  kodi_x(96 + 804, panel_left(cx, ring_half(224), 264, 216))))
     spot_x.append((f"{cell('launcher')} + {eq('Column', c)}", cx))
 for s in SCREENS:
     for r in range((s - 296) // 360):
@@ -117,6 +166,27 @@ for name, h in (("row72", 72), ("row88", 88)):
             cond = f"{cell(name)} + {eq('Position', p)} + {screen(s)}"
             tops.append((cond, cy - (176 + (s - 176) / 2)))
             spot_y.append((cond, cy))
+
+# The video info's rows (DialogVideoInfo.xml): lists as Home's (x 96, 1824
+# wide, card at 24 in its slot), 444 tall, in a page anchored to the
+# screen's bottom whose first row's title sits at 712, lifted 536 while a
+# poster row has focus. The seasons are always its first row and lift; the
+# show's cast under a season lies below the cast (list 50, a 328 row with
+# its gap) when that shows, which the helper notes as Shift.
+INFO_TOP, INFO_LIFT, INFO_LIST_H = 712, 536, 444
+INFO = [("info_poster", 264, 216, 324, 224, (0,), True),
+        ("info_cast", 208, 160, 160, 168, (0, 352), False)]
+for name, iw, cw, ch, rw, shifts_, lifted in INFO:
+    for p in range(1824 // iw):
+        cx = 96 + 24 + p * iw + cw / 2
+        lefts.append((f"{cell(name)} + {eq('Position', p)}",
+                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw), iw, cw))))
+        spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
+    for sh in shifts_:
+        tops.append((f"{cell(name)} + {eq('Shift', sh)}", 24 + ch / 2 - INFO_LIST_H / 2 + sh))
+        for s in SCREENS:
+            title = s - 1080 + INFO_TOP - (INFO_LIFT if lifted else 0) + sh
+            spot_y.append((f"{cell(name)} + {eq('Shift', sh)} + {screen(s)}", title + 48 + 24 + ch / 2))
 
 
 def block(name, entries, tag):
@@ -138,18 +208,9 @@ for cond, v in spot_y:
     print(f'\t\t<animation effect="slide" end="0,{num(v)}" time="0" condition="{cond}">Conditional</animation>')
 print('\t</include>')
 
-# Search's focused row title: 200, as its add-on pills, shown with any query,
-# count as a last row, so every row of hits lifts to the top
-# (Includes_NextSearch.xml). Home's: 176, unless it is the last row shown,
-# which sits under the row before it (Home.xml's slides).
-ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2600, 393), (2700, 418)]
 print('\t<variable name="NextMenuRowTop">')
-print('\t\t<value condition="Window.IsActive(1107)">200</value>')
-for i, (rid, _) in enumerate(ROWS[:-1]):
-    below = " | ".join(f"Control.IsVisible({r + 10})" for r, _ in ROWS[i + 1:])
-    print(f'\t\t<value condition="Control.HasFocus({rid}) + [{below}]">176</value>')
-for i, (rid, _) in enumerate(ROWS):
-    for prid, ph in reversed(ROWS[:i]):
-        print(f'\t\t<value condition="Control.HasFocus({rid}) + Control.IsVisible({prid + 10})">{176 + ph + 24}</value>')
-print('\t\t<value>176</value>')
+for cond, y in ROW_TOPS:
+    print(f'\t\t<value condition="{cond}">{y}</value>')
+print(f'\t\t<value condition="Window.IsActive(1107)">{SEARCH_TOP}</value>')
+print(f'\t\t<value>{HOME_TOP}</value>')
 print('\t</variable>')

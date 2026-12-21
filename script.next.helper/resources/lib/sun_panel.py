@@ -41,18 +41,33 @@ def _text(string_id, value=None):
     return text.replace("%s", value) if value is not None else text
 
 
+def hhmm_parts(hour, minute, twelve):
+    """(time, am, pm): the time without its meridiem, and the region's AM or
+    PM text for whichever applies, the other empty (both on the 24 h clock)."""
+    if not twelve:
+        return f"{hour:02d}:{minute:02d}", "", ""
+    am, _, pm = xbmc.getRegion("meridiem").partition("/")
+    shown = f"{hour % 12 or 12:02d}:{minute:02d}"
+    return (shown, "", pm) if hour >= 12 else (shown, am, "")
+
+
 def hhmm(hour, minute, twelve):
     """An hour and minute as the skin's clock shows them."""
-    if not twelve:
-        return f"{hour:02d}:{minute:02d}"
-    am, _, pm = xbmc.getRegion("meridiem").partition("/")
-    return f"{hour % 12 or 12:02d}:{minute:02d} {pm if hour >= 12 else am}"
+    shown, am, pm = hhmm_parts(hour, minute, twelve)
+    return " ".join(filter(None, (shown, am or pm)))
 
 
 def clock(epoch, twelve):
     """Local wall time as the skin's clock shows it."""
     t = time.localtime(epoch)
     return hhmm(t.tm_hour, t.tm_min, twelve)
+
+
+def clock_parts(epoch, twelve):
+    """(time, am, pm) for the skin's clock: the time without its meridiem, and
+    the region's AM or PM text for whichever applies, the other empty."""
+    t = time.localtime(epoch)
+    return hhmm_parts(t.tm_hour, t.tm_min, twelve)
 
 
 def span(lat, lon, now):
@@ -117,6 +132,8 @@ class SunPanel:
     def publish(self, mode, twelve, now):
         win = self.win
         win.setProperty(CLOCK_PROP, clock(now, twelve))
+        for name, value in zip(("Time", "AM", "PM"), clock_parts(now, twelve)):
+            win.setProperty(CLOCK_PROP + name, value)
         props = dict.fromkeys(("From", "FromLabel", "To", "ToLabel", "Progress", "Now", "Location"), "")
         found = auto_mode.located()
         where = found and found[:2]

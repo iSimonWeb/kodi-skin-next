@@ -177,7 +177,7 @@ class AutoMode:
         now = time.time()
         light = is_light(where, now)
         if light != xbmc.getCondVisibility(LIGHT):
-            xbmc.executebuiltin("Skin.SetBool(Next.Light)" if light else "Skin.Reset(Next.Light)")
+            xbmc.executebuiltin(f"Skin.SetBool(Next.Light,{str(light).lower()})")
             log(f"auto mode: {'light' if light else 'dark'}", xbmc.LOGINFO)
         change = next_change(where, now)
         if change is not None:

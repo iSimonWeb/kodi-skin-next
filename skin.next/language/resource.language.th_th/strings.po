@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "ค้นหาจากคลังข้อมูลท้องถิ่น"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "ค้นหาจากยูทูป"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr "คุณยังไม่ได้ตั้งค่า PVR เพื�
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "เข้าสู่สืบค้นส่วนเสริม"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "ค้นหาส่วนเสริม"
 
 msgctxt "#31146"
 msgid "In cinemas"

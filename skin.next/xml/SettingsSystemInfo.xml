@@ -41,15 +41,16 @@
 				<textcolor>$VAR[NextScreen]</textcolor>
 				<label>$LOCALIZE[130]</label>
 			</control>
-			<control type="label">
+			<control type="grouplist">
 				<right>120</right>
-				<top>94</top>
+				<top>83</top>
 				<width>400</width>
-				<height>38</height>
+				<height>60</height>
+				<orientation>horizontal</orientation>
 				<align>right</align>
-				<font>next_body_medium32</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label>$VAR[NextClock]</label>
+				<itemgap>8</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include>NextClockItems</include>
 			</control>
 
 			<!-- The pages. Focus picks the page on show. -->

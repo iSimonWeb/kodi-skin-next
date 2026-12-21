@@ -101,7 +101,9 @@ def set_mode(mode=""):
     if mode == "light":
         xbmc.executebuiltin("Skin.SetBool(Next.Light)")
     elif mode == "dark":
-        xbmc.executebuiltin("Skin.Reset(Next.Light)")
+        # Not Skin.Reset: it clears a skin string of the same name instead, if
+        # one exists, and leaves the bool on.
+        xbmc.executebuiltin("Skin.SetBool(Next.Light,false)")
 
 
 def choose_location():
@@ -162,15 +164,21 @@ def context_menu():
     menu_anchor.open_menu()
 
 
-def zoom(direction=""):
-    """The Zoom row: up or down steps Kodi's skin zoom; nothing refreshes the row."""
-    from resources.lib import look
-    look.zoom(direction)
-
-
 def choose_skin():
     from resources.lib import look
     look.choose_skin()
+
+
+def choose_bar():
+    """The skin settings' Home's bar and the rail (resources/lib/bar_ui.py)."""
+    from resources.lib import bar_ui
+    bar_ui.choose()
+
+
+def update_cover():
+    """The service's: a picture while Kodi installs an update of the skin."""
+    from resources.lib import update_cover as cover
+    cover.show()
 
 
 def search():
@@ -191,6 +199,7 @@ def search_action(name):
 
 ACTIONS = {
     "accent_input": input_accent,
+    "bar": choose_bar,
     "browse_subtitle": browse_subtitle,
     "contextmenu": context_menu,
     "location": choose_location,
@@ -204,6 +213,7 @@ ACTIONS = {
     "search_youtube": search_action("search_youtube"),
     "skin": choose_skin,
     "toggle_light": lambda: xbmc.executebuiltin("Skin.ToggleSetting(Next.Light)"),
+    "update_cover": update_cover,
 }
 # Actions that take one argument: RunScript(script.next.helper,accent,teal).
 ARG_ACTIONS = {
@@ -212,7 +222,6 @@ ARG_ACTIONS = {
     "mode": set_mode,
     "sources": choose_sources,
     "stream": pick_stream,
-    "zoom": zoom,
 }
 
 

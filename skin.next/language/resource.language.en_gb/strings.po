@@ -492,10 +492,6 @@ msgid "Search local library"
 msgstr ""
 
 #: /xml/Includes_NextSearch.xml
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr ""
-
 #: /xml/VideoOSD.xml
 msgctxt "#31115"
 msgid "Toggle subtitle"
@@ -638,10 +634,6 @@ msgid "You did not set up PVR yet. In order to use PVR, choose a PVR client addo
 msgstr ""
 
 #: /xml/Includes_NextSearch.xml
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr ""
-
 msgctxt "#31146"
 msgid "In cinemas"
 msgstr ""
@@ -1097,21 +1089,7 @@ msgctxt "#31860"
 msgid "behind live"
 msgstr ""
 
-#: /xml/Home.xml
-#: /xml/Includes_Next.xml
-#: /xml/Includes_NextLibrary.xml
-#. Home: the top bar's short name for TV shows, which makes room for the miniplayer; the library rail uses it too
-msgctxt "#31861"
-msgid "Series"
-msgstr ""
-
-#: /xml/Home.xml
-#: /xml/Includes_Next.xml
-#: /xml/Includes_NextLibrary.xml
-#. Home: the top bar's short name for Live TV, which makes room for the miniplayer; the library rail uses it too
-msgctxt "#31862"
-msgid "TV"
-msgstr ""
+#empty strings from id 31861 to 31862
 
 #: /xml/VideoOSD.xml
 #: /xml/MusicOSD.xml
@@ -1195,10 +1173,7 @@ msgctxt "#31878"
 msgid "Install it"
 msgstr ""
 
-#. Text viewer: the page count, before "2/8"
-msgctxt "#31879"
-msgid "Page"
-msgstr ""
+#empty string with id 31879
 
 #: /xml/Includes_NextLibrary.xml
 #. Live TV and radio header: the channel count, after the number, as in "1 channel"
@@ -1336,19 +1311,9 @@ msgid "Right or OK"
 msgstr ""
 
 #: /xml/SkinSettings.xml
-#. Skin settings: the Zoom row's label, Kodi's skin zoom
-msgctxt "#31903"
-msgid "Zoom"
-msgstr ""
-
 #. Skin settings: the last row's label, which lists the installed skins
 msgctxt "#31904"
 msgid "Change skin"
-msgstr ""
-
-#. Skin settings: the Zoom row's help
-msgctxt "#31905"
-msgid "Makes everything on screen larger or smaller: smaller brings back edges a TV cuts off. Left and Right change it."
 msgstr ""
 
 #. Skin settings: the Change skin row's help
@@ -1598,4 +1563,64 @@ msgstr ""
 #. The games library's save picker, under "No saves left"
 msgctxt "#31948"
 msgid "New game plays it from the start."
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The miniplayer's second line on a channel with no programme, before its number ("Channel 15")
+msgctxt "#31949"
+msgid "Channel"
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The miniplayer's title for a game Kodi gives no name
+msgctxt "#31950"
+msgid "Game"
+msgstr ""
+
+#: /xml/SkinSettings.xml
+#. The skin settings row that opens the dialog ordering Home's bar and the library rail, and that dialog's heading
+msgctxt "#31951"
+msgid "Home's bar and the rail"
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The skin settings' help for "Home's bar and the rail"
+msgctxt "#31952"
+msgid "Picks what Home's bar and the library rail show, and in what order. The rest wait in More."
+msgstr ""
+
+#: /resources/lib/bar_ui.py
+#. The value of "Home's bar and the rail": how many entries are on the bar and the rail ("6 selected")
+msgctxt "#31953"
+msgid "%s selected"
+msgstr ""
+
+#: /xml/script-next-bar.xml
+#. The bar dialog's hint while no entry is picked up
+msgctxt "#31954"
+msgid "Select shows or hides it. Right picks it up."
+msgstr ""
+
+#: /xml/script-next-bar.xml
+#. The bar dialog's hint while an entry is picked up
+msgctxt "#31955"
+msgid "Up and down move it. Select puts it down, Back undoes."
+msgstr ""
+
+#: /xml/script-next-bar.xml
+#. The bar dialog's More row, which can't move
+msgctxt "#31956"
+msgid "Always last"
+msgstr ""
+
+#: /resources/lib/bar_ui.py
+#. The bar dialog's count of selected entries, of the most it holds ("4 of 6 selected")
+msgctxt "#31957"
+msgid "%s of %s selected"
+msgstr ""
+
+#: /xml/Includes_Next.xml
+#. The value of "Home's bar and the rail" where the skin's folder can't be written
+msgctxt "#31958"
+msgid "Can't change here"
 msgstr ""

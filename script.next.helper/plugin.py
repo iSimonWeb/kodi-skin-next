@@ -46,7 +46,8 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import channels, hero, inprogress, logos, recent, search, streams, suggest
+from resources.lib import (channels, hero, inprogress, logos, recent, search, streams, suggest,
+                           wide_art)
 
 BASE = "plugin://script.next.helper/"
 
@@ -179,11 +180,12 @@ def list_hero(handle):
 def list_inprogress(handle):
     started = time.monotonic()
     items = [BUILDERS[kind](data) for kind, data in inprogress.fetch()]
-    xbmcplugin.addDirectoryItems(handle, items, len(items))
-    xbmcplugin.setContent(handle, "movies")
-    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
-    log(f"inprogress: {len(items)} items, total {round((time.monotonic() - started) * 1000)} ms",
-        xbmc.LOGINFO)
+    with wide_art.WideArt(li for _, li, _ in items):
+        xbmcplugin.addDirectoryItems(handle, items, len(items))
+        xbmcplugin.setContent(handle, "movies")
+        xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+        log(f"inprogress: {len(items)} items, total {round((time.monotonic() - started) * 1000)} ms",
+            xbmc.LOGINFO)
 
 
 # How long open_window waits for Kodi's busy dialog to close: steps of seconds.
@@ -223,8 +225,12 @@ def list_channels(handle, kind, addons_only=False):
         if entry[0] == "pvr":
             c = entry[1]
             li = xbmcgui.ListItem(c["label"], offscreen=True)
-            li.setArt({"thumb": c.get("icon", ""), "icon": c.get("icon", "")})
-            li.setProperty("Next.Logo", "1")   # the card shows it whole
+            icon = c.get("icon", "")
+            # A playlist's logo can be a bare name, which no file answers: then
+            # the card shows the row's icon, as for no logo at all.
+            if "/" in icon or "\\" in icon:
+                li.setArt({"thumb": icon, "icon": icon})
+                li.setProperty("Next.Logo", "1")   # the card shows it whole
             query = urllib.parse.urlencode({"info": "play_channel", "id": c["channelid"]})
             items.append((f"{BASE}?{query}", li, False))
         else:
@@ -245,11 +251,16 @@ def list_channels(handle, kind, addons_only=False):
         li.setProperty("Next.Glyph", WINDOW_CARD[kind][1])
         query = urllib.parse.urlencode({"info": "open_window", "kind": kind})
         items.append((f"{BASE}?{query}", li, False))
-    xbmcplugin.addDirectoryItems(handle, items, len(items))
-    xbmcplugin.setContent(handle, "videos" if kind == "tv" else "songs")
-    xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
-    log(f"channels {kind}{' addons' if addons_only else ''}: {len(items)} items, total "
-        f"{round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
+    # Only Home's TV row has wide cards, and not for its logos. They take copies
+    # already made, as their fallback is the row's icon, for art that is gone.
+    wide = [li for _, li, _ in items
+            if kind == "tv" and not addons_only and not li.getProperty("Next.Logo")]
+    with wide_art.WideArt(wide, ready_only=True):
+        xbmcplugin.addDirectoryItems(handle, items, len(items))
+        xbmcplugin.setContent(handle, "videos" if kind == "tv" else "songs")
+        xbmcplugin.endOfDirectory(handle, cacheToDisc=False)
+        log(f"channels {kind}{' addons' if addons_only else ''}: {len(items)} items, total "
+            f"{round((time.monotonic() - started) * 1000)} ms", xbmc.LOGINFO)
 
 
 def open_window(handle, window):

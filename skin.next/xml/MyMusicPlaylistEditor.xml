@@ -49,15 +49,11 @@
 					<height>72</height>
 					<texture />
 				</control>
-				<control type="label">
-					<top>6</top>
-					<width>auto</width>
-					<height>60</height>
-					<aligny>center</aligny>
-					<font>next_body_medium32</font>
-					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$VAR[NextClock]</label>
-				</control>
+				<include content="NextClockItems">
+					<param name="top" value="6" />
+					<param name="amtop" value="-2" />
+					<param name="pmtop" value="10" />
+				</include>
 			</control>
 			<!-- The panes' group remembers which of them had focus, for Down. -->
 			<control type="group" id="9001">

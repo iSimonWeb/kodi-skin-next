@@ -13,6 +13,9 @@
 <window>
 	<defaultcontrol>3100</defaultcontrol>
 	<onload condition="$EXP[NextHelperOff]">SetFocus(3300)</onload>
+	<!-- Back at Home, the library rail forgets its row: an area opened
+	     again starts on its section (NextLibrary's 9009). -->
+	<onload>ClearProperty(Next.Rail.Row,home)</onload>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<include>DefaultBackground</include>
@@ -153,6 +156,7 @@
 						<param name="title" value="$LOCALIZE[31822]" />
 						<param name="section" value="home" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
@@ -185,10 +189,13 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2310" />
 						<param name="list_id" value="2300" />
+						<param name="info_update" value="500" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2301" />
 						<param name="title" value="$LOCALIZE[20387]" />
 						<param name="section" value="tvshows" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
@@ -202,10 +209,13 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2410" />
 						<param name="list_id" value="2400" />
+						<param name="info_update" value="500" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2401" />
 						<param name="title" value="$LOCALIZE[20343]" />
 						<param name="section" value="tvshows" />
 						<param name="card" value="NextLandscapeCard" />
+						<param name="fallback" value="$VAR[NextLandscapeOwnArt]" />
 						<param name="item_width" value="448" />
 						<param name="list_height" value="345" />
 						<param name="height" value="393" />
@@ -221,6 +231,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2510" />
 						<param name="list_id" value="2500" />
+						<param name="icon" value="DefaultMusicAlbums.png" />
 						<param name="loader_id" value="2501" />
 						<param name="title" value="$LOCALIZE[359]" />
 						<param name="section" value="music" />
@@ -244,6 +255,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2610" />
 						<param name="list_id" value="2600" />
+						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2601" />
 						<param name="title" value="$LOCALIZE[31851]" />
 						<param name="section" value="livetv" />
@@ -261,6 +273,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2710" />
 						<param name="list_id" value="2700" />
+						<param name="icon" value="DefaultMusicSongs.png" />
 						<param name="loader_id" value="2701" />
 						<param name="title" value="$LOCALIZE[19021]" />
 						<param name="section" value="radio" />
@@ -422,7 +435,7 @@
 			</control>
 
 			<!-- The top bar, 96 px high at y=48, from the left to the right safe
-			     margin. The logo's button reaches 24 px left of the margin, so the
+			     margin. The logo's button reaches 36 px left of the margin, so the
 			     mark itself sits on it, and its focus fill pads it like a pill.
 			     The logo sits beside the sections' grouplist, not in it: a grouplist
 			     never focused before ignores its defaultcontrol and takes its first
@@ -432,25 +445,34 @@
 			<control type="group" id="9100">
 				<left>96</left>
 				<top>66</top>
+				<right>120</right>
 				<defaultcontrol always="false">9102</defaultcontrol>
-				<!-- The logo is the power menu. -->
+				<!-- The logo is the power menu. Its pill stands taller than the
+				     bar's, centred on the same line, with 36 px either side of the
+				     logo. Left wraps to the right side's last item. -->
 				<control type="button" id="9101">
-					<width>238</width>
-					<height>60</height>
-					<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+					<left>-12</left>
+					<top>-6</top>
+					<width>262</width>
+					<height>72</height>
+					<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
 					<texturenofocus />
 					<label />
 					<onclick>ActivateWindow(shutdownmenu)</onclick>
-					<onright>9103</onright>
+					<include>NextBarLogoRight</include>
+					<onleft condition="Integer.IsGreater(System.ProfileCount,1)">9153</onleft>
+					<onleft condition="!Integer.IsGreater(System.ProfileCount,1)">9152</onleft>
 					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 				</control>
-				<!-- The sections, the prototype's 56 px from the logo mark. -->
+				<!-- The sections, the prototype's 56 px from the logo mark, up to
+				     the right margin: the probes (NextHomeBarProbes) keep them
+				     clear of the right side, whatever the canvas's width. -->
 				<control type="grouplist" id="9102">
 					<left>270</left>
-					<width>1130</width>
+					<right>0</right>
 					<height>60</height>
 					<orientation>horizontal</orientation>
 					<itemgap>8</itemgap>
@@ -497,9 +519,10 @@
 			</control>
 			<!-- Pushed right: the miniplayer or the weather chip, search, settings
 			     and the clock; the miniplayer, the chip and the clock stay in the
-			     compact bar. -->
+			     compact bar. NextHomeBarProbe copies its items' widths and the
+			     clock's font: change them together. -->
 			<control type="grouplist" id="9150">
-				<left>1000</left>
+				<right>120</right>
 				<top>66</top>
 				<width>800</width>
 				<height>60</height>
@@ -507,15 +530,18 @@
 				<align>right</align>
 				<itemgap>8</itemgap>
 				<onleft>9108</onleft>
-				<onright>9152</onright>
+				<!-- Right from the last item wraps to the logo. -->
+				<onright>9101</onright>
 				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
 				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
 				<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+				<usecontrolcoords>true</usecontrolcoords>
 				<include>NextMiniPlayer</include>
-				<!-- The weather chip: the condition's icon and the temperature on a
+				<!-- The weather chip: the condition's glyph and the temperature on a
 				     bar pill, which opens Weather. It slides into the compact bar as
-				     the miniplayer does; dimmed while Kodi fetches. -->
+				     the miniplayer does; dimmed while Kodi fetches. Its width is
+				     copied in NextHomeBarProbe. -->
 				<control type="group" id="9187">
 					<width>148</width>
 					<height>60</height>
@@ -546,13 +572,26 @@
 						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
 					</control>
-					<control type="image">
-						<left>14</left>
-						<top>8</top>
+					<control type="label">
+						<left>16</left>
 						<width>44</width>
-						<height>44</height>
-						<aspectratio>keep</aspectratio>
-						<texture background="true" fallback="resource://resource.images.weathericons.default/na.png">$INFO[Weather.ConditionsIcon]</texture>
+						<height>60</height>
+						<aligny>center</aligny>
+						<font>next_icon32</font>
+						<textcolor>$VAR[NextDim]</textcolor>
+						<label>$INFO[Window(home).Property(Next.Weather.Now.Glyph)]</label>
+						<visible>!Control.HasFocus(9188)</visible>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+					</control>
+					<control type="label">
+						<left>16</left>
+						<width>44</width>
+						<height>60</height>
+						<aligny>center</aligny>
+						<font>next_icon32</font>
+						<textcolor>$VAR[NextRoom]</textcolor>
+						<label>$INFO[Window(home).Property(Next.Weather.Now.Glyph)]</label>
+						<visible>Control.HasFocus(9188)</visible>
 						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
 					</control>
 				</control>
@@ -572,11 +611,29 @@
 				</control>
 				<!-- With more than one profile, the active one's avatar between the
 				     cog and the clock: a disc, or Kodi's default icon in dim on seat,
-				     with the air a bar icon's glyph has on its left. -->
-				<control type="group">
+				     with the air a bar icon's glyph has on its left. It opens the
+				     profiles page, and focus rings it in accent. Its width is
+				     copied in NextHomeBarProbe. -->
+				<control type="group" id="9154">
 					<width>62</width>
 					<height>60</height>
 					<visible>Integer.IsGreater(System.ProfileCount,1)</visible>
+					<control type="button" id="9153">
+						<left>8</left>
+						<width>60</width>
+						<height>60</height>
+						<texturefocus border="30" colordiffuse="$VAR[NextAccent]">next/disc60.png</texturefocus>
+						<texturenofocus />
+						<label />
+						<onclick>ActivateWindow(Profiles)</onclick>
+						<!-- A group in a grouplist leaves its button no navigation. -->
+						<onleft>9152</onleft>
+						<onright>9101</onright>
+						<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
+						<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+						<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
+					</control>
 					<control type="image">
 						<left>14</left>
 						<top>6</top>
@@ -605,21 +662,23 @@
 						<visible>$EXP[NextProfileNoThumb]</visible>
 					</control>
 				</control>
-				<!-- With the item gaps, the prototype's 32 px before the clock. -->
-				<control type="image">
+				<!-- With the item gaps, the prototype's 32 px before the clock;
+				     copied in NextHomeBarProbe, as is the clock's font. The
+				     grouplist links its items' moves by id, so the spacer and the
+				     clock carry one: Right passes through them to the logo. -->
+				<control type="image" id="9155">
 					<width>16</width>
 					<height>60</height>
 					<texture />
 				</control>
-				<control type="label">
-					<width>auto</width>
-					<height>60</height>
-					<aligny>center</aligny>
-					<font>next_body_medium32</font>
-					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$VAR[NextClock]</label>
-				</control>
+				<include content="NextClockItems">
+					<param name="id" value="9156" />
+					<param name="idam" value="9157" />
+					<param name="idpm" value="9158" />
+				</include>
 			</control>
 		</control>
+		<!-- Outside the group above, whose fades would stop them laying out. -->
+		<include>NextHomeBarProbes</include>
 	</controls>
 </window>

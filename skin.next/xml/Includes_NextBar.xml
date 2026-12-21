@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- next-bar: movies,tvshows,music,livetv,radio,addons,-musicvideos,-games,-pictures,-files,-favourites,-weather -->
+<!-- Written by script.next.helper (resources/lib/bar.py) from our skin
+     settings' order: edit bar.py, not this file. The repo's copy holds
+     the default order, kept in step by tools/dev/gen-bar.sh. -->
+<includes>
+	<!-- Whether each entry's pill fits on Home's bar, from the probes that
+	     lay the bar out with it (NextHomeBarProbes): the pills collapse into
+	     More from the end. While More's dialog (1109) is open, from the
+	     count More's select left in Next.Bar.Fits, as the dialog's list
+	     would take its first entry before probes of its own had laid out;
+	     opened some other way, the dialog takes every pill as fitting.
+	     The first pill that always shows always fits, and the unticked
+	     never show. -->
+	<expression name="NextBarFits_movies">true</expression>
+	<expression name="NextBarFits_tvshows">[!Window.IsVisible(1109) + !Container(9175).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),0)]]</expression>
+	<expression name="NextBarFits_music">[!Window.IsVisible(1109) + !Container(9174).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),1)]]</expression>
+	<expression name="NextBarFits_livetv">[!Window.IsVisible(1109) + !Container(9173).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),2)]]</expression>
+	<expression name="NextBarFits_radio">[!Window.IsVisible(1109) + !Container(9172).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),3)]]</expression>
+	<expression name="NextBarFits_addons">[!Window.IsVisible(1109) + !Container(9171).HasNext] | [Window.IsVisible(1109) + [String.IsEmpty(Window(Home).Property(Next.Bar.Fits)) | Integer.IsGreater(Window(Home).Property(Next.Bar.Fits),4)]]</expression>
+	<expression name="NextBarFits_musicvideos">false</expression>
+	<expression name="NextBarFits_games">false</expression>
+	<expression name="NextBarFits_pictures">false</expression>
+	<expression name="NextBarFits_files">false</expression>
+	<expression name="NextBarFits_favourites">false</expression>
+	<expression name="NextBarFits_weather">false</expression>
+	<!-- Home's pills in our order, then More (NextBarEntryPill). -->
+	<include name="NextHomeBarPills">
+		<param name="ghost">false</param>
+		<definition>
+			<include content="NextBarEntryPill">
+				<param name="id" value="9103" />
+				<param name="label" value="$LOCALIZE[342]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<onclick condition="Library.HasContent(movies)">ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+				<onclick condition="!Library.HasContent(movies)">ActivateWindow(Videos,sources://video/,return)</onclick>
+			</include>
+			<include content="NextBarEntryPill">
+				<param name="id" value="9104" />
+				<param name="label" value="$LOCALIZE[20343]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="$EXP[NextBarFits_tvshows] | Control.HasFocus(9104)" />
+				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+				<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
+			</include>
+			<include content="NextBarEntryPill">
+				<param name="id" value="9105" />
+				<param name="label" value="$LOCALIZE[2]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="$EXP[NextBarFits_music] | Control.HasFocus(9105)" />
+				<onclick condition="Library.HasContent(music)">ActivateWindow(Music,root,return)</onclick>
+				<onclick condition="!Library.HasContent(music)">ActivateWindow(Music,sources://music/,return)</onclick>
+			</include>
+			<include content="NextBarEntryPill">
+				<param name="id" value="9106" />
+				<param name="label" value="$LOCALIZE[19020]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="$EXP[NextBarFits_livetv] | Control.HasFocus(9106)" />
+				<onclick>ActivateWindow(TVChannels)</onclick>
+			</include>
+			<include content="NextBarEntryPill">
+				<param name="id" value="9107" />
+				<param name="label" value="$LOCALIZE[19021]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="$EXP[NextBarFits_radio] | Control.HasFocus(9107)" />
+				<onclick>ActivateWindow(RadioChannels)</onclick>
+			</include>
+			<include content="NextBarEntryPill">
+				<param name="id" value="9109" />
+				<param name="label" value="$LOCALIZE[24001]" />
+				<param name="ghost" value="$PARAM[ghost]" />
+				<param name="visible" value="$EXP[NextBarFits_addons] | Control.HasFocus(9109)" />
+				<onclick>ActivateWindow(1100)</onclick>
+			</include>
+			<include content="NextBarMorePill">
+				<param name="ghost" value="$PARAM[ghost]" />
+				<onclick>SetProperty(Next.Bar.Fits,0,home)</onclick>
+				<onclick condition="!Container(9175).HasNext">SetProperty(Next.Bar.Fits,1,home)</onclick>
+				<onclick condition="!Container(9174).HasNext">SetProperty(Next.Bar.Fits,2,home)</onclick>
+				<onclick condition="!Container(9173).HasNext">SetProperty(Next.Bar.Fits,3,home)</onclick>
+				<onclick condition="!Container(9172).HasNext">SetProperty(Next.Bar.Fits,4,home)</onclick>
+				<onclick condition="!Container(9171).HasNext">SetProperty(Next.Bar.Fits,5,home)</onclick>
+			</include>
+		</definition>
+	</include>
+	<include name="NextBarLogoRight">
+		<onright>9103</onright>
+	</include>
+	<include name="NextHomeBarProbes">
+		<include content="NextHomeBarProbe">
+			<param name="id" value="9175" />
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[342]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[20343]" />
+			</include>
+		</include>
+		<include content="NextHomeBarProbe">
+			<param name="id" value="9174" />
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[342]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[20343]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[2]" />
+			</include>
+		</include>
+		<include content="NextHomeBarProbe">
+			<param name="id" value="9173" />
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[342]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[20343]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[2]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[19020]" />
+			</include>
+		</include>
+		<include content="NextHomeBarProbe">
+			<param name="id" value="9172" />
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[342]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[20343]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[2]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[19020]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[19021]" />
+			</include>
+		</include>
+		<include content="NextHomeBarProbe">
+			<param name="id" value="9171" />
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[342]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[20343]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[2]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[19020]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[19021]" />
+			</include>
+			<include content="NextHomeBarProbePill">
+				<param name="label" value="$LOCALIZE[24001]" />
+			</include>
+		</include>
+	</include>
+	<!-- More's entries (NextMoreList): back runs first, rail is true
+	     in the library rail. -->
+	<include name="NextMoreListItems">
+		<definition>
+			<item>
+				<label>$LOCALIZE[20343]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick condition="Library.HasContent(tvshows)">ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+				<onclick condition="!Library.HasContent(tvshows)">ActivateWindow(Videos,sources://video/,return)</onclick>
+				<visible>!$PARAM[rail] + !$EXP[NextBarFits_tvshows]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[2]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick condition="Library.HasContent(music)">ActivateWindow(Music,root,return)</onclick>
+				<onclick condition="!Library.HasContent(music)">ActivateWindow(Music,sources://music/,return)</onclick>
+				<visible>!$PARAM[rail] + !$EXP[NextBarFits_music]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[19020]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick>ActivateWindow(TVChannels)</onclick>
+				<visible>!$PARAM[rail] + !$EXP[NextBarFits_livetv]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[19021]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick>ReplaceWindow(RadioChannels)</onclick>
+				<visible>!$PARAM[rail] + !$EXP[NextBarFits_radio]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[24001]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick>ActivateWindow(1100)</onclick>
+				<visible>!$PARAM[rail] + !$EXP[NextBarFits_addons]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[20389]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick condition="Library.HasContent(musicvideos)">ReplaceWindow(Videos,musicvideos,return)</onclick>
+				<onclick condition="!Library.HasContent(musicvideos)">ReplaceWindow(Videos,sources://video/,return)</onclick>
+				<visible>!$PARAM[rail] | ![$EXP[NextRailPageMusicVideos]]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[15016]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick>ReplaceWindow(Games)</onclick>
+				<visible>System.GetBool(gamesgeneral.enable) + [!$PARAM[rail] | ![Window.IsActive(games)]]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[1]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick>ReplaceWindow(Pictures)</onclick>
+				<visible>!$PARAM[rail] | ![$EXP[NextRailPagePictures]]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[3]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick>ReplaceWindow(Videos,root)</onclick>
+				<visible>!$PARAM[rail] | ![$EXP[NextRailPageFiles]]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[10134]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick>ReplaceWindow(favouritesbrowser)</onclick>
+				<visible>!$PARAM[rail] | ![Window.IsActive(favouritesbrowser)]</visible>
+			</item>
+			<item>
+				<label>$LOCALIZE[8]</label>
+				<onclick>$PARAM[back]</onclick>
+				<onclick condition="!String.IsEmpty(Weather.Plugin)">ReplaceWindow(Weather)</onclick>
+				<onclick condition="String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
+				<visible>!$PARAM[rail] | ![Window.IsActive(weather)]</visible>
+			</item>
+		</definition>
+	</include>
+	<!-- The rail's section rows in our order, then the guest row: the
+	     page of an unticked entry while it is open. -->
+	<include name="NextRailSections">
+		<definition>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9003" />
+					<param name="up" value="9010" />
+					<param name="down" value="9004" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick condition="Library.HasContent(movies)">ReplaceWindow(Videos,videodb://movies/titles/,return)</onclick>
+					<onclick condition="!Library.HasContent(movies)">ReplaceWindow(Videos,sources://video/,return)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9003" />
+					<param name="glyph" value="&#xE792;" />
+					<param name="label" value="$LOCALIZE[342]" />
+					<param name="current" value="$EXP[NextRailMovies]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9004" />
+					<param name="up" value="9003" />
+					<param name="down" value="9005" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick condition="Library.HasContent(tvshows)">ReplaceWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+					<onclick condition="!Library.HasContent(tvshows)">ReplaceWindow(Videos,sources://video/,return)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9004" />
+					<param name="glyph" value="&#xE754;" />
+					<param name="label" value="$LOCALIZE[20343]" />
+					<param name="current" value="$EXP[NextRailTVShows]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9005" />
+					<param name="up" value="9004" />
+					<param name="down" value="9006" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick condition="Library.HasContent(music)">ReplaceWindow(Music,root,return)</onclick>
+					<onclick condition="!Library.HasContent(music)">ReplaceWindow(Music,sources://music/,return)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9005" />
+					<param name="glyph" value="&#xE340;" />
+					<param name="label" value="$LOCALIZE[2]" />
+					<param name="current" value="$EXP[NextRailMusic]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9006" />
+					<param name="up" value="9005" />
+					<param name="down" value="9031" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick>ReplaceWindow(TVChannels)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9006" />
+					<param name="glyph" value="&#xE0F2;" />
+					<param name="label" value="$LOCALIZE[19020]" />
+					<param name="current" value="$EXP[NextRailTV]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9031" />
+					<param name="up" value="9006" />
+					<param name="down" value="9032" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick>ReplaceWindow(RadioChannels)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9031" />
+					<param name="glyph" value="&#xE77E;" />
+					<param name="label" value="$LOCALIZE[19021]" />
+					<param name="current" value="$EXP[NextRailRadio]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9032" />
+					<param name="up" value="9031" />
+					<param name="down" value="9007" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick>ActivateWindow(1100)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9032" />
+					<param name="glyph" value="&#xE596;" />
+					<param name="label" value="$LOCALIZE[24001]" />
+					<param name="current" value="$EXP[NextRailPageAddons]" />
+				</include>
+			</control>
+			<control type="group">
+				<width>440</width>
+				<height>60</height>
+				<visible>$EXP[NextRailGuest]</visible>
+				<include content="NextRailSectionButton">
+					<param name="id" value="9007" />
+					<param name="up" value="9032" />
+					<param name="down" value="9008" />
+					<param name="view" value="$PARAM[view]" />
+					<onclick condition="$EXP[NextRailPageMusicVideos] + Library.HasContent(musicvideos)">ReplaceWindow(Videos,musicvideos,return)</onclick>
+					<onclick condition="$EXP[NextRailPageMusicVideos] + !Library.HasContent(musicvideos)">ReplaceWindow(Videos,sources://video/,return)</onclick>
+					<onclick condition="Window.IsActive(games)">ReplaceWindow(Games)</onclick>
+					<onclick condition="$EXP[NextRailPagePictures]">ReplaceWindow(Pictures)</onclick>
+					<onclick condition="$EXP[NextRailPageFiles]">ReplaceWindow(Videos,root)</onclick>
+					<onclick condition="Window.IsActive(favouritesbrowser)">ReplaceWindow(favouritesbrowser)</onclick>
+					<onclick condition="Window.IsActive(weather) + !String.IsEmpty(Weather.Plugin)">ReplaceWindow(Weather)</onclick>
+					<onclick condition="Window.IsActive(weather) + String.IsEmpty(Weather.Plugin)">ReplaceWindow(servicesettings,weather)</onclick>
+				</include>
+				<include content="NextRailRowFront">
+					<param name="id" value="9007" />
+					<param name="glyph" value="$VAR[NextRailGuestGlyph]" />
+					<param name="label" value="$VAR[NextRailGuestLabel]" />
+					<param name="current" value="true" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="NextRailLogoDown">
+		<ondown>9003</ondown>
+	</include>
+	<include name="NextRailRouter">
+		<onfocus condition="$EXP[NextRailMovies]">SetFocus(9003)</onfocus>
+		<onfocus condition="$EXP[NextRailTVShows]">SetFocus(9004)</onfocus>
+		<onfocus condition="$EXP[NextRailMusic]">SetFocus(9005)</onfocus>
+		<onfocus condition="$EXP[NextRailTV]">SetFocus(9006)</onfocus>
+		<onfocus condition="$EXP[NextRailRadio]">SetFocus(9031)</onfocus>
+		<onfocus condition="$EXP[NextRailPageAddons]">SetFocus(9032)</onfocus>
+		<onfocus condition="$EXP[NextRailGuest]">SetFocus(9007)</onfocus>
+	</include>
+	<expression name="NextRailGuest">[$EXP[NextRailPageMusicVideos]] | [Window.IsActive(games)] | [$EXP[NextRailPagePictures]] | [$EXP[NextRailPageFiles]] | [Window.IsActive(favouritesbrowser)] | [Window.IsActive(weather)]</expression>
+	<variable name="NextRailGuestGlyph">
+		<value condition="$EXP[NextRailPageMusicVideos]">&#xE740;</value>
+		<value condition="Window.IsActive(games)">&#xE26E;</value>
+		<value condition="$EXP[NextRailPagePictures]">&#xE2CA;</value>
+		<value condition="$EXP[NextRailPageFiles]">&#xE24A;</value>
+		<value condition="Window.IsActive(favouritesbrowser)">&#xE46A;</value>
+		<value condition="Window.IsActive(weather)">&#xE540;</value>
+		<value></value>
+	</variable>
+	<variable name="NextRailGuestLabel">
+		<value condition="$EXP[NextRailPageMusicVideos]">$LOCALIZE[20389]</value>
+		<value condition="Window.IsActive(games)">$LOCALIZE[15016]</value>
+		<value condition="$EXP[NextRailPagePictures]">$LOCALIZE[1]</value>
+		<value condition="$EXP[NextRailPageFiles]">$LOCALIZE[3]</value>
+		<value condition="Window.IsActive(favouritesbrowser)">$LOCALIZE[10134]</value>
+		<value condition="Window.IsActive(weather)">$LOCALIZE[8]</value>
+		<value></value>
+	</variable>
+	<!-- The rail opens on its default row on a page none of the entries
+	     names. -->
+	<expression name="NextRailHasSection">[$EXP[NextRailMovies]] | [$EXP[NextRailTVShows]] | [$EXP[NextRailMusic]] | [$EXP[NextRailTV]] | [$EXP[NextRailRadio]] | [$EXP[NextRailPageAddons]] | [$EXP[NextRailPageMusicVideos]] | [Window.IsActive(games)] | [$EXP[NextRailPagePictures]] | [$EXP[NextRailPageFiles]] | [Window.IsActive(favouritesbrowser)] | [Window.IsActive(weather)]</expression>
+	<!-- The rail's More list opens upward from More when it would pass
+	     the safe bottom, from the rows on show above More and its own. -->
+	<expression name="NextRailMoreUp">[!$EXP[NextRailGuest] + Integer.IsGreater(Container(9310).NumItems,6)] | [$EXP[NextRailGuest] + Integer.IsGreater(Container(9310).NumItems,5)]</expression>
+</includes>

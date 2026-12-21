@@ -394,10 +394,6 @@ msgctxt "#31113"
 msgid "Search local library"
 msgstr "חפש ספרייה מקומית"
 
-msgctxt "#31114"
-msgid "Search YouTube"
-msgstr "חפש ביו-טיוב"
-
 msgctxt "#31115"
 msgid "Toggle subtitle"
 msgstr ""
@@ -517,10 +513,6 @@ msgstr "אתה עדיין לא הגדרת לקוח PVR. כדי להשתמש ב-P
 msgctxt "#31144"
 msgid "Enter add-on browser"
 msgstr "הפעל דפדפן הרחבות"
-
-msgctxt "#31145"
-msgid "Search add-ons"
-msgstr "חפש הרחבות"
 
 msgctxt "#31146"
 msgid "In cinemas"
