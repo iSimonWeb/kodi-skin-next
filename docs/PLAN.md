@@ -1072,16 +1072,18 @@ The rest:
   hero and the glows follow the focused hour or day. Its video backdrop
   moved to Phase 9.
 - Translations moved to Phase 8.
+- Weather: when light and dark switch while the page is open, the focused
+  hour keeps the old mode's fill until the page is opened again (found
+  2026-12-21).
 
 ### Phase 7: release
 
 What stands between the polished skin and a first release, in order
 (decided 2026-12-21: packaging and the repository come first):
 
-- Packaging's final touches: screenshots for the add-on's listing. The
-  media is packed (decisions.md, "The release packs its images"), our own
-  icon and fanart are done (`skin.next/resources/`), and Phosphor's icons
-  are in throughout.
+- Packaging's final touches (done): the media is packed (decisions.md,
+  "The release packs its images"), our own icon, fanart and screenshots
+  are in `skin.next/resources/`, and Phosphor's icons are in throughout.
 - Releases from our own GitHub repository, with a Kodi repository add-on so
   installs update themselves. The official repository comes later (§10).
 - A text-size setting.

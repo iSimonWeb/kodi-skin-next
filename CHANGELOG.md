@@ -15,6 +15,15 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.6] - 2026-12-21
+
+### Added
+
+- The add-on's page shows nine screenshots: Home, a film's info, the
+  movies, the player and the TV guide, then Home and the TV shows in light
+  mode, music and the weather. Taken on Kodi 21 in the default accent, at
+  1280x720 as Estuary's are.
+
 ## [0.84.5] - 2026-12-21
 
 ### Fixed
