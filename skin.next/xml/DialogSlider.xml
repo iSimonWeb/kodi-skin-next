@@ -24,7 +24,7 @@
 				<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
 			</animation>
 			<control type="image">
-				<width>1920</width>
+				<width>100%</width>
 				<height>176</height>
 				<texture>colors/white.png</texture>
 				<colordiffuse>$VAR[NextSeatDark]</colordiffuse>

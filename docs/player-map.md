@@ -67,6 +67,8 @@ classes map to conditions (C:51-57): is-osd = `Window.IsActive(videoosd)`, is-pa
   include, progress + cache + slider 401/403, ranges (edit list, cuts, scene markers, chapters),
   bottom info panels for LiveTV and video (poster, plot, next-up). Replace almost all layout with
   the prototype; keep visibility, ranges, PVR progress branch (restyle later), channel input.
+  Since 0.84.1 the osdfade, the centred seek labels and the PVR progress include are gone with
+  Estuary's games bar, which held the last of them.
 - **Custom_1109_TopBarOverlay.xml** (276): Estuary's top bar during seek/pause (seek label, time,
   chapter x/y, timeshift, mini progress, clock), on timer `1109_topbaroverlay`. Conflicts with the
   prototype (no top bar): drop or empty; Includes.xml:988 and Timers.xml:12 reference it.

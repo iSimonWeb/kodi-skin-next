@@ -21,6 +21,10 @@ designing a window. What gets missed most:
   `NextBarIcon`, `NextBusySpinner`.
 - 120 px side margins on the 1920 canvas; no drop shadows outside dialogs;
   sentence case; empty states centred at Home's heights (`xml/Home.xml` 3210).
+- Full-screen layers (backdrops, dims, scrims, washes) size with
+  `FullScreenDimensions` or 100% and a `<bottom>` anchor, never a fixed
+  1920 or 1080: addon.xml declares canvases from 4:3 to 21:9. Pictures
+  take `scale`, which fills and crops.
 - Check light and dark both (skin bool `Next.Light`, from our SkinSettings).
 
 ## Design principles

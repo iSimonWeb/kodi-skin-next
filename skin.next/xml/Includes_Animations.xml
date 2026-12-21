@@ -27,9 +27,6 @@
 	<include name="Animation_TopSlide">
 		<include>NextWindowOpenClose</include>
 	</include>
-	<include name="Animation_BottomSlide">
-		<include>NextWindowOpenClose</include>
-	</include>
 	<include name="OpenClose_Left">
 		<include>NextWindowOpenClose</include>
 	</include>

@@ -35,7 +35,7 @@
 			</control>
 			<control type="image">
 				<bottom>0</bottom>
-				<width>1920</width>
+				<width>100%</width>
 				<height>440</height>
 				<texture>next/osd_fade.png</texture>
 				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>

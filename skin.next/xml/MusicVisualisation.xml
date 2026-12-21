@@ -10,10 +10,7 @@
 	<onload condition="System.AddonIsEnabled(script.artistslideshow)">RunScript(script.artistslideshow)</onload>
 	<controls>
 		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>1920</width>
-			<height>1080</height>
+			<include>FullScreenDimensions</include>
 			<texture colordiffuse="$VAR[NextRoomDark]">colors/white.png</texture>
 		</control>
 		<control type="group">
@@ -31,10 +28,7 @@
 		</control>
 		<!-- Pause dims a quarter, as on video. -->
 		<control type="image">
-			<left>0</left>
-			<top>0</top>
-			<width>1920</width>
-			<height>1080</height>
+			<include>FullScreenDimensions</include>
 			<texture colordiffuse="40000000">colors/white.png</texture>
 			<visible>Player.Paused</visible>
 			<include>NextOsdFade</include>
@@ -43,7 +37,7 @@
 		<control type="image">
 			<left>0</left>
 			<bottom>0</bottom>
-			<width>1920</width>
+			<width>100%</width>
 			<height>440</height>
 			<texture colordiffuse="CC000000">next/osd_fade.png</texture>
 			<visible>Window.IsVisible(seekbar) | [$EXP[NextPlayerInfo]]</visible>

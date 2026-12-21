@@ -114,7 +114,7 @@
 			<!-- The wash behind the bar: osd_fade.png upside down, solid to y=144
 			     and gone by y=480. -->
 			<control type="image">
-				<width>1920</width>
+				<width>100%</width>
 				<height>480</height>
 				<texture flipy="true">next/osd_fade.png</texture>
 				<colordiffuse>$VAR[NextRoomWash]</colordiffuse>

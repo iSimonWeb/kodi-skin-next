@@ -15,6 +15,21 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.1] - 2026-12-21
+
+### Fixed
+
+- Every full-screen layer covers the screen on any of the skin's screen
+  shapes, from 4:3 to 21:9, not only on 16:9. The music visualisation's
+  base and pause dim, the seek bar's pause dim and gradients, the info
+  dialogs' bottom washes, Home's wash under the bar, and the slider's and
+  tempo's top bands were fixed at 1920 by 1080, which left a band at the
+  foot of a 16:10 screen as the music player closed. Pictures still fill
+  the screen and crop the rest.
+- Estuary's old games bar in the seek bar is gone: hidden while anything
+  played, it showed a dark bar with the time for a moment as the player
+  closed.
+
 ## [0.84.0] - 2026-12-21
 
 ### Added
