@@ -1032,7 +1032,8 @@ The rest:
   CImageLoader decodes to it), so we dropped the planned "Prepare artwork
   for cards" setting: a whole-library pass for one version isn't worth it.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
-  have, and Noto replaces Arial as the fallback fontset.
+  have (done in 0.83.2, decisions.md), and Noto replaces Arial as the
+  fallback fontset.
 - Some add-ons' backdrops fit the screen's width without filling its
   height. Dropped: every full-screen backdrop already scales to fill the
   screen and crops the rest, so the bars we saw are baked into the

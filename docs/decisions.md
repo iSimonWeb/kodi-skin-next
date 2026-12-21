@@ -678,3 +678,23 @@ Kodi builds the list of sort methods and shows it in a separate window.
 Drawing it in the row would need our own table of Kodi's methods per
 content type, kept in step with 21 and 22, and add-on listings would still
 need Kodi's dialog.
+
+## Our faces draw what they lacked, at their own fraction weight
+
+**Decided 2026-12-21 (0.83.2): we extend Atkinson and Bricolage with the
+characters real metadata uses, built from glyphs they already have.**
+
+Kodi has no per-glyph fallback, so each missing character is a box. We
+audited both test libraries and every language file against each face
+(the gap list stays in `.scratch/font-gaps.md`) and compose what the faces
+can carry: fractions, superiors, Latin letters with one accent placed by
+the face's own GPOS anchors, arrows, aliases and invisible characters.
+`tools/brand/patch_fonts.py` rebuilds the shipped files from upstream at
+pinned commits; the OFL allows it, as neither face reserves its name.
+
+Fraction figures follow the face's own small figures, not its full stem:
+scaled digits thin out, and designers draw them heavier than a plain
+scale but still lighter than the stem. Bricolage's drawn figures serve as
+components; Atkinson's missing ones come from its variable font at a
+heavier weight, fitted to its drawn ¹. Figures are in the CHANGELOG.
+

@@ -60,6 +60,9 @@ Things that must change together but aren't linked in code:
   two differ in places (Kodi 21 gives a film's cast no context menu, and
   needs small copies of wide art); see decisions.md "The skin and helper on
   Kodi 21".
+- Change a pin or the glyph list in `tools/brand/patch_fonts.py`, then
+  rerun it and `tools/dev/check_fonts.py`, because the shipped faces in
+  `skin.next/fonts` are its output: never edit them by hand.
 - Add a menu to a rail or More row, then build it inside that row's group,
   as `NextRailMenu` is, because a menu inside its row moves with it, and one
   outside would need its own placement (PLAN, the rail's Sort by entry).

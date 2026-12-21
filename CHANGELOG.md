@@ -15,6 +15,33 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.83.2] - 2026-12-21
+
+### Fixed
+
+- Our faces draw the characters real titles and translations use that they
+  lacked, where Kodi showed boxes: the vulgar fractions (Naked Gun 33⅓,
+  Bricolage lacked eleven and Atkinson all seventeen), Atkinson's
+  superiors ⁰ and ⁴ to ⁹, Latin letters with one accent (Esperanto's ĉ ĝ,
+  Silesian's ō ŏ, Vietnamese ĩ, Yoruba's ẹ ṣ and their kind, placed by
+  each face's own anchors), arrows for Atkinson, µ μ Ω Δ, Unicode spaces,
+  and invisible soft hyphens and zero-width characters. We audited both
+  test libraries (titles, plots, cast, albums, add-ons, channels) and every
+  language file against each face. `tools/brand/patch_fonts.py` rebuilds
+  the five faces from upstream at pinned commits, and `check_fonts.py`
+  checks the coverage.
+- Fraction figures match each face's own, which both designers draw lighter
+  than the full-size stem: Atkinson's ¹ has 67, 78 and 94 units against
+  stems of 84, 106 and 140 (Regular, Medium, Bold), and Bricolage's
+  denominators run at about 85 %. Bricolage builds them from its own drawn
+  figures. Atkinson takes the rest from its upstream variable font at a
+  heavier weight (587, 701 and 800, fitted to its drawn ¹), scaled to
+  0.563, and lands within a few units of its drawn figures. The faces grow
+  by 5 to 8 KB each.
+- Still boxes in our faces: □ △ ○, which neither face has anything to
+  build from, Vietnamese's horned and hooked letters in Atkinson, and
+  other scripts, which Kodi's Arial fontset covers.
+
 ## [0.83.1] - 2026-12-21
 
 ### Fixed
