@@ -15,6 +15,14 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.83.1] - 2026-12-21
+
+### Fixed
+
+- The music visualisation's backdrop fills the screen on any shape of
+  screen. It was fixed at 1920 by 1080, which left a band uncovered at the
+  foot of a 16:10 screen, whose canvas is taller.
+
 ## [0.83.0] - 2026-12-21
 
 ### Added
