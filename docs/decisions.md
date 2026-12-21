@@ -1,4 +1,8 @@
-# Decisions from the Phase 0 spikes
+# Decisions
+
+The Phase 0 spikes come first, then the decisions taken while polishing
+(from "Dialogs cast a shadow, not a glow" on). Open questions live in
+[PLAN.md](PLAN.md)'s "Polish backlog".
 
 Each spike from [PLAN.md](PLAN.md) §7 Phase 0 step 5 gets a yes/no, what we
 measured, and a screenshot. Measured on Kodi 22.0-RC2 (Windows laptop), skin.next
@@ -635,3 +639,42 @@ in dark mode and over the player, where it has to read over the video, and
 a lighter cool dark in light mode. Frames that are only a header over their
 own list (the search and power menus) and Lite mode draw none. Cards, rows
 and panels keep glow-lit depth.
+
+## Menus opened inside a dialog
+
+**Decided 2026-12-18 (0.82.10): a card's lit copy reads its own list, and
+its scrim draws between the dialog and the menu.**
+
+Inside a dialog, `ListItem` is the dialog's own item, not the focused
+card's, so the copy of a season or cast card in the video info reads
+`Container(5300|5400).ListItem.*` (`NextMenuCard*` in
+`Includes_NextLibraryViews.xml`). Kodi stable-sorts its dialogs by zorder,
+and a dialog takes 1 by default, so the menu spot window
+(`Custom_1111_MenuSpot.xml`) takes zorder 1, opening after the info dialog
+and so drawing over it, and `DialogContextMenu.xml` takes 2, above both.
+
+## Kodi's stepped settings keep their carets
+
+**Decided 2026-12-18: no option list beside a stepped setting, and no
+plus or minus icons.**
+
+Kodi draws every stepped setting, number or named option, from one
+spincontrolex template (id 9). The skin can't tell those rows apart, and
+can't give them a click action either: GUIControlFactory reads no onclick
+for a spincontrolex. A grouplist row's place on screen isn't exposed, so a
+list couldn't be placed beside it anyway. Kodi's carets stay. Our own
+stepped rows (Mode, Clock) take none, since each of Kodi's carets takes
+focus to step one way while our rows step forward on any press; we tried
+carets on them and took them out.
+
+## The rail's Sort by stays in Kodi's dialog
+
+**Decided 2026-12-18: the rail's Sort by opens Kodi's selection dialog,
+not a list beside its entry.**
+
+Placing it wasn't the problem: More's entries, and the rail's own Actions
+menu, are skin buttons inside their row's group, so they move with it. But
+Kodi builds the list of sort methods and shows it in a separate window.
+Drawing it in the row would need our own table of Kodi's methods per
+content type, kept in step with 21 and 22, and add-on listings would still
+need Kodi's dialog.

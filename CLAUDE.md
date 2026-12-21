@@ -39,6 +39,31 @@ How things behave, settled while building it; new windows follow them.
 - Areas (the rail, More, the launcher) replace the open window, so Back at
   an area's root goes Home; tools and dialogs open on top.
 
+Lasting decisions, with what we measured, are in
+[docs/decisions.md](docs/decisions.md); the open backlog is PLAN.md's
+"Polish backlog".
+
+## Couplings
+
+Things that must change together but aren't linked in code:
+
+- Change a row's height or lift on Home, Search or the video info, then
+  update `PAGES` in `script.next.helper/resources/lib/menu_anchor.py` and
+  regenerate the tables with `tools/dev/build_menu_placement.py`, because
+  Kodi centres a context menu on the whole container, as if the grouplist
+  rows above took no room (`.scratch/context-menu-placement.md`).
+- Change a card include's params (`NextPosterCard`, `NextLandscapeCard`,
+  `NextSquareCard`, `NextMenuCard*`), then grep every caller, because Kodi
+  drops a misspelt or missing param without a word in the log.
+- Change anything that leans on Kodi's own controls, ids or info labels,
+  then check it on Kodi 21 as well as 22, because the TV runs 21.2 and the
+  two differ in places (Kodi 21 gives a film's cast no context menu, and
+  needs small copies of wide art); see decisions.md "The skin and helper on
+  Kodi 21".
+- Add a menu to a rail or More row, then build it inside that row's group,
+  as `NextRailMenu` is, because a menu inside its row moves with it, and one
+  outside would need its own placement (PLAN, the rail's Sort by entry).
+
 ## Visual checks
 
 Every turn re-reads the whole context, so a check costs turns, not pixels.

@@ -1053,7 +1053,8 @@ The rest:
 - The library rail's entries with more than two options (Sort by and its
   kind) open an option list beside the entry, as More does, in place of
   Kodi's big selection dialog. Dropped: More's entries are skin buttons
-  inside its row, so they move with it, but Sort by's methods come from
+  inside its row, so they move with it (the rail's own Actions menu is
+  built the same way, inside its row's group), but Sort by's methods come from
   Kodi, which shows them in its own dialog, a separate window. Drawing
   them in the row would need our own table of Kodi's sort methods per
   content type, kept in step with 21 and 22, and add-on listings would
