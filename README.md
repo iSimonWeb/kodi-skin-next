@@ -1,6 +1,12 @@
 # Next — a Kodi skin
 
 A content-driven revamp of Estuary for Kodi 21 "Omega" and Kodi 22 "Piers".
+
+**Our ambition is for Next to become Kodi's default skin.** Once it has proven
+itself in daily use, we intend to propose it to Team Kodi as Estuary's
+successor. Until then it is an independent project, not affiliated with or
+endorsed by Team Kodi or the XBMC Foundation.
+
 Working name; see [docs/PLAN.md](docs/PLAN.md) for the plan, design direction
 and open questions.
 
