@@ -721,3 +721,19 @@ the strings, with a threshold so a stray character in a mostly Latin
 translation doesn't move it. Indic, Thai, Myanmar and Ethiopic still show
 boxes, as arial.ttf lacks them too.
 
+## The release packs its images
+
+**Decided 2026-12-21 (0.84.3): `package.sh` packs `media/` into
+`Textures.xbt` with Kodi 20's packer, and leaves the animated `.apng` files
+loose beside it.**
+
+Kodi 21 opens only format 2 of the pack; Kodi 22's own packer writes format 3
+and still reads 2 (XBTF.h, XBTFReader.cpp, Omega and Piers). Ubuntu's
+`kodi-tools-texturepacker` is Kodi 20.5's and writes 2, so one zip serves
+both, and `package.sh` stops if a newer packer changes that.
+
+The packer has no reader for `.apng` and skips what it can't read without
+failing. `tools/dev/check_xbt.py` compares the pack with the folder, so
+nothing else can go missing that way. Both Kodis look in the pack first and
+then on disk (TextureManager.cpp), which is what lets the loose files work.
+The dev loop keeps the loose images: `sync.sh` never packs.

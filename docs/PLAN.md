@@ -427,8 +427,7 @@ kodi-skin-next/
 │  └─ xml/
 └─ tools/
    ├─ brand/           build_logos.py
-   ├─ dev/             sync.sh, reload.sh, tail-log.sh
-   └─ release/         TexturePacker + zip packaging
+   └─ dev/             sync.sh, reload.sh, tail-log.sh, package.sh
 ```
 
 ---
@@ -1079,9 +1078,10 @@ The rest:
 What stands between the polished skin and a first release, in order
 (decided 2026-12-21: packaging and the repository come first):
 
-- Packaging's final touches: XBT packaging of the media and screenshots
-  for the add-on's listing. Our own icon and fanart are done
-  (`skin.next/resources/`), and Phosphor's icons are in throughout.
+- Packaging's final touches: screenshots for the add-on's listing. The
+  media is packed (decisions.md, "The release packs its images"), our own
+  icon and fanart are done (`skin.next/resources/`), and Phosphor's icons
+  are in throughout.
 - Releases from our own GitHub repository, with a Kodi repository add-on so
   installs update themselves. The official repository comes later (§10).
 - A text-size setting.

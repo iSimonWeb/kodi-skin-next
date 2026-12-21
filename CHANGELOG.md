@@ -15,6 +15,17 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.3] - 2026-12-21
+
+### Changed
+
+- The release zip carries the skin's images packed into one `Textures.xbt`,
+  in the format Kodi 21 and 22 both read, and is 3.9 MB instead of 5.1 MB
+  with 0.84.2's cleanup. Kodi's packer skips animated `.apng` files without
+  a word, which would have cost the loading skeletons their sweep: they
+  ship loose beside the pack, and `package.sh` now compares the pack with
+  the media folder and stops when anything is missing.
+
 ## [0.84.2] - 2026-12-21
 
 ### Removed

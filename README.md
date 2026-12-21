@@ -100,11 +100,13 @@ first. The dev scripts reach it with
 
 ### Installing on another device
 
-`tools/dev/package.sh` zips the committed skin and helper into `dist/`,
-named by version. On the device, allow unknown sources (Settings > System >
-Add-ons), then use Install from zip file: the helper's zip first, because
-the skin requires it and no repository carries it yet, then the skin's.
-Kodi fetches the helper's own dependency from the official repository.
+`tools/dev/package.sh` zips the committed skin and helper into `dist/`, named
+by version, with the skin's images packed into one `Textures.xbt`. It needs
+Kodi's packer: `sudo apt install kodi-tools-texturepacker`. On the device,
+allow unknown sources (Settings > System > Add-ons), then use Install from zip
+file: the helper's zip first, because the skin requires it and no repository
+carries it yet, then the skin's. Kodi fetches the helper's own dependency from
+the official repository.
 
 ## Credits
 
