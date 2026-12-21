@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="repository.next" version="1.0.0" name="Next Repository" provider-name="madebysimon">
+	<requires>
+		<import addon="xbmc.addon" version="12.0.0"/>
+	</requires>
+	<!-- Kodi reads the paths again only when this add-on's version goes up. -->
+	<extension point="xbmc.addon.repository">
+		<dir>
+			<info>https://kodi.madebysimon.dev/addons.xml</info>
+			<checksum verify="sha256">https://kodi.madebysimon.dev/addons.xml.sha256</checksum>
+			<datadir>https://kodi.madebysimon.dev</datadir>
+			<hashes>sha256</hashes>
+		</dir>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-only</license>
+		<website>https://madebysimon.dev</website>
+		<email>hello@madebysimon.dev</email>
+		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+		</assets>
+		<summary lang="en_GB">Keeps the Next skin up to date.</summary>
+		<description lang="en_GB">Install Next from here, and Kodi updates the skin and its helper by itself when a new version is out.</description>
+		<disclaimer lang="en_GB">An independent project, not affiliated with or endorsed by Team Kodi.</disclaimer>
+	</extension>
+</addon>

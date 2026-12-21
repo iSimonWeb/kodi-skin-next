@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.84.7" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.85.0" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
-		<import addon="script.next.helper" version="0.37.0"/>
+		<import addon="script.next.helper" version="0.37.3"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
@@ -35,62 +35,12 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.24.0: The colour backdrop follows the focused item in Videos, Music and their info dialogs, tints from a cover or logo when there is no fanart, and glows in the accent when there is no art.
-0.23.0: Back to live joins Details in the music player too, while radio plays behind live.
-0.22.0: Back to live joins Details in the player while live TV plays behind live.
-0.21.17: The volume bar is a capsule floating off the right edge, its level filling upward.
-0.21.16: An endless stream, such as an add-on's radio, shows Live in the music player instead of an empty progress line.
-0.21.15: A Home row that was empty shows up once the library fills it, without restarting Kodi.
-0.21.14: Mute shows the volume bar for a second, where it opened already faded.
-0.21.13: A stray "(Hash)" no longer drifts over the subtitle search's results.
-0.21.12: The subtitle search keeps manual search and its status under the services, so the results take the dialog's width.
-0.21.11: A subtitle search result too long for its two lines scrolls on one line when focused.
-0.21.10: In light mode a coloured clearlogo on the hero keeps its colours.
-0.21.9: An empty Home focuses the button to add a source.
-0.21.8: The subtitle search names its active service in the player's accent in light mode too.
-0.21.7: After Kodi starts, Up from Home's hero lands on Movies, not the logo.
-0.21.6: The Home pill leaves the top bar, and Add-ons comes back into it from More.
-0.21.5: White channel logos read in light mode, drawn in the text colour.
-0.21.4: A song title too long for the music player's two lines scrolls on one line.
-0.21.3: In dark mode Home's top bar stays legible over bright fanart.
-0.21.2: Details on the music player opens a single's own information, where it did nothing.
-0.21.1: The All channels card on Home shows a broadcast or radio glyph, where its icon vanished in light mode.
-0.21.0: A miniplayer in the top bar shows what plays while the player is hidden and reopens it. Add-ons moved into More, and the TV shows and Live TV pills are now Series and TV.
-0.20.3: The progress bar on Continue watching cards lines up with its track.
-0.20.2: A new, minimal busy spinner: a single notched circle turning in the accent.
-0.20.1: Home holds still behind the busy dialog while a video opens: no brightening, and the hero no longer changes slide under a dialog.
-0.20.0: The volume bar, buffering ring, process info, play speed and subtitle search share the player's dark style. The volume bar is a band along the top with a speaker that shows mute and the level.
-0.19.0: Music gets the video player's seek bar and OSD over the visualisation: the album cover, song, artist, album and year, repeat and shuffle that show their state, a menu with the visualisation's settings, the playlist, lyrics and audio settings, and Details for the album. Radio uses the same layout.
-0.18.2: The More card at the end of Home's recently added albums shows a chevron on its seat, where it was blank, and opens the full list.
-0.18.1: Live TV's times over the seek bar follow the skin's 12 or 24-hour clock setting.
-0.18.0: Live TV gets the new seek bar: the channel logo, Live or how far behind live it plays, the channel and programme, the programme's times over a track across the timeshift window, and Details for the programme's information. An add-on's live stream shows its title and Live.
-0.17.1: Right on the video seek bar steps forward while paused, where it advanced a single frame.
-0.17.0: The video OSD's audio and subtitles button opens a two-column menu: audio offset and the audio tracks on the left; subtitles on or off, offset, download and browse, then the subtitle tracks, on the right, with the playing track checked. The offset slider is a dark bar along the top of the screen.
-0.16.1: The focused cursor on the video seek bar sits on the track's centre line, where it sat a little low.
-0.16.0: The video OSD has new round buttons, Details under the title to open the film or episode's information, and a three-dot menu with view mode, play speed, the playlist, Kodi's full settings and, when they apply, live TV's and the disc's entries.
-0.15.0: Pausing a video dims it, shows the plot under the title, and keeps the OSD up. While playing, the OSD now closes by itself after five seconds without input, but not while a dialog opened from it is up.
-0.14.0: A step seek on the video bar shows where it will land before it runs: a fainter accent span to the target, a small dot on it and the offset above, while the times and the title rise to make room.
-0.13.0: The video player's seek bar is new: a thin rounded track with the accent fill and chapter marks, the times above its ends, the clearlogo or title with the episode or film line, and the clock, all fading and sliding in together. Estuary's top bar over a paused or seeking video is gone.
-0.12.4: In light mode the player's focus and progress keep the accent's dark-mode shade, as the player stays dark.
-0.12.3: The compact top bar says Radio while the Radio row has focus, where it said Live TV.
-0.12.2: Light mode's wash behind the top bar reaches the right edge of the screen on Kodi 21.
-0.12.1: Focusing Home's last row keeps the row above it in view, with the last row resting low on the screen instead of scrolling up under the bar.
-0.12.0: Home's Live TV and Radio rows end with All channels and All stations, which open Kodi's own channel windows, whenever PVR has channels of that kind.
-0.11.2: Home's Live TV row has landscape cards, like TV shows, with each channel's logo centred on the card. Radio keeps its square cards.
-0.11.1: Cards draw their art once again: since 0.11.0 poster and landscape cards also drew a smaller copy in the middle.
-0.11.0: Home has a Live TV row, and Live TV and Radio draw on add-ons as well as PVR: pick video and music add-ons on the skin settings' new sources rows, and their channels and stations join the rows. A row with nothing to show stays hidden.
-0.10.0: Home's Continue watching mixes in-progress films and episodes, most recently played first.
-0.9.0: Down from the hero hands off to the rows: the hero lifts and fades, the rows rise under the compacting bar, and the backdrop takes the focused item's colours and fanart. Light mode gets a pale backdrop and a wash behind the top bar.
-0.8.0: An empty Home says the library is empty and offers a way to the video sources.
-0.7.1: Details on a show slide of the hero opens that show.
-0.7.0: Home opens on a hero of recently added films, shows and albums: full-bleed fanart with a slow push-in, the clearlogo or the title, meta, two lines of plot, Play or Resume and Details, and dots that fill over each 9-second slide.
-0.6.0: Home is our own: a top bar with the Kodi logo as the power menu, the sections, a More list, search, settings and the clock, compacting to the focused row's section over rows of cards.
-0.5.0: Home's rows show rounded cards that zoom, ring and name the focused item; windows open with a short fade and zoom; Reduce motion and Lite mode now change the motion and the backdrop.
-0.4.1: the Arial fontset now carries our text fonts, so no label falls back to a missing font.
-0.4.0: a Location row for Auto: search for a city by name, use the weather location, or None for default times.
-0.3.0: our own skin settings page: mode, accent swatches with a live preview and a custom hex, reduce motion, lite mode and the clock, with a sun bar for Auto.
-0.2.1: a colour change now reaches an open window inside lists too.
-0.2.0: light and dark modes and the accent as skin settings, switched live; Estuary's colour themes dropped.
-0.1.0: forked from Estuary (Kodi 21 Omega branch).</news>
+		<news>0.85.0: The first public release. Installed from the Next Repository, the skin and its helper now update themselves.
+
+What Next brings:
+- Home opens on a hero of recently added films, shows and albums, with rows for what you were watching, Live TV and radio.
+- The artwork you focus colours the whole room, in dark, in light, or switching with the sun where you live.
+- Search, the library, Live TV and its guide, the player and the weather are all redrawn to match.
+- Your own accent colour, a lighter mode for slower devices, and less motion if you prefer.</news>
 	</extension>
 </addon>

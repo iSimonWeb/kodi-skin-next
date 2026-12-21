@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next, a skin for Kodi</title>
+<meta name="description" content="A Kodi skin that takes its colours from what you watch. Install it once and it stays up to date.">
+<meta property="og:title" content="Next, a skin for Kodi">
+<meta property="og:description" content="A Kodi skin that takes its colours from what you watch.">
+<meta property="og:image" content="https://{{DOMAIN}}/skin.next/resources/screenshot-01.jpg">
+<link rel="icon" href="skin.next/resources/icon.png">
+<style>
+/* The skin's own tokens (PLAN 4.1), dark and light. */
+@font-face { font-family: Bricolage; src: url(fonts/BricolageGrotesque-ExtraBold.ttf); font-display: swap; }
+@font-face { font-family: Atkinson; src: url(fonts/AtkinsonHyperlegibleNext-Regular.ttf); font-display: swap; }
+@font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/AtkinsonHyperlegibleNext-Bold.ttf); font-display: swap; }
+:root { --room: #14151b; --seat: #1e2029; --screen: #f2f3f6; --dim: #9a9dab; --accent: #30aee0; --glow: .55; color-scheme: dark; }
+@media (prefers-color-scheme: light) {
+  :root { --room: #edeff3; --seat: #fff; --screen: #15161c; --dim: #5d6070; --accent: #177498; --glow: .8; color-scheme: light; }
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--room); color: var(--screen); font: 1.125rem/1.6 Atkinson, system-ui, sans-serif; overflow-x: hidden; }
+main { max-width: 72rem; margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 3rem) 3rem; }
+h1, h2 { font-family: Bricolage, system-ui, sans-serif; font-weight: 800; line-height: 1.05; }
+header { display: flex; align-items: center; gap: clamp(1.5rem, 4vw, 3rem); }
+/* The tile's corners follow its size, as an app icon's do. */
+.icon { display: block; flex: none; width: clamp(6rem, 16vw, 11.5rem); height: auto; border-radius: 22%; }
+h1 { font-size: clamp(4rem, 13vw, 8.5rem); letter-spacing: -.03em; line-height: .9; }
+h2 { font-size: 2rem; margin-bottom: 1.25rem; }
+.lead { font-size: clamp(1.25rem, 2.6vw, 1.625rem); line-height: 1.4; margin-top: 1rem; text-wrap: balance; }
+.set { position: relative; margin: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(4rem, 9vw, 7rem); }
+.set img { display: block; width: 100%; height: auto; }
+.set .shot img { position: relative; border-radius: 14px; }
+/* The bias light: the picture's own colours on the wall behind it. */
+.set .light { position: absolute; inset: -3%; filter: blur(70px) saturate(1.5); opacity: var(--glow); }
+.set .light img { height: 100%; }
+.install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 3rem clamp(2rem, 6vw, 5rem); align-items: start; }
+ol { padding-left: 1.5rem; }
+li { padding-left: .5rem; margin-bottom: 1.25rem; max-width: 60ch; }
+li::marker { color: var(--accent); font-weight: 700; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+b { font-weight: 700; }
+.address { overflow-wrap: anywhere; }
+aside { color: var(--dim); }
+aside p + p { margin-top: 1rem; }
+aside b { color: var(--screen); }
+footer { margin-top: 4rem; color: var(--dim); font-size: 1rem; max-width: 70ch; }
+footer p + p { margin-top: .75rem; }
+@media (max-width: 36rem) { header { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 48rem) { .install { grid-template-columns: minmax(0, 1fr); } .set .light { filter: blur(40px) saturate(1.5); } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<img class="icon" src="skin.next/resources/icon.png" width="512" height="512" alt="">
+<div>
+<h1>Next</h1>
+<p class="lead">A Kodi skin that takes its colours from what you watch.</p>
+</div>
+</header>
+<div class="set">
+<picture class="light" aria-hidden="true"><source srcset="skin.next/resources/screenshot-06.jpg" media="(prefers-color-scheme: light)"><img src="skin.next/resources/screenshot-01.jpg" alt=""></picture>
+<picture class="shot"><source srcset="skin.next/resources/screenshot-06.jpg" media="(prefers-color-scheme: light)"><img src="skin.next/resources/screenshot-01.jpg" width="1280" height="720" alt="Next's home screen in Kodi, with a film's artwork colouring the whole room and a row of things to continue watching."></picture>
+</div>
+<div class="install">
+<section>
+<h2>Install it</h2>
+<ol>
+<li>In Kodi, open Settings, System, Add-ons and turn on <b>Unknown sources</b>.</li>
+<li>Open Settings, File manager, <b>Add source</b>, and enter <b class="address">https://{{DOMAIN}}</b> as the path.</li>
+<li>Open Settings, Add-ons, <b>Install from zip file</b>, pick that source, then <a href="{{INSTALLER}}">{{INSTALLER}}</a> in it.</li>
+<li>Choose <b>Install from repository</b>, Next Repository, Look and feel, Skin, <b>Next</b>, and install it.</li>
+</ol>
+<p>From then on Kodi updates Next by itself.</p>
+</section>
+<aside>
+<p><b>Version {{VERSION}}</b> runs on Kodi 21 Omega and Kodi 22 Piers.</p>
+<p><b>Already installed it from a zip?</b> Follow the same steps once. Kodi only updates what it installed from a repository.</p>
+</aside>
+</div>
+<footer>
+<p>Next is made by <a href="https://madebysimon.dev">madebysimon</a> and builds on Estuary, by phil65 and Ichabod Fletchman. <a href="https://github.com/iSimonWeb/kodi-skin-next">The source is on GitHub</a>.</p>
+<p>An independent project, not affiliated with or endorsed by Team Kodi. Film and series artwork belongs to its owners.</p>
+</footer>
+</main>
+</body>
+</html>

@@ -10,6 +10,14 @@ endorsed by Team Kodi or the XBMC Foundation.
 See [docs/PLAN.md](docs/PLAN.md) for the plan, design direction and open
 questions.
 
+## Install
+
+Add `https://kodi.madebysimon.dev` as a source in Kodi's file manager,
+install `repository.next` from it with Install from zip file, then install
+Next with Install from repository. The steps are spelt out at
+[kodi.madebysimon.dev](https://kodi.madebysimon.dev). Kodi keeps the skin and
+its helper up to date from then on.
+
 ## Layout
 
 - `skin.next/`: the Kodi add-on
@@ -25,6 +33,8 @@ questions.
   its coordinates. Home's Live TV and Radio rows show PVR's channels plus
   those of the add-ons picked on the skin settings' Live TV sources and Radio
   sources rows, which the helper's service lists in the background
+- `repository.next/`: the Kodi repository add-on that keeps both up to date
+- `tools/release/`: builds and publishes that repository, see Releasing
 - `prototype/`: the Kodi-honest web prototype (Vite, vanilla JS and CSS)
 - `tools/dev/`: the dev loop, see below
 - `tools/brand/build_logos.py`: rebuilds the logo variants and the skin's PNG
@@ -104,15 +114,15 @@ listens on 8081, but both still want EventServer's port, so close Kodi 22
 first. The dev scripts reach it with
 `KODI_HOME=/mnt/c/Kodi21/portable_data KODI_PORT=8081`.
 
-### Installing on another device
+### Releasing
 
-`tools/dev/package.sh` zips the committed skin and helper into `dist/`, named
-by version, with the skin's images packed into one `Textures.xbt`. It needs
-Kodi's packer: `sudo apt install kodi-tools-texturepacker`. On the device,
-allow unknown sources (Settings > System > Add-ons), then use Install from zip
-file: the helper's zip first, because the skin requires it and no repository
-carries it yet, then the skin's. Kodi fetches the helper's own dependency from
-the official repository.
+`tools/release/publish.sh` builds our Kodi repository from the committed
+versions into `dist/site`: the zips (`tools/dev/package.sh`, which needs
+Kodi's packer: `sudo apt install kodi-tools-texturepacker`), the list Kodi
+reads and the page at the address. With `--push`, once `main` is pushed, it
+replaces the `gh-pages` branch, and every Kodi with our repository updates
+itself. Before that, write the new version's What's new in
+`skin.next/addon.xml`.
 
 ## Credits
 

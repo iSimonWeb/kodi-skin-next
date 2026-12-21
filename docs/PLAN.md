@@ -415,6 +415,7 @@ kodi-skin-next/
 ├─ brand/              Kodi mark: SVG masters (src/) and generated variants
 ├─ docs/               this plan, research notes, decision log
 ├─ prototype/          Kodi-honest web prototype (Vite, vanilla JS/CSS)
+├─ repository.next/    the Kodi repository add-on
 ├─ script.next.helper/ our helper add-on: mixed feeds, solar mode, dev actions
 ├─ skin.next/          the Kodi add-on itself
 │  ├─ addon.xml
@@ -427,7 +428,8 @@ kodi-skin-next/
 │  └─ xml/
 └─ tools/
    ├─ brand/           build_logos.py
-   └─ dev/             sync.sh, reload.sh, tail-log.sh, package.sh
+   ├─ dev/             sync.sh, reload.sh, tail-log.sh, package.sh
+   └─ release/         publish.sh, build_site.py and the site's page
 ```
 
 ---
@@ -1087,7 +1089,8 @@ What stands between the polished skin and a first release, in order
   "The release packs its images"), our own icon, fanart and screenshots
   are in `skin.next/resources/`, and Phosphor's icons are in throughout.
 - Releases from our own GitHub repository, with a Kodi repository add-on so
-  installs update themselves. The official repository comes later (§10).
+  installs update themselves (done, decisions.md "Our own Kodi
+  repository"). The official repository comes later (§10).
 - A text-size setting.
 - A full Kodi 21 pass over everything since the last full one
   (2026-12-11); 2026-12-21's work had a quick check before the merge.

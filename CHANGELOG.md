@@ -15,6 +15,22 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.0] - 2026-12-22
+
+### Added
+
+- Next updates itself: a small add-on, `repository.next`, points Kodi at
+  https://kodi.madebysimon.dev, which GitHub Pages serves from this
+  repository's `gh-pages` branch, with a page that explains the install.
+  `tools/release/publish.sh` builds and publishes it all. A copy installed
+  from a zip has to be installed once more from the repository, because
+  Kodi only updates an add-on from the repository it came from.
+
+### Changed
+
+- The What's new text on the add-on's page speaks about this release; it
+  had stopped at 0.24.0. The helper's (0.37.3) is as short.
+
 ## [0.84.7] - 2026-12-22
 
 ### Changed

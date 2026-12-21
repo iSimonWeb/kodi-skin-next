@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.37.2" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.37.3" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -15,55 +15,7 @@
 		<email>hello@madebysimon.dev</email>
 		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.36.5: notes the room the rows above take, so the context menu opens beside a card on any row of Home and Search.
-0.36.2: on Kodi 21, the other wide cards draw from small copies too, and the copies match the interface's size.
-0.36.1: on Kodi 21, the episode grid's cards draw from small copies of their art, without jagged edges.
-0.36.0: a full-screen picture covers the blank screen while Kodi installs an update of the skin.
-0.35.6: on Kodi 21, Continue watching's cards draw from small copies of their art, without jagged edges.
-0.35.5: the weather page's temperature curves draw on Kodi 21.
-0.35.4: Music and Music videos open their sources when the library has none.
-0.35.3: a skin update installed while Kodi runs keeps Home's bar and the rail in the saved order.
-0.35.2: the rail's section rows open their sections again.
-0.35.1: the Resume menu opens beside its card, as the context menus do.
-0.35.0: draws the weather page's temperature curves, and names the outlook's glyph for it and for Home's weather chip.
-0.30.1: the watched tick and the playing mark show on a list row repainted under its context menu.
-0.30.0: the context-menu keys note the card that opened Kodi's context menu, so the skin can open it beside that card and keep the card lit, and Back in a submenu such as Manage... opens its menu again.
-0.25.0: focus left on a hidden miniplayer in the add-on launcher returns to its My add-ons shortcut.
-0.24.0: the backdrop follows the focused add-on in the add-on browser and the add-on in its info dialog, from its fanart or else its icon.
-0.23.0: Zoom and Change skin for the skin settings page: steps Kodi's skin zoom, and lists the installed skins to switch to.
-0.22.0: tells the skin when a game client is installed, so the Settings window shows Games only then.
-0.21.0: library titles matching what the keyboard has typed, for its suggestion row, and picking one types it in.
-0.20.0: the channels OSD opens on the playing channel.
-0.19.0: the backdrop follows the focused item in the recordings, timers and search windows, and focus left on a hidden miniplayer returns to their list.
-0.18.0: the guide window's group list switches groups as focus settles on one, as the channels window's does, and its backdrop follows the focused programme.
-0.17.0: the channels window's group list switches groups as focus settles on one, its add-on group lists every cached add-on channel, and its backdrop follows the channel, with the programme's picture as fanart.
-0.16.1: a TV show opened from a Home slide shows its cast and seasons.
-0.16.0: also measures a clearlogo's shape, so the info panel can size it.
-0.15.0: judges clearlogos light, mixed or coloured, mostly from their outline, and draws a soft shadow for mixed ones.
-0.14.0: looks up a season's show cast for the video info dialog.
-0.13.1: decides a clearlogo's ink before it shows, in the library and the video info dialog, and says it is running so the skin can do without it.
-0.13.0: publishes the video info dialog's resume point, for its Resume pill.
-0.12.1: measures the focused library item's clearlogo, so the info panel keeps a coloured one's colours in light mode.
-0.11.8: an empty Home waits for the rows' loaders before moving focus.
-0.11.7: marks the hero's clearlogos as light or coloured for the skin.
-0.11.6: an empty Home hands focus to the hint's button, once every row has loaded.
-0.11.5: an empty Home hands focus to Movies, the bar's first section.
-0.11.4: measures channel logos and marks the white, colourless ones for the skin to tint in light mode.
-0.11.3: Details for a song with no album opens the song's information.
-0.11.2: the All channels card carries a glyph for the skin to draw, in place of a white icon.
-0.11.1: focus moves to search when playback stops while the miniplayer holds it.
-0.11.0: Details for a song opens its album's information, for the music OSD.
-0.10.1: live TV's programme or buffer times, published in the skin's clock format while live TV plays.
-0.10.0: audio and subtitle feeds of the playing video's tracks, with language, codec, channels and forced or SDH flags, an action that switches to the one picked, and a browser for a subtitle file in the video's folder.
-0.9.0: the channel feed ends with a card that opens Kodi's TV or radio channels window when PVR has channels of that kind, and an album from the feeds opens reliably.
-0.8.1: a live TV add-on item with only a thumb is marked as a logo, so the skin shows it whole on a landscape card.
-0.8.0: a channel feed for Home's Live TV and Radio rows, PVR's channels plus the playable items of the add-ons picked in the skin settings, which the service lists in the background and caches for an hour.
-0.7.0: an in-progress feed of films and episodes merged by last played, for Home's Continue watching row.
-0.6.0: while Home's hero holds the screen, the backdrop takes the colours of the slide on screen.
-0.5.1: Details on a TV show slide opens that show, not the show that owns the episode with the same id.
-0.5.0: a hero feed for Home, the recent feed cut to five slides with fanart, and a Details action that opens Kodi's info dialog for a slide.
-0.4.1: the backdrop clears when focus moves from Home's rows to the new top bar.
-0.4.0: the location for Auto is a city searched by name, the weather add-on's, or None for default times; never typed coordinates.</news>
+		<news>0.37.3: Ready for the Next Repository, which keeps it up to date along with the skin.</news>
 		<description lang="en_GB">Colour service, feeds and actions for the Next skin. It picks a colour pair from the focused fanart for the Home backdrop, serves a mixed recently-added feed for Home rows and its hero, and a channel feed of PVR and picked add-ons for its Live TV and Radio rows, switches light and dark at sunrise and sunset for a city found by name with Open-Meteo's geocoding or the weather add-on's location, or at default times without one, publishes the sun panel and the clock for the skin settings, takes a custom accent from the keyboard, suggests library titles as the keyboard types, and reloads the skin during development.</description>
 	</extension>
 </addon>

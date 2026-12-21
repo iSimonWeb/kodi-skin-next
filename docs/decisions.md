@@ -737,3 +737,28 @@ failing. `tools/dev/check_xbt.py` compares the pack with the folder, so
 nothing else can go missing that way. Both Kodis look in the pack first and
 then on disk (TextureManager.cpp), which is what lets the loose files work.
 The dev loop keeps the loose images: `sync.sh` never packs.
+
+## Our own Kodi repository
+
+**Decided 2026-12-22 (0.85.0): `repository.next` points at
+kodi.madebysimon.dev, which GitHub Pages serves from this repository's
+`gh-pages` branch.**
+
+The address is the part we can't take back: it is written in the add-on on
+every device. On our own domain, the files can move to another host without
+anyone reinstalling. The website's repository stays out of it, as each of
+its pushes redeploys the site and the zips would pile up in its history.
+`gh-pages` is a single commit that `tools/release/publish.sh` replaces, with
+the last few versions of each zip, so a Kodi holding an older list still
+finds what it names.
+
+Kodi checks a zip against the `.sha256` file beside it and the list against
+its own (Repository.cpp), so both are published. It looks for updates about
+once a day, and a published version must never change content: the build
+stops if one would.
+
+An add-on installed from a zip has no origin, and Kodi looks for its updates
+in the official repository only (AddonRepos.cpp, DoAddonUpdateCheck). So
+such a copy has to be installed once from ours. Its helper comes along only
+if the skin asks for a newer one than it has (AddonInstaller.cpp), so 0.85.0
+requires the first helper we published.

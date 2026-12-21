@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Zips the skin and its helper for Kodi's "Install from zip file", named
-# after each add-on's version, into dist/. Built from the committed tree
-# (git archive), so local edits, caches and scratch files stay out.
+# Zips the skin, its helper and our repository add-on, named after each
+# add-on's version, into dist/, for tools/release/publish.sh or for Kodi's
+# "Install from zip file". Built from the committed tree (git archive), so
+# local edits, caches and scratch files stay out.
 # The skin's media goes in packed, as media/Textures.xbt, without the loose
 # files the dev loop uses. Animated .apng files stay loose: the packer has no
 # reader for them, and Kodi looks on disk for what the pack lacks.
-# Install the helper's zip first: the skin requires it, and Kodi can't fetch
-# it from a repository. Kodi fetches the helper's own dependency
-# (script.module.pil) from the official repository.
+# By hand, install the helper's zip before the skin's, which requires it. Kodi
+# fetches the helper's own dependency (script.module.pil) from the official
+# repository.
 set -euo pipefail
 
 # The format every Kodi we support reads. Kodi 21 opens no other, and Kodi
@@ -22,7 +23,7 @@ if ! command -v kodi-TexturePacker >/dev/null; then
 	echo "kodi-TexturePacker is missing: sudo apt install kodi-tools-texturepacker" >&2
 	exit 1
 fi
-if ! git diff --quiet HEAD -- skin.next script.next.helper; then
+if ! git diff --quiet HEAD -- skin.next script.next.helper repository.next; then
 	echo "note: uncommitted changes in the add-ons are not in the zips" >&2
 fi
 
@@ -41,7 +42,7 @@ fi
 # The packer skips an image it can't read and still succeeds.
 python3 -I "$root/tools/dev/check_xbt.py" "$xbt" "$work/skin.next/media"
 
-for addon in script.next.helper skin.next; do
+for addon in script.next.helper skin.next repository.next; do
 	version=$(grep -oP "<addon id=\"$addon\" version=\"\K[0-9.]+" "$addon/addon.xml")
 	out="dist/$addon-$version.zip"
 	packed=()

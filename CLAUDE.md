@@ -69,6 +69,13 @@ Things that must change together but aren't linked in code:
   `skin.next/fonts` are its output: never edit them by hand. Then also
   rerun `tools/dev/check_fallback_languages.py`, as which languages take
   the Arial fontset follows what the faces lack.
+- Change the tokens (PLAN §4.1), the names of the shipped Bricolage and
+  Atkinson faces, or which screenshots show Home in dark and in light, then
+  check `tools/release/index.html` and `FONTS` in
+  `tools/release/build_site.py`, because the site copies them by hand.
+- Change a file of an add-on that is already published, then bump that
+  add-on's version, because Kodi never fetches a version twice;
+  `tools/release/publish.sh` refuses to publish otherwise.
 - Add a menu to a rail or More row, then build it inside that row's group,
   as `NextRailMenu` is, because a menu inside its row moves with it, and one
   outside would need its own placement (PLAN, the rail's Sort by entry).
