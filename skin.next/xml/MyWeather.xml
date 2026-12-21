@@ -80,8 +80,8 @@
 					<animation effect="fade" start="100" end="30" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
 
 					<!-- Heading and clock, sharing a baseline: the place, or Weather,
-					     and beside it the one action here, in the accent until it has
-					     focus. -->
+					     and beside it the one action here, a pill centred on the
+					     heading's capitals. -->
 					<control type="group">
 						<height>160</height>
 						<include content="NextWeatherFade">
@@ -103,17 +103,10 @@
 								<label>$VAR[NextWeatherHeading]</label>
 							</control>
 							<control type="button" id="20">
-								<top>75</top>
-								<width>auto</width>
-								<height>56</height>
-								<textoffsetx>28</textoffsetx>
-								<aligny>center</aligny>
-								<font>next_body_medium22</font>
-								<textcolor>$VAR[NextAccent]</textcolor>
-								<focusedcolor>$VAR[NextRoom]</focusedcolor>
-								<texturefocus border="28" colordiffuse="$VAR[NextAccent]">next/disc56.png</texturefocus>
-								<texturenofocus border="28" colordiffuse="$VAR[NextSeat]">next/disc56.png</texturenofocus>
-								<label>$LOCALIZE[31909]</label>
+								<top>83</top>
+								<include content="NextHeroPill">
+									<param name="label" value="$LOCALIZE[31909]" />
+								</include>
 								<onclick>Weather.LocationNext</onclick>
 								<ondown condition="$EXP[NextWeatherHours]">15200</ondown>
 								<ondown condition="!$EXP[NextWeatherHours]">15100</ondown>

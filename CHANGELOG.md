@@ -15,6 +15,15 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.5] - 2026-12-21
+
+### Fixed
+
+- The weather's Next location is the same pill as Search's and the hero's,
+  so it reads as a button at rest too: it was a smaller one of its own with
+  an accent label. It is centred on the city's name, where it sat 16 px
+  above the middle of the heading's capitals.
+
 ## [0.84.4] - 2026-12-21
 
 ### Fixed
