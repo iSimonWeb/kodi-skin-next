@@ -825,7 +825,7 @@ would need a screensaver extension in the helper (decided 2026-12-03).
 ### Phase 6: polish
 
 The backlog below, worked through in its order; the release follows as
-Phase 7.
+Phase 7, translations as Phase 8, and later polish as Phase 9.
 
 #### Polish backlog (noted 2026-12-10)
 
@@ -1069,29 +1069,39 @@ The rest:
 - Weather, reworked around temperature curves (done): the hours and days are
   strips of narrow columns with Phosphor glyphs and the curve running
   through them, drawn by the helper as tiles; the facts are plain text; the
-  hero and the glows follow the focused hour or day. Still to do: a
-  full-screen short-loop video backdrop showing the weather of the focused
-  day or hour (the clips and their licences come first).
-- Translations, the last step of the polish, once the wording has settled:
-  the strings we added exist in en_gb only. They go into the languages
-  Estuary's translators cover for at least three quarters of the strings we
-  kept, plus Latvian and Macedonian, whose gaps we fill too; the English
-  variants only where the spelling differs. Languages Estuary barely covers
-  stay in English rather than half translated. The Fonts item above comes
-  first: our fonts hold Latin letters only (Atkinson lacks Vietnamese too),
-  so Cyrillic, Greek, Hebrew, Arabic, Thai, Chinese, Japanese and Korean
-  need the fallback fontset checked or replaced.
+  hero and the glows follow the focused hour or day. Its video backdrop
+  moved to Phase 9.
+- Translations moved to Phase 8.
 
 ### Phase 7: release
 
-What stands between the polished skin and a first release:
+What stands between the polished skin and a first release, in order
+(decided 2026-12-21: packaging and the repository come first):
 
-- A text-size setting.
-- A full Kodi 21 pass over everything since the last one (2026-12-11).
-- Our own icon and fanart: `skin.next/resources/` still holds Estuary's.
-- XBT packaging of the media, and screenshots for the add-on's listing.
+- Packaging's final touches: XBT packaging of the media, our own icon and
+  fanart (`skin.next/resources/` still holds Estuary's), and screenshots
+  for the add-on's listing.
 - Releases from our own GitHub repository, with a Kodi repository add-on so
   installs update themselves. The official repository comes later (§10).
+- A text-size setting.
+- A full Kodi 21 pass over everything since the last full one
+  (2026-12-11); 2026-12-21's work had a quick check before the merge.
+
+### Phase 8: translations
+
+The strings we added exist in en_gb only. They go into the languages
+Estuary's translators cover for at least three quarters of the strings we
+kept, plus Latvian and Macedonian, whose gaps we fill too; the English
+variants only where the spelling differs. Languages Estuary barely covers
+stay in English rather than half translated. Languages our faces can't
+draw take Kodi's Arial fontset through the helper (decisions.md, "The
+fallback fontset is Kodi's Arial"); Indic scripts, Thai, Myanmar and
+Ethiopic still show boxes there.
+
+### Phase 9: later polish and further improvements
+
+- Weather: a full-screen short-loop video backdrop showing the weather of
+  the focused day or hour (the clips and their licences come first).
 
 ### Side task: Home's visual polish
 
