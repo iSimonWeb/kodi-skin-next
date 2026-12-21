@@ -19,6 +19,7 @@ the video info dialog's resume point (InfoResume), has the channels and guide
 windows' group list switch groups as focus moves along it (GroupFollower),
 keeps the library titles the keyboard suggests from (resources/lib/suggest.py),
 publishes the focused favourite's details (resources/lib/favourites.py),
+sets the fontset for the interface language (resources/lib/fontset.py),
 and runs the script entry's actions sent with JSONRPC.NotifyAll (see run_actions).
 """
 import xbmc
@@ -53,6 +54,7 @@ from resources.lib import accent  # noqa: E402
 from resources.lib import bar  # noqa: E402
 from resources.lib import bar_ui  # noqa: E402
 from resources.lib.channels import Refresher  # noqa: E402
+from resources.lib import fontset  # noqa: E402
 from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
@@ -782,10 +784,26 @@ def main():
     win.setProperty(PROP_STARTED, "1")
     zoom_reset = False    # Kodi's zoom is 0 since our skin came into use
     zoom_failed = False   # the reset failed, and we said so
+    language_seen = None  # System.Language when fontset.follow last ran
+    fontset_failed = False  # it failed, and we said so
 
     while True:
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
             win.setProperty(PROP_RUNNING, "1")
+        try:
+            # System.Language names the language Kodi has loaded: reading it is
+            # cheap, and fontset.follow reads the setting only when it changes.
+            if xbmc.getSkinDir() == SKIN:
+                language = xbmc.getInfoLabel("System.Language")
+                if language != language_seen:
+                    language_seen = language
+                    fontset.follow()
+                    fontset_failed = False
+        except Exception as e:
+            language_seen = None   # try again next tick
+            if not fontset_failed:
+                log(f"fontset follow failed: {e}", xbmc.LOGWARNING)
+            fontset_failed = True
         try:
             if xbmc.getSkinDir() == SKIN:
                 bar_order.tick()    # the installed bar include holds the saved order

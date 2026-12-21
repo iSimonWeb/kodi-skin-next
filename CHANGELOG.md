@@ -15,6 +15,27 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.0] - 2026-12-21
+
+### Added
+
+- The helper (0.37.0) follows Kodi's interface language with the skin's
+  fontset: a language our faces can't draw takes the Arial fontset, Kodi's
+  own arial.ttf, and a Latin one goes back to Default. It switches only
+  when the language changes, so a fontset picked by hand holds until the
+  next change. 30 of Kodi's 80 languages take Arial: those where at least
+  5 % of the translated strings, ours and Kodi's own, hold a character our
+  faces lack (Azerbaijani for its ə, Vietnamese for its horned letters,
+  and every non-Latin script). `tools/dev/check_fallback_languages.py`
+  recomputes the list. Kodi never switches a fontset by itself, so before
+  this Chinese, Russian or Greek showed boxes unless one knew to change it.
+  On its first run the helper counts the current language as a change, so
+  a Latin setup that had picked Arial by hand goes back to Default once.
+- arial.ttf lacks Devanagari, Tamil, Kannada, Malayalam, Telugu, Sinhala,
+  Thai, Myanmar and Ethiopic, so those languages still show boxes. We
+  chose not to ship Noto: Chinese, Japanese and Korean alone need about
+  4.5 to 8.5 MB per region and weight, and Kodi's arial.ttf covers them.
+
 ## [0.83.2] - 2026-12-21
 
 ### Fixed

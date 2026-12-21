@@ -62,7 +62,9 @@ Things that must change together but aren't linked in code:
   Kodi 21".
 - Change a pin or the glyph list in `tools/brand/patch_fonts.py`, then
   rerun it and `tools/dev/check_fonts.py`, because the shipped faces in
-  `skin.next/fonts` are its output: never edit them by hand.
+  `skin.next/fonts` are its output: never edit them by hand. Then also
+  rerun `tools/dev/check_fallback_languages.py`, as which languages take
+  the Arial fontset follows what the faces lack.
 - Add a menu to a rail or More row, then build it inside that row's group,
   as `NextRailMenu` is, because a menu inside its row moves with it, and one
   outside would need its own placement (PLAN, the rail's Sort by entry).

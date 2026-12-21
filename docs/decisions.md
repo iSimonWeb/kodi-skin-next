@@ -698,3 +698,26 @@ scale but still lighter than the stem. Bricolage's drawn figures serve as
 components; Atkinson's missing ones come from its variable font at a
 heavier weight, fitted to its drawn ¹. Figures are in the CHANGELOG.
 
+## The fallback fontset is Kodi's Arial, chosen by the helper
+
+**Decided 2026-12-21 (0.84.0): no Noto; the helper sets the Arial fontset
+for languages our faces can't draw.**
+
+Kodi 21 and 22 pick a fontset only from `lookandfeel.font`: the fontset
+`unicode` attribute and the language add-ons' unicode flag are read and
+never used (GUIFontManager.cpp, LangInfo.cpp, Omega). A font role is one
+file, with no per-glyph fallback. Kodi's own `media/Fonts/arial.ttf`, a
+DejaVu Sans and Droid Sans Fallback merge on every platform, covers
+Greek, Cyrillic, Hebrew, Arabic and CJK at no cost to our zip, though in
+one weight. Noto would look better, but CJK alone costs several MB per
+region and weight, and the four regions can't share one font file.
+
+So the helper's service watches `System.Language`, and on a change (or
+with no record yet) sets Arial or Default, recording the language first
+so a fontset picked by hand holds. Which languages take Arial is
+`FALLBACK_LANGUAGES` in `script.next.helper/resources/lib/fontset.py`,
+checked by `tools/dev/check_fallback_languages.py` against the faces and
+the strings, with a threshold so a stray character in a mostly Latin
+translation doesn't move it. Indic, Thai, Myanmar and Ethiopic still show
+boxes, as arial.ttf lacks them too.
+

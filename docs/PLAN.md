@@ -1033,7 +1033,8 @@ The rest:
   for cards" setting: a whole-library pass for one version isn't worth it.
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have (done in 0.83.2, decisions.md), and Noto replaces Arial as the
-  fallback fontset.
+  fallback fontset. Dropped for Kodi's Arial, which the helper now sets
+  for languages our faces can't draw (0.84.0, decisions.md).
 - Some add-ons' backdrops fit the screen's width without filling its
   height. Dropped: every full-screen backdrop already scales to fill the
   screen and crops the rest, so the bars we saw are baked into the
