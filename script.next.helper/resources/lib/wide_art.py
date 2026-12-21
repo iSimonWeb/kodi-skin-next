@@ -73,4 +73,6 @@ class WideArt:
         left = self.jobs
         while left and time.monotonic() < end and not monitor.abortRequested():
             left = wait(left, timeout=ABORT_CHECK_S).not_done
-        self.pool.shutdown(wait=False, cancel_futures=True)
+        for job in left:   # shutdown's cancel_futures needs Python 3.9; Kodi 21 on Windows has 3.8
+            job.cancel()
+        self.pool.shutdown(wait=False)

@@ -15,6 +15,14 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.4] - 2026-12-21
+
+### Fixed
+
+- Continue watching no longer logs an error on Kodi 21 for Windows after it
+  makes the small copies of its art (helper 0.37.1). Its Python is 3.8, and
+  the call that dropped the copies still waiting needs 3.9.
+
 ## [0.84.3] - 2026-12-21
 
 ### Changed
