@@ -15,6 +15,19 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.84.2] - 2026-12-21
+
+### Removed
+
+- What Estuary left behind and nothing reaches any more: 101 includes,
+  variables, expressions and constants, 303 images (its media flags, side
+  menu, guide genres and small weather icons among them) and its two
+  themes, flat and curial, drawn for its look and never offered. A new
+  check, `tools/dev/check_dead.py`, follows the skin from its windows and
+  lists what they don't lead to. Our older list matched names literally:
+  31 of its 126 are in use, their names built from a parameter as the skin
+  loads.
+
 ## [0.84.1] - 2026-12-21
 
 ### Fixed

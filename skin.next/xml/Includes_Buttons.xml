@@ -18,33 +18,6 @@
 		<radioposx>1</radioposx>
 		<radioposy>0</radioposy>
 	</include>
-	<include name="InfoDialogMetadata">
-		<param name="onclick_condition">false</param>
-		<param name="onclick">noop</param>
-		<param name="altclick_condition">false</param>
-		<param name="altclick">noop</param>
-		<definition>
-			<control type="togglebutton" id="$PARAM[control_id]">
-				<width>472</width>
-				<height>49</height>
-				<textoffsetx>16</textoffsetx>
-				<aligny>center</aligny>
-				<font>font12</font>
-				<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-				<alttexturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</alttexturefocus>
-				<texturenofocus />
-				<alttexturenofocus />
-				<onclick>noop</onclick>
-				<onclick condition="$PARAM[onclick_condition]">$PARAM[onclick]</onclick>
-				<altclick>noop</altclick>
-				<altclick condition="$PARAM[altclick_condition]">$PARAM[altclick]</altclick>
-				<label>$PARAM[label]</label>
-				<altlabel>$PARAM[altlabel]</altlabel>
-				<usealttexture>Control.HasFocus($PARAM[control_id])</usealttexture>
-				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
-	</include>
 	<!-- A setting row, the look of every control Kodi clones into a settings
 	     list: screen text on nothing at rest, and when focused the accent's
 	     faint plate with the dialogs' bar at its left edge
@@ -283,36 +256,6 @@
 			</control>
 		</definition>
 	</include>
-	<include name="DialogSettingButton">
-		<param name="height">70</param>
-		<param name="textoffsetx">40</param>
-		<definition>
-			<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
-			<top>0</top>
-			<height>$PARAM[height]</height>
-			<aligny>center</aligny>
-			<invalidcolor>invalid</invalidcolor>
-			<selectedcolor>$VAR[NextAccent]</selectedcolor>
-			<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-			<texturenofocus colordiffuse="dialog_tint">colors/white.png</texturenofocus>
-		</definition>
-	</include>
-	<include name="SettingsItemCommon">
-		<texturenofocus border="40">buttons/dialogbutton-nofo.png</texturenofocus>
-		<texturefocus border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texturefocus>
-		<height>100</height>
-		<aligny>center</aligny>
-		<textoffsetx>40</textoffsetx>
-		<alttexturefocus border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</alttexturefocus>
-		<alttexturenofocus border="40">buttons/dialogbutton-nofo.png</alttexturenofocus>
-	</include>
-	<include name="SettingsLabelCommon">
-		<height>50</height>
-		<font>font12</font>
-		<textoffsetx>30</textoffsetx>
-		<textoffsety>10</textoffsety>
-		<textcolor>$VAR[NextAccent]</textcolor>
-	</include>
 	<!-- A dialog's button: Next's pill, 72 tall inside Estuary's 100 px slot
 	     (next/dialog_pill.png's margins keep a gap between neighbours), on
 	     line at rest and the accent with room text when focused. tone as
@@ -365,36 +308,6 @@
 				<texturefocus border="36" colordiffuse="$VAR[NextAccentDialog]">next/disc72.png</texturefocus>
 				<texturenofocus border="36" colordiffuse="$VAR[NextLineDialog]">next/disc72.png</texturenofocus>
 				<label></label>
-			</control>
-		</definition>
-	</include>
-	<include name="DialogToggleButton">
-		<param name="width">300</param>
-		<param name="height">100</param>
-		<param name="wrapmultiline">false</param>
-		<param name="font">font25_title</param>
-		<param name="onclick"></param>
-		<param name="visible">true</param>
-		<param name="enable">true</param>
-		<param name="usealttexture">false</param>
-		<definition>
-			<control type="togglebutton" id="$PARAM[id]">
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
-				<label>$PARAM[label]</label>
-				<font>$PARAM[font]</font>
-				<textoffsetx>20</textoffsetx>
-				<onclick>noop</onclick>
-				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
-				<align>center</align>
-				<aligny>center</aligny>
-				<texturefocus border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</texturefocus>
-				<texturenofocus border="40">buttons/dialogbutton-nofo.png</texturenofocus>
-				<alttexturefocus border="40" colordiffuse="$VAR[NextAccent]">buttons/dialogbutton-fo.png</alttexturefocus>
-				<alttexturenofocus border="40" colordiffuse="$VAR[NextAccentAlt]">buttons/dialogbutton-fo.png</alttexturenofocus>
-				<usealttexture>$PARAM[usealttexture]</usealttexture>
-				<visible>$PARAM[visible]</visible>
-				<enable>$PARAM[enable]</enable>
 			</control>
 		</definition>
 	</include>
@@ -576,163 +489,6 @@
 				<radioposy>30</radioposy>
 				<radiowidth>40</radiowidth>
 				<radioheight>40</radioheight>
-			</control>
-		</definition>
-	</include>
-	<include name="PlaylistWindowButton">
-		<param name="width">100%</param>
-		<definition>
-			<control type="button" id="$PARAM[control_id]">
-				<width>$PARAM[width]</width>
-				<height>110</height>
-				<align>left</align>
-				<aligny>top</aligny>
-				<texturefocus colordiffuse="$VAR[NextAccent]">lists/focus.png</texturefocus>
-				<texturenofocus />
-				<textoffsetx>40</textoffsetx>
-				<textoffsety>35</textoffsety>
-				<label>$PARAM[label]</label>
-				<onclick>$PARAM[onclick]</onclick>
-				<selectedcolor>white</selectedcolor>
-			</control>
-		</definition>
-	</include>
-	<include name="IconButton">
-		<param name="height">120</param>
-		<param name="visible">true</param>
-		<definition>
-			<control type="radiobutton" id="$PARAM[control_id]">
-				<width>120</width>
-				<height>$PARAM[height]</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<onclick>$PARAM[onclick]</onclick>
-				<onclick>$PARAM[onclick_2]</onclick>
-				<font></font>
-				<label>$PARAM[label]</label>
-				<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-				<texturenofocus />
-				<radioposx>40</radioposx>
-				<radioposy>0</radioposy>
-				<radiowidth>40</radiowidth>
-				<radioheight>40</radioheight>
-				<textureradioonfocus>$PARAM[icon]</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="grey">$PARAM[icon]</textureradioonnofocus>
-				<textureradioofffocus>$PARAM[icon]</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="grey">$PARAM[icon]</textureradiooffnofocus>
-				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
-	</include>
-	<include name="BottomMainMenuToggleItem">
-		<param name="height">120</param>
-		<definition>
-			<control type="radiobutton" id="$PARAM[control_id]">
-				<width>120</width>
-				<height>$PARAM[height]</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<onclick>$PARAM[onclick]</onclick>
-				<font></font>
-				<label>$PARAM[label]</label>
-				<texturefocus colordiffuse="$VAR[NextAccent]">buttons/roundbutton-fo.png</texturefocus>
-				<texturenofocus />
-				<radioposx>40</radioposx>
-				<radioposy>0</radioposy>
-				<radiowidth>40</radiowidth>
-				<radioheight>40</radioheight>
-				<textureradioonfocus>$PARAM[icon_on]</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="grey">$PARAM[icon_on]</textureradioonnofocus>
-				<textureradioofffocus>$PARAM[icon_off]</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="grey">$PARAM[icon_off]</textureradiooffnofocus>
-				<selected>$PARAM[selected]</selected>
-			</control>
-		</definition>
-	</include>
-	<include name="VideoInfoButtonsCommon">
-		<param name="width">264</param>
-		<definition>
-			<width>$PARAM[width]</width>
-			<height>142</height>
-			<align>center</align>
-			<aligny>top</aligny>
-			<texturefocus border="21" colordiffuse="$VAR[NextAccent]">buttons/button-fo.png</texturefocus>
-			<texturenofocus border="21">buttons/button-nofo.png</texturenofocus>
-			<textoffsetx>22</textoffsetx>
-			<textoffsety>78</textoffsety>
-			<radioposx>108</radioposx>
-			<radioposy>13</radioposy>
-			<radiowidth>48</radiowidth>
-			<font>font12</font>
-			<textureradioonfocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradioonfocus>
-			<textureradioonnofocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradioonnofocus>
-			<textureradioofffocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradioofffocus>
-			<textureradiooffnofocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradiooffnofocus>
-			<textureradiooffdisabled colordiffuse="disabled">$PARAM[icon]</textureradiooffdisabled>
-			<textureradioondisabled colordiffuse="disabled">$PARAM[icon]</textureradioondisabled>
-		</definition>
-	</include>
-	<include name="InfoDialogButton">
-		<param name="width">264</param>
-		<param name="onclick_1_condition">true</param>
-		<param name="onclick_2_condition">true</param>
-		<param name="onclick_3_condition">true</param>
-		<definition>
-			<control type="radiobutton" id="$PARAM[id]">
-				<width>$PARAM[width]</width>
-				<height>142</height>
-				<align>center</align>
-				<aligny>top</aligny>
-				<texturefocus border="21" colordiffuse="$VAR[NextAccent]">buttons/button-fo.png</texturefocus>
-				<texturenofocus border="21">buttons/button-nofo.png</texturenofocus>
-				<textoffsetx>22</textoffsetx>
-				<textoffsety>78</textoffsety>
-				<radioposx>108</radioposx>
-				<radioposy>16</radioposy>
-				<radiowidth>48</radiowidth>
-				<font>font12</font>
-				<textureradioonfocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradioonnofocus>
-				<textureradioofffocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="D0FFFFFF">$PARAM[icon]</textureradiooffnofocus>
-				<textureradiooffdisabled colordiffuse="disabled">$PARAM[icon]</textureradiooffdisabled>
-				<textureradioondisabled colordiffuse="disabled">$PARAM[icon]</textureradioondisabled>
-				<label>$PARAM[label]</label>
-				<onclick condition="$PARAM[onclick_1_condition]">$PARAM[onclick_1]</onclick>
-				<onclick condition="$PARAM[onclick_2_condition]">$PARAM[onclick_2]</onclick>
-				<onclick condition="$PARAM[onclick_3_condition]">$PARAM[onclick_3]</onclick>
-				<visible>$PARAM[visible]</visible>
-				<animation effect="fade" start="100" end="0" time="300" delay="300">Hidden</animation>
-			</control>
-		</definition>
-	</include>
-	<include name="InfoDialogToggleButton">
-		<param name="width">262</param>
-		<definition>
-			<control type="radiobutton" id="$PARAM[id]">
-				<width>$PARAM[width]</width>
-				<height>142</height>
-				<align>center</align>
-				<aligny>top</aligny>
-				<texturefocus border="21" colordiffuse="$VAR[NextAccent]">buttons/button-fo.png</texturefocus>
-				<texturenofocus border="21">buttons/button-nofo.png</texturenofocus>
-				<textoffsetx>35</textoffsetx>
-				<textoffsety>78</textoffsety>
-				<radioposx>108</radioposx>
-				<radioposy>16</radioposy>
-				<radiowidth>48</radiowidth>
-				<font>font12</font>
-				<textureradioonfocus colordiffuse="D0FFFFFF">$PARAM[icon_on]</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="D0FFFFFF">$PARAM[icon_on]</textureradioonnofocus>
-				<textureradioofffocus colordiffuse="D0FFFFFF">$PARAM[icon_off]</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="D0FFFFFF">$PARAM[icon_off]</textureradiooffnofocus>
-				<textureradiooffdisabled colordiffuse="disabled">$PARAM[icon_off]</textureradiooffdisabled>
-				<textureradioondisabled colordiffuse="disabled">$PARAM[icon_on]</textureradioondisabled>
-				<selected>$PARAM[selected]</selected>
-				<label>$PARAM[label]</label>
-				<onclick>$PARAM[onclick_1]</onclick>
-				<onclick>$PARAM[onclick_2]</onclick>
-				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>

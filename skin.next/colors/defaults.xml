@@ -20,6 +20,5 @@
 	<color name="invalid">FFFF0000</color>
 	<!-- Kept for add-on windows that name them; our XML uses $VAR[NextAccent]. -->
 	<color name="button_focus">FF30AEE0</color>
-	<color name="button_alt_focus">8030AEE0</color>
 	<color name="selected">FF30AEE0</color>
 </colors>

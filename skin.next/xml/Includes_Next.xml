@@ -3479,8 +3479,7 @@
 	</variable>
 	<!-- The accent: the picked preset or custom hex, in the variant for the mode
 	     (RRGGBB strings the helper derives so the accent holds its contrast on
-	     room), falling back to Kodi blue's. Estuary's button_focus and selected
-	     point here; button_alt_focus points at NextAccentAlt. -->
+	     room), falling back to Kodi blue's. -->
 	<variable name="NextAccent">
 		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),FF]</value>
 		<value condition="Skin.HasSetting(Next.Light)">FF177498</value>
@@ -3490,13 +3489,6 @@
 	<variable name="NextAccentDark">
 		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),FF]</value>
 		<value>FF30AEE0</value>
-	</variable>
-	<!-- Estuary's half-alpha accent. -->
-	<variable name="NextAccentAlt">
-		<value condition="Skin.HasSetting(Next.Light) + !String.IsEmpty(Skin.String(Next.AccentLight))">$INFO[Skin.String(Next.AccentLight),80]</value>
-		<value condition="Skin.HasSetting(Next.Light)">80177498</value>
-		<value condition="!String.IsEmpty(Skin.String(Next.AccentDark))">$INFO[Skin.String(Next.AccentDark),80]</value>
-		<value>8030AEE0</value>
 	</variable>
 
 	<!-- Dialog tones, which DialogBackgroundCommons and the dialog buttons take
