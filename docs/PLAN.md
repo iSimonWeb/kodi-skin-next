@@ -1034,7 +1034,10 @@ The rest:
 - Fonts: the glyphs our fonts lack (½ and its kind) are made from ones they
   have, and Noto replaces Arial as the fallback fontset.
 - Some add-ons' backdrops fit the screen's width without filling its
-  height.
+  height. Dropped: every full-screen backdrop already scales to fill the
+  screen and crops the rest, so the bars we saw are baked into the
+  add-on's own fanart. Only the view-fanart window (Custom_1104) keeps a
+  picture's shape on black, as it means to show the whole picture.
 - Settings gets a search.
 - Settings whose value steps with arrows open their options as a list
   beside the focused value (§4.4's menu rule), in Kodi's settings and in
