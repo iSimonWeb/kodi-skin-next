@@ -15,6 +15,27 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.83.0] - 2026-12-21
+
+### Added
+
+- The item now playing shows Live TV's animated bars before its title, on
+  Home's rows and in every library view, cards and list rows alike, and on
+  the card's copy beside its context menu. The bars stand where the title
+  does, never on the art, so a card shows them wherever its title shows:
+  on the focused card, and on every card of a labelled grid. They now live
+  in one shared include, which the channel rows use too. The playing song's
+  play glyph in the music playlist gives way to them, and track numbers stay.
+
+### Changed
+
+- The playing item's text keeps its own colours, idle or focused. Kodi
+  selects the playing item in the library's lists and grids, not only in
+  the playlists, which lit its title in the accent while nothing had focus.
+  The file manager's marked rows keep the accent.
+- The helper (0.36.7) notes any playing item behind a context menu, not
+  only a playlist's, so the card's copy shows the bars too.
+
 ## [0.82.10] - 2026-12-18
 
 ### Fixed

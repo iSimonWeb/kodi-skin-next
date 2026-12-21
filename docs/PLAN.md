@@ -1046,10 +1046,12 @@ The rest:
   any press.
 - The item now playing shows the animated bars that Live TV's channels
   show, on Home's rows and in every library view (cards and list rows),
-  through one shared include. When it has focus, its text drops the
-  accent, as the Live TV channel list's does: on Home, and in the library
-  views wherever the playing item's text takes the accent too (check each
-  view).
+  through one shared include (done in 0.83.0). The bars stand before the
+  title, which steps aside, as on a channel row, never on the art, so a
+  card shows them only where its title shows. Its text never takes the
+  accent, idle or focused, though Kodi selects the playing item in the
+  library's lists and grids. Still open: Home's TV and radio rows, whose
+  items are the helper's plugin paths, which Kodi never reports as playing.
 - The library rail's entries with more than two options (Sort by and its
   kind) open an option list beside the entry, as More does, in place of
   Kodi's big selection dialog. Dropped: More's entries are skin buttons

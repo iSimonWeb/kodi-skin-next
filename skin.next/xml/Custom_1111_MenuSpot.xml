@@ -54,6 +54,7 @@
 					<include content="NextListFocus"><param name="height" value="88" /><param name="bar_top" value="26" /><param name="lit" value="true" /></include>
 					<include content="NextListMixedEpisodeRow">
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="sub" value="$INFO[Window(Home).Property(Next.Menu.Sub)]" />
 						<param name="year" value="$INFO[Window(Home).Property(Next.Menu.Year)]" />
@@ -73,6 +74,7 @@
 					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
 					<include content="NextListVideoRow">
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="lead" value="true" />
 						<param name="lead_label" value="$INFO[Window(Home).Property(Next.Menu.Lead)]" />
 						<param name="title" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
@@ -93,6 +95,7 @@
 					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
 					<include content="NextListVideoRow">
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="label" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
 						<param name="year" value="$INFO[Window(Home).Property(Next.Menu.Year)]" />
 						<param name="runtime" value="$INFO[Window(Home).Property(Next.Menu.Runtime)]" />
@@ -125,6 +128,7 @@
 					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
 					<include content="NextListAlbumRow">
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="parent" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Parent))" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="has_art" value="!String.IsEmpty(Window(Home).Property(Next.Menu.HasArt))" />
@@ -140,6 +144,7 @@
 					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
 					<include content="NextListIconRow">
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="icon" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="icon_default" value="!String.IsEmpty(Window(Home).Property(Next.Menu.IconDefault))" />
 						<param name="label" value="$INFO[Window(Home).Property(Next.Menu.Title)]" />
@@ -153,6 +158,7 @@
 					<include content="NextListFocus"><param name="height" value="72" /><param name="bar_top" value="18" /><param name="lit" value="true" /></include>
 					<include content="NextListIconRow">
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="aspect" value="scale" />
 						<param name="icon" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
 						<param name="icon_default" value="!String.IsEmpty(Window(Home).Property(Next.Menu.IconDefault))" />
@@ -166,6 +172,7 @@
 						<param name="left" value="-108" />
 						<param name="top" value="-162" />
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="has_focus" value="true" />
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
@@ -206,6 +213,7 @@
 						<param name="left" value="-108" />
 						<param name="top" value="-162" />
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="has_focus" value="true" />
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
@@ -232,6 +240,7 @@
 						<param name="left" value="-200" />
 						<param name="top" value="-112.5" />
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="has_focus" value="true" />
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
@@ -256,6 +265,7 @@
 						<param name="left" value="-200" />
 						<param name="top" value="-112.5" />
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="has_focus" value="true" />
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
@@ -282,6 +292,7 @@
 						<param name="left" value="-125" />
 						<param name="top" value="-125" />
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="has_focus" value="true" />
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />
@@ -401,6 +412,7 @@
 						<param name="left" value="-108" />
 						<param name="top" value="-108" />
 						<param name="focused" value="true" />
+						<param name="playing" value="!String.IsEmpty(Window(Home).Property(Next.Menu.Playing))" />
 						<param name="has_focus" value="true" />
 						<param name="preview" value="true" />
 						<param name="art" value="$INFO[Window(Home).Property(Next.Menu.Art)]" />

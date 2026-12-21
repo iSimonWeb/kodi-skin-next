@@ -225,6 +225,7 @@
 		<param name="preview">false</param>
 		<param name="left">24</param>
 		<param name="top">24</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -263,6 +264,7 @@
 				<param name="glyph_text" value="$PARAM[glyph_text]" />
 				<param name="logo_tint" value="$PARAM[logo_tint]" />
 				<param name="art_tint" value="$PARAM[art_tint]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="parent" value="$PARAM[parent]" />
 			</include>
 		</definition>
@@ -687,23 +689,60 @@
 		</control>
 		</definition>
 	</include>
-	<!-- A row's title; long ones scroll on the focused row. -->
+	<!-- A row's title; long ones scroll on the focused row. The item playing
+	     has the bars (NextEqualiser) before its title, which steps aside for
+	     them, as Live TV's channel names do. -->
 	<include name="NextListTitle">
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
-			<control type="label">
+			<control type="group">
 				<left>$PARAM[left]</left>
 				<width>$PARAM[width]</width>
 				<height>72</height>
-				<aligny>center</aligny>
-				<font>next_body32</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<scroll>$PARAM[focused]</scroll>
-				<label>$PARAM[label]</label>
+				<control type="group">
+					<top>26</top>
+					<visible>$PARAM[playing]</visible>
+					<include>NextEqualiser</include>
+				</control>
+				<control type="label">
+					<width>$PARAM[width]</width>
+					<height>72</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<include content="NextListKeep"><param name="color" value="$VAR[NextScreen]" /></include>
+					<scroll>$PARAM[focused]</scroll>
+					<label>$PARAM[label]</label>
+					<visible>![$PARAM[playing]]</visible>
+				</control>
+				<control type="label">
+					<left>30</left>
+					<right>0</right>
+					<height>72</height>
+					<aligny>center</aligny>
+					<font>next_body32</font>
+					<textcolor>$VAR[NextScreen]</textcolor>
+					<include content="NextListKeep"><param name="color" value="$VAR[NextScreen]" /></include>
+					<scroll>$PARAM[focused]</scroll>
+					<label>$PARAM[label]</label>
+					<visible>$PARAM[playing]</visible>
+				</control>
 			</control>
+		</definition>
+	</include>
+	<!-- Kodi selects the item playing in the playlists and the library's
+	     lists, which would paint its labels in the accent (selectedcolor,
+	     Defaults.xml): they keep their own colours, as Live TV's channels'
+	     do, and the bars mark it. keep on NextListColumn asks for it; it
+	     stays false in the file manager, whose marked rows take the accent. -->
+	<include name="NextListKeep">
+		<definition>
+			<selectedcolor>$PARAM[color]</selectedcolor>
 		</definition>
 	</include>
 	<!-- A right-aligned meta column; right is its right edge in the row. -->
 	<include name="NextListColumn">
+		<param name="keep">false</param>
 		<param name="height">72</param>
 		<param name="color">$VAR[NextDim]</param>
 		<param name="font">next_body26</param>
@@ -717,6 +756,7 @@
 				<aligny>center</aligny>
 				<font>$PARAM[font]</font>
 				<textcolor>$PARAM[color]</textcolor>
+				<include content="NextListKeep" condition="$PARAM[keep]"><param name="color" value="$PARAM[color]" /></include>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
@@ -740,6 +780,7 @@
 		<param name="count">$VAR[NextListCount]</param>
 		<param name="focused">false</param>
 		<param name="lead">false</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
 			<control type="label">
 				<left>36</left>
@@ -748,6 +789,7 @@
 				<aligny>center</aligny>
 				<font>next_display32</font>
 				<textcolor>$VAR[NextDim]</textcolor>
+				<include content="NextListKeep"><param name="color" value="$VAR[NextDim]" /></include>
 				<label>$PARAM[lead_label]</label>
 				<visible>$PARAM[lead]</visible>
 			</control>
@@ -755,12 +797,14 @@
 				<param name="left" value="136" />
 				<param name="width" value="422" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="label" value="$PARAM[title]" />
 			</include>
 			<include content="NextListTitle" condition="!$PARAM[lead]">
 				<param name="left" value="36" />
 				<param name="width" value="522" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="label" value="$PARAM[label]" />
 			</include>
 			<include content="NextListVideoColumns"><param name="year" value="$PARAM[year]" /><param name="runtime" value="$PARAM[runtime]" /><param name="has_runtime" value="$PARAM[has_runtime]" /><param name="rating" value="$PARAM[rating]" /><param name="watched" value="$PARAM[watched]" /><param name="percent" value="$PARAM[percent]" /><param name="has_percent" value="$PARAM[has_percent]" /><param name="count" value="$PARAM[count]" /></include>
@@ -780,12 +824,14 @@
 		<definition>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
+				<param name="keep" value="true" />
 				<param name="left" value="590" />
 				<param name="width" value="72" />
 				<param name="label" value="$PARAM[year]" />
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
+				<param name="keep" value="true" />
 				<param name="left" value="686" />
 				<param name="width" value="120" />
 				<param name="label" value="$PARAM[runtime]" />
@@ -793,6 +839,7 @@
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
+				<param name="keep" value="true" />
 				<param name="left" value="830" />
 				<param name="width" value="88" />
 				<param name="label" value="$PARAM[rating]" />
@@ -800,6 +847,7 @@
 			<!-- Watched: a check, a resume point in the accent, or a count. -->
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
+				<param name="keep" value="true" />
 				<param name="left" value="942" />
 				<param name="width" value="88" />
 				<param name="font" value="next_icon26" />
@@ -809,6 +857,7 @@
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
+				<param name="keep" value="true" />
 				<param name="left" value="942" />
 				<param name="width" value="88" />
 				<param name="font" value="next_body_medium26" />
@@ -818,6 +867,7 @@
 			</include>
 			<include content="NextListColumn">
 				<param name="height" value="$PARAM[height]" />
+				<param name="keep" value="true" />
 				<param name="left" value="942" />
 				<param name="width" value="88" />
 				<param name="label" value="$PARAM[count]" />
@@ -839,7 +889,15 @@
 		<param name="has_percent">!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)</param>
 		<param name="count">$VAR[NextListCount]</param>
 		<param name="focused">false</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
+			<!-- Playing, the bars stand before the first line, as NextListTitle's. -->
+			<control type="group">
+				<left>36</left>
+				<top>19</top>
+				<visible>$PARAM[playing]</visible>
+				<include>NextEqualiser</include>
+			</control>
 			<control type="label">
 				<left>36</left>
 				<top>8</top>
@@ -848,8 +906,23 @@
 				<aligny>center</aligny>
 				<font>next_body32</font>
 				<textcolor>$VAR[NextScreen]</textcolor>
+				<include content="NextListKeep"><param name="color" value="$VAR[NextScreen]" /></include>
 				<scroll>$PARAM[focused]</scroll>
 				<label>$PARAM[title]</label>
+				<visible>![$PARAM[playing]]</visible>
+			</control>
+			<control type="label">
+				<left>66</left>
+				<top>8</top>
+				<width>492</width>
+				<height>42</height>
+				<aligny>center</aligny>
+				<font>next_body32</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<include content="NextListKeep"><param name="color" value="$VAR[NextScreen]" /></include>
+				<scroll>$PARAM[focused]</scroll>
+				<label>$PARAM[title]</label>
+				<visible>$PARAM[playing]</visible>
 			</control>
 			<control type="label">
 				<left>36</left>
@@ -859,6 +932,7 @@
 				<aligny>center</aligny>
 				<font>next_body_medium22</font>
 				<textcolor>$VAR[NextDim]</textcolor>
+				<include content="NextListKeep"><param name="color" value="$VAR[NextDim]" /></include>
 				<label>$PARAM[sub]</label>
 			</control>
 			<include content="NextListVideoColumns"><param name="height" value="88" /><param name="year" value="$PARAM[year]" /><param name="runtime" value="$PARAM[runtime]" /><param name="has_runtime" value="$PARAM[has_runtime]" /><param name="rating" value="$PARAM[rating]" /><param name="watched" value="$PARAM[watched]" /><param name="percent" value="$PARAM[percent]" /><param name="has_percent" value="$PARAM[has_percent]" /><param name="count" value="$PARAM[count]" /></include>
@@ -868,12 +942,10 @@
 		<value condition="$EXP[NextInfoShowCount]">$INFO[ListItem.Property(WatchedEpisodes)]$INFO[ListItem.Property(TotalEpisodes),/]</value>
 		<value condition="$EXP[NextInfoSetCount]">$INFO[ListItem.Property(Watched)]$INFO[ListItem.Property(Total),/]</value>
 	</variable>
-	<!-- Songs: the track number in Bricolage, the title, artist and length.
-	     In the music playlist the song playing has a play glyph in its
-	     number's place. -->
+	<!-- Songs: the track number in Bricolage, the title, artist and length. -->
 	<include name="NextListSongRow">
 		<param name="lead_label">$INFO[ListItem.TrackNumber]</param>
-		<param name="playing">$EXP[NextPlaylistWindow] + ListItem.IsPlaying</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<param name="title">$VAR[NextListSongTitle]</param>
 		<param name="artist">$INFO[ListItem.Artist]</param>
 		<param name="duration">$INFO[ListItem.Duration]</param>
@@ -886,31 +958,24 @@
 				<aligny>center</aligny>
 				<font>next_display32</font>
 				<textcolor>$VAR[NextDim]</textcolor>
+				<include content="NextListKeep"><param name="color" value="$VAR[NextDim]" /></include>
 				<label>$PARAM[lead_label]</label>
-				<visible>![$PARAM[playing]]</visible>
-			</control>
-			<control type="label">
-				<left>36</left>
-				<width>56</width>
-				<height>72</height>
-				<aligny>center</aligny>
-				<font>next_icon_fill26</font>
-				<textcolor>$VAR[NextAccent]</textcolor>
-				<label>&#xE3D0;</label>
-				<visible>$PARAM[playing]</visible>
 			</control>
 			<include content="NextListTitle">
 				<param name="left" value="100" />
 				<param name="width" value="478" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="label" value="$PARAM[title]" />
 			</include>
 			<include content="NextListColumn">
+				<param name="keep" value="true" />
 				<param name="left" value="610" />
 				<param name="width" value="300" />
 				<param name="label" value="$PARAM[artist]" />
 			</include>
 			<include content="NextListColumn">
+				<param name="keep" value="true" />
 				<param name="left" value="934" />
 				<param name="width" value="96" />
 				<param name="label" value="$PARAM[duration]" />
@@ -931,6 +996,7 @@
 		<param name="artist">$VAR[NextListAlbumArtist]</param>
 		<param name="year">$INFO[ListItem.Year]</param>
 		<param name="focused">false</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<definition>
 			<control type="image">
 				<left>36</left>
@@ -954,14 +1020,17 @@
 				<param name="left" value="112" />
 				<param name="width" value="490" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="label" value="$PARAM[label]" />
 			</include>
 			<include content="NextListColumn">
+				<param name="keep" value="true" />
 				<param name="left" value="634" />
 				<param name="width" value="300" />
 				<param name="label" value="$PARAM[artist]" />
 			</include>
 			<include content="NextListColumn">
+				<param name="keep" value="true" />
 				<param name="left" value="958" />
 				<param name="width" value="72" />
 				<param name="label" value="$PARAM[year]" />
@@ -980,6 +1049,7 @@
 		<param name="label">$INFO[ListItem.Label]</param>
 		<param name="label2">$INFO[ListItem.Label2]</param>
 		<param name="focused">false</param>
+		<param name="playing">ListItem.IsPlaying</param>
 		<param name="aspect">stretch</param>
 		<definition>
 			<control type="image">
@@ -1005,9 +1075,11 @@
 				<param name="left" value="112" />
 				<param name="width" value="566" />
 				<param name="focused" value="$PARAM[focused]" />
+				<param name="playing" value="$PARAM[playing]" />
 				<param name="label" value="$PARAM[label]" />
 			</include>
 			<include content="NextListColumn">
+				<param name="keep" value="true" />
 				<param name="left" value="710" />
 				<param name="width" value="320" />
 				<param name="label" value="$PARAM[label2]" />

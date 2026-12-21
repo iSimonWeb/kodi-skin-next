@@ -69,7 +69,7 @@ CARD = {
 # The rows' conditions, noted as 1 or nothing (Includes_NextLibraryViews.xml,
 # the List's row includes' defaults). getCondVisibility doesn't expand $EXP,
 # so the skin's expressions are spelled out: Watched is NextInfoWatched with
-# NextInfoShowCount and NextInfoSetCount inlined, Playing NextPlaylistWindow.
+# NextInfoShowCount and NextInfoSetCount inlined.
 _SHOW_COUNT = ("[String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)]"
                " + Integer.IsGreater(ListItem.Property(TotalEpisodes),0)")
 _SET_COUNT = "String.IsEqual(ListItem.DBType,set) + Integer.IsGreater(ListItem.Property(Total),0)"
@@ -82,8 +82,7 @@ FLAGS = {
                 f" | [{_SET_COUNT} + String.IsEqual(ListItem.Property(Watched),"
                 "ListItem.Property(Total))]"),
     "HasPercent": "!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)",
-    "Playing": ("[Window.IsActive(musicplaylist) | Window.IsActive(videoplaylist)]"
-                " + ListItem.IsPlaying"),
+    "Playing": "ListItem.IsPlaying",
     "Parent": "ListItem.IsParentFolder",
     "IconDefault": "String.StartsWith(ListItem.Icon,Default)",
 }
