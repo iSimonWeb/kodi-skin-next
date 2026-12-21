@@ -765,8 +765,9 @@ its Kodi 21/22 differences. Steps (agreed 2026-12-03):
    square cards and an hourly row, with the maps as a row of landscape cards
    only when Kodi has fetched any. Labels read 21's `Window(weather).Property`
    names, which 22 still fills, with `$VAR`s for the two temperatures' unit
-   and 22's `Weather.LastUpdated` and `Weather.IsUpdating`. Icons come from
-   Kodi's weathericons resource; Phosphor joins the icon sweep. Button 20
+   and 22's `Weather.LastUpdated` and `Weather.IsUpdating`. Icons came from
+   Kodi's weathericons resource; Phosphor glyphs have since replaced them
+   (the weather rework, Phase 6). Button 20
    stays one "Next location" pill, shown only when the add-on has more than
    one location. The backdrop is our room with its glows tinted by the
    current condition's family (clear, cloud, rain, storm, snow, fog, night)
@@ -1078,9 +1079,9 @@ The rest:
 What stands between the polished skin and a first release, in order
 (decided 2026-12-21: packaging and the repository come first):
 
-- Packaging's final touches: XBT packaging of the media, our own icon and
-  fanart (`skin.next/resources/` still holds Estuary's), and screenshots
-  for the add-on's listing.
+- Packaging's final touches: XBT packaging of the media and screenshots
+  for the add-on's listing. Our own icon and fanart are done
+  (`skin.next/resources/`), and Phosphor's icons are in throughout.
 - Releases from our own GitHub repository, with a Kodi repository add-on so
   installs update themselves. The official repository comes later (§10).
 - A text-size setting.
