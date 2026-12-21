@@ -14,26 +14,29 @@
 @font-face { font-family: Bricolage; src: url(fonts/BricolageGrotesque-ExtraBold.ttf); font-display: swap; }
 @font-face { font-family: Atkinson; src: url(fonts/AtkinsonHyperlegibleNext-Regular.ttf); font-display: swap; }
 @font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/AtkinsonHyperlegibleNext-Bold.ttf); font-display: swap; }
-:root { --room: #14151b; --seat: #1e2029; --screen: #f2f3f6; --dim: #9a9dab; --accent: #30aee0; --glow: .55; color-scheme: dark; }
+:root { --room: #14151b; --seat: #1e2029; --screen: #f2f3f6; --dim: #9a9dab; --accent: #30aee0; --glow: .6; color-scheme: dark; }
 @media (prefers-color-scheme: light) {
-  :root { --room: #edeff3; --seat: #fff; --screen: #15161c; --dim: #5d6070; --accent: #177498; --glow: .8; color-scheme: light; }
+  :root { --room: #edeff3; --seat: #fff; --screen: #15161c; --dim: #5d6070; --accent: #177498; --glow: .6; color-scheme: light; }
 }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--room); color: var(--screen); font: 1.125rem/1.6 Atkinson, system-ui, sans-serif; overflow-x: hidden; }
-main { max-width: 72rem; margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 3rem) 3rem; }
-h1, h2 { font-family: Bricolage, system-ui, sans-serif; font-weight: 800; line-height: 1.05; }
-header { display: flex; align-items: center; gap: clamp(1.5rem, 4vw, 3rem); }
+.wrap { max-width: 80rem; margin: 0 auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+h1, h2 { font-family: Bricolage, system-ui, sans-serif; font-weight: 800; }
+h1 { font-size: clamp(4.5rem, 10vw, 9rem); letter-spacing: -.03em; line-height: .9; margin-top: 1.75rem; }
+h2 { font-size: 2rem; line-height: 1.05; margin-bottom: 1.25rem; }
+/* The bias light: the picture's own colours, thrown on the whole wall. */
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); gap: clamp(2rem, 4vw, 4.5rem); align-items: center; min-height: min(100svh, 60vw); padding: clamp(2rem, 4vw, 4rem) 0 clamp(2rem, 4vw, 4rem) max(clamp(1.25rem, 5vw, 4rem), (100vw - 80rem) / 2 + 4rem); overflow: hidden; }
+.light { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.light img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); filter: blur(80px) saturate(1.7); opacity: var(--glow); }
+.pitch, .shot { position: relative; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 18px 0 0 18px; }
 /* The tile's corners follow its size, as an app icon's do. */
-.icon { display: block; flex: none; width: clamp(6rem, 16vw, 11.5rem); height: auto; border-radius: 22%; }
-h1 { font-size: clamp(4rem, 13vw, 8.5rem); letter-spacing: -.03em; line-height: .9; }
-h2 { font-size: 2rem; margin-bottom: 1.25rem; }
-.lead { font-size: clamp(1.25rem, 2.6vw, 1.625rem); line-height: 1.4; margin-top: 1rem; text-wrap: balance; }
-.set { position: relative; margin: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(4rem, 9vw, 7rem); }
-.set img { display: block; width: 100%; height: auto; }
-.set .shot img { position: relative; border-radius: 14px; }
-/* The bias light: the picture's own colours on the wall behind it. */
-.set .light { position: absolute; inset: -3%; filter: blur(70px) saturate(1.5); opacity: var(--glow); }
-.set .light img { height: 100%; }
+.icon { display: block; width: clamp(5rem, 8.5vw, 8rem); height: auto; border-radius: 22%; }
+.lead { font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.4; margin-top: 1.5rem; text-wrap: balance; }
+.pills { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.pill { padding: .7rem 1.6rem; border-radius: 99px; background: var(--seat); color: var(--screen); font-weight: 700; text-decoration: none; }
+.pill.main { background: var(--accent); color: var(--room); }
+#install { padding-top: clamp(2.5rem, 6vw, 5rem); }
 .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 3rem clamp(2rem, 6vw, 5rem); align-items: start; }
 ol { padding-left: 1.5rem; }
 li { padding-left: .5rem; margin-bottom: 1.25rem; max-width: 60ch; }
@@ -42,29 +45,32 @@ a { color: var(--accent); text-underline-offset: .2em; }
 a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 b { font-weight: 700; }
 .address { overflow-wrap: anywhere; }
+li a { white-space: nowrap; }
 aside { color: var(--dim); }
 aside p + p { margin-top: 1rem; }
 aside b { color: var(--screen); }
-footer { margin-top: 4rem; color: var(--dim); font-size: 1rem; max-width: 70ch; }
+footer { margin-block: 4rem 3rem; color: var(--dim); font-size: 1rem; max-width: 70ch; }
 footer p + p { margin-top: .75rem; }
-@media (max-width: 36rem) { header { flex-direction: column; align-items: flex-start; } }
-@media (max-width: 48rem) { .install { grid-template-columns: minmax(0, 1fr); } .set .light { filter: blur(40px) saturate(1.5); } }
+@media (max-width: 56rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .light img { filter: blur(45px) saturate(1.7); }
+}
+@media (max-width: 48rem) { .install { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
-<main>
-<header>
+<header class="hero">
+<picture class="light" aria-hidden="true"><source srcset="hero-light.jpg" media="(prefers-color-scheme: light)"><img src="hero-dark.jpg" alt=""></picture>
+<div class="pitch">
 <img class="icon" src="skin.next/resources/icon.png" width="512" height="512" alt="">
-<div>
 <h1>Next</h1>
 <p class="lead">A Kodi skin that takes its colours from what you watch.</p>
+<p class="pills"><a class="pill main" href="#install">Install it</a> <a class="pill" href="https://github.com/iSimonWeb/kodi-skin-next">See the source</a></p>
 </div>
+<picture class="shot"><source srcset="hero-light.jpg" media="(prefers-color-scheme: light)"><img src="hero-dark.jpg" width="1920" height="1080" alt="Next's home screen in Kodi, with a film's artwork colouring the whole room and a row of things to continue watching."></picture>
 </header>
-<div class="set">
-<picture class="light" aria-hidden="true"><source srcset="skin.next/resources/screenshot-06.jpg" media="(prefers-color-scheme: light)"><img src="skin.next/resources/screenshot-01.jpg" alt=""></picture>
-<picture class="shot"><source srcset="skin.next/resources/screenshot-06.jpg" media="(prefers-color-scheme: light)"><img src="skin.next/resources/screenshot-01.jpg" width="1280" height="720" alt="Next's home screen in Kodi, with a film's artwork colouring the whole room and a row of things to continue watching."></picture>
-</div>
-<div class="install">
+<main class="wrap">
+<div class="install" id="install">
 <section>
 <h2>Install it</h2>
 <ol>
@@ -81,7 +87,7 @@ footer p + p { margin-top: .75rem; }
 </aside>
 </div>
 <footer>
-<p>Next is made by <a href="https://madebysimon.dev">madebysimon</a> and builds on Estuary, by phil65 and Ichabod Fletchman. <a href="https://github.com/iSimonWeb/kodi-skin-next">The source is on GitHub</a>.</p>
+<p>Next is made by <a href="https://madebysimon.dev">madebysimon</a> and builds on Estuary, by phil65 and Ichabod Fletchman.</p>
 <p>An independent project, not affiliated with or endorsed by Team Kodi. Film and series artwork belongs to its owners.</p>
 </footer>
 </main>

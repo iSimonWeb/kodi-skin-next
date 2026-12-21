@@ -20,6 +20,7 @@ DOMAIN = "kodi.madebysimon.dev"
 REPOSITORY = "repository.next"
 SKIN = "skin.next"
 KEEP = 3
+HEROES = ("hero-dark.jpg", "hero-light.jpg")
 FONTS = ("BricolageGrotesque-ExtraBold.ttf", "AtkinsonHyperlegibleNext-Regular.ttf",
          "AtkinsonHyperlegibleNext-Bold.ttf", "bricolage_license.txt", "atkinson_next_license.txt")
 
@@ -89,6 +90,8 @@ def main():
     (site / "fonts").mkdir(exist_ok=True)
     for name in FONTS:
         shutil.copyfile(HERE.parents[1] / SKIN / "fonts" / name, site / "fonts" / name)
+    for name in HEROES:
+        shutil.copyfile(HERE / name, site / name)
     page = (HERE / "index.html").read_text()
     for name, value in {"INSTALLER": installer, "VERSION": addons[SKIN].get("version"),
                         "DOMAIN": DOMAIN}.items():
