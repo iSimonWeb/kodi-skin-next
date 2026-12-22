@@ -22,6 +22,15 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.87.2] - 2026-12-22
+
+### Fixed
+
+- Home shows its last row whole when it comes straight under the movies.
+  Albums or radio ran about 12 px past the foot of a 16:9 screen, and
+  episodes or TV shows stopped right at it; the page lifts a little, by the
+  slides Search has since 0.85.6.
+
 ## [0.87.1] - 2026-12-22
 
 ### Fixed

@@ -6,25 +6,14 @@ this file in the commit that ships it: the changelog tells what we did, and
 are in [PLAN.md](PLAN.md) §7. Each skin item is checked on Kodi 21 and 22,
 in light and dark.
 
-## 1. Small fixes on what we look at daily
-
-- Home's last row can run past the foot of a 16:9 screen as Search's did,
-  only when albums or radio come straight under the movies. Search's lift
-  (`NextSearchLow…`) is the way.
-
-## 2. Home's rows
-
-Both are the helper's feeds, so they go together.
-
-
-## 3. Settings
+## 1. Settings
 
 - A small credits section in the skin settings, with madebysimon, Estuary's
   authors and the faces and icons we use.
 - A text-size setting (Phase 7).
 - Settings gets a search.
 
-## 4. Before the next phase
+## 2. Before the next phase
 
 - A full Kodi 21 pass over everything since the last full one (2026-12-11).
 - The site's hero plays the skin instead of showing one still: a short,

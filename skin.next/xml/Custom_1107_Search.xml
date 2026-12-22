@@ -178,40 +178,40 @@
 					<height>4000</height>
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
-					<include content="NextSearchSlide">
-						<param name="when" value="Above1" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchAbove1" />
 						<param name="y" value="516" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="Above2" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchAbove2" />
 						<param name="y" value="516" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="Above3" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchAbove3" />
 						<param name="y" value="417" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="Above4" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchAbove4" />
 						<param name="y" value="417" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="Above5" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchAbove5" />
 						<param name="y" value="442" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="LowPoster" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchLowPoster" />
 						<param name="y" value="152" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="LowPoster1200" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchLowPoster1200" />
 						<param name="y" value="32" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="LowWide" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchLowWide" />
 						<param name="y" value="56" />
 					</include>
-					<include content="NextSearchSlide">
-						<param name="when" value="LowSquare" />
+					<include content="NextRowSlide">
+						<param name="when" value="SearchLowSquare" />
 						<param name="y" value="80" />
 					</include>
 					<include content="NextSearchRow">

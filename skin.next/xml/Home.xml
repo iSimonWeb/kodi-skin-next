@@ -129,6 +129,7 @@
 			     y=176; the conditions overlap on purpose, so the slides add up.
 			     A row slides only while two or more rows are visible below it, so
 			     the last row sits under its predecessor instead of at the top.
+			     Under the posters that row lifts the page a little (NextHomeLow…).
 			     Each slide is that row's height plus the grouplist's 24 px item gap. -->
 			<control type="group" id="2000">
 				<top>176</top>
@@ -152,6 +153,14 @@
 					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + [Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo4]">Conditional</animation>
 					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + [Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo5]">Conditional</animation>
 					<animation effect="slide" end="0,-442" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + [Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo6]">Conditional</animation>
+					<include content="NextRowSlide">
+						<param name="when" value="HomeLowWide" />
+						<param name="y" value="24" />
+					</include>
+					<include content="NextRowSlide">
+						<param name="when" value="HomeLowSquare" />
+						<param name="y" value="44" />
+					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2110" />
 						<param name="list_id" value="2100" />
