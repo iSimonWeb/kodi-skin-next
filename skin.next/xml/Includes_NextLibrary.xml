@@ -1771,7 +1771,7 @@
 				<control type="image">
 					<width>$PARAM[size]</width>
 					<height>$PARAM[size]</height>
-					<aspectratio>scale</aspectratio>
+					<aspectratio scalediffuse="false">scale</aspectratio>
 					<texture background="true" diffuse="next/square_mask.png">$VAR[NextMiniPlayerArt]</texture>
 					<visible>$EXP[NextMiniPlayerHasCover]</visible>
 				</control>

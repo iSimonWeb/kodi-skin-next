@@ -22,6 +22,15 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.3] - 2026-12-22
+
+### Fixed
+
+- The miniplayer's cover is rounded whatever the art's shape, on Home and in
+  the library rail. The mask stretched over the whole picture, so on a film's
+  or an episode's poster, which the square crops, its corners fell outside.
+  Music covers, square already, were right.
+
 ## [0.85.2] - 2026-12-22
 
 ### Fixed

@@ -8,8 +8,6 @@ in light and dark.
 
 ## 1. Small fixes on what we look at daily
 
-- The miniplayer's cover has square corners when the art isn't square, as an
-  episode's or a film's; music covers are right.
 - A notification that carries art shows it with rounded corners and without
   the round info icon behind it. Only the plain icons keep the disc.
 - Home's hero: the plot fades where it is cut, with the library panel's fade
