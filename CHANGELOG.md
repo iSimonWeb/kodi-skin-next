@@ -15,6 +15,16 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.2] - 2026-12-22
+
+### Fixed
+
+- An update of the skin and the helper together keeps the accent. The new
+  helper (0.37.5) started while the skin was still being replaced, read an
+  empty accent, and wrote the default blue's shades over the picked one's
+  until the next start of Kodi. It now waits for the skin to be loaded
+  before it reads any of its settings.
+
 ## [0.85.1] - 2026-12-22
 
 ### Fixed

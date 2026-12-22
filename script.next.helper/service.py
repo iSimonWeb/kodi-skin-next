@@ -80,6 +80,8 @@ from resources.lib.row_counts import ANY_UPDATING as HOME_ROWS_LOADING  # noqa: 
 from resources.lib.search import LOADING as SEARCH_LOADING  # noqa: E402
 
 SKIN = "skin.next"
+SKIN_LOADED = "$VAR[NextRoom]"   # a variable of ours: empty until the skin is in
+SKIN_POLL_S = 0.1
 ADDON_ID = "script.next.helper"
 HOME_WINDOW_ID = 10000
 BAR_GROUPS = (9100, 9150)  # Home's top bar: the sections, then the miniplayer, search and settings
@@ -730,9 +732,23 @@ def bump_recent(monitor):
     return titles
 
 
+def await_skin(monitor):
+    """Until our skin is loaded, if it is the one in use. An update of both
+    add-ons starts us while the old skin is gone and the new one not yet in,
+    and every skin setting then reads empty: taken as the user's, that would
+    write defaults over their own. False when Kodi ends first."""
+    while xbmc.getSkinDir() == SKIN and not xbmc.getInfoLabel(SKIN_LOADED):
+        if monitor.waitForAbort(SKIN_POLL_S):
+            return False
+    return True
+
+
 def main():
     auto = AUTO
     menu_anchor.clear()   # a context-menu run killed mid-menu (menu_anchor.py)
+    Cover().start()
+    if not await_skin(xbmc.Monitor()):
+        return
     try:
         default.refresh_accent()   # variants written by an older version, or none yet
     except Exception as e:
@@ -742,7 +758,6 @@ def main():
     channels = Refresher()
     armed = menu_anchor.Armed()
     bar_order = bar_ui.Follower()
-    Cover().start()
     copies = small_copies.Follower(SKIN)
     copies.start()
     games = GameClients()
