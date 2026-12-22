@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.4] - 2026-12-22
+
+### Fixed
+
+- A notification's art has rounded corners, and no disc behind it in light
+  mode, where it showed through transparent art. Kodi's plain icons keep the
+  disc and sit smaller on it, with a clear rim around them.
+
 ## [0.85.3] - 2026-12-22
 
 ### Fixed

@@ -14,6 +14,7 @@ lradius=18
 sw=250      # square side and corner radius
 sradius=14
 cw=160      # cast portrait: a disc, its radius half its side
+tw=72       # a notification's art
 ring=4      # ring thickness; its outer radius is the card's radius + ring
 mkdir -p "$out"
 
@@ -47,6 +48,8 @@ card poster216 $pw $ph $radius
 card landscape $lw $lh $lradius
 card square $sw $sw $sradius
 card cast $cw $cw $((cw / 2))
+# A notification's art: the square card's radius, drawn at the toast's size.
+white toast_mask $tw $tw "$(sdf d $tw $tw 0 $sradius) min(max(0.5-d,0),1)"
 
 # Discs and a ring for the skin settings page and Home: swatches, dots,
 # toggles, and pills and panels drawn as a disc stretched with border="D/2".

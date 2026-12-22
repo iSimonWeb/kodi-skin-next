@@ -1934,6 +1934,8 @@
 			<include>NextBarCompactOut</include>
 		</definition>
 	</include>
+	<!-- A notification with one of Kodi's plain icons, in light mode. -->
+	<expression name="NextToastDisc">Skin.HasSetting(Next.Light) + !$EXP[NextOverPlayer] + String.Contains(Control.GetLabel(400),DefaultIcon)</expression>
 	<!-- The miniplayer (PLAN Phase 3 step 10): while something plays behind a
 	     window, a seat pill with a play or pause glyph, the cover and the title
 	     over the artist, show or channel. Select reopens the player: Kodi's

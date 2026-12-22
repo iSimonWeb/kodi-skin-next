@@ -8,8 +8,6 @@ in light and dark.
 
 ## 1. Small fixes on what we look at daily
 
-- A notification that carries art shows it with rounded corners and without
-  the round info icon behind it. Only the plain icons keep the disc.
 - Home's hero: the plot fades where it is cut, with the library panel's fade
   (`NextInfoPlotSlice`). How many lines it shows could then follow the
   logo's height, as the panel does.
