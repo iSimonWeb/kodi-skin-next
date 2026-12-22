@@ -10,7 +10,6 @@ in light and dark.
 
 Nothing here needs Kodi, and it is what a newcomer sees first.
 
-- The repository add-on takes its own logo (`brand/next-repo-logo.png`).
 - The site's footer spans the page, not just the left column's width.
 - The README sells the skin: badges on top, what Next does with screenshots,
   and the layout and dev loop moved to a development page of their own.

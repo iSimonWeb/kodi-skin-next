@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- The repository add-on (1.0.2) has a logo of its own, so it no longer
+  looks like the skin in Kodi's lists. `tools/brand/build_icon.py` builds
+  both icons from their masters.
 - We dropped the plan to open stepped settings as a list beside the row:
   Kodi draws every stepped setting, number or named option, from one spin
   template that the skin can't tell apart or give a click action, and a
