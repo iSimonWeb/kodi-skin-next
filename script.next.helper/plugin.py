@@ -10,7 +10,8 @@ control reads only integer infolabels, and ListItem.PercentPlayed is one, where
 a window property isn't. The skin settings' sun bar uses it.
 
 info=inprogress is Home's Continue watching row: in-progress movies and
-episodes mixed, the most recently played first (resources/lib/inprogress.py).
+episodes and the next episode of each series being watched, the most recently
+played first (resources/lib/inprogress.py).
 
 info=hero is the same feed cut to Home's hero slides (resources/lib/hero.py),
 each item carrying the hero's own Next.* properties, and Next.LogoColour once

@@ -22,6 +22,19 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.86.0] - 2026-12-22
+
+### Added
+
+- Continue watching offers the next episode of each series being watched
+  (helper 0.38.0): the first unwatched one after the last played, or, with
+  none after it, one skipped before. It sits where that series was last
+  watched. An old episode left halfway doesn't hold it back, and one stopped
+  halfway that is itself next isn't listed twice. Asking only for the series
+  recent enough to make the row, the feed takes about 0.1 s longer against
+  our NAS (0.37 s, from 0.25). `tools/dev/check_next_episode.py` checks the
+  choice.
+
 ## [0.85.8] - 2026-12-22
 
 ### Fixed

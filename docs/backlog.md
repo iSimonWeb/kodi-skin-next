@@ -18,8 +18,6 @@ in light and dark.
 
 Both are the helper's feeds, so they go together.
 
-- Continue watching includes the next episode of a series being watched,
-  not only episodes stopped halfway.
 - The TV and radio rows mark the channel now playing, as every other row
   does since 0.83.0. Their items are the helper's plugin paths, which Kodi
   never reports as playing.
