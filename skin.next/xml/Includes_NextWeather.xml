@@ -252,7 +252,9 @@
 	</include>
 
 	<!-- What every column has: the time or day, the outlook's glyph, and under
-	     them the focused column's plate, ringed in accent as a card is. -->
+	     them the focused column's plate, ringed in accent as a card is. The
+	     columns' colours are <colordiffuse> elements: in a list, Kodi reads
+	     one on the texture once per item, so a mode switch passed it by. -->
 	<include name="NextWeatherColumn">
 		<definition>
 			<control type="group">
@@ -261,14 +263,16 @@
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
-					<texture border="18" colordiffuse="$VAR[NextAccent]">next/disc36.png</texture>
+					<texture border="18">next/disc36.png</texture>
+					<colordiffuse>$VAR[NextAccent]</colordiffuse>
 				</control>
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
 					<width>$PARAM[inner_width]</width>
 					<height>$PARAM[inner_height]</height>
-					<texture border="14" colordiffuse="$VAR[NextSeat]">next/disc28.png</texture>
+					<texture border="14">next/disc28.png</texture>
+					<colordiffuse>$VAR[NextSeat]</colordiffuse>
 				</control>
 			</control>
 			<control type="label">
@@ -311,7 +315,8 @@
 				<top>100</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
-				<texture colordiffuse="$VAR[$PARAM[colour]]">$INFO[ListItem.Property($PARAM[name]Tile)]</texture>
+				<texture>$INFO[ListItem.Property($PARAM[name]Tile)]</texture>
+				<colordiffuse>$VAR[$PARAM[colour]]</colordiffuse>
 			</control>
 		</definition>
 	</include>
@@ -330,14 +335,16 @@
 				<control type="image">
 					<width>28</width>
 					<height>28</height>
-					<texture colordiffuse="$VAR[NextSeat]">next/disc28.png</texture>
+					<texture>next/disc28.png</texture>
+					<colordiffuse>$VAR[NextSeat]</colordiffuse>
 				</control>
 				<control type="image">
 					<left>4</left>
 					<top>4</top>
 					<width>20</width>
 					<height>20</height>
-					<texture colordiffuse="$VAR[$PARAM[colour]]">next/disc20.png</texture>
+					<texture>next/disc20.png</texture>
+					<colordiffuse>$VAR[$PARAM[colour]]</colordiffuse>
 				</control>
 			</control>
 		</definition>

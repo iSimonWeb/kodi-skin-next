@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.8] - 2026-12-22
+
+### Fixed
+
+- The weather page follows a switch between light and dark while it is open.
+  The focused hour or day kept the old mode's plate under the new mode's
+  text, unreadable until focus moved, and the curves kept the old accent.
+
 ## [0.85.7] - 2026-12-22
 
 ### Changed

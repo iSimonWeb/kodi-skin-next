@@ -13,8 +13,6 @@ in light and dark.
 - Home's last row can run past the foot of a 16:9 screen as Search's did,
   only when albums or radio come straight under the movies. Search's lift
   (`NextSearchLow…`) is the way.
-- Weather: when light and dark switch while the page is open, the focused
-  hour keeps the old mode's fill until the page is opened again.
 
 ## 2. Home's rows
 
