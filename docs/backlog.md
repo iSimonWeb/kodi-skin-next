@@ -6,15 +6,7 @@ this file in the commit that ships it: the changelog tells what we did, and
 are in [PLAN.md](PLAN.md) §7. Each skin item is checked on Kodi 21 and 22,
 in light and dark.
 
-## 1. Storefront
-
-Nothing here needs Kodi, and it is what a newcomer sees first.
-
-- The site's footer spans the page, not just the left column's width.
-- The README sells the skin: badges on top, what Next does with screenshots,
-  and the layout and dev loop moved to a development page of their own.
-
-## 2. Small fixes on what we look at daily
+## 1. Small fixes on what we look at daily
 
 - The miniplayer's cover has square corners when the art isn't square, as an
   episode's or a film's; music covers are right.
@@ -30,7 +22,7 @@ Nothing here needs Kodi, and it is what a newcomer sees first.
 - Weather: when light and dark switch while the page is open, the focused
   hour keeps the old mode's fill until the page is opened again.
 
-## 3. Home's rows
+## 2. Home's rows
 
 Both are the helper's feeds, so they go together.
 
@@ -40,14 +32,14 @@ Both are the helper's feeds, so they go together.
   does since 0.83.0. Their items are the helper's plugin paths, which Kodi
   never reports as playing.
 
-## 4. Settings
+## 3. Settings
 
 - A small credits section in the skin settings, with madebysimon, Estuary's
   authors and the faces and icons we use.
 - A text-size setting (Phase 7).
 - Settings gets a search.
 
-## 5. Before the next phase
+## 4. Before the next phase
 
 - A full Kodi 21 pass over everything since the last full one (2026-12-11).
 - The site's hero plays the skin instead of showing one still: a short,

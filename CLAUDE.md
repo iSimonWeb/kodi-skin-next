@@ -1,7 +1,7 @@
 # Next
 
 A Kodi skin (`skin.next/`) and its helper add-on (`script.next.helper/`).
-The dev loop is in README.md; `tools/dev/k.sh help` lists the helper below.
+The dev loop is in docs/development.md; `tools/dev/k.sh help` lists the helper below.
 
 ## Visual style
 

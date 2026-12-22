@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 - The repository add-on (1.0.2) has a logo of its own, so it no longer
   looks like the skin in Kodi's lists. `tools/brand/build_icon.py` builds
   both icons from their masters.
+- The README shows what Next does, with screenshots and badges; the layout,
+  the dev loop and the release steps moved to `docs/development.md`.
 - The install page's footer spans the page, under a line of its own, where
   it stopped at the left column.
 - We dropped the plan to open stepped settings as a list beside the row:
