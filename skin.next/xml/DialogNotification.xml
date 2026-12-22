@@ -28,17 +28,16 @@
 				<texture border="28" colordiffuse="$VAR[NextSeatDialog]">next/disc56.png</texture>
 			</control>
 			<!-- Kodi's info and warning icons are a white ring and glyph: in
-			     light mode a disc of ink fills the ring so they read on the
-			     seat. Art takes no disc: it would show through it. -->
+			     light mode a disc of ink, as large as art, sits behind them so
+			     they read on the seat. Art takes no disc: it would show through it. -->
 			<control type="image">
-				<left>36</left>
-				<top>36</top>
-				<width>56</width>
-				<height>56</height>
-				<texture colordiffuse="$VAR[NextScreenDialog]">next/disc56.png</texture>
+				<left>28</left>
+				<top>28</top>
+				<width>72</width>
+				<height>72</height>
+				<texture colordiffuse="$VAR[NextScreenDialog]">next/disc72.png</texture>
 				<visible>$EXP[NextToastDisc]</visible>
 			</control>
-			<!-- On the disc the icon steps down, to leave a rim around it. -->
 			<control type="image" id="400">
 				<description>avatar</description>
 				<left>28</left>
@@ -47,7 +46,6 @@
 				<height>72</height>
 				<aspectratio>keep</aspectratio>
 				<texture diffuse="next/toast_mask.png"></texture>
-				<animation effect="zoom" start="78" end="78" center="auto" time="0" condition="$EXP[NextToastDisc]">Conditional</animation>
 			</control>
 			<control type="fadelabel" id="401">
 				<description>Line 1 Label</description>

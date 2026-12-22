@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.7] - 2026-12-22
+
+### Changed
+
+- The disc behind a notification's plain icon is as large as the art other
+  notifications show, so both line up the same, and the icon is back at its
+  own size, with the room 0.85.4 gave it by shrinking it.
+
 ## [0.85.6] - 2026-12-22
 
 ### Fixed

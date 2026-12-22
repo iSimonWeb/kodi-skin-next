@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.85.6" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.85.7" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="script.next.helper" version="0.37.5"/>
@@ -35,7 +35,7 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.85.6: Notifications, the miniplayer, long plots on Home and the last row of search results look right.
+		<news>0.85.7: Notifications, the miniplayer, long plots on Home and the last row of search results look right.
 0.85.2: An update keeps your accent colour.
 0.85.1: Updates install on Windows too.
 0.85.0: The first public release. Installed from the Next Repository, the skin and its helper now update themselves.
