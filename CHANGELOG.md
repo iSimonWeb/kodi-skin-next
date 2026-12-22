@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.87.1] - 2026-12-22
+
+### Fixed
+
+- Home's blank screens, the empty library's and the one for a helper that is
+  off, light the room with the accent's default glow. They were flat, as
+  the glows waited for a hero or a focused row.
+
 ## [0.87.0] - 2026-12-22
 
 ### Added

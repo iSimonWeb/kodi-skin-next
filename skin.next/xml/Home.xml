@@ -42,6 +42,9 @@
 			<visible>!Player.HasMedia</visible>
 		</control>
 		<include>ColourBackdrop</include>
+		<include content="NextDefaultBackdrop">
+			<param name="visible" value="$EXP[NextHomeEmpty] | $EXP[NextHelperOff]" />
+		</include>
 		<!-- The hero's slides: never seen, its selected item is the slide on
 		     screen. The stamp refreshes it after library changes. The slides
 		     hold under a dialog, the busy one too while the player opens: a

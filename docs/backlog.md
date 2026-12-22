@@ -8,8 +8,6 @@ in light and dark.
 
 ## 1. Small fixes on what we look at daily
 
-- Home's blank screens, the empty library and the helper's message: check
-  that they carry the room's default accent glow, and add it if not.
 - Home's last row can run past the foot of a 16:9 screen as Search's did,
   only when albums or radio come straight under the movies. Search's lift
   (`NextSearchLow…`) is the way.

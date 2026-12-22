@@ -36,6 +36,36 @@
 			</control>
 		</definition>
 	</include>
+	<!-- The room in the accent's default glow, for a screen with no art to
+	     follow. It reads nothing from the helper, so it holds without it. -->
+	<include name="NextDefaultBackdrop">
+		<definition>
+			<control type="group">
+				<depth>DepthBackground</depth>
+				<visible>$PARAM[visible]</visible>
+				<animation effect="fade" time="300">VisibleChange</animation>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<texture>colors/white.png</texture>
+					<colordiffuse>$VAR[NextRoom]</colordiffuse>
+				</control>
+				<control type="group">
+					<visible>!Skin.HasSetting(Next.Lite)</visible>
+					<animation effect="fade" start="55" end="55" time="0" reversible="false" condition="Skin.HasSetting(Next.Light)">Conditional</animation>
+					<control type="image">
+						<include>FullScreenDimensions</include>
+						<aspectratio>scale</aspectratio>
+						<texture colordiffuse="$VAR[NextBiasDefault]">next/bias_glow_tr.png</texture>
+					</control>
+					<control type="image">
+						<include>FullScreenDimensions</include>
+						<aspectratio>scale</aspectratio>
+						<texture colordiffuse="$VAR[NextBiasDefault2]">next/bias_glow_bl.png</texture>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<!-- The library windows' background: Estuary's video and visualisation
 	     while something plays behind, under a room scrim at Estuary's
 	     strength, else our backdrop. -->
