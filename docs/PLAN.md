@@ -1076,6 +1076,12 @@ The rest:
 - Translations moved to Phase 8.
 - Skin settings: a small credits section, with madebysimon, Estuary's
   authors and the faces and icons we use (noted 2026-12-22).
+- Updates: when Home loads a row in the moment the helper is being replaced,
+  Kodi asks for a second whether to install it, until the skin's reload
+  closes the question (seen once on Kodi 22, 2026-12-22).
+- First visit to our repository: Kodi 21 once hung loading its list, right
+  after installing it, until Kodi was restarted. Not seen again on 21 or 22
+  (2026-12-22).
 - Weather: when light and dark switch while the page is open, the focused
   hour keeps the old mode's fill until the page is opened again (found
   2026-12-21).
