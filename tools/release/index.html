@@ -58,8 +58,8 @@ li a { white-space: nowrap; }
 aside { color: var(--dim); }
 aside p + p { margin-top: 1rem; }
 aside b { color: var(--screen); }
-footer { margin-block: 4rem 3rem; color: var(--dim); font-size: 1rem; max-width: 70ch; }
-footer p + p { margin-top: .75rem; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem clamp(2rem, 6vw, 5rem); margin-block: 4rem 3rem; padding-top: 2rem; border-top: 1px solid color-mix(in srgb, var(--dim) 30%, transparent); color: var(--dim); font-size: 1rem; }
+footer p { flex: 1 1 24rem; }
 @media (max-width: 56rem) { .light { height: 85vw; } .light img { filter: blur(36px) saturate(2) brightness(var(--lamp)); } }
 @media (max-width: 48rem) { .install { grid-template-columns: minmax(0, 1fr); } }
 </style>
