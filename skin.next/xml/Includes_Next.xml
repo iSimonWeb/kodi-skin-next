@@ -2765,18 +2765,37 @@
 					<include content="NextHeroMeta"><param name="n" value="5" /></include>
 					<include content="NextHeroMeta"><param name="n" value="6" /></include>
 				</control>
-				<!-- Two lines of plot, cut at the box. -->
-				<control type="textbox">
+				<!-- Two lines of plot, fading where it is cut (NextInfoPlotBox). -->
+				<control type="grouplist">
 					<top>41</top>
 					<width>700</width>
-					<height>73</height>
-					<font>next_body26</font>
-					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$INFO[Container(3001).ListItem.Plot]</label>
+					<height>68</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="NextInfoPlotBox">
+						<param name="id" value="312$PARAM[index]" />
+						<param name="top" value="0" />
+						<param name="width" value="700" />
+						<param name="full" value="68" />
+						<param name="rise" value="-68" />
+						<param name="less1" value="34" />
+						<param name="head" value="17" />
+						<param name="label" value="$INFO[Container(3001).ListItem.Plot]" />
+						<param name="ink" value="$VAR[NextHeroPlotInk]" />
+						<param name="visible" value="!String.IsEmpty(Container(3001).ListItem.Plot)" />
+					</include>
 				</control>
 			</control>
 		</definition>
 	</include>
+	<!-- The plot's flow box, hidden while it is cut (NextInfoPlotBox). It asks
+	     for the slide on screen, not Control.IsVisible: that stays true for a
+	     box in a hidden slide, whose cut plot then hid the shown one. -->
+	<variable name="NextHeroPlotInk">
+		<value condition="$EXP[NextInfoPlotFades] + [[Integer.IsEqual(Container(3001).CurrentItem,1) + Container(3121).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,2) + Container(3122).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,3) + Container(3123).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,4) + Container(3124).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,5) + Container(3125).HasNext]]">00FFFFFF</value>
+		<value>$VAR[NextScreen]</value>
+	</variable>
 	<include name="NextHeroMeta">
 		<definition>
 			<control type="label">

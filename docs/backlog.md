@@ -8,9 +8,6 @@ in light and dark.
 
 ## 1. Small fixes on what we look at daily
 
-- Home's hero: the plot fades where it is cut, with the library panel's fade
-  (`NextInfoPlotSlice`). How many lines it shows could then follow the
-  logo's height, as the panel does.
 - Home's blank screens, the empty library and the helper's message: check
   that they carry the room's default accent glow, and add it if not.
 - Search: the last row doesn't fit a 16:9 screen when it is the one in

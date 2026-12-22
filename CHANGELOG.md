@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.5] - 2026-12-22
+
+### Fixed
+
+- The plot on Home's hero fades out where it is cut, as in the library and
+  the info screens, in place of stopping mid-sentence. One that fits its two
+  lines shows in full.
+
 ## [0.85.4] - 2026-12-22
 
 ### Fixed
