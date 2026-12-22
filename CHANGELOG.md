@@ -22,6 +22,16 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.6] - 2026-12-22
+
+### Fixed
+
+- Search shows its last row whole. Under a row of posters it ran 29 to 128 px
+  past the foot of a 16:9 screen; focused, it now lifts the page by what was
+  cut, with the row above still in view and the context menu beside its card.
+  Taller screens fit it, but for posters under posters at 16:10, which lift
+  less (worked out from the heights, not seen on such a screen).
+
 ## [0.85.5] - 2026-12-22
 
 ### Fixed

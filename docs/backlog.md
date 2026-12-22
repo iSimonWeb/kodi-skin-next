@@ -10,8 +10,9 @@ in light and dark.
 
 - Home's blank screens, the empty library and the helper's message: check
   that they carry the room's default accent glow, and add it if not.
-- Search: the last row doesn't fit a 16:9 screen when it is the one in
-  view; the rows' place follows the canvas.
+- Home's last row can run past the foot of a 16:9 screen as Search's did,
+  only when albums or radio come straight under the movies. Search's lift
+  (`NextSearchLow…`) is the way.
 - Weather: when light and dark switch while the page is open, the focused
   hour keeps the old mode's fill until the page is opened again.
 

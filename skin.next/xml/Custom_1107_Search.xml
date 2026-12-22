@@ -169,7 +169,8 @@
 
 			<!-- The rows, Home's shapes: a grouplist tall enough never to scroll,
 			     so hidden rows close up, sliding one row's height plus the 24 px
-			     gap per row it lifts past. -->
+			     gap per row it lifts past, and for a last row that would run
+			     off the screen, by what is cut (NextSearchLow…). -->
 			<control type="group">
 				<top>200</top>
 				<control type="grouplist" id="2001">
@@ -178,24 +179,40 @@
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
 					<include content="NextSearchSlide">
-						<param name="n" value="1" />
+						<param name="when" value="Above1" />
 						<param name="y" value="516" />
 					</include>
 					<include content="NextSearchSlide">
-						<param name="n" value="2" />
+						<param name="when" value="Above2" />
 						<param name="y" value="516" />
 					</include>
 					<include content="NextSearchSlide">
-						<param name="n" value="3" />
+						<param name="when" value="Above3" />
 						<param name="y" value="417" />
 					</include>
 					<include content="NextSearchSlide">
-						<param name="n" value="4" />
+						<param name="when" value="Above4" />
 						<param name="y" value="417" />
 					</include>
 					<include content="NextSearchSlide">
-						<param name="n" value="5" />
+						<param name="when" value="Above5" />
 						<param name="y" value="442" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="when" value="LowPoster" />
+						<param name="y" value="152" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="when" value="LowPoster1200" />
+						<param name="y" value="32" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="when" value="LowWide" />
+						<param name="y" value="56" />
+					</include>
+					<include content="NextSearchSlide">
+						<param name="when" value="LowSquare" />
+						<param name="y" value="80" />
 					</include>
 					<include content="NextSearchRow">
 						<param name="n" value="41" />

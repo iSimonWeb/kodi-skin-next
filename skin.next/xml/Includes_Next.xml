@@ -3140,26 +3140,38 @@
 		<animation effect="slide" end="1656,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7)">Conditional</animation>
 		<animation effect="slide" end="0,360.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,384.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,748.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),564)">Conditional</animation>
 		<animation effect="slide" end="0,777.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
 		<animation effect="slide" end="0,801.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,802.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,820.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),636)">Conditional</animation>
 		<animation effect="slide" end="0,826.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
+		<animation effect="slide" end="0,844.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),660)">Conditional</animation>
+		<animation effect="slide" end="0,868.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),684)">Conditional</animation>
 		<animation effect="slide" end="0,876.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
 		<animation effect="slide" end="0,900.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,410" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,434" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,798" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),564)">Conditional</animation>
 		<animation effect="slide" end="0,827" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
 		<animation effect="slide" end="0,851" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,852" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,870" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),636)">Conditional</animation>
 		<animation effect="slide" end="0,876" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
+		<animation effect="slide" end="0,894" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),660)">Conditional</animation>
+		<animation effect="slide" end="0,918" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),684)">Conditional</animation>
 		<animation effect="slide" end="0,926" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
 		<animation effect="slide" end="0,950" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,373" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,397" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,761" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),564)">Conditional</animation>
 		<animation effect="slide" end="0,790" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
 		<animation effect="slide" end="0,814" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,815" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
+		<animation effect="slide" end="0,833" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),636)">Conditional</animation>
 		<animation effect="slide" end="0,839" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),642)">Conditional</animation>
+		<animation effect="slide" end="0,857" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),660)">Conditional</animation>
+		<animation effect="slide" end="0,881" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),684)">Conditional</animation>
 		<animation effect="slide" end="0,889" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
 		<animation effect="slide" end="0,913" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
 		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
@@ -3234,6 +3246,10 @@
 		<animation effect="slide" end="0,1336" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Shift),352) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
 	</include>
 	<variable name="NextMenuRowTop">
+		<value condition="$EXP[NextSearchLowPoster]">564</value>
+		<value condition="$EXP[NextSearchLowPoster1200]">684</value>
+		<value condition="$EXP[NextSearchLowWide]">660</value>
+		<value condition="$EXP[NextSearchLowSquare]">636</value>
 		<value condition="Control.HasFocus(4100) + [Control.IsVisible(4210) | Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
 		<value condition="Control.HasFocus(4200) + [Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
 		<value condition="Control.HasFocus(4300) + [Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>

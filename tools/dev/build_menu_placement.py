@@ -14,6 +14,9 @@ neighbouring card's edge, so no sliver of it peeks between the menu and the
 card. Where the far end would leave less than PEEK of the next card
 showing, the panel reaches that card's edge instead.
 """
+import re
+from pathlib import Path
+
 PANEL_W = 480
 GAP = 32
 PEEK = 48
@@ -76,10 +79,15 @@ def kodi_x(container_cx, panel):
 # Home's and Search's rows, by list id and height (Home.xml,
 # Custom_1107_Search.xml). A focused row's title sits at the page's top
 # (Home's 176, Search's 200) while another row shows below it; the last row
-# shown sits under the one before it instead (both pages' slides).
+# shown sits under the one before it instead (both pages' slides). On Search
+# that row lifts the page when the screen would cut it: SEARCH_LIFTS, read
+# from the window's own slides.
 HOME_ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2600, 393), (2700, 418)]
 SEARCH_ROWS = [(4100, 492), (4200, 492), (4300, 393), (4400, 393), (4500, 418), (4600, 418), (4700, 418)]
 HOME_TOP, SEARCH_TOP = 176, 200
+SEARCH_XML = Path(__file__).resolve().parents[2] / "skin.next" / "xml" / "Custom_1107_Search.xml"
+SEARCH_LIFTS = {f"NextSearch{when}": int(y) for when, y in re.findall(
+    r'<param name="when" value="(Low\w+)" />\s*<param name="y" value="(\d+)" />', SEARCH_XML.read_text())}
 ROW_GAP = 24
 HOME_MENU_DY = -36   # the menu's centre above its row's
 
@@ -96,7 +104,10 @@ def row_tops(rows, top):
     return out
 
 
-ROW_TOPS = row_tops(SEARCH_ROWS, SEARCH_TOP) + row_tops(HOME_ROWS, HOME_TOP)
+# Only a poster row, Search's tallest, sits above a lifted one.
+LIFTED = [(f"$EXP[{name}]", SEARCH_TOP + max(h for _, h in SEARCH_ROWS) + ROW_GAP - lift)
+          for name, lift in SEARCH_LIFTS.items()]
+ROW_TOPS = LIFTED + row_tops(SEARCH_ROWS, SEARCH_TOP) + row_tops(HOME_ROWS, HOME_TOP)
 
 # Their cards: list x 96, 1824 wide, card at 24 in its slot.
 HOME = [("home_landscape", 448, 400, 225, 408, 4),

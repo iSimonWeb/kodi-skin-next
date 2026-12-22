@@ -66,8 +66,21 @@
 	     row 7 can follow row 6. -->
 	<expression name="NextSearchAbove6">false</expression>
 	<expression name="NextSearchAbove7">false</expression>
+	<!-- The last row, focused under a poster row, runs past the foot of a
+	     1080 px canvas (16:9 and wider), and posters under posters past
+	     16:10's 1200 too. The page then lifts by what is cut, so both rows
+	     show: these pick how far by the last row's cards. The taller
+	     canvases fit it. build_menu_placement.py has the same lifts. -->
+	<expression name="NextSearchCanvas1200">String.IsEqual(Skin.AspectRatio,16:10)</expression>
+	<expression name="NextSearchCanvas1080">![String.IsEqual(Skin.AspectRatio,4:3) | String.IsEqual(Skin.AspectRatio,3:2) | $EXP[NextSearchCanvas1200]]</expression>
+	<expression name="NextSearchPosterAbove">[Control.IsVisible(4110) | Control.IsVisible(4210)]</expression>
+	<expression name="NextSearchLastPoster">[Control.HasFocus(4200) + Control.IsVisible(4110) + !$EXP[NextSearchAny3]]</expression>
+	<expression name="NextSearchLowPoster">[$EXP[NextSearchCanvas1080] + $EXP[NextSearchLastPoster]]</expression>
+	<expression name="NextSearchLowPoster1200">[$EXP[NextSearchCanvas1200] + $EXP[NextSearchLastPoster]]</expression>
+	<expression name="NextSearchLowWide">[$EXP[NextSearchCanvas1080] + $EXP[NextSearchPosterAbove] + [[Control.HasFocus(4300) + !$EXP[NextSearchAny4]] | [Control.HasFocus(4400) + !Control.IsVisible(4310) + !$EXP[NextSearchAny5]]]]</expression>
+	<expression name="NextSearchLowSquare">[$EXP[NextSearchCanvas1080] + $EXP[NextSearchPosterAbove] + !Control.IsVisible(4310) + !Control.IsVisible(4410) + [[Control.HasFocus(4500) + !$EXP[NextSearchAny6]] | [Control.HasFocus(4600) + !Control.IsVisible(4510) + !$EXP[NextSearchAny7]] | [Control.HasFocus(4700) + !Control.IsVisible(4510) + !Control.IsVisible(4610)]]]</expression>
 	<!-- The page has lifted: the query pill fades with the rows above. -->
-	<expression name="NextSearchLifted">$EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5]</expression>
+	<expression name="NextSearchLifted">$EXP[NextSearchLowPoster] | $EXP[NextSearchLowPoster1200] | $EXP[NextSearchLowWide] | $EXP[NextSearchLowSquare] | $EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5]</expression>
 	<!-- No hits at all once every row has loaded, or no query. -->
 	<expression name="NextSearchEmpty">String.IsEmpty(Window(Home).Property(Next.Search.Query)) | [!Container(4101).IsUpdating + !Container(4201).IsUpdating + !Container(4301).IsUpdating + !Container(4401).IsUpdating + !Container(4501).IsUpdating + !Container(4601).IsUpdating + !Container(4701).IsUpdating + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510) + !Control.IsVisible(4610) + !Control.IsVisible(4710)]</expression>
 
@@ -167,8 +180,8 @@
 	</include>
 
 	<include name="NextSearchSlide">
-		<animation effect="slide" end="0,-$PARAM[y]" time="300" tween="cubic" easing="out" condition="$EXP[NextSearchAbove$PARAM[n]] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
-		<animation effect="slide" end="0,-$PARAM[y]" time="0" condition="$EXP[NextSearchAbove$PARAM[n]] + Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+		<animation effect="slide" end="0,-$PARAM[y]" time="300" tween="cubic" easing="out" condition="$EXP[NextSearch$PARAM[when]] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+		<animation effect="slide" end="0,-$PARAM[y]" time="0" condition="$EXP[NextSearch$PARAM[when]] + Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
 	</include>
 
 	<!-- A row's loader, as Home's (NextHomeRowLoader): always processed, so
