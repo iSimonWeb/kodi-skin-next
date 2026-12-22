@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- Next has a new claim, "A content-driven Kodi skin that puts your library
+  center stage", on the README, the install page and GitHub; "content-driven"
+  comes from the add-on's summary inside Kodi. The old claim spoke only of
+  colours. A second line, "Ready out of the box, lit by your artwork", keeps
+  that idea and says there is nothing to set up. The claim and the README are
+  in American English.
 - The repository add-on (1.0.2) has a logo of its own, so it no longer
   looks like the skin in Kodi's lists. `tools/brand/build_icon.py` builds
   both icons from their masters.

@@ -4,25 +4,25 @@
 
 <h1 align="center">Next</h1>
 
-<p align="center">A Kodi skin that takes its colours from what you watch.</p>
+<p align="center">A content-driven Kodi skin that puts your library center stage.</p>
 
 <p align="center">
   <a href="https://kodi.madebysimon.dev"><img alt="Latest version" src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fkodi.madebysimon.dev%2Frepo%2Faddons.xml&query=%2F%2Faddon%5B%40id%3D%27skin.next%27%5D%2F%40version&prefix=v&label=version&color=30aee0"></a>
   <a href="https://kodi.tv"><img alt="Runs on Kodi 21 Omega and 22 Piers" src="https://img.shields.io/badge/Kodi-21%20Omega%20%7C%2022%20Piers-30aee0?logo=kodi&logoColor=white"></a>
-  <a href="LICENSE.md"><img alt="Licences: GPL-2.0 for code, CC BY-SA 4.0 for artwork" src="https://img.shields.io/badge/licence-GPL--2.0%20%2B%20CC%20BY--SA%204.0-5d6070"></a>
+  <a href="LICENSE.md"><img alt="Licenses: GPL-2.0 for code, CC BY-SA 4.0 for artwork" src="https://img.shields.io/badge/license-GPL--2.0%20%2B%20CC%20BY--SA%204.0-5d6070"></a>
   <a href="https://github.com/iSimonWeb/kodi-skin-next/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/iSimonWeb/kodi-skin-next?color=5d6070"></a>
 </p>
 
 ![Next's home screen: a film's artwork fills the room, with a row of things to continue watching below](skin.next/resources/screenshot-01.jpg)
 
-Next is a revamp of Estuary, Kodi's default skin, where the library is the
-star: the interface stays quiet and the artwork brings the colour.
+Next is a revamp of Estuary, Kodi's default skin: ready out of the box, lit by
+your artwork.
 
 ## What it does
 
 **The room follows the artwork.** Whatever you focus lights the screen around
 it, as a bias light behind a TV would. Pick dark, light, or a switch at your
-own sunrise and sunset, and an accent colour of your choice.
+own sunrise and sunset, and an accent color of your choice.
 
 | | |
 | --- | --- |
@@ -74,6 +74,6 @@ skin, start from [docs/development.md](docs/development.md).
 ## Credits
 
 Derived from Estuary by phil65 and Ichabod Fletchman, and released under
-Estuary's licences (CC BY-SA 4.0 for artwork, GPL-2.0 for code); see
+Estuary's licenses (CC BY-SA 4.0 for artwork, GPL-2.0 for code); see
 [LICENSE.md](LICENSE.md) for what each covers. Kodi® and the Kodi logo are
 trademarks of the XBMC Foundation.

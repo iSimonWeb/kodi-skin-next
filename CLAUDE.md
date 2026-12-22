@@ -73,6 +73,10 @@ Things that must change together but aren't linked in code:
   Atkinson faces, or how Home looks, then check `tools/release/index.html`,
   `FONTS` in `tools/release/build_site.py` and the page's `hero-dark.jpg` and
   `hero-light.jpg`, because the site copies them by hand.
+- Change the claim ("puts your library center stage") or its second line
+  ("Ready out of the box"), then change it in `README.md`,
+  `tools/release/index.html` (under the title and in both descriptions) and
+  the GitHub repo's description, because each holds its own copy.
 - Change a file of an add-on that is already published, then bump that
   add-on's version, because Kodi never fetches a version twice;
   `tools/release/publish.sh` refuses to publish otherwise.
