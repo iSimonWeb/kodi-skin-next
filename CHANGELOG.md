@@ -15,6 +15,20 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.85.1] - 2026-12-22
+
+### Fixed
+
+- Updates of the skin install on Windows. The helper's Updating picture
+  (0.37.4) was named by its file path, which Kodi first looks for in the
+  skin's `Textures.xbt`: that opened the old skin's pack again, and Windows
+  won't move a folder with an open file, so the update failed and left the
+  picture up until a restart. It came with 0.84.3's packing and showed only
+  with a packed skin, which the dev loop never has.
+- The install page sends those who come from a zip to More, Versions.
+  Install removes the old copy first, and with it the skin on screen: Kodi
+  21 then waits on a question it can't draw, until it is restarted.
+
 ## [0.85.0] - 2026-12-22
 
 ### Added

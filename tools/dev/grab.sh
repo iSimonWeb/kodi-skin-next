@@ -12,8 +12,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 # powershell.exe reads both paths through the \\wsl.localhost share.
 timeout 30 powershell.exe -NoProfile -ExecutionPolicy Bypass \
-  -File "$(wslpath -w "$(dirname "$0")/grab.ps1")" -out "$(wslpath -w "$tmp")\\screen.png" >/dev/null
-[[ -s "$tmp/screen.png" ]] || { echo "grab failed: no image" >&2; exit 1; }
+  -File "$(wslpath -w "$(dirname "$0")/grab.ps1")" -out "$(wslpath -w "$tmp")\\screen.png" >/dev/null || true
+[[ -s "$tmp/screen.png" ]] || { echo "grab failed: is Kodi running?" >&2; exit 1; }
 
 if [[ -n "$width" ]]; then
   convert "$tmp/screen.png" -resize "${width}x" -quality 85 "$out"

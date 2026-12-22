@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.37.3" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.37.4" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -15,7 +15,8 @@
 		<email>hello@madebysimon.dev</email>
 		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.37.3: Ready for the Next Repository, which keeps it up to date along with the skin.</news>
+		<news>0.37.4: The picture shown during an update no longer stops it on Windows.
+0.37.3: Ready for the Next Repository, which keeps it up to date along with the skin.</news>
 		<description lang="en_GB">Colour service, feeds and actions for the Next skin. It picks a colour pair from the focused fanart for the Home backdrop, serves a mixed recently-added feed for Home rows and its hero, and a channel feed of PVR and picked add-ons for its Live TV and Radio rows, switches light and dark at sunrise and sunset for a city found by name with Open-Meteo's geocoding or the weather add-on's location, or at default times without one, publishes the sun panel and the clock for the skin settings, takes a custom accent from the keyboard, suggests library titles as the keyboard types, and reloads the skin during development.</description>
 	</extension>
 </addon>

@@ -1,5 +1,6 @@
-# Saves the screen Kodi is on (the primary one when its window can't be found),
-# at its native resolution, as a PNG. Run by grab.sh.
+# Saves the screen Kodi is on, at its native resolution, as a PNG. Without a
+# Kodi window it saves nothing: the screen would show someone's desktop.
+# Run by grab.sh.
 param([Parameter(Mandatory = $true)][string]$out)
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @"
@@ -11,9 +12,8 @@ public static class Dpi { [DllImport("user32.dll")] public static extern bool Se
 [Dpi]::SetProcessDpiAwarenessContext([IntPtr]-4) | Out-Null
 $window = Get-Process kodi -ErrorAction SilentlyContinue |
   Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-$screen = if ($window) { [System.Windows.Forms.Screen]::FromHandle($window.MainWindowHandle) }
-  else { [System.Windows.Forms.Screen]::PrimaryScreen }
-$bounds = $screen.Bounds
+if (-not $window) { exit 1 }
+$bounds = [System.Windows.Forms.Screen]::FromHandle($window.MainWindowHandle).Bounds
 $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)

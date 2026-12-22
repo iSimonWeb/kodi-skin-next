@@ -23,6 +23,8 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+from resources.lib.textures import image_url
+
 SKIN_ID = "skin.next"
 ADDON_ID = "script.next.helper"
 PICTURE = "resources/media/update-cover.png"
@@ -57,6 +59,14 @@ def _installed():
 def _updating():
     """The skin is gone, and Kodi hasn't given up on it for its default one."""
     return not _installed() and xbmc.getSkinDir() == SKIN_ID
+
+
+def _picture():
+    """The picture's path as an image:// one. Kodi looks for a plain path in
+    the skin's Textures.xbt first, and so opens it: Windows then can't move
+    the old skin out of the way, and the update fails."""
+    path = xbmcaddon.Addon(ADDON_ID).getAddonInfo("path")
+    return image_url(xbmcvfs.translatePath(f"{path.rstrip('/')}/{PICTURE}"))
 
 
 def _box(width, height):
@@ -160,13 +170,11 @@ def show():
     start = time.monotonic()
     monitor = xbmc.Monitor()
     mark = str(time.time_ns())
-    path = xbmcaddon.Addon(ADDON_ID).getAddonInfo("path")
     dialog = Picture()
     dialog.setProperty(PROP_MARK, mark)
     number = _window_id(mark)
     box = _box(dialog.getWidth(), dialog.getHeight())
-    dialog.addControl(xbmcgui.ControlImage(
-        *box, xbmcvfs.translatePath(f"{path.rstrip('/')}/{PICTURE}")))
+    dialog.addControl(xbmcgui.ControlImage(*box, _picture()))
     if not _catch_main_thread(monitor, mark):
         xbmcgui.Window(HOME_WINDOW_ID).clearProperty(PROP_MARK)
         return

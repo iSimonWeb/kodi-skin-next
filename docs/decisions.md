@@ -767,4 +767,12 @@ An add-on installed from a zip has no origin, and Kodi looks for its updates
 in the official repository only (AddonRepos.cpp, DoAddonUpdateCheck). So
 such a copy has to be installed once from ours. Its helper comes along only
 if the skin asks for a newer one than it has (AddonInstaller.cpp), so 0.85.0
-requires the first helper we published.
+requires the first helper we published. With Next as the skin in use, that
+install goes through Versions, which writes over the old copy: Install
+removes it first (GUIDialogAddonInfo.cpp, OnInstall), and Kodi can't draw
+its next question.
+
+While an update runs, nothing may open the old skin's `Textures.xbt`, as
+Windows can't move a folder with an open file. Any picture with a plain
+path does (GUITextureManager::HasTexture); one with an `image://` path
+doesn't.
