@@ -44,8 +44,8 @@ How things behave, settled while building it; new windows follow them.
   an area's root goes Home; tools and dialogs open on top.
 
 Lasting decisions, with what we measured, are in
-[docs/decisions.md](docs/decisions.md); the open backlog is PLAN.md's
-"Polish backlog".
+[docs/decisions.md](docs/decisions.md); the open work, in order, is in
+[docs/backlog.md](docs/backlog.md).
 
 ## Couplings
 
@@ -78,7 +78,7 @@ Things that must change together but aren't linked in code:
   `tools/release/publish.sh` refuses to publish otherwise.
 - Add a menu to a rail or More row, then build it inside that row's group,
   as `NextRailMenu` is, because a menu inside its row moves with it, and one
-  outside would need its own placement (PLAN, the rail's Sort by entry).
+  outside would need its own placement (decisions.md, "The rail's Sort by").
 
 ## Visual checks
 

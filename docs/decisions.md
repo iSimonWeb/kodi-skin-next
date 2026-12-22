@@ -1,8 +1,8 @@
 # Decisions
 
 The Phase 0 spikes come first, then the decisions taken while polishing
-(from "Dialogs cast a shadow, not a glow" on). Open questions live in
-[PLAN.md](PLAN.md)'s "Polish backlog".
+(from "Dialogs cast a shadow, not a glow" on). Open work lives in
+[backlog.md](backlog.md).
 
 Each spike from [PLAN.md](PLAN.md) §7 Phase 0 step 5 gets a yes/no, what we
 measured, and a screenshot. Measured on Kodi 22.0-RC2 (Windows laptop), skin.next
@@ -776,3 +776,23 @@ While an update runs, nothing may open the old skin's `Textures.xbt`, as
 Windows can't move a folder with an open file. Any picture with a plain
 path does (GUITextureManager::HasTexture); one with an `image://` path
 doesn't.
+
+## Small limits we leave to Kodi
+
+**Looked into while polishing, and left as they are.**
+
+- The guide's first time label clips at the left edge once the ruler scrolls.
+  Ruler items sit on the ruler unit's boundaries while the grid starts on any
+  5-minute block, so the first one starts left of the programmes and the
+  grid cuts it. The grid exposes no scroll offset, so a skin can't hide the
+  cut label; Estuary clips the same way.
+- Some add-ons' backdrops leave bars above and below. Ours scale to fill the
+  screen and crop the rest, so the bars are part of the add-on's own fanart.
+  Only the view-fanart window (`Custom_1104`) keeps a picture's shape, as it
+  means to show the whole picture.
+- Kodi 21 needs small copies of wide art for clean cards, which the helper
+  makes as lists show them. We don't raise `fanartres` in
+  `advancedsettings.xml`: backdrops share that one copy and would go soft,
+  for about half the gain on the cards. A "Prepare artwork" pass over the
+  whole library isn't worth it for one version, as Kodi 22 decodes to the
+  size the card asks for (CGUITexture, CImageLoader).
