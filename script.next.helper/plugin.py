@@ -232,6 +232,7 @@ def list_channels(handle, kind, addons_only=False):
             if "/" in icon or "\\" in icon:
                 li.setArt({"thumb": icon, "icon": icon})
                 li.setProperty("Next.Logo", "1")   # the card shows it whole
+            li.setProperty("Next.Channel", str(c["channelid"]))   # marks the one playing
             query = urllib.parse.urlencode({"info": "play_channel", "id": c["channelid"]})
             items.append((f"{BASE}?{query}", li, False))
         else:

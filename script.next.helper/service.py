@@ -57,6 +57,7 @@ from resources.lib.channels import Refresher  # noqa: E402
 from resources.lib import fontset  # noqa: E402
 from resources.lib.games import GameClients  # noqa: E402
 from resources.lib import logos  # noqa: E402
+from resources.lib import playing_channel  # noqa: E402
 from resources.lib import logo_verdict  # noqa: E402
 from resources.lib import keymap  # noqa: E402
 from resources.lib import look  # noqa: E402
@@ -429,6 +430,7 @@ class Monitor(xbmc.Monitor):
         self.auto = auto
         self.sun = sun
         self.copies_library = copies_library
+        self.channel = playing_channel.PlayingChannel()
         self.library_changed = 0.0   # monotonic time of the last library event
         self.titles_changed = False  # since the last bump, an event that can change titles
         self.lock = threading.Lock()  # onNotification runs on another thread
@@ -445,6 +447,8 @@ class Monitor(xbmc.Monitor):
                 self.library_changed = time.monotonic()
                 if changes_titles(method, data):
                     self.titles_changed = True
+        elif method in playing_channel.EVENTS:
+            self.channel.note(method, data)
         elif sender == ADDON_ID and method == "Other.run":
             try:
                 args = json.loads(data)
@@ -858,6 +862,7 @@ def main():
         try:
             if xbmc.getSkinDir() == SKIN:
                 ROWS.tick(win, time.monotonic())
+                monitor.channel.tick(win)
         except Exception as e:
             log(f"row counts failed: {e}", xbmc.LOGWARNING)
         try:
@@ -1072,7 +1077,7 @@ def run():
     finally:
         for prop in (PROP_RUNNING, PROP_FANART_PENDING, PROP_ART_PENDING,
                      PROP_INFO_LOGO, PROP_INFO_LOGO_INK, PROP_INFO_LOGO_SHADOW,
-                     PROP_INFO_LOGO_SIZE):
+                     PROP_INFO_LOGO_SIZE, playing_channel.PROP):
             win.clearProperty(prop)
 
 

@@ -22,6 +22,16 @@ All notable changes to this project are documented here. The format follows
   More does would need our own copy of Kodi's methods per content type,
   with add-on listings still left to Kodi's dialog.
 
+## [0.87.0] - 2026-12-22
+
+### Added
+
+- Home's TV and radio rows show the animated bars on the channel now playing,
+  as every other row has since 0.83.0. Their items are the helper's plugin
+  paths, which Kodi never reports as playing, so the helper (0.39.0) names
+  the playing channel by its id. Names wouldn't do: 94 of the names in our
+  radio list repeat.
+
 ## [0.86.0] - 2026-12-22
 
 ### Added

@@ -472,6 +472,9 @@
 	<variable name="NextMenuCardGlyph">
 		<value condition="$EXP[NextCardGlyph]">$VAR[NextCardGlyphText]</value>
 	</variable>
+	<variable name="NextMenuCardPlaying">
+		<value condition="$EXP[NextItemPlaying]">1</value>
+	</variable>
 	<!-- A List row's values beyond its title (NextListVideoRow and the rows
 	     after it), for its copy over the scrim. -->
 	<variable name="NextMenuRowLead">

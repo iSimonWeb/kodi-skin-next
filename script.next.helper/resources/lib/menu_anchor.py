@@ -53,6 +53,7 @@ CARD = {
     "HasProgress": "$VAR[NextMenuCardHasProgress]",
     "Logo": "$VAR[NextMenuCardLogo]",
     "Glyph": "$VAR[NextMenuCardGlyph]",
+    "Playing": "$VAR[NextMenuCardPlaying]",
     "TypeIcon": "$VAR[NextCardTypeIcon]",
     "Tint": "$VAR[NextCardLogoTint]",
     # A List row's columns ($VAR[NextMenuRow...] and plain item labels).
@@ -82,7 +83,6 @@ FLAGS = {
                 f" | [{_SET_COUNT} + String.IsEqual(ListItem.Property(Watched),"
                 "ListItem.Property(Total))]"),
     "HasPercent": "!ListItem.IsFolder + Integer.IsGreater(ListItem.PercentPlayed,0)",
-    "Playing": "ListItem.IsPlaying",
     "Parent": "ListItem.IsParentFolder",
     "IconDefault": "String.StartsWith(ListItem.Icon,Default)",
 }

@@ -157,7 +157,7 @@
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
 		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
-		<param name="playing">ListItem.IsPlaying</param>
+		<param name="playing">$EXP[NextItemPlaying]</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -228,7 +228,7 @@
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
 		<param name="art_tint">FFFFFFFF</param>
 		<param name="parent">ListItem.IsParentFolder</param>
-		<param name="playing">ListItem.IsPlaying</param>
+		<param name="playing">$EXP[NextItemPlaying]</param>
 		<definition>
 			<include content="NextCard">
 				<param name="labelled" value="$PARAM[labelled]" />
@@ -300,7 +300,7 @@
 		<param name="logo_tint">$VAR[NextCardLogoTint]</param>
 		<param name="art_tint">$VAR[NextCardArtTint]</param>
 		<param name="parent">ListItem.IsParentFolder</param>
-		<param name="playing">ListItem.IsPlaying</param>
+		<param name="playing">$EXP[NextItemPlaying]</param>
 		<definition>
 			<include content="NextCard">
 				<param name="mask" value="square" />
@@ -697,7 +697,7 @@
 		<param name="focus_motion">true</param>
 		<param name="art_fade">200</param>
 		<!-- The item playing, whose title has the bars before it. -->
-		<param name="playing">ListItem.IsPlaying</param>
+		<param name="playing">$EXP[NextItemPlaying]</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -913,6 +913,10 @@
 			</control>
 		</definition>
 	</include>
+	<!-- The item playing. A PVR channel on Home's rows is one of the helper's
+	     plugin paths, which Kodi never reports as playing, so it carries its
+	     channel id, and the helper's service names the one that plays. -->
+	<expression name="NextItemPlaying">[ListItem.IsPlaying | [!String.IsEmpty(ListItem.Property(Next.Channel)) + String.IsEqual(ListItem.Property(Next.Channel),Window(Home).Property(Next.Playing.Channel))]]</expression>
 	<!-- A card's title line. The item playing has the bars before its
 	     title, which steps aside for them, as Live TV's channel names do;
 	     a card that shows no title shows no bars. -->
