@@ -55,7 +55,7 @@
 			<orientation>horizontal</orientation>
 			<itemlayout width="1" height="1" />
 			<focusedlayout width="1" height="1" />
-			<autoscroll time="9000">!ControlGroup(2000).HasFocus + !System.HasActiveModalDialog + Integer.IsGreater(Container(3001).NumItems,1)</autoscroll>
+			<autoscroll time="9000">String.IsEmpty(Window(Home).Property(Next.Home.Row)) + !System.HasActiveModalDialog + Integer.IsGreater(Container(3001).NumItems,1)</autoscroll>
 			<content>plugin://script.next.helper/?info=hero&amp;stamp=$INFO[Window(Home).Property(Next.Recent.Stamp)]</content>
 		</control>
 		<!-- The rows' loaders (NextHomeRowLoader), which decide when a row shows.
@@ -125,8 +125,8 @@
 
 			<!-- The rows: a grouplist tall enough never to scroll, so hidden rows
 			     close up. The group slides one row's height per visible row above
-			     the focused one, so the focused row's title sits under the bar at
-			     y=176; the conditions overlap on purpose, so the slides add up.
+			     the page's own (NextHomeFromN), so that row's title sits under the bar
+			     at y=176; the conditions overlap on purpose, so the slides add up.
 			     A row slides only while two or more rows are visible below it, so
 			     the last row sits under its predecessor instead of at the top.
 			     Under the posters that row lifts the page a little (NextHomeLow…).
@@ -143,16 +143,16 @@
 					<height>4000</height>
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + [Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo2]">Conditional</animation>
-					<animation effect="slide" end="0,-516" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + [Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo3]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + [Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo4]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + [Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo5]">Conditional</animation>
-					<animation effect="slide" end="0,-442" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + [Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo6]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + [Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo2]">Conditional</animation>
-					<animation effect="slide" end="0,-516" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + [Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo3]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + [Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo4]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + [Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo5]">Conditional</animation>
-					<animation effect="slide" end="0,-442" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + [Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo6]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + $EXP[NextHomeFrom2] + $EXP[NextHomeTwo2]">Conditional</animation>
+					<animation effect="slide" end="0,-516" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + $EXP[NextHomeFrom3] + $EXP[NextHomeTwo3]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + $EXP[NextHomeFrom4] + $EXP[NextHomeTwo4]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + $EXP[NextHomeFrom5] + $EXP[NextHomeTwo5]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + $EXP[NextHomeFrom6] + $EXP[NextHomeTwo6]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + $EXP[NextHomeFrom2] + $EXP[NextHomeTwo2]">Conditional</animation>
+					<animation effect="slide" end="0,-516" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + $EXP[NextHomeFrom3] + $EXP[NextHomeTwo3]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + $EXP[NextHomeFrom4] + $EXP[NextHomeTwo4]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + $EXP[NextHomeFrom5] + $EXP[NextHomeTwo5]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + $EXP[NextHomeFrom6] + $EXP[NextHomeTwo6]">Conditional</animation>
 					<include content="NextRowSlide">
 						<param name="when" value="HomeLowWide" />
 						<param name="y" value="24" />
@@ -164,6 +164,8 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2110" />
 						<param name="list_id" value="2100" />
+						<param name="first" value="true" />
+						<param name="any_below" value="$EXP[NextHomeAny2]" />
 						<param name="loader_id" value="2101" />
 						<param name="title" value="$LOCALIZE[31822]" />
 						<param name="section" value="home" />
@@ -179,11 +181,16 @@
 						<param name="onup_alt" value="9100" />
 						<param name="onup_alt_when" value="!$EXP[NextHeroHasSlides]" />
 						<param name="ondown" value="2200" />
-						<param name="above" value="[Control.HasFocus(2200) | Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo2]" />
+						<param name="above" value="$EXP[NextHomeFrom2] + $EXP[NextHomeTwo2]" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2210" />
 						<param name="list_id" value="2200" />
+						<param name="any_below" value="$EXP[NextHomeAny3]" />
+						<param name="pager_left" value="1680" />
+						<param name="pager_width" value="240" />
+						<param name="pager_disc" value="162" />
+						<param name="hover_width" value="1584" />
 						<param name="loader_id" value="2201" />
 						<param name="title" value="$LOCALIZE[20386]" />
 						<param name="section" value="movies" />
@@ -196,11 +203,12 @@
 						<param name="target" value="videos" />
 						<param name="onup" value="2100" />
 						<param name="ondown" value="2300" />
-						<param name="above" value="[Control.HasFocus(2300) | Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo3]" />
+						<param name="above" value="$EXP[NextHomeFrom3] + $EXP[NextHomeTwo3]" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2310" />
 						<param name="list_id" value="2300" />
+						<param name="any_below" value="$EXP[NextHomeAny4]" />
 						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2301" />
@@ -216,11 +224,12 @@
 						<param name="target" value="videos" />
 						<param name="onup" value="2200" />
 						<param name="ondown" value="2400" />
-						<param name="above" value="[Control.HasFocus(2400) | Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo4]" />
+						<param name="above" value="$EXP[NextHomeFrom4] + $EXP[NextHomeTwo4]" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2410" />
 						<param name="list_id" value="2400" />
+						<param name="any_below" value="$EXP[NextHomeAny5]" />
 						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2401" />
@@ -238,11 +247,12 @@
 						<param name="onclick" value="$VAR[TVShowOnClickActionVar]" />
 						<param name="onup" value="2300" />
 						<param name="ondown" value="2500" />
-						<param name="above" value="[Control.HasFocus(2500) | Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo5]" />
+						<param name="above" value="$EXP[NextHomeFrom5] + $EXP[NextHomeTwo5]" />
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2510" />
 						<param name="list_id" value="2500" />
+						<param name="any_below" value="$EXP[NextHomeAny6]" />
 						<param name="icon" value="DefaultMusicAlbums.png" />
 						<param name="loader_id" value="2501" />
 						<param name="title" value="$LOCALIZE[359]" />
@@ -258,7 +268,7 @@
 						<param name="onclick" value="$VAR[AlbumOnClickActionVar]" />
 						<param name="onup" value="2400" />
 						<param name="ondown" value="2600" />
-						<param name="above" value="[Control.HasFocus(2600) | Control.HasFocus(2700)] + $EXP[NextHomeTwo6]" />
+						<param name="above" value="$EXP[NextHomeFrom6] + $EXP[NextHomeTwo6]" />
 					</include>
 					<!-- Live TV and Radio: PVR's channels and those of the add-ons picked
 					     in our skin settings, from the helper, which reloads them when
@@ -267,6 +277,7 @@
 					<include content="NextHomeRow">
 						<param name="group_id" value="2610" />
 						<param name="list_id" value="2600" />
+						<param name="any_below" value="$EXP[NextHomeAny7]" />
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="loader_id" value="2601" />
 						<param name="title" value="$LOCALIZE[31851]" />
@@ -323,13 +334,18 @@
 					<orientation>horizontal</orientation>
 					<itemgap>16</itemgap>
 					<onup>9100</onup>
+					<ondown condition="$EXP[NextHomeAny1]">SetProperty(Next.Home.Row,2100,home)</ondown>
 					<ondown condition="!$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+					<!-- Faded out over the rows, the buttons would still catch the
+					     pointer: they step off the screen, but keep taking focus. -->
+					<animation effect="slide" end="0,-2000" time="1" delay="450" condition="$EXP[NextHomeInRows]">Conditional</animation>
 					<!-- Slides gone while focus is here, and Home empty: on to the hint. -->
 					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
 					<!-- The helper turned off with focus here: on to its message. -->
 					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
 					<!-- Play resumes where there is a resume point. -->
 					<control type="button" id="3101">
+						<onfocus condition="$EXP[NextHomeInRows]">ClearProperty(Next.Home.Row,home)</onfocus>
 						<include content="NextHeroPill">
 							<param name="label" value="$VAR[NextHeroPlay]" />
 						</include>
@@ -337,6 +353,7 @@
 						<onclick condition="!String.IsEmpty(Container(3001).ListItem.Property(Next.PlayDir))">PlayMedia($ESCINFO[Container(3001).ListItem.Property(Next.Play)],isdir)</onclick>
 					</control>
 					<control type="button" id="3102">
+						<onfocus condition="$EXP[NextHomeInRows]">ClearProperty(Next.Home.Row,home)</onfocus>
 						<include content="NextHeroPill">
 							<param name="label" value="$LOCALIZE[31820]" />
 						</include>
@@ -392,6 +409,7 @@
 					<align>center</align>
 					<onup>9100</onup>
 					<control type="button" id="3201">
+						<onfocus condition="$EXP[NextHomeInRows]">ClearProperty(Next.Home.Row,home)</onfocus>
 						<include content="NextHeroPill">
 							<param name="label" value="$LOCALIZE[31110]" />
 						</include>
@@ -437,6 +455,7 @@
 					<align>center</align>
 					<onup>9100</onup>
 					<control type="button" id="3301">
+						<onfocus condition="$EXP[NextHomeInRows]">ClearProperty(Next.Home.Row,home)</onfocus>
 						<include content="NextHeroPill">
 							<param name="label" value="$VAR[NextHelperOffButton]" />
 						</include>
@@ -474,10 +493,7 @@
 					<include>NextBarLogoRight</include>
 					<onleft condition="Integer.IsGreater(System.ProfileCount,1)">9153</onleft>
 					<onleft condition="!Integer.IsGreater(System.ProfileCount,1)">9152</onleft>
-					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
-					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
-					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+					<include>NextHomeBarDown</include>
 				</control>
 				<!-- The sections, the prototype's 56 px from the logo mark, up to
 				     the right margin: the probes (NextHomeBarProbes) keep them
@@ -492,10 +508,7 @@
 					<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
 					<onright condition="$EXP[NextWeatherChipShown]">9188</onright>
 					<onright condition="!$EXP[NextMiniPlayerShown] + !$EXP[NextWeatherChipShown]">9151</onright>
-					<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
-					<ondown condition="$EXP[NextHelperOff]">3300</ondown>
-					<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+					<include>NextHomeBarDown</include>
 					<include>NextHomeBarPills</include>
 				</control>
 			</control>
@@ -544,10 +557,7 @@
 				<onleft>9108</onleft>
 				<!-- Right from the last item wraps to the logo. -->
 				<onright>9101</onright>
-				<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-				<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
-				<ondown condition="$EXP[NextHelperOff]">3300</ondown>
-				<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
+				<include>NextHomeBarDown</include>
 				<usecontrolcoords>true</usecontrolcoords>
 				<include>NextMiniPlayer</include>
 				<!-- The weather chip: the condition's glyph and the temperature on a
@@ -559,9 +569,9 @@
 					<height>60</height>
 					<visible>$EXP[NextWeatherChipShown]</visible>
 					<animation effect="fade" time="200">VisibleChange</animation>
-					<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-					<animation effect="slide" end="136,0" time="200" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-					<animation effect="slide" end="136,0" time="0" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="$EXP[NextBarCompact] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="136,0" time="200" condition="$EXP[NextBarCompact] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="slide" end="136,0" time="0" condition="$EXP[NextBarCompact] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<control type="button" id="9188">
 						<width>148</width>
 						<height>60</height>
@@ -578,10 +588,7 @@
 						<!-- A group in a grouplist leaves its button no navigation. -->
 						<onleft>9108</onleft>
 						<onright>9151</onright>
-						<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-						<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
-						<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
-						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
+						<include>NextHomeBarDown</include>
 						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
 					</control>
 					<control type="label">
@@ -641,10 +648,7 @@
 						<!-- A group in a grouplist leaves its button no navigation. -->
 						<onleft>9152</onleft>
 						<onright>9101</onright>
-						<ondown condition="$EXP[NextHeroHasSlides]">3100</ondown>
-						<ondown condition="!$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
-						<ondown condition="$EXP[NextHomeEmpty]">3200</ondown>
-						<ondown condition="$EXP[NextHelperOff]">3300</ondown>
+						<include>NextHomeBarDown</include>
 					</control>
 					<control type="image">
 						<left>14</left>
@@ -690,6 +694,38 @@
 				</include>
 			</control>
 		</control>
+		<!-- The wheel's and swipes' steps. The wheel stops where the page does,
+		     with the last two rows on it. -->
+		<include content="NextPageStep">
+			<param name="id" value="2990" />
+			<param name="prefix" value="2" />
+			<param name="page" value="Next.Home.Row" />
+			<param name="rest" value="NextHomeRestFocus" />
+			<param name="clock" value="2995" />
+			<param name="action" value="Up" />
+			<param name="can" value="$EXP[NextHomeInRows]" />
+		</include>
+		<include content="NextPageStep">
+			<param name="id" value="2991" />
+			<param name="prefix" value="2" />
+			<param name="page" value="Next.Home.Row" />
+			<param name="rest" value="NextHomeRestFocus" />
+			<param name="clock" value="2995" />
+			<param name="action" value="Down" />
+			<param name="can" value="!$EXP[NextHomeInRows] | $EXP[NextHomeMoreBelow]" />
+		</include>
+		<include content="NextPageStepClock">
+			<param name="id" value="2995" />
+		</include>
+		<include content="NextPagePagers">
+			<param name="up_id" value="2992" />
+			<param name="up_step" value="2990" />
+			<param name="up_shown" value="$EXP[NextHomeInRows]" />
+			<param name="down_id" value="2993" />
+			<param name="down_step" value="2991" />
+			<param name="down_shown" value="$EXP[NextHomeMoreBelow] | [$EXP[NextHeroRest] + $EXP[NextHomeAny1]]" />
+			<param name="top" value="170" />
+		</include>
 		<!-- Outside the group above, whose fades would stop them laying out. -->
 		<include>NextHomeBarProbes</include>
 	</controls>

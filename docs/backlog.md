@@ -28,18 +28,10 @@ in light and dark.
   audio) in place of plain tokens, with better official logos where the
   stock ones fall short. Research comes first: what the flags cover, the
   image packs available, and their licences.
-- **Mouse and touch.** Moving the mouse on Home scrolls the rows, as Kodi
-  focuses the control under the pointer, the focused row slides the stack,
-  and a new row lands under the pointer. Estuary's lists misbehave too. From
-  Kodi 21's source: a zero-size `<hitrect>` stops hover focus but also wheel
-  and clicks; the wheel goes to the control under the pointer, and a list
-  turns it into a sideways scroll; only a keymap turns the wheel into Up and
-  Down, one the helper could install for our windows. A spike picks the
-  approach on both versions. It also covers right-click, long-press and the
-  two-finger tap, which open Kodi's context menu centred and without the
-  card's spot, as Kodi maps them to its own rightclick action. Mapping that
-  to the helper isn't enough: over empty space a right-click means Back,
-  while focus stays on the last card hovered.
+- **Touch on a device.** Home, Search and the info dialog take swipes, taps
+  and long presses since 0.88.0, on what Kodi's source says: try them on an
+  Android phone or tablet. The rest of the skin under a finger, the player's
+  controls first, hasn't been looked at.
 - **Weather video.** A full-screen short-loop backdrop with the weather of
   the focused day or hour; the clips and their licences come first.
 

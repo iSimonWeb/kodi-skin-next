@@ -164,6 +164,12 @@ def context_menu():
     menu_anchor.open_menu()
 
 
+def pointer_menu():
+    """The same for a right-click, a long press or a two-finger tap."""
+    from resources.lib import menu_anchor
+    menu_anchor.open_pointer_menu()
+
+
 def choose_skin():
     from resources.lib import look
     look.choose_skin()
@@ -203,6 +209,7 @@ ACTIONS = {
     "browse_subtitle": browse_subtitle,
     "contextmenu": context_menu,
     "location": choose_location,
+    "pointer_menu": pointer_menu,
     "osd_channel": focus_playing_channel,
     "reload": lambda: xbmc.executebuiltin("ReloadSkin()"),
     "refresh_accent": lambda: refresh_accent(),

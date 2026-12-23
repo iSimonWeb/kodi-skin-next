@@ -148,6 +148,7 @@
 						<include>NextSettingsScrolledPast</include>
 						<!-- Mode: Left and Right step dark, light, auto; so does Select. -->
 						<control type="button" id="100">
+							<onfocus>ClearProperty(Next.Settings.Scrolled,home)</onfocus>
 							<top>0</top>
 							<include content="NextSettingsRow">
 								<param name="label" value="$LOCALIZE[31801]" />
@@ -168,6 +169,7 @@
 					<!-- Location: Select picks the weather's place or searches for a city,
 					     through the helper. -->
 					<control type="button" id="105">
+						<onfocus>ClearProperty(Next.Settings.Scrolled,home)</onfocus>
 						<top>72</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31846]" />
@@ -294,6 +296,7 @@
 					<!-- Clear recent searches: the helper forgets the keyboard's
 					     recents. Disabled while there are none, so focus moves up. -->
 					<control type="button" id="111">
+						<onfocus>SetProperty(Next.Settings.Scrolled,1,home)</onfocus>
 						<top>792</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31922]" />

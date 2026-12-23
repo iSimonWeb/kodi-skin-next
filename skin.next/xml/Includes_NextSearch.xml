@@ -40,23 +40,29 @@
 	     while two or more rows are visible from the next one down, so the
 	     last row sits under its predecessor. NextSearchAnyN is any of rows
 	     N to 7 visible, NextSearchTwoN two or more of them, and
-	     NextSearchBelowN focus on a row after row N. -->
+	     NextSearchBelowN the page's own row after row N. That row is the
+	     property Next.Search.Row, which moves with the keys and the wheel
+	     and never with the pointer, as Home's (NextHomeInRows); empty is the
+	     top of the page. -->
 	<expression name="NextSearchAny7">Control.IsVisible(4710)</expression>
 	<expression name="NextSearchAny6">[Control.IsVisible(4610) | $EXP[NextSearchAny7]]</expression>
 	<expression name="NextSearchAny5">[Control.IsVisible(4510) | $EXP[NextSearchAny6]]</expression>
 	<expression name="NextSearchAny4">[Control.IsVisible(4410) | $EXP[NextSearchAny5]]</expression>
 	<expression name="NextSearchAny3">[Control.IsVisible(4310) | $EXP[NextSearchAny4]]</expression>
+	<expression name="NextSearchAny2">[Control.IsVisible(4210) | $EXP[NextSearchAny3]]</expression>
+	<expression name="NextSearchAny1">[Control.IsVisible(4110) | $EXP[NextSearchAny2]]</expression>
+	<expression name="NextSearchAny8">false</expression>
 	<expression name="NextSearchTwo6">[Control.IsVisible(4610) + $EXP[NextSearchAny7]]</expression>
 	<expression name="NextSearchTwo5">[[Control.IsVisible(4510) + $EXP[NextSearchAny6]] | $EXP[NextSearchTwo6]]</expression>
 	<expression name="NextSearchTwo4">[[Control.IsVisible(4410) + $EXP[NextSearchAny5]] | $EXP[NextSearchTwo5]]</expression>
 	<expression name="NextSearchTwo3">[[Control.IsVisible(4310) + $EXP[NextSearchAny4]] | $EXP[NextSearchTwo4]]</expression>
 	<expression name="NextSearchTwo2">[[Control.IsVisible(4210) + $EXP[NextSearchAny3]] | $EXP[NextSearchTwo3]]</expression>
-	<expression name="NextSearchBelow6">Control.HasFocus(4700)</expression>
-	<expression name="NextSearchBelow5">[Control.HasFocus(4600) | $EXP[NextSearchBelow6]]</expression>
-	<expression name="NextSearchBelow4">[Control.HasFocus(4500) | $EXP[NextSearchBelow5]]</expression>
-	<expression name="NextSearchBelow3">[Control.HasFocus(4400) | $EXP[NextSearchBelow4]]</expression>
-	<expression name="NextSearchBelow2">[Control.HasFocus(4300) | $EXP[NextSearchBelow3]]</expression>
-	<expression name="NextSearchBelow1">[Control.HasFocus(4200) | $EXP[NextSearchBelow2]]</expression>
+	<expression name="NextSearchBelow6">String.IsEqual(Window(Home).Property(Next.Search.Row),4700)</expression>
+	<expression name="NextSearchBelow5">[String.IsEqual(Window(Home).Property(Next.Search.Row),4600) | $EXP[NextSearchBelow6]]</expression>
+	<expression name="NextSearchBelow4">[String.IsEqual(Window(Home).Property(Next.Search.Row),4500) | $EXP[NextSearchBelow5]]</expression>
+	<expression name="NextSearchBelow3">[String.IsEqual(Window(Home).Property(Next.Search.Row),4400) | $EXP[NextSearchBelow4]]</expression>
+	<expression name="NextSearchBelow2">[String.IsEqual(Window(Home).Property(Next.Search.Row),4300) | $EXP[NextSearchBelow3]]</expression>
+	<expression name="NextSearchBelow1">[String.IsEqual(Window(Home).Property(Next.Search.Row),4200) | $EXP[NextSearchBelow2]]</expression>
 	<expression name="NextSearchAbove1">[Control.IsVisible(4110) + $EXP[NextSearchBelow1] + $EXP[NextSearchTwo2]]</expression>
 	<expression name="NextSearchAbove2">[Control.IsVisible(4210) + $EXP[NextSearchBelow2] + $EXP[NextSearchTwo3]]</expression>
 	<expression name="NextSearchAbove3">[Control.IsVisible(4310) + $EXP[NextSearchBelow3] + $EXP[NextSearchTwo4]]</expression>
@@ -72,13 +78,46 @@
 	     show: these pick how far by the last row's cards. The taller
 	     canvases fit it. -->
 	<expression name="NextSearchPosterAbove">[Control.IsVisible(4110) | Control.IsVisible(4210)]</expression>
-	<expression name="NextSearchLastPoster">[Control.HasFocus(4200) + Control.IsVisible(4110) + !$EXP[NextSearchAny3]]</expression>
+	<expression name="NextSearchLastPoster">[String.IsEqual(Window(Home).Property(Next.Search.Row),4200) + Control.IsVisible(4110) + !$EXP[NextSearchAny3]]</expression>
 	<expression name="NextSearchLowPoster">[$EXP[NextCanvas1080] + $EXP[NextSearchLastPoster]]</expression>
 	<expression name="NextSearchLowPoster1200">[$EXP[NextCanvas1200] + $EXP[NextSearchLastPoster]]</expression>
-	<expression name="NextSearchLowWide">[$EXP[NextCanvas1080] + $EXP[NextSearchPosterAbove] + [[Control.HasFocus(4300) + !$EXP[NextSearchAny4]] | [Control.HasFocus(4400) + !Control.IsVisible(4310) + !$EXP[NextSearchAny5]]]]</expression>
-	<expression name="NextSearchLowSquare">[$EXP[NextCanvas1080] + $EXP[NextSearchPosterAbove] + !Control.IsVisible(4310) + !Control.IsVisible(4410) + [[Control.HasFocus(4500) + !$EXP[NextSearchAny6]] | [Control.HasFocus(4600) + !Control.IsVisible(4510) + !$EXP[NextSearchAny7]] | [Control.HasFocus(4700) + !Control.IsVisible(4510) + !Control.IsVisible(4610)]]]</expression>
-	<!-- The page has lifted: the query pill fades with the rows above. -->
-	<expression name="NextSearchLifted">$EXP[NextSearchLowPoster] | $EXP[NextSearchLowPoster1200] | $EXP[NextSearchLowWide] | $EXP[NextSearchLowSquare] | $EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5]</expression>
+	<expression name="NextSearchLowWide">[$EXP[NextCanvas1080] + $EXP[NextSearchPosterAbove] + [[String.IsEqual(Window(Home).Property(Next.Search.Row),4300) + !$EXP[NextSearchAny4]] | [String.IsEqual(Window(Home).Property(Next.Search.Row),4400) + !Control.IsVisible(4310) + !$EXP[NextSearchAny5]]]]</expression>
+	<expression name="NextSearchLowSquare">[$EXP[NextCanvas1080] + $EXP[NextSearchPosterAbove] + !Control.IsVisible(4310) + !Control.IsVisible(4410) + [[String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + !$EXP[NextSearchAny6]] | [String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + !Control.IsVisible(4510) + !$EXP[NextSearchAny7]] | [String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + !Control.IsVisible(4510) + !Control.IsVisible(4610)]]]</expression>
+	<!-- The page has lifted: the query pill fades with the rows above. After
+	     whole rows it comes back while it has focus, which only a pointer
+	     gives it there; a smaller lift leaves a row in its place. -->
+	<expression name="NextSearchLiftedLow">$EXP[NextSearchLowPoster] | $EXP[NextSearchLowPoster1200] | $EXP[NextSearchLowWide] | $EXP[NextSearchLowSquare]</expression>
+	<expression name="NextSearchLifted">$EXP[NextSearchLiftedLow] | $EXP[NextSearchAbove1] | $EXP[NextSearchAbove2] | $EXP[NextSearchAbove3] | $EXP[NextSearchAbove4] | $EXP[NextSearchAbove5]</expression>
+	<!-- The wheel can take the page further down: two rows or more below its
+	     own, or one the screen cuts, under a poster row. At rest the page's
+	     own row is the first that shows. -->
+	<expression name="NextSearchCutBelow">$EXP[NextSearchPosterAbove] + $EXP[NextSearchAny2] + [$EXP[NextCanvas1080] | $EXP[NextCanvas1200]]</expression>
+	<expression name="NextSearchMoreBelow">[[String.IsEmpty(Window(Home).Property(Next.Search.Row)) | String.IsEqual(Window(Home).Property(Next.Search.Row),4100)] + [$EXP[NextSearchTwo2] | $EXP[NextSearchCutBelow]]] | [String.IsEqual(Window(Home).Property(Next.Search.Row),4200) + [$EXP[NextSearchTwo3] | $EXP[NextSearchCutBelow]]] | [String.IsEqual(Window(Home).Property(Next.Search.Row),4300) + [$EXP[NextSearchTwo4]]] | [String.IsEqual(Window(Home).Property(Next.Search.Row),4400) + [$EXP[NextSearchTwo5]]] | [String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + [$EXP[NextSearchTwo6]]]</expression>
+	<include name="NextSearchRestFocus">
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + $EXP[NextSearchEmpty]">SetFocus(4900)</onfocus>
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + Control.IsVisible(4110)">SetFocus(4100)</onfocus>
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + Control.IsVisible(4210) + !Control.IsVisible(4110)">SetFocus(4200)</onfocus>
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + Control.IsVisible(4310) + !Control.IsVisible(4110) + !Control.IsVisible(4210)">SetFocus(4300)</onfocus>
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + Control.IsVisible(4410) + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310)">SetFocus(4400)</onfocus>
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + Control.IsVisible(4510) + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410)">SetFocus(4500)</onfocus>
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + Control.IsVisible(4610) + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510)">SetFocus(4600)</onfocus>
+		<onfocus condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + Control.IsVisible(4710) + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510) + !Control.IsVisible(4610)">SetFocus(4700)</onfocus>
+	</include>
+	<!-- Down from the header: the page's row, else its first. Kodi runs every
+	     action that applies before it picks where to go, so setting the row
+	     needs a condition of its own. -->
+	<include name="NextSearchDown">
+		<ondown condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4100) + Control.IsVisible(4110)">4100</ondown>
+		<ondown condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4200) + Control.IsVisible(4210)">4200</ondown>
+		<ondown condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4300) + Control.IsVisible(4310)">4300</ondown>
+		<ondown condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4400) + Control.IsVisible(4410)">4400</ondown>
+		<ondown condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + Control.IsVisible(4510)">4500</ondown>
+		<ondown condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + Control.IsVisible(4610)">4600</ondown>
+		<ondown condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + Control.IsVisible(4710)">4700</ondown>
+		<ondown condition="String.IsEmpty(Window(Home).Property(Next.Search.Row)) + $EXP[NextSearchAny1]">SetProperty(Next.Search.Row,4100,home)</ondown>
+		<ondown condition="$EXP[NextSearchAny1]">4100</ondown>
+		<ondown>2001</ondown>
+	</include>
 	<!-- No hits at all once every row has loaded, or no query. -->
 	<expression name="NextSearchEmpty">String.IsEmpty(Window(Home).Property(Next.Search.Query)) | [!Container(4101).IsUpdating + !Container(4201).IsUpdating + !Container(4301).IsUpdating + !Container(4401).IsUpdating + !Container(4501).IsUpdating + !Container(4601).IsUpdating + !Container(4701).IsUpdating + !Control.IsVisible(4110) + !Control.IsVisible(4210) + !Control.IsVisible(4310) + !Control.IsVisible(4410) + !Control.IsVisible(4510) + !Control.IsVisible(4610) + !Control.IsVisible(4710)]</expression>
 
@@ -161,7 +200,7 @@
 			<onclick>RunScript(script.next.helper,search_addons)</onclick>
 			<onup>noop</onup>
 			<ondown condition="$EXP[NextSearchEmpty]">$PARAM[ondown_empty]</ondown>
-			<ondown condition="![$EXP[NextSearchEmpty]]">$PARAM[ondown]</ondown>
+			<include>NextSearchDown</include>
 		</control>
 		<control type="button" id="$PARAM[id]2">
 			<left>8</left>
@@ -173,7 +212,7 @@
 			<onclick>RunScript(script.next.helper,search_youtube)</onclick>
 			<onup>noop</onup>
 			<ondown condition="$EXP[NextSearchEmpty]">$PARAM[ondown_empty]</ondown>
-			<ondown condition="![$EXP[NextSearchEmpty]]">$PARAM[ondown]</ondown>
+			<include>NextSearchDown</include>
 		</control>
 	</include>
 
@@ -206,11 +245,18 @@
 		<param name="fallback"></param>
 		<param name="ondown"></param>
 		<param name="icon">DefaultMovies.png</param>
+		<param name="first">false</param>
+		<param name="pager_left">1840</param>
+		<param name="pager_width">80</param>
+		<param name="pager_disc">2</param>
+		<param name="hover_width">1744</param>
 		<definition>
 			<control type="group" id="$PARAM[n]10">
 				<height>$PARAM[height]</height>
 				<visible>!String.IsEmpty(Window(Home).Property(Next.Search.Query)) + [Integer.IsGreater(Container($PARAM[n]01).NumItems,0) | Container($PARAM[n]01).IsUpdating]</visible>
-				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchAbove$PARAM[row]]">Conditional</animation>
+				<include content="NextRowAbove">
+					<param name="above" value="$EXP[NextSearchAbove$PARAM[row]]" />
+				</include>
 				<control type="label">
 					<left>120</left>
 					<width>1680</width>
@@ -237,7 +283,12 @@
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>
+					<pagecontrol>$PARAM[n]003</pagecontrol>
+					<hitrect x="96" y="48" w="$PARAM[hover_width]" h="$PARAM[list_height]" />
+					<onup condition="$PARAM[first]">ClearProperty(Next.Search.Row,home)</onup>
+					<onup condition="![$PARAM[first]]">SetProperty(Next.Search.Row,$PARAM[onup],home)</onup>
 					<onup>$PARAM[onup]</onup>
+					<ondown condition="$EXP[NextSearchAny$PARAM[next]]">SetProperty(Next.Search.Row,$PARAM[ondown],home)</ondown>
 					<ondown>$PARAM[ondown]</ondown>
 					<onclick condition="$PARAM[has_onclick]">$PARAM[onclick]</onclick>
 					<itemlayout width="$PARAM[item_width]" height="$PARAM[list_height]" infoupdate="$PARAM[info_update]">
@@ -263,6 +314,13 @@
 					</focusedlayout>
 					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="ascending" limit="15">$INFO[Window(Home).Property(Next.Search.$PARAM[kind])]</content>
 				</control>
+				<include content="NextRowPagers">
+					<param name="list_id" value="$PARAM[n]00" />
+					<param name="height" value="$PARAM[list_height]" />
+					<param name="left" value="$PARAM[pager_left]" />
+					<param name="width" value="$PARAM[pager_width]" />
+					<param name="disc_left" value="$PARAM[pager_disc]" />
+				</include>
 			</control>
 		</definition>
 	</include>

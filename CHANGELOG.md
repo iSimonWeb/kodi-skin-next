@@ -6,6 +6,40 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.88.0] - 2026-12-24
+
+### Added
+
+- Home, Search and the info dialog work with a mouse and with touch. The
+  pointer lights the card it is on and never moves the page. Before, Kodi's
+  hover focus slid the rows, which put another card under the pointer, which
+  slid them again: moving 20 px at a time over one spot of Home took focus
+  through rows 1, 2, 1, 3 and 5, and resting on a row's title dropped the
+  page back to the hero.
+- The wheel turns the page a row at a time, and stops with the last two rows
+  on it. A trackpad's flick, dozens of small wheel events that ran straight
+  to the last row, now moves a row per 200 ms. On touch screens a vertical
+  swipe does the same, where Kodi reports swipes (Android, iOS and Linux; we
+  read that path in Kodi's source and have not tried it on a device).
+- Chevrons turn a row or the page with a click, for a pointer without a
+  wheel and for touch on Windows. They show only while the pointer does. A
+  row's right one also covers the card the screen's edge cuts: Kodi gave a
+  click on that card to the one before it, so the seventh poster opened the
+  sixth.
+- A right-click, a long press and a two-finger tap open the context menu
+  beside its card, as the keys do. Away from any card they still go back.
+- Home's compact bar opens up while the pointer is on it, without leaving
+  the rows, and so does Search's header.
+
+### Fixed
+
+- Rows and buttons that have faded out no longer catch the pointer: a click
+  over the page could open a card nobody could see.
+- The skin settings' list no longer jumps back and forth with the pointer on
+  its last row.
+
+### Changed
+
 - Next has a new claim, "A content-driven Kodi skin that puts your library
   center stage", on the README, the install page and GitHub; "content-driven"
   comes from the add-on's summary inside Kodi. The old claim spoke only of

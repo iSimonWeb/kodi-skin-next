@@ -777,6 +777,41 @@ Windows can't move a folder with an open file. Any picture with a plain
 path does (GUITextureManager::HasTexture); one with an `image://` path
 doesn't.
 
+## The pointer lights cards, and never moves the page
+
+Kodi focuses whatever is under the pointer, on every mouse move and as a
+finger lands, and unfocuses it when the pointer leaves. Our pages of rows
+took their position from the focused row, so hovering slid the page, which
+put another card under the pointer, and so on. Read in the source of 21 and
+22, and measured on both.
+
+- **The page keeps a place of its own**, a property of Home's window:
+  `Next.Home.Row`, `Next.Search.Row` and `Next.Info.InRows`. The rows'
+  `<onup>` and `<ondown>` set it as they move focus, so only the keys, the
+  wheel and swipes change it. We didn't ask instead whether the pointer
+  shows (`Window.IsActive(10099)`): Kodi updates that a frame after the
+  event, so the first hover and the first key would each count as the other.
+- **The wheel and swipes focus a hidden button** (`NextPageStep`), through
+  the helper's keymap. Its `<onfocus>` puts focus back on the page's row and
+  presses Up or Down, so hidden rows are skipped as for the keys, with no
+  Python run per notch. A keymap can't click a skin button or run a
+  condition, but it can move focus. Kodi hides the pointer on a wheel mapped
+  this way, until it moves again.
+- **A row that empties under the page hands its place to the next one**
+  (the helper's `page_row.py`), as focus can't tell us any more.
+- **The steps are paced** by an off-screen list, since a trackpad sends
+  dozens of wheel events per flick: Kodi's `Container.Scrolling` stays true
+  for 200 ms after a scrollbar pages a list.
+- **Faded controls step off the screen**, as Kodi hit-tests what it draws at
+  zero opacity. That slide takes 1 ms: Kodi never reverses a delayed slide
+  of zero length.
+- **A list's `<hitrect>` stops where its pager starts.** Kodi leaves focus on
+  a list while the pointer is inside it, even with a button on top.
+
+What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
+the page's chevrons cover it. Library windows, the guide and dialogs keep
+Kodi's own panels, which scroll under the pointer without moving to it.
+
 ## Small limits we leave to Kodi
 
 **Looked into while polishing, and left as they are.**

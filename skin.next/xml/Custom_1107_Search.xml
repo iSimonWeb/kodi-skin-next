@@ -8,7 +8,9 @@
      window on the same path. No hits at all is an empty state at Home's
      heights. -->
 <window type="window" id="1107">
-	<defaultcontrol always="true">2001</defaultcontrol>
+	<!-- Opens on the page's own row (4989): grouplist 2001 would take the row
+	     last focused, which a new search leaves off the screen. -->
+	<defaultcontrol always="true">4989</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<!-- The backdrop of the library rooms, following the focused card. -->
@@ -60,8 +62,9 @@
 			     it while it, Clear or an add-on pill has focus. The query pill's
 			     cap is the room the right side leaves, as the helper measures
 			     it (search_fit.py): keep the ids it reads in step. -->
-			<control type="group">
-				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchLifted]">Conditional</animation>
+			<control type="group" id="9003">
+				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchLifted] + ![ControlGroup(9003).HasFocus + ![$EXP[NextSearchLiftedLow]]]">Conditional</animation>
+				<animation effect="slide" end="0,-2000" time="1" delay="200" condition="$EXP[NextSearchLiftedLow]">Conditional</animation>
 				<control type="grouplist">
 					<left>120</left>
 					<top>68</top>
@@ -89,7 +92,7 @@
 						<onup>noop</onup>
 						<onleft>noop</onleft>
 						<onright>9002</onright>
-						<ondown>2001</ondown>
+						<include>NextSearchDown</include>
 					</control>
 					<control type="button" id="9002">
 						<left>16</left>
@@ -107,6 +110,7 @@
 						<onclick>SetFocus(9001)</onclick>
 						<onclick>ClearProperty(Next.Search.Query,home)</onclick>
 						<onclick>ClearProperty(Next.Search.Label,home)</onclick>
+						<onclick>ClearProperty(Next.Search.Row,home)</onclick>
 						<onclick>ClearProperty(Next.Search.Movies,home)</onclick>
 						<onclick>ClearProperty(Next.Search.TVShows,home)</onclick>
 						<onclick>ClearProperty(Next.Search.Episodes,home)</onclick>
@@ -117,7 +121,7 @@
 						<onup>noop</onup>
 						<onleft>9001</onleft>
 						<onright>noop</onright>
-						<ondown>2001</ondown>
+						<include>NextSearchDown</include>
 					</control>
 				</control>
 				<control type="label">
@@ -148,7 +152,6 @@
 					<include content="NextSearchAddonPills">
 						<param name="id" value="490" />
 						<param name="top" value="8" />
-						<param name="ondown" value="2001" />
 						<param name="ondown_empty" value="4900" />
 					</include>
 					<control type="image" id="4903">
@@ -217,6 +220,12 @@
 					<include content="NextSearchRow">
 						<param name="n" value="41" />
 						<param name="row" value="1" />
+						<param name="next" value="2" />
+						<param name="first" value="true" />
+						<param name="pager_left" value="1680" />
+						<param name="pager_width" value="240" />
+						<param name="pager_disc" value="162" />
+						<param name="hover_width" value="1584" />
 						<param name="kind" value="Movies" />
 						<param name="title" value="$LOCALIZE[342]" />
 						<param name="card" value="NextPosterCard" />
@@ -231,6 +240,11 @@
 					<include content="NextSearchRow">
 						<param name="n" value="42" />
 						<param name="row" value="2" />
+						<param name="next" value="3" />
+						<param name="pager_left" value="1680" />
+						<param name="pager_width" value="240" />
+						<param name="pager_disc" value="162" />
+						<param name="hover_width" value="1584" />
 						<param name="kind" value="TVShows" />
 						<param name="icon" value="DefaultTVShows.png" />
 						<param name="title" value="$LOCALIZE[20343]" />
@@ -248,6 +262,7 @@
 					<include content="NextSearchRow">
 						<param name="n" value="43" />
 						<param name="row" value="3" />
+						<param name="next" value="4" />
 						<param name="kind" value="Episodes" />
 						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultTVShows.png" />
@@ -265,6 +280,7 @@
 					<include content="NextSearchRow">
 						<param name="n" value="44" />
 						<param name="row" value="4" />
+						<param name="next" value="5" />
 						<param name="kind" value="MusicVideos" />
 						<param name="info_update" value="500" />
 						<param name="icon" value="DefaultMusicVideos.png" />
@@ -282,6 +298,7 @@
 					<include content="NextSearchRow">
 						<param name="n" value="45" />
 						<param name="row" value="5" />
+						<param name="next" value="6" />
 						<param name="kind" value="Artists" />
 						<param name="icon" value="DefaultMusicArtists.png" />
 						<param name="title" value="$LOCALIZE[133]" />
@@ -298,6 +315,7 @@
 					<include content="NextSearchRow">
 						<param name="n" value="46" />
 						<param name="row" value="6" />
+						<param name="next" value="7" />
 						<param name="kind" value="Albums" />
 						<param name="icon" value="DefaultMusicAlbums.png" />
 						<param name="title" value="$LOCALIZE[132]" />
@@ -316,6 +334,7 @@
 					<include content="NextSearchRow">
 						<param name="n" value="47" />
 						<param name="row" value="7" />
+						<param name="next" value="8" />
 						<param name="kind" value="Songs" />
 						<param name="icon" value="DefaultMusicSongs.png" />
 						<param name="title" value="$LOCALIZE[134]" />
@@ -378,5 +397,47 @@
 				</control>
 			</control>
 		</control>
+		<!-- Focus only, no step: the page's own row, or its first. The helper
+		     focuses it too (search.py). -->
+		<include content="NextPageStep">
+			<param name="id" value="4989" />
+			<param name="prefix" value="4" />
+			<param name="page" value="Next.Search.Row" />
+			<param name="rest" value="NextSearchRestFocus" />
+			<param name="clock" value="4995" />
+			<param name="action" value="noop" />
+			<param name="can" value="false" />
+		</include>
+		<!-- The wheel's and swipes' steps, as Home's. -->
+		<include content="NextPageStep">
+			<param name="id" value="4990" />
+			<param name="prefix" value="4" />
+			<param name="page" value="Next.Search.Row" />
+			<param name="rest" value="NextSearchRestFocus" />
+			<param name="clock" value="4995" />
+			<param name="action" value="Up" />
+			<param name="can" value="!String.IsEmpty(Window(Home).Property(Next.Search.Row)) + $EXP[NextSearchLifted]" />
+		</include>
+		<include content="NextPageStep">
+			<param name="id" value="4991" />
+			<param name="prefix" value="4" />
+			<param name="page" value="Next.Search.Row" />
+			<param name="rest" value="NextSearchRestFocus" />
+			<param name="clock" value="4995" />
+			<param name="action" value="Down" />
+			<param name="can" value="$EXP[NextSearchMoreBelow]" />
+		</include>
+		<include content="NextPageStepClock">
+			<param name="id" value="4995" />
+		</include>
+		<include content="NextPagePagers">
+			<param name="up_id" value="4992" />
+			<param name="up_step" value="4990" />
+			<param name="up_shown" value="$EXP[NextSearchLifted]" />
+			<param name="down_id" value="4993" />
+			<param name="down_step" value="4991" />
+			<param name="down_shown" value="$EXP[NextSearchMoreBelow]" />
+			<param name="top" value="194" />
+		</include>
 	</controls>
 </window>

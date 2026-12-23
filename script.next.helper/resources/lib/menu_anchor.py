@@ -118,12 +118,17 @@ SPOT_FADE_MS = SPOT_CLOSE_MS + 50   # and a few frames
 # it took no room.
 ROW_PITCH = {2100: 417, 2200: 516, 2300: 417, 2400: 417, 2500: 442, 2600: 417, 2700: 442,
              4100: 516, 4200: 516, 4300: 417, 4400: 417, 4500: 442, 4600: 442, 4700: 442}
+ROW_IDS = {str(rid) for rid in ROW_PITCH}
 PAGES = (
     tuple((rid, rid + 10, pitch) for rid, pitch in ROW_PITCH.items() if rid < 4000),
     tuple((rid, rid + 10, pitch) for rid, pitch in ROW_PITCH.items() if rid >= 4000),
     # The video info: list 50 has no menu, but its row lies above 5400's.
     ((5300, 5310, 516), (50, 5320, 352), (5400, 5330, 352)),
 )
+# Home's and Search's page keeps a row of its own, which only the keys, the
+# wheel and swipes move (NextHomeInRows in Includes_Next.xml); a pointer can
+# focus any row the page shows.
+PAGE_ROW = {"2": "Next.Home.Row", "4": "Next.Search.Row"}
 # Modal dialogs whose rows have a place beside them ($VAR[NextMenuCell]).
 PLACED_DIALOG = "Window.IsModalDialogTopMost(movieinformation)"
 
@@ -141,6 +146,17 @@ def _shift(control):
     return ""
 
 
+def _row_top(control):
+    """Where the focused row's title sits: the page's own row's place, as the
+    skin has it, plus the room between the two."""
+    top = xbmc.getInfoLabel("$VAR[NextMenuRowTop]")
+    prop = PAGE_ROW.get(control[:1]) if control in ROW_IDS else None
+    if not (prop and top.isdigit()):
+        return top
+    page = xbmcgui.Window(HOME_WINDOW_ID).getProperty(prop)
+    return str(int(top) + int(_shift(control)) - int(_shift(page) or 0))
+
+
 def _note():
     """The opener, or nothing when the skin has no place for it: then the
     menu keeps Kodi's place, and no card is lit."""
@@ -154,7 +170,7 @@ def _note():
         "Row": xbmc.getInfoLabel(f"Container({control}).Row"),
         "Column": xbmc.getInfoLabel(f"Container({control}).Column"),
         "Cell": cell,
-        "RowTop": xbmc.getInfoLabel("$VAR[NextMenuRowTop]"),
+        "RowTop": _row_top(control),
         "Shift": _shift(control),
         "Screen": str(round(SKIN_WIDTH * xbmcgui.getScreenHeight() / xbmcgui.getScreenWidth())),
         "Label": xbmc.getInfoLabel("System.CurrentControl"),
@@ -258,6 +274,25 @@ def _see_through(home, token, opener, monitor):
     finally:
         if home.getProperty(PREFIX + TOKEN) == token:
             _clear(home)
+
+
+# The rows' and pages' chevrons (NextRowPagers and NextPagePagers in
+# Includes_Next.xml, and DialogVideoInfo.xml's own).
+PAGERS = ({f"{rid}{n}" for rid in (*ROW_PITCH, 50, 5300, 5400) for n in (4, 5)}
+          | {"506", "507", "2992", "2993", "4992", "4993", "5992", "5993"})
+
+
+def open_pointer_menu():
+    """A right-click, a long press or a two-finger tap, whose keymaps can't
+    carry where it was: Kodi has already focused what is there. As Kodi does,
+    one on nothing that has a menu goes back."""
+    control = xbmc.getInfoLabel("System.CurrentControlId")
+    if control in PAGERS:
+        return      # held too long, not a wish to leave
+    if control and xbmc.getCondVisibility(f"Integer.IsGreater(Container({control}).NumItems,0)"):
+        open_menu()
+    else:
+        xbmc.executebuiltin("Action(PreviousMenu)")
 
 
 def open_menu():

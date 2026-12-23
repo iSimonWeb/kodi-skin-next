@@ -903,7 +903,7 @@ horizontal one for the top bar and everywhere else.
 | Our colour service is slow on ARM boxes | Extract only once focus settles, from the small cached thumbnails, and cache per image; `bias` falls back to the accent whenever no colour is set; Lite mode |
 | Estuary's 100+ XML files are a lot of surface | Shared includes first; recolour untouched windows early so the seams don't show |
 | Fonts lack CJK and other scripts | Arial-based fallback fontset, as Estuary does |
-| The mouse scrolls Home's rows by pointer position | A spike ([backlog.md](backlog.md)) picks the approach on Kodi 21 and 22 |
+| The mouse scrolls Home's rows by pointer position | Settled: the page keeps a place of its own ([decisions.md](decisions.md), "The pointer lights cards, and never moves the page") |
 
 ---
 

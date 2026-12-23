@@ -5,9 +5,11 @@
 	<expression name="NextVideoInfoFolder">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="NextVideoInfoSet">String.IsEqual(ListItem.DBType,set)</expression>
 	<expression name="NextVideoInfoResumable">ListItem.IsResumable + !$EXP[NextVideoInfoFolder]</expression>
-	<!-- A poster row (a show's seasons, a set's movies) or the cast under the
-	     seasons has focus: the header makes way, as Home's hero does for its rows. -->
-	<expression name="NextVideoInfoPosterRow">Control.HasFocus(5300) | [Control.HasFocus(50) + [$EXP[NextVideoInfoSet] | Control.IsVisible(5310)]]</expression>
+	<!-- The dialog is in its rows, and the first is a poster row (a show's
+	     seasons, a set's movies): the header makes way, as Home's hero does
+	     for its rows. The keys, the wheel and swipes take it there, never the
+	     pointer (Next.Info.InRows, as Home's NextHomeInRows). -->
+	<expression name="NextVideoInfoPosterRow">!String.IsEmpty(Window(Home).Property(Next.Info.InRows)) + [Control.IsVisible(5310) | [$EXP[NextVideoInfoSet] + Control.IsVisible(5320)]]</expression>
 	<expression name="NextVideoInfoMenuOpen">ControlGroup(5100).HasFocus</expression>
 	<expression name="NextVideoInfoDetailsShown">!String.IsEmpty(Window(Home).Property(Next.InfoDetails)) + Control.IsVisible(5004) + !$EXP[NextVideoInfoMenuOpen]</expression>
 
