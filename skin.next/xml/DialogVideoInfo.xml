@@ -68,7 +68,7 @@
 			<control type="group">
 				<left>0</left>
 				<bottom>0</bottom>
-				<width>1920</width>
+				<width>100%</width>
 				<height>1080</height>
 				<!-- The header: it lifts and fades while a poster row has focus,
 				     Home's handoff. -->
@@ -165,7 +165,7 @@
 					<control type="grouplist" id="5000">
 						<left>120</left>
 						<top>586</top>
-						<width>1680</width>
+						<right>120</right>
 						<height>72</height>
 						<orientation>horizontal</orientation>
 						<itemgap>16</itemgap>
@@ -191,7 +191,7 @@
 				<control type="label">
 					<left>120</left>
 					<top>72</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<aligny>center</aligny>
 					<font>next_display_xb56</font>
@@ -211,7 +211,7 @@
 					<animation effect="slide" end="0,-536" time="450" tween="cubic" easing="inout" condition="$EXP[NextVideoInfoPosterRow] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="slide" end="0,-536" time="0" condition="$EXP[NextVideoInfoPosterRow] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
 					<control type="grouplist">
-						<width>1920</width>
+						<width>100%</width>
 						<height>2000</height>
 						<orientation>vertical</orientation>
 						<itemgap>24</itemgap>
@@ -223,7 +223,7 @@
 							<visible>String.IsEqual(ListItem.DBType,tvshow) + [Container(5300).IsUpdating | String.IsEqual(Container(5300).ListItem(0).DBType,season)]</visible>
 							<control type="label">
 								<left>120</left>
-								<width>1680</width>
+								<right>120</right>
 								<height>48</height>
 								<aligny>center</aligny>
 								<font>next_display40</font>
@@ -242,13 +242,13 @@
 							<control type="list" id="5300">
 								<left>96</left>
 								<top>48</top>
-								<width>1824</width>
+								<right>0</right>
 								<height>444</height>
 								<animation effect="fade" start="0" end="100" time="300" condition="Integer.IsGreater(Container(5300).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 								<orientation>horizontal</orientation>
 								<include>NextRowScroll</include>
 								<pagecontrol>53003</pagecontrol>
-								<hitrect x="96" y="48" w="1584" h="444" />
+								<include content="NextRowReach264"><param name="h" value="444" /></include>
 								<preloaditems>2</preloaditems>
 								<onup>ClearProperty(Next.Info.InRows,home)</onup>
 								<onup>5000</onup>
@@ -280,9 +280,7 @@
 								<param name="list_id" value="5300" />
 								<param name="height" value="444" />
 								<param name="hit_height" value="352" />
-								<param name="left" value="1680" />
-								<param name="width" value="240" />
-								<param name="disc_left" value="162" />
+								<param name="item_width" value="264" />
 								<param name="tone" value="Dialog" />
 							</include>
 						</control>
@@ -292,7 +290,7 @@
 							<visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
 							<control type="label">
 								<left>120</left>
-								<width>1680</width>
+								<right>120</right>
 								<height>48</height>
 								<aligny>center</aligny>
 								<font>next_display40</font>
@@ -302,12 +300,12 @@
 							<control type="list" id="50">
 								<left>96</left>
 								<top>48</top>
-								<width>1824</width>
+								<right>0</right>
 								<height>444</height>
 								<orientation>horizontal</orientation>
 								<include>NextRowScroll</include>
 								<pagecontrol>503</pagecontrol>
-								<hitrect x="96" y="48" w="1664" h="444" />
+								<include content="NextRowReach208"><param name="h" value="444" /></include>
 								<preloaditems>2</preloaditems>
 								<onup condition="Control.IsVisible(5310)">5300</onup>
 								<onup condition="!Control.IsVisible(5310)">ClearProperty(Next.Info.InRows,home)</onup>
@@ -347,9 +345,7 @@
 							<include content="NextRowPagers">
 								<param name="list_id" value="50" />
 								<param name="height" value="280" />
-								<param name="left" value="1760" />
-								<param name="width" value="160" />
-								<param name="disc_left" value="82" />
+								<param name="item_width" value="208" />
 								<param name="tone" value="Dialog" />
 								<param name="when" value="!$EXP[NextVideoInfoSet]" />
 							</include>
@@ -369,13 +365,10 @@
 								<param name="page" value="PageUp" />
 								<param name="caret" value="left" />
 							</include>
-							<include content="NextRowPager">
+							<include content="NextRowPagerRight264">
 								<param name="id" value="507" />
 								<param name="other_id" value="506" />
 								<param name="list_id" value="50" />
-								<param name="left" value="1680" />
-								<param name="width" value="240" />
-								<param name="disc_left" value="162" />
 								<param name="top" value="48" />
 								<param name="height" value="444" />
 								<param name="hit_height" value="352" />
@@ -395,7 +388,7 @@
 							<control type="label">
 								<visible>Integer.IsGreater(Container(5400).NumItems,0) | Container(5400).IsUpdating</visible>
 								<left>120</left>
-								<width>1680</width>
+								<right>120</right>
 								<height>48</height>
 								<aligny>center</aligny>
 								<font>next_display40</font>
@@ -414,13 +407,13 @@
 							<control type="list" id="5400">
 								<left>96</left>
 								<top>48</top>
-								<width>1824</width>
+								<right>0</right>
 								<height>444</height>
 								<animation effect="fade" start="0" end="100" time="300" condition="Integer.IsGreater(Container(5400).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 								<orientation>horizontal</orientation>
 								<include>NextRowScroll</include>
 								<pagecontrol>54003</pagecontrol>
-								<hitrect x="96" y="48" w="1664" h="280" />
+								<include content="NextRowReach208"><param name="h" value="280" /></include>
 								<preloaditems>2</preloaditems>
 								<onup>ClearProperty(Next.Info.InRows,home)</onup>
 								<onup>5000</onup>
@@ -448,9 +441,7 @@
 							<include content="NextRowPagers">
 								<param name="list_id" value="5400" />
 								<param name="height" value="280" />
-								<param name="left" value="1760" />
-								<param name="width" value="160" />
-								<param name="disc_left" value="82" />
+								<param name="item_width" value="208" />
 								<param name="tone" value="Dialog" />
 							</include>
 						</control>

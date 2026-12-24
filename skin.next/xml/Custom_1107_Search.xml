@@ -75,7 +75,7 @@
 					<control type="grouplist" id="9004">
 						<left>120</left>
 						<top>68</top>
-						<width>1680</width>
+						<right>120</right>
 						<height>88</height>
 						<orientation>horizontal</orientation>
 						<itemgap>0</itemgap>
@@ -191,7 +191,7 @@
 			<control type="group">
 				<top>200</top>
 				<control type="grouplist" id="2001">
-					<width>1920</width>
+					<width>100%</width>
 					<height>4000</height>
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
@@ -236,10 +236,6 @@
 						<param name="row" value="1" />
 						<param name="next" value="2" />
 						<param name="first" value="true" />
-						<param name="pager_left" value="1680" />
-						<param name="pager_width" value="240" />
-						<param name="pager_disc" value="162" />
-						<param name="hover_width" value="1584" />
 						<param name="pager_hit" value="352" />
 						<param name="kind" value="Movies" />
 						<param name="title" value="$LOCALIZE[342]" />
@@ -256,10 +252,6 @@
 						<param name="n" value="42" />
 						<param name="row" value="2" />
 						<param name="next" value="3" />
-						<param name="pager_left" value="1680" />
-						<param name="pager_width" value="240" />
-						<param name="pager_disc" value="162" />
-						<param name="hover_width" value="1584" />
 						<param name="pager_hit" value="352" />
 						<param name="kind" value="TVShows" />
 						<param name="icon" value="DefaultTVShows.png" />
@@ -375,7 +367,7 @@
 						<control type="label">
 							<left>120</left>
 							<top>270</top>
-							<width>1680</width>
+							<right>120</right>
 							<height>72</height>
 							<align>center</align>
 							<aligny>center</aligny>
@@ -384,7 +376,7 @@
 							<label>$VAR[NextSearchEmptyTitle]</label>
 						</control>
 						<control type="textbox">
-							<left>460</left>
+							<centerleft>50%</centerleft>
 							<top>358</top>
 							<width>1000</width>
 							<height>84</height>
@@ -396,7 +388,7 @@
 						<control type="grouplist">
 							<left>120</left>
 							<top>482</top>
-							<width>1680</width>
+							<right>120</right>
 							<height>72</height>
 							<orientation>horizontal</orientation>
 							<align>center</align>

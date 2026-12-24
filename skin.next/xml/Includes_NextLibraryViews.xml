@@ -20,7 +20,7 @@
 			<control type="panel" id="5100">
 				<left>124</left>
 				<top>152</top>
-				<width>1080</width>
+				<include>NextGridWidth</include>
 				<bottom>0</bottom>
 				<onleft>9000</onleft>
 				<!-- Kodi wraps a row round on Right without an action of its own. -->
@@ -134,7 +134,7 @@
 				</focusedlayout>
 			</control>
 			<include content="NextInfoPanel">
-				<param name="left" value="1286" />
+				<param name="place" value="NextGridPanelPlace" />
 				<param name="plot_id" value="5191" />
 				<param name="song_plot_id" value="5192" />
 			</include>
@@ -657,7 +657,7 @@
 				</focusedlayout>
 			</control>
 			<include content="NextInfoPanel">
-				<param name="left" value="1286" />
+				<param name="place" value="NextListPanelPlace" />
 				<param name="plot_id" value="5193" />
 				<param name="song_plot_id" value="5194" />
 			</include>
@@ -1178,21 +1178,20 @@
 	     then the whole description. -->
 	<include name="NextEventPanel">
 		<control type="group">
-			<left>1286</left>
+			<include>NextListPanelPlace</include>
 			<top>176</top>
 			<bottom>176</bottom>
-			<width>516</width>
 			<visible>!String.IsEmpty(ListItem.Label) + !$EXP[NextEventLogNone]</visible>
 			<animation effect="fade" time="200">VisibleChange</animation>
 			<control type="grouplist">
 				<top>0</top>
 				<bottom>0</bottom>
-				<width>516</width>
+				<width>100%</width>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<control type="group">
-					<width>516</width>
+					<width>100%</width>
 					<height>144</height>
 					<include content="NextEventIcon">
 						<param name="left" value="0" />
@@ -1202,7 +1201,7 @@
 				</control>
 				<control type="textbox">
 					<top>32</top>
-					<width>516</width>
+					<width>100%</width>
 					<height max="150">auto</height>
 					<font>next_display_xb40</font>
 					<textcolor>$VAR[NextScreen]</textcolor>
@@ -1210,7 +1209,7 @@
 				</control>
 				<control type="grouplist">
 					<top>20</top>
-					<width>516</width>
+					<width>100%</width>
 					<height>34</height>
 					<orientation>horizontal</orientation>
 					<itemgap>10</itemgap>
@@ -1245,7 +1244,7 @@
 				</control>
 				<control type="textbox">
 					<top>28</top>
-					<width>516</width>
+					<width>100%</width>
 					<height>300</height>
 					<font>next_body26</font>
 					<textcolor>$VAR[NextScreen]</textcolor>
@@ -1495,13 +1494,12 @@
 	<include name="NextInfoPanel">
 		<param name="top">176</param>
 		<param name="bottom">176</param>
-		<param name="width">516</param>
+		<param name="width">100%</param>
 		<definition>
 			<control type="group">
-				<left>$PARAM[left]</left>
+				<include>$PARAM[place]</include>
 				<top>$PARAM[top]</top>
 				<bottom>$PARAM[bottom]</bottom>
-				<width>$PARAM[width]</width>
 				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder + !$EXP[NextInfoBare]</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
 				<!-- A mixed logo's shadow, outside the grouplist, which would clip
@@ -1570,22 +1568,22 @@
 					<!-- The clearlogo, kept to its shape at the box's lower left, in
 					     a box as tall as its shape asks for. -->
 					<include content="NextInfoPanelLogo">
-						<param name="width" value="$PARAM[width]" />
+						<param name="width" value="516" />
 						<param name="height" value="104" />
 						<param name="visible" value="$EXP[NextInfoLogoSize104]" />
 					</include>
 					<include content="NextInfoPanelLogo">
-						<param name="width" value="$PARAM[width]" />
+						<param name="width" value="516" />
 						<param name="height" value="128" />
 						<param name="visible" value="$EXP[NextInfoLogoSize128]" />
 					</include>
 					<include content="NextInfoPanelLogo">
-						<param name="width" value="$PARAM[width]" />
+						<param name="width" value="516" />
 						<param name="height" value="144" />
 						<param name="visible" value="$EXP[NextInfoLogoSize144]" />
 					</include>
 					<include content="NextInfoPanelLogo">
-						<param name="width" value="$PARAM[width]" />
+						<param name="width" value="516" />
 						<param name="height" value="160" />
 						<param name="visible" value="$EXP[NextInfoLogoSize160]" />
 					</include>
@@ -1699,14 +1697,13 @@
 	     each hidden when the photo's tags lack it. -->
 	<include name="NextPicturePanel">
 		<control type="group">
-			<left>1286</left>
+			<include>NextViewPanelPlace</include>
 			<top>176</top>
 			<bottom>176</bottom>
-			<width>516</width>
 			<visible>Container.Content(images) + !String.IsEmpty(ListItem.Label) + !ListItem.IsFolder + !ListItem.IsParentFolder</visible>
 			<animation effect="fade" time="200">VisibleChange</animation>
 			<control type="image">
-				<width>516</width>
+				<width>100%</width>
 				<height>344</height>
 				<aspectratio align="left" aligny="top">keep</aspectratio>
 				<fadetime>160</fadetime>
@@ -1715,7 +1712,7 @@
 			<control type="grouplist">
 				<top>376</top>
 				<bottom>0</bottom>
-				<width>516</width>
+				<width>100%</width>
 				<orientation>vertical</orientation>
 				<itemgap>20</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
@@ -1728,13 +1725,13 @@
 					<param name="info" value="ListItem.PictureResolution" />
 				</include>
 				<control type="group">
-					<width>516</width>
+					<width>100%</width>
 					<height>66</height>
 					<visible>!String.IsEmpty(ListItem.PictureCamMake) | !String.IsEmpty(ListItem.PictureCamModel)</visible>
 					<include content="NextPictureCaption"><param name="label" value="$LOCALIZE[31925]" /></include>
 					<control type="label">
 						<top>30</top>
-						<width>516</width>
+						<width>100%</width>
 						<height>36</height>
 						<font>next_body26</font>
 						<textcolor>$VAR[NextScreen]</textcolor>
@@ -1742,13 +1739,13 @@
 					</control>
 				</control>
 				<control type="group">
-					<width>516</width>
+					<width>100%</width>
 					<height>100</height>
 					<visible>!String.IsEmpty(ListItem.PictureAperture) | !String.IsEmpty(ListItem.PictureExpTime) | !String.IsEmpty(ListItem.PictureISO) | !String.IsEmpty(ListItem.PictureFocalLen)</visible>
 					<include content="NextPictureCaption"><param name="label" value="$LOCALIZE[21829]" /></include>
 					<control type="textbox">
 						<top>30</top>
-						<width>516</width>
+						<width>100%</width>
 						<height>70</height>
 						<font>next_body26</font>
 						<textcolor>$VAR[NextScreen]</textcolor>
@@ -1761,13 +1758,13 @@
 	<include name="NextPictureLine">
 		<definition>
 			<control type="group">
-				<width>516</width>
+				<width>100%</width>
 				<height>66</height>
 				<visible>!String.IsEmpty($PARAM[info])</visible>
 				<include content="NextPictureCaption"><param name="label" value="$PARAM[caption]" /></include>
 				<control type="label">
 					<top>30</top>
-					<width>516</width>
+					<width>100%</width>
 					<height>36</height>
 					<font>next_body26</font>
 					<textcolor>$VAR[NextScreen]</textcolor>
@@ -1779,7 +1776,7 @@
 	<include name="NextPictureCaption">
 		<definition>
 			<control type="label">
-				<width>516</width>
+				<width>100%</width>
 				<height>28</height>
 				<font>next_body22</font>
 				<textcolor>$VAR[NextDim]</textcolor>

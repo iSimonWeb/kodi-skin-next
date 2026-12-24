@@ -102,16 +102,21 @@
 			<!-- The hero's fanart, full-bleed through hero_fade.png: opaque top
 			     right, faint under the text, gone at the bottom. A new slide
 			     crossfades in over 900 ms under a slow push-in, 100 to 106 and
-			     back over 14 s each way; Reduce motion and Lite drop the push-in. -->
-			<control type="image">
-				<include>FullScreenDimensions</include>
-				<aspectratio>scale</aspectratio>
-				<include>NextHeroFadeTime</include>
-				<texture background="true" diffuse="next/hero_fade.png">$INFO[Container(3001).ListItem.Art(fanart)]</texture>
-				<visible>$EXP[NextHeroHasSlides]</visible>
-				<animation effect="fade" time="300">VisibleChange</animation>
-				<include>NextHandoffOut</include>
-				<animation effect="zoom" start="100" end="106" time="14000" tween="sine" easing="inout" center="960,540" pulse="true" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			     back over 14 s each way; Reduce motion and Lite drop the push-in.
+			     Its group leaves with the handoff: faded out but not hidden, the
+			     push-in would keep Kodi drawing the whole page every frame. -->
+			<control type="group">
+				<include>NextHandoffHides</include>
+				<control type="image">
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<include>NextHeroFadeTime</include>
+					<texture background="true" diffuse="next/hero_fade.png">$INFO[Container(3001).ListItem.Art(fanart)]</texture>
+					<visible>$EXP[NextHeroHasSlides]</visible>
+					<animation effect="fade" time="300">VisibleChange</animation>
+					<include>NextHandoffOut</include>
+					<animation effect="zoom" start="100" end="106" time="14000" tween="sine" easing="inout" center="960,540" pulse="true" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				</control>
 			</control>
 
 			<!-- The wash behind the bar: osd_fade.png upside down, solid to y=144
@@ -139,7 +144,7 @@
 				<animation effect="slide" end="0,584" time="450" tween="cubic" easing="inout" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + $EXP[NextHeroRest]">Conditional</animation>
 				<animation effect="slide" end="0,584" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + $EXP[NextHeroRest]">Conditional</animation>
 				<control type="grouplist" id="2001">
-					<width>1920</width>
+					<width>100%</width>
 					<height>4000</height>
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
@@ -163,6 +168,7 @@
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2110" />
+						<param name="far" value="[$EXP[NextHomeFrom3] + Control.IsVisible(2210)]" />
 						<param name="list_id" value="2100" />
 						<param name="first" value="true" />
 						<param name="any_below" value="$EXP[NextHomeAny2]" />
@@ -185,12 +191,9 @@
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2210" />
+						<param name="far" value="[$EXP[NextHomeFrom4] + Control.IsVisible(2310)]" />
 						<param name="list_id" value="2200" />
 						<param name="any_below" value="$EXP[NextHomeAny3]" />
-						<param name="pager_left" value="1680" />
-						<param name="pager_width" value="240" />
-						<param name="pager_disc" value="162" />
-						<param name="hover_width" value="1584" />
 						<param name="pager_hit" value="352" />
 						<param name="loader_id" value="2201" />
 						<param name="title" value="$LOCALIZE[20386]" />
@@ -208,6 +211,7 @@
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2310" />
+						<param name="far" value="[$EXP[NextHomeFrom5] + Control.IsVisible(2410)]" />
 						<param name="list_id" value="2300" />
 						<param name="any_below" value="$EXP[NextHomeAny4]" />
 						<param name="info_update" value="500" />
@@ -229,6 +233,7 @@
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2410" />
+						<param name="far" value="[!$EXP[NextHomeFrom1] + Control.IsVisible(2110) + Control.IsVisible(2210) + Control.IsVisible(2310)] | [$EXP[NextHomeFrom6] + Control.IsVisible(2510)]" />
 						<param name="list_id" value="2400" />
 						<param name="any_below" value="$EXP[NextHomeAny5]" />
 						<param name="info_update" value="500" />
@@ -252,6 +257,7 @@
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2510" />
+						<param name="far" value="[!$EXP[NextHomeFrom2] + Control.IsVisible(2210) + Control.IsVisible(2310) + Control.IsVisible(2410)] | [$EXP[NextHomeFrom7] + Control.IsVisible(2610)]" />
 						<param name="list_id" value="2500" />
 						<param name="any_below" value="$EXP[NextHomeAny6]" />
 						<param name="icon" value="DefaultMusicAlbums.png" />
@@ -277,6 +283,7 @@
 					     section in the compact bar. -->
 					<include content="NextHomeRow">
 						<param name="group_id" value="2610" />
+						<param name="far" value="[!$EXP[NextHomeFrom3] + Control.IsVisible(2310) + Control.IsVisible(2410) + Control.IsVisible(2510)]" />
 						<param name="list_id" value="2600" />
 						<param name="any_below" value="$EXP[NextHomeAny7]" />
 						<param name="icon" value="DefaultTVShows.png" />
@@ -296,6 +303,7 @@
 					</include>
 					<include content="NextHomeRow">
 						<param name="group_id" value="2710" />
+						<param name="far" value="[!$EXP[NextHomeFrom4] + Control.IsVisible(2410) + Control.IsVisible(2510) + Control.IsVisible(2610)]" />
 						<param name="list_id" value="2700" />
 						<param name="icon" value="DefaultMusicSongs.png" />
 						<param name="loader_id" value="2701" />
@@ -361,9 +369,11 @@
 						<onclick>RunScript(script.next.helper,details,$INFO[Container(3001).ListItem.Property(Next.Details)])</onclick>
 					</control>
 				</control>
+				<!-- Hidden over the rows, as the running dot redraws the page too. -->
 				<control type="group">
 					<left>120</left>
 					<top>694</top>
+					<include>NextHandoffHides</include>
 					<include content="NextHeroDot"><param name="index" value="1" /><param name="x" value="0" /><param name="x_after" value="48" /></include>
 					<include content="NextHeroDot"><param name="index" value="2" /><param name="x" value="26" /><param name="x_after" value="74" /></include>
 					<include content="NextHeroDot"><param name="index" value="3" /><param name="x" value="52" /><param name="x_after" value="100" /></include>
@@ -383,7 +393,7 @@
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -392,7 +402,7 @@
 					<label>$LOCALIZE[31852]</label>
 				</control>
 				<control type="textbox">
-					<left>460</left>
+					<centerleft>50%</centerleft>
 					<top>558</top>
 					<width>1000</width>
 					<height>84</height>
@@ -404,7 +414,7 @@
 				<control type="grouplist" id="3200">
 					<left>120</left>
 					<top>682</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<orientation>horizontal</orientation>
 					<align>center</align>
@@ -429,7 +439,7 @@
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -438,7 +448,7 @@
 					<label>$VAR[NextHelperOffTitle]</label>
 				</control>
 				<control type="textbox">
-					<left>460</left>
+					<centerleft>50%</centerleft>
 					<top>558</top>
 					<width>1000</width>
 					<height>84</height>
@@ -450,7 +460,7 @@
 				<control type="grouplist" id="3300">
 					<left>120</left>
 					<top>682</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<orientation>horizontal</orientation>
 					<align>center</align>

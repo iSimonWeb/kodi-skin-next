@@ -11,10 +11,11 @@
 	<depth>DepthOSD+</depth>
 	<controls>
 		<control type="group">
+			<include>NextPlayerFoot</include>
 			<include>NextOsdSlide</include>
 			<!-- The panel's rounded foot; its top is the grouplist's first row. -->
 			<control type="image">
-				<left>1240</left>
+				<right>120</right>
 				<top>864</top>
 				<width>560</width>
 				<height>56</height>
@@ -23,7 +24,7 @@
 			</control>
 			<!-- Bottom-aligned, so hidden rows drop out at the top. -->
 			<control type="grouplist" id="11060">
-				<left>1240</left>
+				<right>120</right>
 				<top>8</top>
 				<width>560</width>
 				<height>896</height>

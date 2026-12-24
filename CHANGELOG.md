@@ -27,9 +27,51 @@ All notable changes to this project are documented here. The format follows
   library and the weather. The wall behind it takes its colours as it plays.
   It has a pause button, stops when it is out of view, and leaves the still to
   anyone who asked for less motion or less data. `tools/release/film.py` films
-  it, so a change of the skin's look takes one command. It records Kodi in a window on the main
-  display: on ours, a second one on a USB dock, Kodi draws only 25 frames a
-  second, and 120 to 240 on the laptop's own.
+  it, so a change of the skin's look takes one command. It records Kodi in a
+  window on the main display: on our second one Kodi has drawn only 25 frames
+  a second, and 120 to 240 on the laptop's own.
+
+## [0.89.4] - 2026-12-24
+
+### Fixed
+
+- **Next fills every screen shape, from 4:3 to 21:9.** On anything wider than
+  16:9 the rows of Home, Search and the info pages stopped at 1920 px with a
+  card cut in mid-air, and the library, the TV guide, the weather and their
+  clocks stayed in the left part of the screen. Rows now run to the edge, the
+  library shows up to six posters a row beside a wider info panel, the guide
+  and the weather show more, and what is centred is centred on the screen.
+- On a tall screen (4:3, 3:2, 16:10) the player's controls sit at the bottom,
+  over their shade, not two thirds of the way down, and the TV guide shows up
+  to ten channels in place of six.
+- The context menu stands beside its card on every shape. In the library it
+  knew only 1080 and 1200 px of height, so at 4:3, 3:2, on wide screens and at
+  1366x768 the lit card was drawn at the top edge, away from its own place.
+- The player's menus, the volume bar and the page's chevrons keep to the right
+  edge of a wide screen, and the subtitle search, the stream details and a
+  picture's information to its middle.
+- Helper 0.40.3: it knows how many cards a wide or tall screen shows, so all of
+  them fade their art in as it lands.
+
+### Changed
+
+- The sizes that depend on the screen's shape are generated from `addon.xml`
+  (`tools/dev/build_canvas_sizes.py`), and the context menu's tables are now
+  written in place. The 16:9 numbers came out the same as before.
+
+## [0.89.3] - 2026-12-24
+
+### Fixed
+
+- **Home rests while you browse its rows.** The hero's slow push-in and the
+  running dot of its slides went on under the rows, faded out but not hidden,
+  and any animation makes Kodi draw the whole page again on every frame. Both
+  now hide once the handoff ends. Resting on a row took 18 % of a laptop core
+  before and 7 % after, at the same frame rate.
+- Home's page is one tall grouplist, and Kodi works through all of its rows on
+  every frame, on screen or not. A filled row far from the page's own now
+  steps out: past the third visible row below it, or beyond the row above.
+  Rows still load as they did, as an empty one stays in.
 
 ## [0.89.2] - 2026-12-24
 

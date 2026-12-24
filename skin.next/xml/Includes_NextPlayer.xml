@@ -174,6 +174,12 @@
 		</definition>
 	</include>
 
+	<!-- The player's parts are placed on 1080 lines that end at the screen's
+	     bottom, where the picture's scrim is, whatever the canvas's height. -->
+	<include name="NextPlayerFoot">
+		<bottom>0</bottom>
+		<height>1080</height>
+	</include>
 	<!-- The OSD's parts come and go together: 24 px up and a fade, 220 ms,
 	     cubic out, on the window's open and close and on their own condition.
 	     Reduce motion keeps the fade, and Lite swaps at once. -->
@@ -285,7 +291,7 @@
 			<control type="slider">
 				<left>120</left>
 				<top>$PARAM[top]</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>$PARAM[size]</height>
 				<texturesliderbar colordiffuse="00FFFFFF">next/disc$PARAM[size].png</texturesliderbar>
 				<textureslidernib colordiffuse="$PARAM[nibcolor]">next/disc$PARAM[size].png</textureslidernib>
@@ -312,7 +318,7 @@
 			<control type="progress">
 				<left>120</left>
 				<top>897</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>6</height>
 				<info2>$PARAM[bufferstart]</info2>
 				<info>$PARAM[buffer]</info>
@@ -323,7 +329,7 @@
 			<control type="progress">
 				<left>120</left>
 				<top>897</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>6</height>
 				<info>$PARAM[target]</info>
 				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
@@ -334,7 +340,7 @@
 			<control type="progress">
 				<left>120</left>
 				<top>897</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>6</height>
 				<info>$PARAM[position]</info>
 				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
@@ -344,7 +350,7 @@
 			<control type="progress">
 				<left>120</left>
 				<top>897</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>6</height>
 				<info>$PARAM[target]</info>
 				<texturebg border="3" colordiffuse="00FFFFFF">next/disc6.png</texturebg>
@@ -355,7 +361,7 @@
 			<control type="ranges">
 				<left>120</left>
 				<top>897</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>6</height>
 				<texturebg colordiffuse="00FFFFFF">colors/white.png</texturebg>
 				<righttexture colordiffuse="FF000000">colors/white.png</righttexture>
@@ -366,7 +372,7 @@
 			<control type="slider">
 				<left>122</left>
 				<top>892</top>
-				<width>1676</width>
+				<right>122</right>
 				<height>16</height>
 				<texturesliderbar colordiffuse="00FFFFFF">next/disc16.png</texturesliderbar>
 				<textureslidernib colordiffuse="$VAR[NextScreenDark]">next/disc16.png</textureslidernib>
@@ -585,12 +591,22 @@
 			</control>
 		</definition>
 	</include>
-	<!-- Custom_1101's panel: left and the grouplist's height place it, the
-	     foot 40 px over the grouplist's end. -->
+	<include name="NextSettingsListRight">
+		<right>120</right>
+		<include>NextPlayerFoot</include>
+	</include>
+	<include name="NextSettingsListMiddle">
+		<centerleft>50%</centerleft>
+		<centertop>50%</centertop>
+		<height>1080</height>
+	</include>
+	<!-- Custom_1101's panel: place (below) and the grouplist's height place
+	     it, the foot 40 px over the grouplist's end. -->
 	<include name="NextSettingsListPanel">
 		<definition>
 			<control type="group">
-				<left>$PARAM[left]</left>
+				<include>$PARAM[place]</include>
+				<width>560</width>
 				<visible>!Window.IsActive(DialogSettings.xml) + !Window.IsActive(DialogSlider.xml) + !Window.IsActive(GameVideoFilter) + !Window.IsActive(GameStretchMode) + !Window.IsActive(GameControllers) + !Window.IsActive(GamePorts) + !Window.IsActive(GameVideoRotation)</visible>
 				<include>Visible_Fade</include>
 				<include>NextOsdSlide</include>
@@ -1061,7 +1077,7 @@
 	<include name="NextStreamsScrollbar">
 		<definition>
 			<control type="scrollbar" id="$PARAM[id]">
-				<left>$PARAM[left]</left>
+				<right>$PARAM[right]</right>
 				<top>592</top>
 				<width>6</width>
 				<height>304</height>

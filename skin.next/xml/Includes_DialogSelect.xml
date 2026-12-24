@@ -451,7 +451,7 @@
 			<control type="grouplist">
 				<left>120</left>
 				<top>40</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>72</height>
 				<orientation>horizontal</orientation>
 				<align>right</align>
@@ -466,7 +466,7 @@
 			<control type="group">
 				<left>120</left>
 				<top>136</top>
-				<width>1680</width>
+				<right>120</right>
 				<visible>Integer.IsEqual(Container(3).NumItems,0)</visible>
 				<control type="label">
 					<top>104</top>

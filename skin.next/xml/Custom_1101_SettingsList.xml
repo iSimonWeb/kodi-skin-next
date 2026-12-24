@@ -17,12 +17,12 @@
 	<onunload>ClearProperty(settingslist_content,Home)</onunload>
 	<controls>
 		<include content="NextSettingsListPanel" condition="String.IsEqual(Window(home).Property(settingslist_content),games)">
-			<param name="left" value="680" />
+			<param name="place" value="NextSettingsListMiddle" />
 			<param name="height" value="844" />
 			<param name="foot" value="812" />
 		</include>
 		<include content="NextSettingsListPanel" condition="!String.IsEqual(Window(home).Property(settingslist_content),games)">
-			<param name="left" value="1240" />
+			<param name="place" value="NextSettingsListRight" />
 			<param name="height" value="896" />
 			<param name="foot" value="864" />
 		</include>
