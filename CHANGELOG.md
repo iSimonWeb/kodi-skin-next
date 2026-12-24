@@ -27,9 +27,23 @@ All notable changes to this project are documented here. The format follows
   library and the weather. The wall behind it takes its colours as it plays.
   It has a pause button, stops when it is out of view, and leaves the still to
   anyone who asked for less motion or less data. `tools/release/film.py` films
-  it, so a change of the skin's look takes one command. It records Kodi in a window on the main
-  display: on ours, a second one on a USB dock, Kodi draws only 25 frames a
-  second, and 120 to 240 on the laptop's own.
+  it, so a change of the skin's look takes one command. It records Kodi in a
+  window on the main display: on our second one Kodi has drawn only 25 frames
+  a second, and 120 to 240 on the laptop's own.
+
+## [0.89.3] - 2026-12-24
+
+### Fixed
+
+- **Home rests while you browse its rows.** The hero's slow push-in and the
+  running dot of its slides went on under the rows, faded out but not hidden,
+  and any animation makes Kodi draw the whole page again on every frame. Both
+  now hide once the handoff ends. Resting on a row took 18 % of a laptop core
+  before and 7 % after, at the same frame rate.
+- Home's page is one tall grouplist, and Kodi works through all of its rows on
+  every frame, on screen or not. A filled row far from the page's own now
+  steps out: past the third visible row below it, or beyond the row above.
+  Rows still load as they did, as an empty one stays in.
 
 ## [0.89.2] - 2026-12-24
 

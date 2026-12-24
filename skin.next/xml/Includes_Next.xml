@@ -1923,6 +1923,12 @@
 		<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextHomeInRows] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 		<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextHomeInRows] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 	</include>
+	<!-- Hides a group once what is in it has left with NextHandoffOut, and shows
+	     it again as that comes back. -->
+	<include name="NextHandoffHides">
+		<visible>!$EXP[NextHomeInRows]</visible>
+		<animation effect="fade" start="100" end="100" time="450" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
+	</include>
 	<!-- The backdrop's fanart as the rows take over: the prototype's 450 ms
 	     linear fade, kept under Reduce motion; Lite swaps at once. -->
 	<include name="NextHandoffFadeIn">
@@ -2483,6 +2489,7 @@
 		<param name="onup_alt_when">false</param>
 		<param name="icon">DefaultMovies.png</param>
 		<param name="fade">300</param>
+		<param name="far">false</param>
 		<param name="first">false</param>
 		<param name="any_below">false</param>
 		<param name="pager_left">1840</param>
@@ -2647,6 +2654,10 @@
 					<width>1824</width>
 					<height>$PARAM[list_height]</height>
 					<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | [Container($PARAM[loader_id]).IsUpdating + !String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0)]]</visible>
+					<!-- Kodi works through every row of the page on each frame, on
+					     screen or not, so a filled row far from the page's own steps
+					     out. An empty one stays: a hidden list doesn't load. -->
+					<visible>![$PARAM[far]] | Integer.IsEqual(Container($PARAM[list_id]).NumItems,0)</visible>
 					<!-- Cards fade in as they arrive in an empty row. A row already
 					     filled when Home opens takes the end state at once, and a
 					     reload keeps its items, so neither fades. -->
@@ -3038,6 +3049,7 @@
 	<expression name="NextHomeFrom5">[String.IsEqual(Window(Home).Property(Next.Home.Row),2500) | $EXP[NextHomeFrom6]]</expression>
 	<expression name="NextHomeFrom4">[String.IsEqual(Window(Home).Property(Next.Home.Row),2400) | $EXP[NextHomeFrom5]]</expression>
 	<expression name="NextHomeFrom3">[String.IsEqual(Window(Home).Property(Next.Home.Row),2300) | $EXP[NextHomeFrom4]]</expression>
+	<expression name="NextHomeFrom1">[String.IsEqual(Window(Home).Property(Next.Home.Row),2100) | $EXP[NextHomeFrom2]]</expression>
 	<expression name="NextHomeFrom2">[String.IsEqual(Window(Home).Property(Next.Home.Row),2200) | $EXP[NextHomeFrom3]]</expression>
 	<!-- The wheel can take the page further down: two rows or more below its own,
 	     or one under the posters, whose last row lifts the page. -->
