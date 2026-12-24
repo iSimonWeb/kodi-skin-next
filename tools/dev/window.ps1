@@ -1,7 +1,7 @@
 # Moves a windowed Kodi to LEFT, TOP, WIDTH by HEIGHT inside its frame, and
 # prints where it was, in the same terms. film.py films it on the main display:
-# one on a USB dock may take frames too slowly, and Kodi draws no faster than
-# its display. Kodi goes full screen on the display its window is on, so
+# another may take frames too slowly, and Kodi draws no faster than its
+# display. Kodi goes full screen on the display its window is on, so
 # put the window back before toggling that.
 param([int]$left = 40, [int]$top = 40, [int]$width = 1920, [int]$height = 1080)
 Add-Type @"

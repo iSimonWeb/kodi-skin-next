@@ -846,10 +846,10 @@ hand.**
   device, as touch, takes none.
 - The TV plays a film that `tools/release/film.py` records from Kodi, and no
   footage of a real film is in it. It records Kodi's window on the main
-  display: our second one, on a USB dock, takes 25 frames a second, and Kodi
-  draws no faster than its display. The film ends on Home, unseen, because
-  Windows sends no frames of a still page and the recorder then neither stops
-  nor times its end right.
+  display: on our second one, wired to the laptop by HDMI, Kodi has drawn only
+  25 frames a second, for a reason we haven't found. The film ends on Home,
+  unseen, because Windows sends no frames of a still page and the recorder
+  then neither stops nor times its end right.
 - The still under the film is hidden once that plays. At 125 % and 150 %
   scaling the browser rounds the two to pixels apart, and it showed as a line
   at the edge; `object-fit` changes nothing there.
