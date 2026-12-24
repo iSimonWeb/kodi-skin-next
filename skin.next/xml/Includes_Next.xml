@@ -1060,7 +1060,11 @@
 	<!-- Kodi ends the profiles panel with its own "Add profile..." item, which
 	     takes a plus. -->
 	<expression name="NextCardAddProfile">Window.IsActive(profiles) + String.IsEqual(ListItem.Label,$LOCALIZE[20058])</expression>
-	<expression name="NextCardGlyph">$EXP[NextCardMore] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph)) | $EXP[NextCardMusicBare] | $EXP[NextCardAddProfile]</expression>
+	<!-- Kodi's own entries on top of the add-on updates, "Install auto updates
+	     only" and "Install all updates", come without art and take the updates'
+	     arrows. -->
+	<expression name="NextCardUpdates">String.IsEqual(ListItem.FolderPath,addons://update_all/) | String.IsEqual(ListItem.FolderPath,addons://update_allowed/)</expression>
+	<expression name="NextCardGlyph">$EXP[NextCardMore] | $EXP[NextCardUpdates] | ListItem.IsParentFolder | !String.IsEmpty(ListItem.Property(Next.Glyph)) | $EXP[NextCardMusicBare] | $EXP[NextCardAddProfile]</expression>
 	<!-- A card without art shows its media type's icon: the item's type, else
 	     its own icon when it is one of Kodi's Default ones (a folder's is
 	     DefaultFolder.png, which a TV show would not want), else a video. -->
@@ -1078,6 +1082,7 @@
 	<!-- A library's parent folder item takes an arrow up. -->
 	<variable name="NextCardGlyphText">
 		<value condition="$EXP[NextCardMore]">&#xE13A;</value>
+		<value condition="$EXP[NextCardUpdates]">&#xE094;</value>
 		<value condition="$EXP[NextCardAddProfile]">&#xE3D4;</value>
 		<value condition="ListItem.IsParentFolder">&#xE08E;</value>
 		<value condition="!String.IsEmpty(ListItem.Property(Next.Glyph))">$INFO[ListItem.Property(Next.Glyph)]</value>
@@ -1602,28 +1607,49 @@
 
 	<!-- A category pill on the add-on launcher (1100): dim text at rest; the
 	     category on show (the list's selected item) sits on a seat, and on
-	     the accent while the list has focus. -->
+	     the accent while the list has focus. Updates takes a wider one while
+	     it counts: a list's cells share one width, so as the last tab it
+	     runs past its own. -->
 	<include name="NextLauncherPill">
 		<param name="current">false</param>
 		<definition>
 			<control type="group">
+				<visible>!$EXP[NextLauncherCounts]</visible>
+				<include content="NextLauncherPillShape">
+					<param name="current" value="$PARAM[current]" />
+					<param name="width" value="180" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>$EXP[NextLauncherCounts]</visible>
+				<include content="NextLauncherPillShape">
+					<param name="current" value="$PARAM[current]" />
+					<param name="width" value="232" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<expression name="NextLauncherCounts">String.IsEqual(ListItem.Property(cat),updates) + Integer.IsGreater(System.AddonUpdateCount,0)</expression>
+	<include name="NextLauncherPillShape">
+		<definition>
+			<control type="group">
 				<visible>$PARAM[current]</visible>
 				<control type="image">
-					<width>180</width>
+					<width>$PARAM[width]</width>
 					<height>72</height>
 					<texture border="36">next/disc72.png</texture>
 					<colordiffuse>$VAR[NextSeat]</colordiffuse>
 				</control>
 				<control type="image">
 					<visible>Control.HasFocus(9000)</visible>
-					<width>180</width>
+					<width>$PARAM[width]</width>
 					<height>72</height>
 					<texture border="36">next/disc72.png</texture>
 					<colordiffuse>$VAR[NextAccent]</colordiffuse>
 				</control>
 			</control>
 			<control type="label">
-				<width>180</width>
+				<width>$PARAM[width]</width>
 				<height>72</height>
 				<align>center</align>
 				<aligny>center</aligny>
@@ -1633,7 +1659,7 @@
 				<visible>!$PARAM[current]</visible>
 			</control>
 			<control type="label">
-				<width>180</width>
+				<width>$PARAM[width]</width>
 				<height>72</height>
 				<align>center</align>
 				<aligny>center</aligny>
@@ -1643,7 +1669,7 @@
 				<visible>$PARAM[current] + !Control.HasFocus(9000)</visible>
 			</control>
 			<control type="label">
-				<width>180</width>
+				<width>$PARAM[width]</width>
 				<height>72</height>
 				<align>center</align>
 				<aligny>center</aligny>

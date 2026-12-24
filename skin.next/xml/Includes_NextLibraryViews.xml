@@ -432,7 +432,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square) + !String.IsEmpty(ListItem.Icon)">$INFO[ListItem.Icon]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),home_square)">$VAR[NextMenuCardFallback]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),picture) | String.IsEqual(Window(Home).Property(Next.Menu.Card),music)">$INFO[ListItem.Art(thumb)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon_scale)">$INFO[ListItem.Icon]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),addon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),favourite) | String.IsEqual(Window(Home).Property(Next.Menu.Card),game) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon) | String.IsEqual(Window(Home).Property(Next.Menu.Card),row_icon_scale)">$VAR[NextListIcon]</value>
 		<value condition="String.IsEqual(Window(Home).Property(Next.Menu.Card),row_album)">$VAR[NextSquareArt]</value>
 	</variable>
 	<variable name="NextMenuCardHasArt">
@@ -1043,11 +1043,17 @@
 	<variable name="NextListAlbumArtist">
 		<value condition="String.IsEqual(ListItem.DBType,album)">$INFO[ListItem.Artist]</value>
 	</variable>
+	<!-- Kodi's file icon on its own update entries gives way to the arrows
+	     their cards show (NextCardUpdates). -->
+	<variable name="NextListIcon">
+		<value condition="$EXP[NextCardUpdates]">DefaultAddonsUpdates.png</value>
+		<value>$INFO[ListItem.Icon]</value>
+	</variable>
 	<!-- Everything else (files, sources, genres, add-ons, plugin folders):
 	     the icon, the label and Kodi's label2. Kodi's own icons take the dim
 	     ink; an add-on's keeps its colours inside a rounded square. -->
 	<include name="NextListIconRow">
-		<param name="icon">$INFO[ListItem.Icon]</param>
+		<param name="icon">$VAR[NextListIcon]</param>
 		<param name="icon_default">String.StartsWith(ListItem.Icon,Default)</param>
 		<param name="label">$INFO[ListItem.Label]</param>
 		<param name="label2">$INFO[ListItem.Label2]</param>

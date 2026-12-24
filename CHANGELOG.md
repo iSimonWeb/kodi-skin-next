@@ -22,6 +22,18 @@ All notable changes to this project are documented here. The format follows
   wordmark, live text on madebysimon.dev, is outlined from Red Hat Mono Bold
   at that site's size and spacing, so the page loads no font for it.
 
+## [0.89.2] - 2026-12-24
+
+### Fixed
+
+- The Updates tab on the Add-ons page grows while it shows how many updates
+  there are. "Updates  ·  4" took 157 of the pill's 180 px, so its text ran
+  into the round ends; the pill is 232 px wide then.
+- "Install auto updates only" and "Install all updates", Kodi's own entries on
+  top of the updates, have Phosphor's arrows-clockwise. Kodi gives them no
+  art, so they showed a film strip on the Add-ons page and a plain file in the
+  add-on browser.
+
 ## [0.89.1] - 2026-12-24
 
 ### Changed

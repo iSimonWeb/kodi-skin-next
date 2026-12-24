@@ -95,3 +95,4 @@ snowflake e5aa
 thermometer-cold e5c8
 thermometer-hot e5ca
 question e3e8
+arrows-clockwise e094
