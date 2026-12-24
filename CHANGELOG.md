@@ -26,13 +26,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- The Updates tab on the Add-ons page grows while it shows how many updates
-  there are. "Updates  ·  4" took 157 of the pill's 180 px, so its text ran
-  into the round ends; the pill is 232 px wide then.
-- "Install auto updates only" and "Install all updates", Kodi's own entries on
-  top of the updates, have Phosphor's arrows-clockwise. Kodi gives them no
-  art, so they showed a film strip on the Add-ons page and a plain file in the
-  add-on browser.
+- **The Updates tab on the Add-ons page grows to fit its count, and the entries
+  that install updates have an update icon.** "Updates  ·  4" took 157 of the
+  pill's 180 px, so its text ran into the round ends; the pill is 232 px wide
+  while it counts. Kodi gives "Install auto updates only" and "Install all
+  updates" no art, so they showed a film strip there and a plain file in the
+  add-on browser; both have Phosphor's arrows-clockwise now.
 
 ## [0.89.1] - 2026-12-24
 
