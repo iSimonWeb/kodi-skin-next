@@ -799,9 +799,14 @@ put another card under the pointer, and so on. Read in the source of 21 and
   this way, until it moves again.
 - **A row that empties under the page hands its place to the next one**
   (the helper's `page_row.py`), as focus can't tell us any more.
-- **The steps are paced** by an off-screen list, since a trackpad sends
-  dozens of wheel events per flick: Kodi's `Container.Scrolling` stays true
-  for 200 ms after a scrollbar pages a list.
+- **The helper paces the wheel** (`wheel.py`): a row per notch, 200 ms apart
+  at the closest, and one row per trackpad scroll, however long it glides.
+  Kodi drops an event's size, so only a crowd of them tells a trackpad. The
+  skin can't count them: it sees one only when focus moves, every 40 ms or
+  so. Through the helper a step takes a median 46 ms against 31 for the
+  keymap focusing the button itself, which we accept. That takes a 20 ms wait
+  in the helper's loop, as Kodi calls back only between waits; with no pointer
+  about it waits 100 ms.
 - **Faded controls step off the screen**, as Kodi hit-tests what it draws at
   zero opacity. That slide takes 1 ms: Kodi never reverses a delayed slide
   of zero length.

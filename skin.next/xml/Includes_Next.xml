@@ -2884,8 +2884,9 @@
 		<ondown condition="Window.IsActive(home) + $EXP[NextHomeEmpty]">3200</ondown>
 		<ondown condition="Window.IsActive(home) + $EXP[NextHelperOff]">3300</ondown>
 	</include>
-	<!-- The wheel and vertical swipes: the helper's keymap (keymap.py) focuses
-	     one of a page's two steps, which puts focus back on the page's own row,
+	<!-- The wheel, which the helper paces (wheel.py), vertical swipes, through
+	     its keymap (keymap.py), and the page's chevrons focus one of a page's
+	     two steps, which puts focus back on the page's own row,
 	     or where it rests, then presses Up or Down, so the page moves as for
 	     the keys, over hidden rows too. Rows are prefix 100 to prefix 700, page
 	     the property that holds the page's row, rest the include that focuses
@@ -2908,37 +2909,7 @@
 				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]600)">SetFocus($PARAM[prefix]600)</onfocus>
 				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]700)">SetFocus($PARAM[prefix]700)</onfocus>
 				<include>$PARAM[rest]</include>
-				<onfocus condition="[$PARAM[can]] + !Container($PARAM[clock]).Scrolling">Action($PARAM[action])</onfocus>
-				<onfocus condition="!Container($PARAM[clock]).Scrolling + Container($PARAM[clock]).HasNext">PageDown($PARAM[clock]1)</onfocus>
-				<onfocus condition="!Container($PARAM[clock]).Scrolling + !Container($PARAM[clock]).HasNext">PageUp($PARAM[clock]1)</onfocus>
-			</control>
-		</definition>
-	</include>
-	<!-- The steps' clock: a trackpad sends one flick as dozens of small wheel
-	     events, so a step waits 200 ms after the last. Kodi calls a list
-	     Scrolling for that long after its scrollbar pages it, and this one,
-	     off the screen, has nothing else to do. -->
-	<include name="NextPageStepClock">
-		<definition>
-			<control type="list" id="$PARAM[id]">
-				<left>-100</left>
-				<width>1</width>
-				<height>1</height>
-				<orientation>vertical</orientation>
-				<scrolltime>0</scrolltime>
-				<pagecontrol>$PARAM[id]1</pagecontrol>
-				<itemlayout width="1" height="1" />
-				<focusedlayout width="1" height="1" />
-				<content>
-					<item><label /><onclick>noop</onclick></item>
-					<item><label /><onclick>noop</onclick></item>
-				</content>
-			</control>
-			<control type="scrollbar" id="$PARAM[id]1">
-				<left>-100</left>
-				<width>1</width>
-				<height>1</height>
-				<orientation>vertical</orientation>
+				<onfocus condition="$PARAM[can]">Action($PARAM[action])</onfocus>
 			</control>
 		</definition>
 	</include>

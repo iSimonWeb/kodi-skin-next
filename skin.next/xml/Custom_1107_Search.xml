@@ -406,7 +406,6 @@
 			<param name="prefix" value="4" />
 			<param name="page" value="Next.Search.Row" />
 			<param name="rest" value="NextSearchRestFocus" />
-			<param name="clock" value="4995" />
 			<param name="action" value="noop" />
 			<param name="can" value="false" />
 		</include>
@@ -416,7 +415,6 @@
 			<param name="prefix" value="4" />
 			<param name="page" value="Next.Search.Row" />
 			<param name="rest" value="NextSearchRestFocus" />
-			<param name="clock" value="4995" />
 			<param name="action" value="Up" />
 			<param name="can" value="!String.IsEmpty(Window(Home).Property(Next.Search.Row)) + $EXP[NextSearchLifted]" />
 		</include>
@@ -425,12 +423,8 @@
 			<param name="prefix" value="4" />
 			<param name="page" value="Next.Search.Row" />
 			<param name="rest" value="NextSearchRestFocus" />
-			<param name="clock" value="4995" />
 			<param name="action" value="Down" />
 			<param name="can" value="$EXP[NextSearchMoreBelow]" />
-		</include>
-		<include content="NextPageStepClock">
-			<param name="id" value="4995" />
 		</include>
 		<include content="NextPagePagers">
 			<param name="up_id" value="4992" />

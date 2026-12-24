@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.88.2] - 2026-12-24
+
+### Changed
+
+- One trackpad scroll turns Home, Search and the info dialog by one row, its
+  glide included. It ran on by a row every 200 ms. A scroll straight back
+  counts at once, and a wheel still turns a row per notch.
+
 ## [0.88.1] - 2026-12-24
 
 ### Fixed

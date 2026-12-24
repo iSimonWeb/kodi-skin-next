@@ -42,16 +42,17 @@ POINTER_KEYS = {
     "touch": ("longpress", 'tap pointers="2"'),
 }
 # Pages of rows, and the skin's buttons that step them (Includes_Next.xml's
-# NextPageStep): the wheel and vertical swipes focus one, as Kodi would turn
-# a wheel over a row into a sideways scroll. A finger moving up asks for what
-# is below.
+# NextPageStep). Kodi would turn a wheel over a row into a sideways scroll. A
+# finger moving up asks for what is below.
+WHEEL = "NotifyAll(script.next.helper,wheel,{})"      # wheel.py paces it
 PAGES = {"Home": (2990, 2991), "window1107": (4990, 4991), "MovieInformation": (5990, 5991)}
 
 
 def _paging():
     return "".join(
         f"  <{w}>\n    <mouse>\n"
-        f"      <wheelup>SetFocus({up})</wheelup>\n      <wheeldown>SetFocus({down})</wheeldown>\n"
+        f"      <wheelup>{WHEEL.format(up)}</wheelup>\n"
+        f"      <wheeldown>{WHEEL.format(down)}</wheeldown>\n"
         "    </mouse>\n    <touch>\n"
         f'      <swipe direction="down">SetFocus({up})</swipe>\n'
         f'      <swipe direction="up">SetFocus({down})</swipe>\n'

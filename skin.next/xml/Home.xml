@@ -702,7 +702,6 @@
 			<param name="prefix" value="2" />
 			<param name="page" value="Next.Home.Row" />
 			<param name="rest" value="NextHomeRestFocus" />
-			<param name="clock" value="2995" />
 			<param name="action" value="Up" />
 			<param name="can" value="$EXP[NextHomeInRows]" />
 		</include>
@@ -711,12 +710,8 @@
 			<param name="prefix" value="2" />
 			<param name="page" value="Next.Home.Row" />
 			<param name="rest" value="NextHomeRestFocus" />
-			<param name="clock" value="2995" />
 			<param name="action" value="Down" />
 			<param name="can" value="!$EXP[NextHomeInRows] | $EXP[NextHomeMoreBelow]" />
-		</include>
-		<include content="NextPageStepClock">
-			<param name="id" value="2995" />
 		</include>
 		<include content="NextPagePagers">
 			<param name="up_id" value="2992" />
