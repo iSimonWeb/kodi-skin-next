@@ -1,6 +1,7 @@
 """Our keymap: Space plays the focused item in Next's non-video library
-windows, and the keys Kodi maps to its context menu run our script first, so
-the menu can open beside the card (resources/lib/menu_anchor.py).
+windows, the keys, clicks and touches Kodi maps to its context menu run our
+script first, so the menu can open beside the card
+(resources/lib/menu_anchor.py), and the wheel and swipes turn our pages of rows.
 
 Kodi loads keymaps from system/keymaps, then the master profile's and the
 profile's keymaps folders, each folder's files sorted by name, and a later
@@ -32,6 +33,33 @@ CONTEXT_KEYS_22 = {
 }
 
 
+# The pointer's ways to a context menu, from Kodi's mouse.xml and
+# touchscreen.xml, which open it centred. Windows with their own meaning for
+# them (the player, the slideshow, the menu itself) keep it.
+POINTER_MENU = "RunScript(script.next.helper,pointer_menu)"
+POINTER_KEYS = {
+    "mouse": ("rightclick", 'longclick id="0"'),
+    "touch": ("longpress", 'tap pointers="2"'),
+}
+# Pages of rows, and the skin's buttons that step them (Includes_Next.xml's
+# NextPageStep). Kodi would turn a wheel over a row into a sideways scroll. A
+# finger moving up asks for what is below.
+WHEEL = "NotifyAll(script.next.helper,wheel,{})"      # wheel.py paces it
+PAGES = {"Home": (2990, 2991), "window1107": (4990, 4991), "MovieInformation": (5990, 5991)}
+
+
+def _paging():
+    return "".join(
+        f"  <{w}>\n    <mouse>\n"
+        f"      <wheelup>{WHEEL.format(up)}</wheelup>\n"
+        f"      <wheeldown>{WHEEL.format(down)}</wheeldown>\n"
+        "    </mouse>\n    <touch>\n"
+        f'      <swipe direction="down">SetFocus({up})</swipe>\n'
+        f'      <swipe direction="up">SetFocus({down})</swipe>\n'
+        f"    </touch>\n  </{w}>\n"
+        for w, (up, down) in PAGES.items())
+
+
 def _kodi_major():
     try:
         return int(xbmc.getInfoLabel("System.BuildVersion").split(".")[0])
@@ -44,16 +72,18 @@ def _context_menu_keys():
     if _kodi_major() >= 22:
         for device, names in CONTEXT_KEYS_22.items():
             keys.setdefault(device, []).extend(names)
+    actions = [(device, names, CONTEXT_MENU) for device, names in keys.items()]
+    actions += [(device, names, POINTER_MENU) for device, names in POINTER_KEYS.items()]
     devices = "".join(
         f"    <{device}>\n"
-        + "".join(f"      <{key}>{CONTEXT_MENU}</{key.split()[0]}>\n" for key in names)
+        + "".join(f"      <{key}>{action}</{key.split()[0]}>\n" for key in names)
         + f"    </{device}>\n"
-        for device, names in keys.items())
+        for device, names, action in actions)
     return f"  <global>\n{devices}  </global>\n"
 
 
 def _content():
-    body = _context_menu_keys() + "".join(
+    body = _context_menu_keys() + _paging() + "".join(
         f"  <{w}>\n    <keyboard>\n      <space>PlayPause</space>\n    </keyboard>\n  </{w}>\n"
         for w in WINDOWS)
     return f"{MARKER}\n<keymap>\n{body}</keymap>\n"

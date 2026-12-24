@@ -9,7 +9,21 @@
 		<include>NextLibraryBackground</include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
-			<include>NextLibraryHeader</include>
+			<control type="group" id="9980">
+				<include content="NextBarReach">
+					<param name="view" value="20" />
+					<param name="top" value="32" />
+				</include>
+				<include content="NextLibraryHeader">
+					<param name="pushed" value="true" />
+				</include>
+				<include content="NextWayUp">
+					<param name="view" value="20" />
+					<param name="right" value="20" />
+					<param name="left" value="148" />
+					<param name="top" value="60" />
+				</include>
+			</control>
 			<include content="NextFileManagerPane">
 				<param name="left" value="148" />
 				<param name="list_id" value="20" />

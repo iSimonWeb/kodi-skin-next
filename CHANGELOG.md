@@ -6,6 +6,88 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.89.1] - 2026-12-24
+
+### Changed
+
+- The library rail's More and Actions stay up for 400 ms after the pointer
+  slips to another row, so a menu's lower entries can be reached by cutting
+  the corner. Leaving the rail still closes them at once.
+
+## [0.89.0] - 2026-12-24
+
+### Added
+
+- The pages with no rail have a way out in their bar, which comes in at its
+  head while the bar has focus, as the title or the first button makes room.
+  Settings, Weather, Add-ons and Search have Kodi's mark, which goes Home; the
+  pages under another one (the settings pages, the file manager and the
+  playlist editor) have an arrow back to it. Where the bar has buttons, Left
+  from the first one reaches it with a remote too.
+- The film, music, add-on and programme dialogs have an arrow back in their
+  left margin, for the pointer and touch, in place of Estuary's touch button.
+
+### Changed
+
+- Search's query pill gives up the mark's width, 88 px, so the two fit with
+  the longest query.
+
+## [0.88.2] - 2026-12-24
+
+### Changed
+
+- One trackpad scroll turns Home, Search and the info dialog by one row, its
+  glide included. It ran on by a row every 200 ms. A scroll straight back
+  counts at once, and a wheel still turns a row per notch.
+
+## [0.88.1] - 2026-12-24
+
+### Fixed
+
+- The library's closed rail takes the pointer only on its icons. Its rows
+  reached 300 px over the cards, and the closed More list lay over more.
+- Leaving More for the content with the pointer closes it. It stayed open,
+  over a More row with no text.
+- The first card the pointer finds in a library has its ring, and a rail icon
+  goes back to rest once the pointer has left.
+- The open rail stays open under the pointer: between its rows, beside its
+  menus and under its last row, the pointer fell through to the cards. More
+  and Actions open as soon as the pointer is on them.
+
+## [0.88.0] - 2026-12-24
+
+### Added
+
+- Home, Search and the info dialog work with a mouse and with touch. The
+  pointer lights the card it is on and never moves the page. Before, Kodi's
+  hover focus slid the rows, which put another card under the pointer, which
+  slid them again: moving 20 px at a time over one spot of Home took focus
+  through rows 1, 2, 1, 3 and 5, and resting on a row's title dropped the
+  page back to the hero.
+- The wheel turns the page a row at a time, and stops with the last two rows
+  on it. A trackpad's flick, dozens of small wheel events that ran straight
+  to the last row, now moves a row per 200 ms. On touch screens a vertical
+  swipe does the same, where Kodi reports swipes (Android, iOS and Linux; we
+  read that path in Kodi's source and have not tried it on a device).
+- Chevrons turn a row or the page with a click, for a pointer without a
+  wheel and for touch on Windows. They show only while the pointer does. A
+  row's right one also covers the card the screen's edge cuts: Kodi gave a
+  click on that card to the one before it, so the seventh poster opened the
+  sixth.
+- A right-click, a long press and a two-finger tap open the context menu
+  beside its card, as the keys do. Away from any card they still go back.
+- Home's compact bar opens up while the pointer is on it, without leaving
+  the rows, and so does Search's header.
+
+### Fixed
+
+- Rows and buttons that have faded out no longer catch the pointer: a click
+  over the page could open a card nobody could see.
+- The skin settings' list no longer jumps back and forth with the pointer on
+  its last row.
+
+### Changed
+
 - Next has a new claim, "A content-driven Kodi skin that puts your library
   center stage", on the README, the install page and GitHub; "content-driven"
   comes from the add-on's summary inside Kodi. The old claim spoke only of

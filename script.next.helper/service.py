@@ -77,6 +77,8 @@ from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
 from resources.lib.art_settled import ArtSettled  # noqa: E402
 from resources.lib import small_copies  # noqa: E402
 from resources.lib.search_fit import SearchFit  # noqa: E402
+from resources.lib.page_row import PageRow  # noqa: E402
+from resources.lib import wheel  # noqa: E402
 from resources.lib.row_counts import ANY_UPDATING as HOME_ROWS_LOADING  # noqa: E402
 from resources.lib.search import LOADING as SEARCH_LOADING  # noqa: E402
 
@@ -782,6 +784,8 @@ def main():
     art_pending = ArtPending()
     art_settled = ArtSettled()
     search_fit = SearchFit()
+    page_row = PageRow()
+    wheel.start()
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
@@ -899,6 +903,7 @@ def main():
             wait = POLL_S
             now = time.monotonic()
             home = xbmc.getCondVisibility("Window.IsActive(home)")
+            page_row.tick(win)
             if home and xbmc.getCondVisibility(HERO_EMPTY):
                 if hero_empty_at is None:
                     hero_empty_at = now

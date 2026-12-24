@@ -3,7 +3,8 @@
 NextContextMenuAt (offsets for DialogContextMenu's <coordinates>, relative to
 Kodi's centring on the focused container), NextMenuSpotAt (slides to the card's
 centre, absolute, for Custom_1111_MenuSpot.xml) and NextMenuRowTop (the
-focused row's title y on Home and Search). Prints XML to stdout; paste over
+page's own row's title y on Home and Search, to which the helper adds the room
+to a row the pointer focused). Prints XML to stdout; paste over
 the old blocks.
 
 Geometry is the skin's (Home.xml rows, Includes_NextLibraryViews.xml views,
@@ -23,6 +24,7 @@ PEEK = 48
 SAFE = 120
 ZOOM = 1.08
 SCREENS = (1080, 1200)
+TALLEST = 1440       # the 4:3 canvas (addon.xml)
 
 
 def P(name):
@@ -77,13 +79,15 @@ def kodi_x(container_cx, panel):
 
 
 # Home's and Search's rows, by list id and height (Home.xml,
-# Custom_1107_Search.xml). A focused row's title sits at the page's top
+# Custom_1107_Search.xml). The page's own row's title sits at the page's top
 # (Home's 176, Search's 200) while another row shows below it; the last row
 # shown sits under the one before it instead (both pages' slides), and lifts
 # the page when the screen would cut it (lifts, read from the windows).
 HOME_ROWS = [(2100, 393), (2200, 492), (2300, 393), (2400, 393), (2500, 418), (2600, 393), (2700, 418)]
 SEARCH_ROWS = [(4100, 492), (4200, 492), (4300, 393), (4400, 393), (4500, 418), (4600, 418), (4700, 418)]
 HOME_TOP, SEARCH_TOP = 176, 200
+HERO_TOP = 760       # the first row's title under the resting hero
+HOME_PAGE, SEARCH_PAGE = "Next.Home.Row", "Next.Search.Row"
 XML = Path(__file__).resolve().parents[2] / "skin.next" / "xml"
 
 
@@ -97,15 +101,16 @@ ROW_GAP = 24
 HOME_MENU_DY = -36   # the menu's centre above its row's
 
 
-def row_tops(rows, top):
-    """(condition, title y) for the focused row, the first that holds wins."""
+def row_tops(rows, top, page):
+    """(condition, title y) for the page's row, the first that holds wins."""
+    at = lambda rid: f"String.IsEqual(Window(Home).Property({page}),{rid})"
     out = []
     for i, (rid, _) in enumerate(rows[:-1]):
         below = " | ".join(f"Control.IsVisible({r + 10})" for r, _ in rows[i + 1:])
-        out.append((f"Control.HasFocus({rid}) + [{below}]", top))
+        out.append((f"{at(rid)} + [{below}]", top))
     for i, (rid, _) in enumerate(rows):
         for prid, ph in reversed(rows[:i]):
-            out.append((f"Control.HasFocus({rid}) + Control.IsVisible({prid + 10})", top + ph + ROW_GAP))
+            out.append((f"{at(rid)} + Control.IsVisible({prid + 10})", top + ph + ROW_GAP))
     return out
 
 
@@ -115,14 +120,34 @@ def lifted_tops(window, rows, top):
     return [(f"$EXP[{name}]", under - y) for name, y in lifts(window).items()]
 
 
-ROW_TOPS = (lifted_tops("Custom_1107_Search.xml", SEARCH_ROWS, SEARCH_TOP) + row_tops(SEARCH_ROWS, SEARCH_TOP)
-            + lifted_tops("Home.xml", HOME_ROWS, HOME_TOP) + row_tops(HOME_ROWS, HOME_TOP))
+def shown_tops(window, rows, top):
+    """Every y a row's title can have with its art on the screen, whichever
+    rows show and wherever the page is: the pointer reaches them all."""
+    out = set()
+    for mask in range(1, 1 << len(rows)):
+        starts, y = [], 0
+        for i, (_, h) in enumerate(rows):
+            if mask >> i & 1:
+                starts.append(y)
+                y += h + ROW_GAP
+        pages = [top - s for s in starts[:-1]] or [top]
+        if len(starts) > 1:     # the last row lifts the page
+            pages += [top - starts[-2] - y for y in lifts(window).values()]
+        if window == "Home.xml":
+            pages.append(HERO_TOP)
+        out |= {p + s for p in pages for s in starts}
+    return {y for y in out if 0 <= y and y + 48 + 24 < TALLEST}
+
+
+ROW_TOPS = (lifted_tops("Custom_1107_Search.xml", SEARCH_ROWS, SEARCH_TOP) + row_tops(SEARCH_ROWS, SEARCH_TOP, SEARCH_PAGE)
+            + lifted_tops("Home.xml", HOME_ROWS, HOME_TOP) + row_tops(HOME_ROWS, HOME_TOP, HOME_PAGE))
 
 # Their cards: list x 96, 1824 wide, card at 24 in its slot.
 HOME = [("home_landscape", 448, 400, 225, 408, 4),
         ("home_poster", 264, 216, 324, 224, 6),
         ("home_square", 298, 250, 250, 258, 6)]
-HOME_TOPS = sorted({y for _, y in ROW_TOPS})
+HOME_TOPS = sorted(shown_tops("Home.xml", HOME_ROWS, HOME_TOP)
+                   | shown_tops("Custom_1107_Search.xml", SEARCH_ROWS, SEARCH_TOP))
 for name, iw, cw, ch, rw, slots in HOME:
     for p in range(slots):
         cx = 96 + 24 + p * iw + cw / 2
@@ -232,5 +257,6 @@ print('\t<variable name="NextMenuRowTop">')
 for cond, y in ROW_TOPS:
     print(f'\t\t<value condition="{cond}">{y}</value>')
 print(f'\t\t<value condition="Window.IsActive(1107)">{SEARCH_TOP}</value>')
+print(f'\t\t<value condition="$EXP[NextHeroRest]">{HERO_TOP}</value>')
 print(f'\t\t<value>{HOME_TOP}</value>')
 print('\t</variable>')

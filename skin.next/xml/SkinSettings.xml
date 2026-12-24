@@ -69,14 +69,26 @@
 			<include>NextWindowOpenClose</include>
 
 			<!-- Heading and clock, sharing a baseline. -->
-			<control type="label">
-				<left>120</left>
-				<top>72</top>
-				<width>1000</width>
-				<height>62</height>
-				<font>next_display_xb56</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label>$LOCALIZE[20077]</label>
+			<control type="group" id="9980">
+				<include content="NextBarReach">
+					<param name="view" value="100" />
+				</include>
+				<control type="group">
+					<include>NextBarPush</include>
+					<control type="label">
+						<left>120</left>
+						<top>72</top>
+						<width>1000</width>
+						<height>62</height>
+						<font>next_display_xb56</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$LOCALIZE[20077]</label>
+					</control>
+				</control>
+				<include content="NextWayUp">
+					<param name="view" value="100" />
+					<param name="right" value="100" />
+				</include>
 			</control>
 			<control type="grouplist">
 				<right>120</right>
@@ -148,6 +160,7 @@
 						<include>NextSettingsScrolledPast</include>
 						<!-- Mode: Left and Right step dark, light, auto; so does Select. -->
 						<control type="button" id="100">
+							<onfocus>ClearProperty(Next.Settings.Scrolled,home)</onfocus>
 							<top>0</top>
 							<include content="NextSettingsRow">
 								<param name="label" value="$LOCALIZE[31801]" />
@@ -168,6 +181,7 @@
 					<!-- Location: Select picks the weather's place or searches for a city,
 					     through the helper. -->
 					<control type="button" id="105">
+						<onfocus>ClearProperty(Next.Settings.Scrolled,home)</onfocus>
 						<top>72</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31846]" />
@@ -294,6 +308,7 @@
 					<!-- Clear recent searches: the helper forgets the keyboard's
 					     recents. Disabled while there are none, so focus moves up. -->
 					<control type="button" id="111">
+						<onfocus>SetProperty(Next.Settings.Scrolled,1,home)</onfocus>
 						<top>792</top>
 						<include content="NextSettingsRow">
 							<param name="label" value="$LOCALIZE[31922]" />

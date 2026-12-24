@@ -61,6 +61,13 @@ screen into the gitignored `.scratch/shots/`, and `sheet OUT "home:" "menu:
 down 2"` walks through states and montages one captioned shot of each. `k.sh
 help` lists the rest.
 
+`tools/dev/mouse.sh` gives Kodi mouse input without touching the real
+cursor, by posting messages to its window: `mouse.sh move 700 400 wheel 2
+rclick 700 800`, in the skin's 1920-wide pixels, `glide 25` for a
+trackpad's flick, and `sweep 700 400` to cross what lies between as a hand
+does, which `move` jumps over. Wait for the page to settle between a wheel and a click.
+With `-` it reads steps from stdin.
+
 `python3 tools/dev/snapshot.py` saves the library as JSON, with its artwork,
 into the gitignored `prototype/data/`; reruns only fetch new artwork. Against
 Kodi 21 use `KODI_PORT=8081 python3 tools/dev/snapshot.py`.

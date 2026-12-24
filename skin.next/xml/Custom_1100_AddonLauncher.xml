@@ -32,68 +32,82 @@
 
 			<!-- The heading, and the shortcuts into the add-on browser after it,
 			     which leaves the row below to the tabs. -->
-			<control type="grouplist" id="9100">
-				<left>120</left>
-				<top>72</top>
-				<width>1300</width>
-				<height>80</height>
-				<orientation>horizontal</orientation>
-				<itemgap>16</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<onleft>noop</onleft>
-				<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
-				<onright condition="!$EXP[NextMiniPlayerShown]">noop</onright>
-				<ondown>9000</ondown>
-				<control type="label">
-					<width>auto</width>
-					<height>62</height>
-					<font>next_display_xb56</font>
-					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$LOCALIZE[24001]</label>
-				</control>
+			<control type="group" id="9980">
+				<include content="NextBarReach">
+					<param name="view" value="9000" />
+				</include>
 				<control type="group">
-					<width>24</width>
-					<height>72</height>
+					<include>NextBarPush</include>
+					<control type="grouplist" id="9100">
+						<left>120</left>
+						<top>72</top>
+						<width>1300</width>
+						<height>80</height>
+						<orientation>horizontal</orientation>
+						<itemgap>16</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<onleft>9990</onleft>
+						<onright condition="$EXP[NextMiniPlayerShown]">9190</onright>
+						<onright condition="!$EXP[NextMiniPlayerShown]">noop</onright>
+						<ondown>9000</ondown>
+						<!-- The grouplist links its items' moves by id, so what comes before
+						     the first pill carries one: Left passes through to the mark. -->
+						<control type="label" id="9982">
+							<width>auto</width>
+							<height>62</height>
+							<font>next_display_xb56</font>
+							<textcolor>$VAR[NextScreen]</textcolor>
+							<label>$LOCALIZE[24001]</label>
+						</control>
+						<control type="group" id="9983">
+							<width>24</width>
+							<height>72</height>
+						</control>
+						<control type="button" id="9101">
+							<top>8</top>
+							<include content="NextHeroPill">
+								<param name="label" value="$LOCALIZE[24038]" />
+							</include>
+							<onclick>ReplaceWindow(addonbrowser,addons://repos/,return)</onclick>
+						</control>
+						<control type="button" id="9103">
+							<top>8</top>
+							<include content="NextHeroPill">
+								<param name="label" value="$LOCALIZE[24998]" />
+							</include>
+							<onclick>ReplaceWindow(addonbrowser,addons://user/,return)</onclick>
+						</control>
+					</control>
 				</control>
-				<control type="button" id="9101">
-					<top>8</top>
-					<include content="NextHeroPill">
-						<param name="label" value="$LOCALIZE[24038]" />
-					</include>
-					<onclick>ReplaceWindow(addonbrowser,addons://repos/,return)</onclick>
-				</control>
-				<control type="button" id="9103">
-					<top>8</top>
-					<include content="NextHeroPill">
-						<param name="label" value="$LOCALIZE[24998]" />
-					</include>
-					<onclick>ReplaceWindow(addonbrowser,addons://user/,return)</onclick>
-				</control>
-			</control>
-			<!-- The miniplayer before the clock, as on Home, level with the
-			     shortcuts; the clock keeps Settings' baseline. -->
-			<control type="grouplist" id="9150">
-				<left>1000</left>
-				<top>86</top>
-				<width>800</width>
-				<height>60</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<itemgap>8</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<onleft>9100</onleft>
-				<ondown>9000</ondown>
-				<include>NextMiniPlayer</include>
-				<!-- With the item gaps, Home's 32 px before the clock. -->
-				<control type="image">
-					<width>16</width>
+				<!-- The miniplayer before the clock, as on Home, level with the
+				     shortcuts; the clock keeps Settings' baseline. -->
+				<control type="grouplist" id="9150">
+					<left>1000</left>
+					<top>86</top>
+					<width>800</width>
 					<height>60</height>
-					<texture />
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<onleft>9100</onleft>
+					<ondown>9000</ondown>
+					<include>NextMiniPlayer</include>
+					<!-- With the item gaps, Home's 32 px before the clock. -->
+					<control type="image">
+						<width>16</width>
+						<height>60</height>
+						<texture />
+					</control>
+					<include content="NextClockItems">
+						<param name="top" value="-3" />
+						<param name="amtop" value="-11" />
+						<param name="pmtop" value="1" />
+					</include>
 				</control>
-				<include content="NextClockItems">
-					<param name="top" value="-3" />
-					<param name="amtop" value="-11" />
-					<param name="pmtop" value="1" />
+				<include content="NextWayHome">
+					<param name="view" value="9000" />
+					<param name="right" value="9101" />
 				</include>
 			</control>
 

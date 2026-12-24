@@ -10,8 +10,8 @@
 	     library windows pass their own conditions: shown while nothing plays
 	     behind them, and the fanart always. -->
 	<include name="ColourBackdrop">
-		<param name="shown">ControlGroup(2000).HasFocus | $EXP[NextHeroHasSlides]</param>
-		<param name="fanart_shown">ControlGroup(2000).HasFocus | !$EXP[NextHeroHasSlides]</param>
+		<param name="shown">$EXP[NextHomeInRows] | $EXP[NextHeroHasSlides]</param>
+		<param name="fanart_shown">$EXP[NextHomeInRows] | !$EXP[NextHeroHasSlides]</param>
 		<definition>
 			<control type="group">
 				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
@@ -1890,12 +1890,12 @@
 	     cubic in-out. Reduce motion keeps a short fade, and Lite swaps at once,
 	     as the bar does. -->
 	<include name="NextHandoffOut">
-		<animation type="Conditional" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<animation type="Conditional" condition="$EXP[NextHomeInRows] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="100" end="0" time="450" tween="cubic" easing="inout" />
 			<effect type="slide" end="0,-420" time="450" tween="cubic" easing="inout" />
 		</animation>
-		<animation effect="fade" start="100" end="0" time="200" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-		<animation effect="fade" start="100" end="0" time="0" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextHomeInRows] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextHomeInRows] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 	</include>
 	<!-- The backdrop's fanart as the rows take over: the prototype's 450 ms
 	     linear fade, kept under Reduce motion; Lite swaps at once. -->
@@ -1914,12 +1914,12 @@
 	     cubic in-out, as the prototype's handoff; reduce motion keeps a short
 	     fade, and Lite swaps at once. -->
 	<include name="NextBarCompactOut">
-		<animation effect="fade" start="100" end="0" time="450" tween="cubic" easing="inout" condition="ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-		<animation effect="fade" start="100" end="0" time="200" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-		<animation effect="fade" start="100" end="0" time="0" condition="ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="450" tween="cubic" easing="inout" condition="$EXP[NextBarCompact] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextBarCompact] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextBarCompact] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 	</include>
 	<include name="NextBarCompactIn">
-		<visible>ControlGroup(2000).HasFocus</visible>
+		<visible>$EXP[NextBarCompact]</visible>
 		<animation type="Visible" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="0" end="100" time="450" tween="cubic" easing="inout" />
 		</animation>
@@ -1999,9 +1999,9 @@
 				<!-- Home's compact bar hides search and settings: the pill takes
 				     their seat, 32 px before the clock as in the full bar, on the
 				     bar's own timing. -->
-				<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="Window.IsActive(home) + ControlGroup(2000).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-				<animation effect="slide" end="136,0" time="200" condition="Window.IsActive(home) + ControlGroup(2000).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-				<animation effect="slide" end="136,0" time="0" condition="Window.IsActive(home) + ControlGroup(2000).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="Window.IsActive(home) + $EXP[NextBarCompact] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" end="136,0" time="200" condition="Window.IsActive(home) + $EXP[NextBarCompact] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" end="136,0" time="0" condition="Window.IsActive(home) + $EXP[NextBarCompact] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<control type="button" id="9190">
 					<top>$PARAM[top]</top>
 					<width>360</width>
@@ -2014,10 +2014,7 @@
 					     Home's bar is spelled out here. -->
 					<onleft condition="Window.IsActive(home)">9108</onleft>
 					<onright condition="Window.IsActive(home)">9151</onright>
-					<ondown condition="Window.IsActive(home) + $EXP[NextHeroHasSlides]">3100</ondown>
-					<ondown condition="Window.IsActive(home) + !$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
-					<ondown condition="Window.IsActive(home) + $EXP[NextHomeEmpty]">3200</ondown>
-					<ondown condition="Window.IsActive(home) + $EXP[NextHelperOff]">3300</ondown>
+					<include>NextHomeBarDown</include>
 					<onleft condition="Window.IsActive(1100)">9103</onleft>
 					<ondown condition="Window.IsActive(1100)">9000</ondown>
 				</control>
@@ -2181,15 +2178,15 @@
 		<value>&#xE3D0;</value>
 	</variable>
 	<variable name="NextMiniPlayerGlyph">
-		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value condition="ControlGroup(9189).HasFocus">$VAR[NextRoom]</value>
 		<value>$VAR[NextAccent]</value>
 	</variable>
 	<variable name="NextMiniPlayerTitleColor">
-		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value condition="ControlGroup(9189).HasFocus">$VAR[NextRoom]</value>
 		<value>$VAR[NextScreen]</value>
 	</variable>
 	<variable name="NextMiniPlayerSubColor">
-		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value condition="ControlGroup(9189).HasFocus">$VAR[NextRoom]</value>
 		<value>$VAR[NextDim]</value>
 	</variable>
 	<!-- The logo pair: icon in the accent and type in screen, both room on the
@@ -2372,6 +2369,7 @@
 	     closed. rail is true in the library rail. -->
 	<include name="NextMoreList">
 		<param name="rail">false</param>
+		<param name="lit">true</param>
 		<definition>
 			<itemlayout width="368" height="80">
 				<control type="label">
@@ -2391,6 +2389,7 @@
 					<height>80</height>
 					<texture border="12">next/disc24.png</texture>
 					<colordiffuse>$VAR[NextLine]</colordiffuse>
+					<visible>$PARAM[lit]</visible>
 				</control>
 				<control type="image">
 					<top>16</top>
@@ -2398,6 +2397,7 @@
 					<height>48</height>
 					<texture border="3">next/disc6.png</texture>
 					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<visible>$PARAM[lit]</visible>
 				</control>
 				<control type="label">
 					<left>40</left>
@@ -2457,12 +2457,21 @@
 		<param name="onup_alt_when">false</param>
 		<param name="icon">DefaultMovies.png</param>
 		<param name="fade">300</param>
+		<param name="first">false</param>
+		<param name="any_below">false</param>
+		<param name="pager_left">1840</param>
+		<param name="pager_width">80</param>
+		<param name="pager_disc">2</param>
+		<param name="hover_width">1744</param>
+		<param name="pager_hit">190</param>
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
 				<visible>$PARAM[visible] + [Integer.IsGreater(Container($PARAM[loader_id]).NumItems,0) | [Container($PARAM[loader_id]).IsUpdating + !String.IsEqual(Window(Home).Property(Next.Row.$PARAM[list_id].Count),0)]]</visible>
-				<!-- Rows above the focused one fade, so they don't run under the bar. -->
-				<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[above]">Conditional</animation>
+				<!-- Rows above the page's own fade, so they don't run under the bar. -->
+				<include content="NextRowAbove">
+					<param name="above" value="$PARAM[above]" />
+				</include>
 				<control type="label">
 					<left>120</left>
 					<width>1680</width>
@@ -2619,6 +2628,13 @@
 					<orientation>horizontal</orientation>
 					<include>NextRowScroll</include>
 					<preloaditems>2</preloaditems>
+					<pagecontrol>$PARAM[list_id]3</pagecontrol>
+					<!-- Up to the right pager: Kodi leaves focus on a list while
+					     the pointer is in it, a pager over it or not. -->
+					<hitrect x="96" y="48" w="$PARAM[hover_width]" h="$PARAM[list_height]" />
+					<!-- The page's place moves along with focus (NextHomeInRows). -->
+					<onup condition="![$PARAM[first]]">SetProperty(Next.Home.Row,$PARAM[onup],home)</onup>
+					<ondown condition="$PARAM[any_below]">SetProperty(Next.Home.Row,$PARAM[ondown],home)</ondown>
 					<!-- onup_alt replaces onup while onup_alt_when holds. -->
 					<onup condition="![$PARAM[onup_alt_when]]">$PARAM[onup]</onup>
 					<onup condition="$PARAM[onup_alt_when]">$PARAM[onup_alt]</onup>
@@ -2648,6 +2664,308 @@
 					</focusedlayout>
 					<content target="$PARAM[target]" sortby="$PARAM[sortby]" sortorder="$PARAM[sortorder]" limit="15">$PARAM[content]</content>
 				</control>
+				<include content="NextRowPagers">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="height" value="$PARAM[list_height]" />
+					<param name="left" value="$PARAM[pager_left]" />
+					<param name="width" value="$PARAM[pager_width]" />
+					<param name="disc_left" value="$PARAM[pager_disc]" />
+					<param name="hit_height" value="$PARAM[pager_hit]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A row's pagers, for the pointer and touch: a chevron over each end that
+	     turns the row a page, shown while the pointer is on the row. The right
+	     one covers the card the edge cuts, as Kodi hands a press on that card to
+	     the one before it. Kodi pages a list through its scrollbar, which stays
+	     off the screen. Ids are the list's plus 3, 4 and 5. -->
+	<include name="NextRowPagers">
+		<param name="top">48</param>
+		<param name="left">1840</param>
+		<param name="width">80</param>
+		<param name="disc_left">2</param>
+		<param name="tone"></param>
+		<param name="when">true</param>
+		<param name="hit_height">190</param>
+		<definition>
+			<control type="scrollbar" id="$PARAM[list_id]3">
+				<left>-100</left>
+				<width>1</width>
+				<height>1</height>
+				<orientation>horizontal</orientation>
+				<showonepage>false</showonepage>
+			</control>
+			<include content="NextRowPager">
+				<param name="id" value="$PARAM[list_id]4" />
+				<param name="other_id" value="$PARAM[list_id]5" />
+				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="left" value="0" />
+				<param name="width" value="96" />
+				<param name="disc_left" value="18" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="hit_height" value="$PARAM[hit_height]" />
+				<param name="tone" value="$PARAM[tone]" />
+				<param name="shown" value="Container($PARAM[list_id]).HasPrevious + [$PARAM[when]]" />
+				<param name="page" value="PageUp" />
+				<param name="caret" value="left" />
+			</include>
+			<include content="NextRowPager">
+				<param name="id" value="$PARAM[list_id]5" />
+				<param name="other_id" value="$PARAM[list_id]4" />
+				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="left" value="$PARAM[left]" />
+				<param name="width" value="$PARAM[width]" />
+				<param name="disc_left" value="$PARAM[disc_left]" />
+				<param name="top" value="$PARAM[top]" />
+				<param name="height" value="$PARAM[height]" />
+				<param name="hit_height" value="$PARAM[hit_height]" />
+				<param name="tone" value="$PARAM[tone]" />
+				<param name="shown" value="Container($PARAM[list_id]).HasNext + [$PARAM[when]]" />
+				<param name="page" value="PageDown" />
+				<param name="caret" value="right" />
+			</include>
+		</definition>
+	</include>
+	<include name="NextRowPager">
+		<param name="hit_height">190</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<visible>$PARAM[shown]</visible>
+				<control type="button" id="$PARAM[id]">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<!-- Short of the foot of a row, where the page's own chevron
+					     can stand. -->
+					<hitrect x="0" y="0" w="$PARAM[width]" h="$PARAM[hit_height]" />
+					<texturefocus />
+					<texturenofocus />
+					<label />
+					<onclick>$PARAM[page]($PARAM[list_id]3)</onclick>
+					<!-- A key pressed here goes back to the row. -->
+					<onup>$PARAM[list_id]</onup>
+					<ondown>$PARAM[list_id]</ondown>
+					<onleft>$PARAM[list_id]</onleft>
+					<onright>$PARAM[list_id]</onright>
+					<onback>SetFocus($PARAM[list_id])</onback>
+				</control>
+				<!-- The disc, centred on the art: every card's text takes 72 px. -->
+				<control type="group">
+					<left>$PARAM[disc_left]</left>
+					<top>-36</top>
+					<width>60</width>
+					<height>$PARAM[height]</height>
+					<visible>Window.IsActive(10099) + [Control.HasFocus($PARAM[list_id]) | Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[other_id])]</visible>
+					<animation effect="fade" time="200">VisibleChange</animation>
+					<include content="NextPagerDisc">
+						<param name="lit" value="Control.HasFocus($PARAM[id])" />
+						<param name="height" value="$PARAM[height]" />
+						<param name="tone" value="$PARAM[tone]" />
+						<param name="caret" value="$PARAM[caret]" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- A pager's disc: seat, and accent while its button has focus. -->
+	<include name="NextPagerDisc">
+		<definition>
+			<include content="NextPagerDiscLayer">
+				<param name="height" value="$PARAM[height]" />
+				<param name="caret" value="$PARAM[caret]" />
+				<param name="fill" value="$VAR[NextSeat$PARAM[tone]]" />
+				<param name="ink" value="$VAR[NextScreen$PARAM[tone]]" />
+			</include>
+			<control type="group">
+				<visible>$PARAM[lit]</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<include content="NextPagerDiscLayer">
+					<param name="height" value="$PARAM[height]" />
+					<param name="caret" value="$PARAM[caret]" />
+					<param name="fill" value="$VAR[NextAccent$PARAM[tone]]" />
+					<param name="ink" value="$VAR[NextRoom$PARAM[tone]]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="NextPagerDiscLayer">
+		<definition>
+			<control type="group">
+				<width>60</width>
+				<height>$PARAM[height]</height>
+				<control type="image">
+					<centertop>50%</centertop>
+					<width>60</width>
+					<height>60</height>
+					<texture>next/disc60.png</texture>
+					<colordiffuse>$PARAM[fill]</colordiffuse>
+				</control>
+				<control type="image">
+					<left>14</left>
+					<centertop>50%</centertop>
+					<width>32</width>
+					<height>32</height>
+					<texture>next/caret_$PARAM[caret].png</texture>
+					<colordiffuse>$PARAM[ink]</colordiffuse>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The way home on the pages that have no rail and open from Home: the mark, Home's button on the
+	     rail, comes in at the head of the page's bar while the bar has focus,
+	     and the bar's left side makes room (NextBarPush). The bar is the group
+	     $PARAM[bar], which holds, in this order: NextBarReach, the bar's own
+	     controls, and this. Left from the bar's first button reaches it.
+	     Looks ask groups for focus, as Control.HasFocus goes stale over the
+	     reach (decisions.md, "The pointer lights cards, and never moves the
+	     page"). top centres the mark's 72 px pill on the bar's title. -->
+	<include name="NextWayHome">
+		<param name="bar">9980</param>
+		<param name="left">120</param>
+		<param name="top">80</param>
+		<param name="ready">true</param>
+		<definition>
+			<control type="group" id="9981">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<visible>ControlGroup($PARAM[bar]).HasFocus</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<control type="button" id="9990">
+					<left>-18</left>
+					<width>88</width>
+					<height>72</height>
+					<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
+					<texturenofocus />
+					<label />
+					<enable>$PARAM[ready]</enable>
+					<onclick>ActivateWindow(home)</onclick>
+					<onup>noop</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>noop</onleft>
+					<onright>$PARAM[right]</onright>
+				</control>
+				<control type="image">
+					<top>10</top>
+					<width>190</width>
+					<height>52</height>
+					<texture>logo/logo-horizontal-icon.png</texture>
+					<colordiffuse>$VAR[NextWayHomeInk]</colordiffuse>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<variable name="NextWayHomeInk">
+		<value condition="ControlGroup(9981).HasFocus">$VAR[NextRoom]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<!-- The same for a page below another one: an arrow back to it, in the
+	     mark's place and room. -->
+	<include name="NextWayUp">
+		<param name="bar">9980</param>
+		<param name="left">120</param>
+		<param name="top">80</param>
+		<definition>
+			<control type="group" id="9981">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<visible>ControlGroup($PARAM[bar]).HasFocus</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<control type="button" id="9990">
+					<left>-18</left>
+					<width>88</width>
+					<height>72</height>
+					<texturefocus />
+					<texturenofocus />
+					<label />
+					<onclick>Action(Back)</onclick>
+					<onup>noop</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>noop</onleft>
+					<onright>$PARAM[right]</onright>
+				</control>
+				<include content="NextPagerDisc">
+					<param name="height" value="72" />
+					<param name="caret" value="left" />
+					<param name="lit" value="ControlGroup(9981).HasFocus" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- What the pointer finds of a bar between its controls: a title takes no
+	     focus itself. Only for the pointer and touch, so it never takes the
+	     keys' focus. -->
+	<include name="NextBarReach">
+		<param name="top">48</param>
+		<param name="view">noop</param>
+		<param name="ready">true</param>
+		<definition>
+			<control type="button" id="9992">
+				<left>100</left>
+				<top>$PARAM[top]</top>
+				<width>1720</width>
+				<height>112</height>
+				<texturefocus />
+				<texturenofocus />
+				<label />
+				<enable>$EXP[NextWayOutShown] + [$PARAM[ready]]</enable>
+				<onup>noop</onup>
+				<ondown>$PARAM[view]</ondown>
+				<onleft>9990</onleft>
+				<onright>$PARAM[view]</onright>
+			</control>
+		</definition>
+	</include>
+	<!-- The room for the mark: its 52 px and a gap of 36. The helper keeps it
+	     free of Search's pill (search_fit.py). -->
+	<include name="NextBarPush">
+		<param name="bar">9980</param>
+		<definition>
+			<animation effect="slide" end="88,0" time="240" tween="cubic" easing="out" condition="ControlGroup($PARAM[bar]).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" end="88,0" time="0" condition="ControlGroup($PARAM[bar]).HasFocus + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
+		</definition>
+	</include>
+	<!-- The way back from a full-screen dialog, for the pointer and touch: a
+	     caret in the left margin. A remote has Back, so it shows only with
+	     the pointer, in touch mode, or while it has focus. A key pressed on it
+	     goes to view. -->
+	<expression name="NextWayOutShown">[Window.IsActive(10099) | Skin.HasSetting(touchmode)]</expression>
+	<include name="NextWayBack">
+		<param name="top">66</param>
+		<param name="tone"></param>
+		<definition>
+			<control type="group">
+				<left>30</left>
+				<top>$PARAM[top]</top>
+				<width>60</width>
+				<height>60</height>
+				<visible>$EXP[NextWayOutShown] | Control.HasFocus(9991)</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<control type="button" id="9991">
+					<width>60</width>
+					<height>60</height>
+					<texturefocus />
+					<texturenofocus />
+					<label />
+					<onclick>Action(Back)</onclick>
+					<onup>$PARAM[view]</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>$PARAM[view]</onleft>
+					<onright>$PARAM[view]</onright>
+				</control>
+				<include content="NextPagerDisc">
+					<param name="lit" value="Control.HasFocus(9991)" />
+					<param name="height" value="60" />
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="caret" value="left" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -2682,6 +3000,138 @@
 		<value condition="System.HasAddon(script.next.helper)">$LOCALIZE[31877]</value>
 		<value>$LOCALIZE[31878]</value>
 	</variable>
+	<!-- Home's page keeps a place of its own, Next.Home.Row: the row whose title
+	     sits under the bar, or nothing while the hero rests. The keys move it
+	     as they move focus between rows, and the wheel and swipes through the
+	     same presses (NextPageStep). A pointer moves focus too, but never the
+	     page: rows sliding under it would hand it another card, and so on.
+	     NextHomeFromN holds while the page is at row N or below. -->
+	<expression name="NextHomeInRows">!String.IsEmpty(Window(Home).Property(Next.Home.Row)) + !$EXP[NextHelperOff]</expression>
+	<expression name="NextHomeFrom7">String.IsEqual(Window(Home).Property(Next.Home.Row),2700)</expression>
+	<expression name="NextHomeFrom6">[String.IsEqual(Window(Home).Property(Next.Home.Row),2600) | $EXP[NextHomeFrom7]]</expression>
+	<expression name="NextHomeFrom5">[String.IsEqual(Window(Home).Property(Next.Home.Row),2500) | $EXP[NextHomeFrom6]]</expression>
+	<expression name="NextHomeFrom4">[String.IsEqual(Window(Home).Property(Next.Home.Row),2400) | $EXP[NextHomeFrom5]]</expression>
+	<expression name="NextHomeFrom3">[String.IsEqual(Window(Home).Property(Next.Home.Row),2300) | $EXP[NextHomeFrom4]]</expression>
+	<expression name="NextHomeFrom2">[String.IsEqual(Window(Home).Property(Next.Home.Row),2200) | $EXP[NextHomeFrom3]]</expression>
+	<!-- The wheel can take the page further down: two rows or more below its own,
+	     or one under the posters, whose last row lifts the page. -->
+	<expression name="NextHomeMoreBelow">[String.IsEqual(Window(Home).Property(Next.Home.Row),2100) + $EXP[NextHomeTwo2]] | [String.IsEqual(Window(Home).Property(Next.Home.Row),2200) + $EXP[NextHomeAny3]] | [String.IsEqual(Window(Home).Property(Next.Home.Row),2300) + $EXP[NextHomeTwo4]] | [String.IsEqual(Window(Home).Property(Next.Home.Row),2400) + $EXP[NextHomeTwo5]] | [String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + $EXP[NextHomeTwo6]]</expression>
+	<!-- The bar compacts over the rows, and opens again while it has focus: only
+	     a pointer gets there without leaving them. -->
+	<expression name="NextBarCompact">$EXP[NextHomeInRows] + !ControlGroup(9100).HasFocus + !ControlGroup(9150).HasFocus</expression>
+	<!-- Down from the bar: the page where it is, the hero, the rows, or the
+	     message in their place. -->
+	<include name="NextHomeBarDown">
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeInRows] + String.IsEqual(Window(Home).Property(Next.Home.Row),2100) + Control.IsVisible(2110)">2100</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeInRows] + String.IsEqual(Window(Home).Property(Next.Home.Row),2200) + Control.IsVisible(2210)">2200</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeInRows] + String.IsEqual(Window(Home).Property(Next.Home.Row),2300) + Control.IsVisible(2310)">2300</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeInRows] + String.IsEqual(Window(Home).Property(Next.Home.Row),2400) + Control.IsVisible(2410)">2400</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeInRows] + String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + Control.IsVisible(2510)">2500</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeInRows] + String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + Control.IsVisible(2610)">2600</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeInRows] + String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + Control.IsVisible(2710)">2700</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHeroHasSlides]">3100</ondown>
+		<ondown condition="Window.IsActive(home) + !$EXP[NextHeroHasSlides] + $EXP[NextHomeAny1] + String.IsEmpty(Window(Home).Property(Next.Home.Row))">SetProperty(Next.Home.Row,2100,home)</ondown>
+		<ondown condition="Window.IsActive(home) + !$EXP[NextHeroHasSlides] + !$EXP[NextHomeEmpty] + !$EXP[NextHelperOff]">2100</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHomeEmpty]">3200</ondown>
+		<ondown condition="Window.IsActive(home) + $EXP[NextHelperOff]">3300</ondown>
+	</include>
+	<!-- The wheel, which the helper paces (wheel.py), vertical swipes, through
+	     its keymap (keymap.py), and the page's chevrons focus one of a page's
+	     two steps, which puts focus back on the page's own row,
+	     or where it rests, then presses Up or Down, so the page moves as for
+	     the keys, over hidden rows too. Rows are prefix 100 to prefix 700, page
+	     the property that holds the page's row, rest the include that focuses
+	     something while it holds none. Kodi runs onfocus actions in order, a
+	     frame after the focus. -->
+	<include name="NextPageStep">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>-100</left>
+				<width>1</width>
+				<height>1</height>
+				<texturefocus />
+				<texturenofocus />
+				<label />
+				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]100)">SetFocus($PARAM[prefix]100)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]200)">SetFocus($PARAM[prefix]200)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]300)">SetFocus($PARAM[prefix]300)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]400)">SetFocus($PARAM[prefix]400)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]500)">SetFocus($PARAM[prefix]500)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]600)">SetFocus($PARAM[prefix]600)</onfocus>
+				<onfocus condition="String.IsEqual(Window(Home).Property($PARAM[page]),$PARAM[prefix]700)">SetFocus($PARAM[prefix]700)</onfocus>
+				<include>$PARAM[rest]</include>
+				<onfocus condition="$PARAM[can]">Action($PARAM[action])</onfocus>
+			</control>
+		</definition>
+	</include>
+	<!-- A page's own chevrons, up by its first title and down in the corner,
+	     over the rows' pagers: for a pointer with no wheel, such as an air
+	     mouse, and touch on Windows, whose swipes Kodi doesn't report over a
+	     row. -->
+	<include name="NextPagePagers">
+		<param name="tone"></param>
+		<param name="top">164</param>
+		<definition>
+			<control type="group">
+				<left>1840</left>
+				<top>$PARAM[top]</top>
+				<width>72</width>
+				<height>60</height>
+				<visible>$PARAM[up_shown]</visible>
+				<include content="NextPagePager">
+					<param name="id" value="$PARAM[up_id]" />
+					<param name="step" value="$PARAM[up_step]" />
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="caret" value="up" />
+				</include>
+			</control>
+			<control type="group">
+				<left>1840</left>
+				<bottom>12</bottom>
+				<width>72</width>
+				<height>60</height>
+				<visible>$PARAM[down_shown]</visible>
+				<include content="NextPagePager">
+					<param name="id" value="$PARAM[down_id]" />
+					<param name="step" value="$PARAM[down_step]" />
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="caret" value="down" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="NextPagePager">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>72</width>
+				<height>60</height>
+				<texturefocus />
+				<texturenofocus />
+				<label />
+				<onclick>SetFocus($PARAM[step])</onclick>
+				<!-- A key pressed here goes on from the page's row. -->
+				<onup>$PARAM[step]</onup>
+				<ondown>$PARAM[step]</ondown>
+				<onleft>$PARAM[step]</onleft>
+				<onright>$PARAM[step]</onright>
+			</control>
+			<control type="group">
+				<left>2</left>
+				<visible>Window.IsActive(10099)</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<include content="NextPagerDisc">
+					<param name="lit" value="Control.HasFocus($PARAM[id])" />
+					<param name="height" value="60" />
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="caret" value="$PARAM[caret]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="NextHomeRestFocus">
+		<onfocus condition="!$EXP[NextHomeInRows] + $EXP[NextHeroHasSlides]">SetFocus(3100)</onfocus>
+		<onfocus condition="!$EXP[NextHomeInRows] + !$EXP[NextHeroHasSlides]">SetFocus(9100)</onfocus>
+	</include>
 	<!-- Home's hero (prototype Hero, PLAN §4.3): slides from the helper's hero
 	     feed in the hidden list 3001, whose autoscroll turns them every 9 s
 	     while the rows don't have focus. Down from the hero reaches the rows,
@@ -2690,7 +3140,7 @@
 	     runs. -->
 	<expression name="NextHeroHasSlides">!$EXP[NextHelperOff] + Integer.IsGreater(Container(3001).NumItems,0)</expression>
 	<!-- Loading counts, so the rows don't drop under the hero once it arrives. -->
-	<expression name="NextHeroRest">[$EXP[NextHeroHasSlides] | Container(3001).IsUpdating] + !ControlGroup(2000).HasFocus</expression>
+	<expression name="NextHeroRest">[$EXP[NextHeroHasSlides] | Container(3001).IsUpdating] + !$EXP[NextHomeInRows]</expression>
 	<!-- Nothing to show: no slides and every row hidden, with nothing still
 	     loading (a loading row stays visible). The helper's message takes its
 	     place while the helper is off. -->
@@ -2704,6 +3154,8 @@
 	<expression name="NextHomeAny5">[Control.IsVisible(2510) | $EXP[NextHomeAny6]]</expression>
 	<expression name="NextHomeAny4">[Control.IsVisible(2410) | $EXP[NextHomeAny5]]</expression>
 	<expression name="NextHomeAny3">[Control.IsVisible(2310) | $EXP[NextHomeAny4]]</expression>
+	<expression name="NextHomeAny2">[Control.IsVisible(2210) | $EXP[NextHomeAny3]]</expression>
+	<expression name="NextHomeAny1">[Control.IsVisible(2110) | $EXP[NextHomeAny2]]</expression>
 	<expression name="NextHomeTwo6">[Control.IsVisible(2610) + $EXP[NextHomeAny7]]</expression>
 	<expression name="NextHomeTwo5">[[Control.IsVisible(2510) + $EXP[NextHomeAny6]] | $EXP[NextHomeTwo6]]</expression>
 	<expression name="NextHomeTwo4">[[Control.IsVisible(2410) + $EXP[NextHomeAny5]] | $EXP[NextHomeTwo5]]</expression>
@@ -2713,8 +3165,8 @@
 	     a 1080 px canvas or close to it. The page then lifts a little, as
 	     Search's does, by the last row's cards; the bar stays, so the row
 	     above can't rise past it. -->
-	<expression name="NextHomeLowWide">[$EXP[NextCanvas1080] + Control.IsVisible(2210) + [[Control.HasFocus(2300) + !$EXP[NextHomeAny4]] | [Control.HasFocus(2400) + !Control.IsVisible(2310) + !$EXP[NextHomeAny5]] | [Control.HasFocus(2600) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !$EXP[NextHomeAny7]]]]</expression>
-	<expression name="NextHomeLowSquare">[$EXP[NextCanvas1080] + Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + [[Control.HasFocus(2500) + !$EXP[NextHomeAny6]] | [Control.HasFocus(2700) + !Control.IsVisible(2510) + !Control.IsVisible(2610)]]]</expression>
+	<expression name="NextHomeLowWide">[$EXP[NextCanvas1080] + Control.IsVisible(2210) + [[String.IsEqual(Window(Home).Property(Next.Home.Row),2300) + !$EXP[NextHomeAny4]] | [String.IsEqual(Window(Home).Property(Next.Home.Row),2400) + !Control.IsVisible(2310) + !$EXP[NextHomeAny5]] | [String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + !Control.IsVisible(2510) + !$EXP[NextHomeAny7]]]]</expression>
+	<expression name="NextHomeLowSquare">[$EXP[NextCanvas1080] + Control.IsVisible(2210) + !Control.IsVisible(2310) + !Control.IsVisible(2410) + [[String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + !$EXP[NextHomeAny6]] | [String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + !Control.IsVisible(2510) + !Control.IsVisible(2610)]]]</expression>
 	<!-- The canvas heights a page of rows can outgrow: 16:9 and wider are 1080
 	     px high, 16:10 is 1200; 4:3 and 3:2 are taller. -->
 	<expression name="NextCanvas1200">String.IsEqual(Skin.AspectRatio,16:10)</expression>
@@ -2723,6 +3175,15 @@
 	<include name="NextRowSlide">
 		<animation effect="slide" end="0,-$PARAM[y]" time="300" tween="cubic" easing="out" condition="$EXP[Next$PARAM[when]] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
 		<animation effect="slide" end="0,-$PARAM[y]" time="0" condition="$EXP[Next$PARAM[when]] + Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+	</include>
+	<!-- A row the page has passed: it fades, then steps off the screen, as a
+	     pointer would still find its cards. The step takes 1 ms: Kodi never
+	     brings back a delayed slide of none. -->
+	<include name="NextRowAbove">
+		<definition>
+			<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[above]">Conditional</animation>
+			<animation effect="slide" end="0,-2000" time="1" delay="200" condition="$PARAM[above]">Conditional</animation>
+		</definition>
 	</include>
 	<!-- The fanart's crossfade, read when the window loads: Lite swaps at once. -->
 	<include name="NextHeroFadeTime">
@@ -3187,10 +3648,28 @@
 		<animation effect="slide" end="1240,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),5)">Conditional</animation>
 		<animation effect="slide" end="1448,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),6)">Conditional</animation>
 		<animation effect="slide" end="1656,0" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),info_cast) + Integer.IsEqual(Window(Home).Property(Next.Menu.Position),7)">Conditional</animation>
+		<animation effect="slide" end="0,232.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),48)">Conditional</animation>
+		<animation effect="slide" end="0,304.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),120)">Conditional</animation>
+		<animation effect="slide" end="0,316.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),132)">Conditional</animation>
+		<animation effect="slide" end="0,328.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),144)">Conditional</animation>
+		<animation effect="slide" end="0,336.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),152)">Conditional</animation>
+		<animation effect="slide" end="0,352.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),168)">Conditional</animation>
 		<animation effect="slide" end="0,360.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,384.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,649.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),465)">Conditional</animation>
+		<animation effect="slide" end="0,674.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),490)">Conditional</animation>
+		<animation effect="slide" end="0,721.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),537)">Conditional</animation>
+		<animation effect="slide" end="0,733.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),549)">Conditional</animation>
+		<animation effect="slide" end="0,745.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),561)">Conditional</animation>
+		<animation effect="slide" end="0,746.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),562)">Conditional</animation>
 		<animation effect="slide" end="0,748.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),564)">Conditional</animation>
+		<animation effect="slide" end="0,753.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),569)">Conditional</animation>
+		<animation effect="slide" end="0,758.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),574)">Conditional</animation>
+		<animation effect="slide" end="0,769.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),585)">Conditional</animation>
+		<animation effect="slide" end="0,770.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),586)">Conditional</animation>
 		<animation effect="slide" end="0,777.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,778.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),594)">Conditional</animation>
+		<animation effect="slide" end="0,794.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),610)">Conditional</animation>
 		<animation effect="slide" end="0,801.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,802.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
 		<animation effect="slide" end="0,820.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),636)">Conditional</animation>
@@ -3201,10 +3680,42 @@
 		<animation effect="slide" end="0,868.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),684)">Conditional</animation>
 		<animation effect="slide" end="0,876.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
 		<animation effect="slide" end="0,900.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
+		<animation effect="slide" end="0,944.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),760)">Conditional</animation>
+		<animation effect="slide" end="0,1194.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1010)">Conditional</animation>
+		<animation effect="slide" end="0,1218.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1034)">Conditional</animation>
+		<animation effect="slide" end="0,1219.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1035)">Conditional</animation>
+		<animation effect="slide" end="0,1243.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1059)">Conditional</animation>
+		<animation effect="slide" end="0,1268.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1084)">Conditional</animation>
+		<animation effect="slide" end="0,1293.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1109)">Conditional</animation>
+		<animation effect="slide" end="0,1317.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1133)">Conditional</animation>
+		<animation effect="slide" end="0,1318.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1134)">Conditional</animation>
+		<animation effect="slide" end="0,1342.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1158)">Conditional</animation>
+		<animation effect="slide" end="0,1361.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1177)">Conditional</animation>
+		<animation effect="slide" end="0,1386.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1202)">Conditional</animation>
+		<animation effect="slide" end="0,1416.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1232)">Conditional</animation>
+		<animation effect="slide" end="0,1460.5" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_landscape) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1276)">Conditional</animation>
+		<animation effect="slide" end="0,282" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),48)">Conditional</animation>
+		<animation effect="slide" end="0,354" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),120)">Conditional</animation>
+		<animation effect="slide" end="0,366" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),132)">Conditional</animation>
+		<animation effect="slide" end="0,378" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),144)">Conditional</animation>
+		<animation effect="slide" end="0,386" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),152)">Conditional</animation>
+		<animation effect="slide" end="0,402" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),168)">Conditional</animation>
 		<animation effect="slide" end="0,410" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,434" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,699" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),465)">Conditional</animation>
+		<animation effect="slide" end="0,724" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),490)">Conditional</animation>
+		<animation effect="slide" end="0,771" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),537)">Conditional</animation>
+		<animation effect="slide" end="0,783" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),549)">Conditional</animation>
+		<animation effect="slide" end="0,795" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),561)">Conditional</animation>
+		<animation effect="slide" end="0,796" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),562)">Conditional</animation>
 		<animation effect="slide" end="0,798" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),564)">Conditional</animation>
+		<animation effect="slide" end="0,803" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),569)">Conditional</animation>
+		<animation effect="slide" end="0,808" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),574)">Conditional</animation>
+		<animation effect="slide" end="0,819" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),585)">Conditional</animation>
+		<animation effect="slide" end="0,820" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),586)">Conditional</animation>
 		<animation effect="slide" end="0,827" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,828" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),594)">Conditional</animation>
+		<animation effect="slide" end="0,844" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),610)">Conditional</animation>
 		<animation effect="slide" end="0,851" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,852" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
 		<animation effect="slide" end="0,870" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),636)">Conditional</animation>
@@ -3215,10 +3726,42 @@
 		<animation effect="slide" end="0,918" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),684)">Conditional</animation>
 		<animation effect="slide" end="0,926" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
 		<animation effect="slide" end="0,950" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
+		<animation effect="slide" end="0,994" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),760)">Conditional</animation>
+		<animation effect="slide" end="0,1244" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1010)">Conditional</animation>
+		<animation effect="slide" end="0,1268" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1034)">Conditional</animation>
+		<animation effect="slide" end="0,1269" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1035)">Conditional</animation>
+		<animation effect="slide" end="0,1293" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1059)">Conditional</animation>
+		<animation effect="slide" end="0,1318" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1084)">Conditional</animation>
+		<animation effect="slide" end="0,1343" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1109)">Conditional</animation>
+		<animation effect="slide" end="0,1367" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1133)">Conditional</animation>
+		<animation effect="slide" end="0,1368" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1134)">Conditional</animation>
+		<animation effect="slide" end="0,1392" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1158)">Conditional</animation>
+		<animation effect="slide" end="0,1411" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1177)">Conditional</animation>
+		<animation effect="slide" end="0,1436" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1202)">Conditional</animation>
+		<animation effect="slide" end="0,1466" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1232)">Conditional</animation>
+		<animation effect="slide" end="0,1510" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1276)">Conditional</animation>
+		<animation effect="slide" end="0,245" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),48)">Conditional</animation>
+		<animation effect="slide" end="0,317" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),120)">Conditional</animation>
+		<animation effect="slide" end="0,329" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),132)">Conditional</animation>
+		<animation effect="slide" end="0,341" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),144)">Conditional</animation>
+		<animation effect="slide" end="0,349" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),152)">Conditional</animation>
+		<animation effect="slide" end="0,365" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),168)">Conditional</animation>
 		<animation effect="slide" end="0,373" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),176)">Conditional</animation>
 		<animation effect="slide" end="0,397" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),200)">Conditional</animation>
+		<animation effect="slide" end="0,662" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),465)">Conditional</animation>
+		<animation effect="slide" end="0,687" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),490)">Conditional</animation>
+		<animation effect="slide" end="0,734" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),537)">Conditional</animation>
+		<animation effect="slide" end="0,746" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),549)">Conditional</animation>
+		<animation effect="slide" end="0,758" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),561)">Conditional</animation>
+		<animation effect="slide" end="0,759" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),562)">Conditional</animation>
 		<animation effect="slide" end="0,761" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),564)">Conditional</animation>
+		<animation effect="slide" end="0,766" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),569)">Conditional</animation>
+		<animation effect="slide" end="0,771" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),574)">Conditional</animation>
+		<animation effect="slide" end="0,782" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),585)">Conditional</animation>
+		<animation effect="slide" end="0,783" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),586)">Conditional</animation>
 		<animation effect="slide" end="0,790" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),593)">Conditional</animation>
+		<animation effect="slide" end="0,791" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),594)">Conditional</animation>
+		<animation effect="slide" end="0,807" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),610)">Conditional</animation>
 		<animation effect="slide" end="0,814" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),617)">Conditional</animation>
 		<animation effect="slide" end="0,815" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),618)">Conditional</animation>
 		<animation effect="slide" end="0,833" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),636)">Conditional</animation>
@@ -3229,6 +3772,20 @@
 		<animation effect="slide" end="0,881" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),684)">Conditional</animation>
 		<animation effect="slide" end="0,889" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),692)">Conditional</animation>
 		<animation effect="slide" end="0,913" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),716)">Conditional</animation>
+		<animation effect="slide" end="0,957" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),760)">Conditional</animation>
+		<animation effect="slide" end="0,1207" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1010)">Conditional</animation>
+		<animation effect="slide" end="0,1231" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1034)">Conditional</animation>
+		<animation effect="slide" end="0,1232" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1035)">Conditional</animation>
+		<animation effect="slide" end="0,1256" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1059)">Conditional</animation>
+		<animation effect="slide" end="0,1281" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1084)">Conditional</animation>
+		<animation effect="slide" end="0,1306" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1109)">Conditional</animation>
+		<animation effect="slide" end="0,1330" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1133)">Conditional</animation>
+		<animation effect="slide" end="0,1331" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1134)">Conditional</animation>
+		<animation effect="slide" end="0,1355" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1158)">Conditional</animation>
+		<animation effect="slide" end="0,1374" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1177)">Conditional</animation>
+		<animation effect="slide" end="0,1399" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1202)">Conditional</animation>
+		<animation effect="slide" end="0,1429" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1232)">Conditional</animation>
+		<animation effect="slide" end="0,1473" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),home_square) + Integer.IsEqual(Window(Home).Property(Next.Menu.RowTop),1276)">Conditional</animation>
 		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
 		<animation effect="slide" end="0,782" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),1) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1080)">Conditional</animation>
 		<animation effect="slide" end="0,338" time="0" condition="String.IsEqual(Window(Home).Property(Next.Menu.Cell),poster) + Integer.IsEqual(Window(Home).Property(Next.Menu.Row),0) + String.IsEqual(Window(Home).Property(Next.Menu.Screen),1200)">Conditional</animation>
@@ -3305,63 +3862,64 @@
 		<value condition="$EXP[NextSearchLowPoster1200]">684</value>
 		<value condition="$EXP[NextSearchLowWide]">660</value>
 		<value condition="$EXP[NextSearchLowSquare]">636</value>
-		<value condition="Control.HasFocus(4100) + [Control.IsVisible(4210) | Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
-		<value condition="Control.HasFocus(4200) + [Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
-		<value condition="Control.HasFocus(4300) + [Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
-		<value condition="Control.HasFocus(4400) + [Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
-		<value condition="Control.HasFocus(4500) + [Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
-		<value condition="Control.HasFocus(4600) + [Control.IsVisible(4710)]">200</value>
-		<value condition="Control.HasFocus(4200) + Control.IsVisible(4110)">716</value>
-		<value condition="Control.HasFocus(4300) + Control.IsVisible(4210)">716</value>
-		<value condition="Control.HasFocus(4300) + Control.IsVisible(4110)">716</value>
-		<value condition="Control.HasFocus(4400) + Control.IsVisible(4310)">617</value>
-		<value condition="Control.HasFocus(4400) + Control.IsVisible(4210)">716</value>
-		<value condition="Control.HasFocus(4400) + Control.IsVisible(4110)">716</value>
-		<value condition="Control.HasFocus(4500) + Control.IsVisible(4410)">617</value>
-		<value condition="Control.HasFocus(4500) + Control.IsVisible(4310)">617</value>
-		<value condition="Control.HasFocus(4500) + Control.IsVisible(4210)">716</value>
-		<value condition="Control.HasFocus(4500) + Control.IsVisible(4110)">716</value>
-		<value condition="Control.HasFocus(4600) + Control.IsVisible(4510)">642</value>
-		<value condition="Control.HasFocus(4600) + Control.IsVisible(4410)">617</value>
-		<value condition="Control.HasFocus(4600) + Control.IsVisible(4310)">617</value>
-		<value condition="Control.HasFocus(4600) + Control.IsVisible(4210)">716</value>
-		<value condition="Control.HasFocus(4600) + Control.IsVisible(4110)">716</value>
-		<value condition="Control.HasFocus(4700) + Control.IsVisible(4610)">642</value>
-		<value condition="Control.HasFocus(4700) + Control.IsVisible(4510)">642</value>
-		<value condition="Control.HasFocus(4700) + Control.IsVisible(4410)">617</value>
-		<value condition="Control.HasFocus(4700) + Control.IsVisible(4310)">617</value>
-		<value condition="Control.HasFocus(4700) + Control.IsVisible(4210)">716</value>
-		<value condition="Control.HasFocus(4700) + Control.IsVisible(4110)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4100) + [Control.IsVisible(4210) | Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4200) + [Control.IsVisible(4310) | Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4300) + [Control.IsVisible(4410) | Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4400) + [Control.IsVisible(4510) | Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + [Control.IsVisible(4610) | Control.IsVisible(4710)]">200</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + [Control.IsVisible(4710)]">200</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4200) + Control.IsVisible(4110)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4300) + Control.IsVisible(4210)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4300) + Control.IsVisible(4110)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4400) + Control.IsVisible(4310)">617</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4400) + Control.IsVisible(4210)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4400) + Control.IsVisible(4110)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + Control.IsVisible(4410)">617</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + Control.IsVisible(4310)">617</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + Control.IsVisible(4210)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4500) + Control.IsVisible(4110)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + Control.IsVisible(4510)">642</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + Control.IsVisible(4410)">617</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + Control.IsVisible(4310)">617</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + Control.IsVisible(4210)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4600) + Control.IsVisible(4110)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + Control.IsVisible(4610)">642</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + Control.IsVisible(4510)">642</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + Control.IsVisible(4410)">617</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + Control.IsVisible(4310)">617</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + Control.IsVisible(4210)">716</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Search.Row),4700) + Control.IsVisible(4110)">716</value>
 		<value condition="$EXP[NextHomeLowWide]">668</value>
 		<value condition="$EXP[NextHomeLowSquare]">648</value>
-		<value condition="Control.HasFocus(2100) + [Control.IsVisible(2210) | Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
-		<value condition="Control.HasFocus(2200) + [Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
-		<value condition="Control.HasFocus(2300) + [Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
-		<value condition="Control.HasFocus(2400) + [Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
-		<value condition="Control.HasFocus(2500) + [Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
-		<value condition="Control.HasFocus(2600) + [Control.IsVisible(2710)]">176</value>
-		<value condition="Control.HasFocus(2200) + Control.IsVisible(2110)">593</value>
-		<value condition="Control.HasFocus(2300) + Control.IsVisible(2210)">692</value>
-		<value condition="Control.HasFocus(2300) + Control.IsVisible(2110)">593</value>
-		<value condition="Control.HasFocus(2400) + Control.IsVisible(2310)">593</value>
-		<value condition="Control.HasFocus(2400) + Control.IsVisible(2210)">692</value>
-		<value condition="Control.HasFocus(2400) + Control.IsVisible(2110)">593</value>
-		<value condition="Control.HasFocus(2500) + Control.IsVisible(2410)">593</value>
-		<value condition="Control.HasFocus(2500) + Control.IsVisible(2310)">593</value>
-		<value condition="Control.HasFocus(2500) + Control.IsVisible(2210)">692</value>
-		<value condition="Control.HasFocus(2500) + Control.IsVisible(2110)">593</value>
-		<value condition="Control.HasFocus(2600) + Control.IsVisible(2510)">618</value>
-		<value condition="Control.HasFocus(2600) + Control.IsVisible(2410)">593</value>
-		<value condition="Control.HasFocus(2600) + Control.IsVisible(2310)">593</value>
-		<value condition="Control.HasFocus(2600) + Control.IsVisible(2210)">692</value>
-		<value condition="Control.HasFocus(2600) + Control.IsVisible(2110)">593</value>
-		<value condition="Control.HasFocus(2700) + Control.IsVisible(2610)">593</value>
-		<value condition="Control.HasFocus(2700) + Control.IsVisible(2510)">618</value>
-		<value condition="Control.HasFocus(2700) + Control.IsVisible(2410)">593</value>
-		<value condition="Control.HasFocus(2700) + Control.IsVisible(2310)">593</value>
-		<value condition="Control.HasFocus(2700) + Control.IsVisible(2210)">692</value>
-		<value condition="Control.HasFocus(2700) + Control.IsVisible(2110)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2100) + [Control.IsVisible(2210) | Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2200) + [Control.IsVisible(2310) | Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2300) + [Control.IsVisible(2410) | Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2400) + [Control.IsVisible(2510) | Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + [Control.IsVisible(2610) | Control.IsVisible(2710)]">176</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + [Control.IsVisible(2710)]">176</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2200) + Control.IsVisible(2110)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2300) + Control.IsVisible(2210)">692</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2300) + Control.IsVisible(2110)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2400) + Control.IsVisible(2310)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2400) + Control.IsVisible(2210)">692</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2400) + Control.IsVisible(2110)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + Control.IsVisible(2410)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + Control.IsVisible(2310)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + Control.IsVisible(2210)">692</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2500) + Control.IsVisible(2110)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + Control.IsVisible(2510)">618</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + Control.IsVisible(2410)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + Control.IsVisible(2310)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + Control.IsVisible(2210)">692</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2600) + Control.IsVisible(2110)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + Control.IsVisible(2610)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + Control.IsVisible(2510)">618</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + Control.IsVisible(2410)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + Control.IsVisible(2310)">593</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + Control.IsVisible(2210)">692</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Home.Row),2700) + Control.IsVisible(2110)">593</value>
 		<value condition="Window.IsActive(1107)">200</value>
+		<value condition="$EXP[NextHeroRest]">760</value>
 		<value>176</value>
 	</variable>
 	<!-- A note is in effect while it has a Control; an armed one has its id
@@ -3499,7 +4057,7 @@
 					<height>6</height>
 					<texture border="3">next/disc6.png</texture>
 					<colordiffuse>$VAR[NextAccent]</colordiffuse>
-					<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index]) + !ControlGroup(2000).HasFocus</visible>
+					<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index]) + !$EXP[NextHomeInRows]</visible>
 					<animation type="Visible" reversible="false">
 						<effect type="zoom" start="0,100" end="100,100" center="0,3" time="9000" />
 					</animation>
@@ -3770,9 +4328,10 @@
 	</variable>
 	<!-- The list scrolls a row once focus is past the eleventh, on the
 	     1080-high canvases only: the taller ones (4:3, 3:2, 16:10) fit
-	     every row. -->
+	     every row. It scrolls back only for the first two rows, so a row
+	     that scrolls from under the pointer doesn't bring it straight back. -->
 	<expression name="NextSettingsShort">!String.IsEqual(Skin.AspectRatio,4:3) + !String.IsEqual(Skin.AspectRatio,3:2) + !String.IsEqual(Skin.AspectRatio,16:10)</expression>
-	<expression name="NextSettingsScroll1">Control.HasFocus(111) + $EXP[NextSettingsShort]</expression>
+	<expression name="NextSettingsScroll1">!String.IsEmpty(Window(Home).Property(Next.Settings.Scrolled)) + $EXP[NextSettingsShort]</expression>
 	<include name="NextSettingsScrolledPast">
 		<visible>!$EXP[NextSettingsScroll1]</visible>
 		<animation effect="fade" time="200">VisibleChange</animation>

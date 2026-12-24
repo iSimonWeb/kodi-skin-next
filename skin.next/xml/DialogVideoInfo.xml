@@ -7,6 +7,7 @@
      bottom, so a taller canvas only gives the fanart more room. -->
 <window>
 	<defaultcontrol always="true">5000</defaultcontrol>
+	<onload>ClearProperty(Next.Info.InRows,home)</onload>
 	<onload>SetProperty(infobackground,$ESCINFO[ListItem.Art(fanart)],home)</onload>
 	<onunload>ClearProperty(infobackground,home)</onunload>
 	<onunload>ClearProperty(Next.InfoDetails,home)</onunload>
@@ -171,7 +172,11 @@
 						<!-- Each opening starts on the first pill, not the last one
 						     focused. -->
 						<defaultcontrol always="true">5001</defaultcontrol>
+						<!-- Faded out over the rows, the pills would still catch the
+						     pointer, as Home's hero buttons would. -->
+						<animation effect="slide" end="0,-2000" time="1" delay="450" condition="$EXP[NextVideoInfoPosterRow]">Conditional</animation>
 						<onup>noop</onup>
+						<ondown condition="Control.IsVisible(5310) | Control.IsVisible(5320)">SetProperty(Next.Info.InRows,1,home)</ondown>
 						<ondown condition="Control.IsVisible(5310)">5300</ondown>
 						<ondown condition="!Control.IsVisible(5310) + Control.IsVisible(5320)">50</ondown>
 						<ondown condition="!Control.IsVisible(5310) + !Control.IsVisible(5320) + Control.IsVisible(5330) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
@@ -242,9 +247,13 @@
 								<animation effect="fade" start="0" end="100" time="300" condition="Integer.IsGreater(Container(5300).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 								<orientation>horizontal</orientation>
 								<include>NextRowScroll</include>
+								<pagecontrol>53003</pagecontrol>
+								<hitrect x="96" y="48" w="1584" h="444" />
 								<preloaditems>2</preloaditems>
+								<onup>ClearProperty(Next.Info.InRows,home)</onup>
 								<onup>5000</onup>
 								<ondown>50</ondown>
+								<onback>ClearProperty(Next.Info.InRows,home)</onback>
 								<onback>5000</onback>
 								<!-- Kodi won't open a folder under a modal dialog, so we close
 								     the dialog and open the clicked season ourselves. -->
@@ -267,6 +276,15 @@
 								</focusedlayout>
 								<content target="videos">$VAR[NextVideoInfoSeasonsPath]</content>
 							</control>
+							<include content="NextRowPagers">
+								<param name="list_id" value="5300" />
+								<param name="height" value="444" />
+								<param name="hit_height" value="352" />
+								<param name="left" value="1680" />
+								<param name="width" value="240" />
+								<param name="disc_left" value="162" />
+								<param name="tone" value="Dialog" />
+							</include>
 						</control>
 						<!-- Kodi's list 50: the cast, or a set's movies. -->
 						<control type="group" id="5320">
@@ -288,10 +306,14 @@
 								<height>444</height>
 								<orientation>horizontal</orientation>
 								<include>NextRowScroll</include>
+								<pagecontrol>503</pagecontrol>
+								<hitrect x="96" y="48" w="1664" h="444" />
 								<preloaditems>2</preloaditems>
 								<onup condition="Control.IsVisible(5310)">5300</onup>
+								<onup condition="!Control.IsVisible(5310)">ClearProperty(Next.Info.InRows,home)</onup>
 								<onup condition="!Control.IsVisible(5310)">5000</onup>
 								<ondown>noop</ondown>
+								<onback>ClearProperty(Next.Info.InRows,home)</onback>
 								<onback>5000</onback>
 								<itemlayout width="264" height="444" condition="$EXP[NextVideoInfoSet]">
 									<include content="NextPosterCard">
@@ -322,6 +344,46 @@
 									</include>
 								</focusedlayout>
 							</control>
+							<include content="NextRowPagers">
+								<param name="list_id" value="50" />
+								<param name="height" value="280" />
+								<param name="left" value="1760" />
+								<param name="width" value="160" />
+								<param name="disc_left" value="82" />
+								<param name="tone" value="Dialog" />
+								<param name="when" value="!$EXP[NextVideoInfoSet]" />
+							</include>
+							<!-- A set's movies: posters, which the edge cuts elsewhere. -->
+							<include content="NextRowPager">
+								<param name="id" value="506" />
+								<param name="other_id" value="507" />
+								<param name="list_id" value="50" />
+								<param name="left" value="0" />
+								<param name="width" value="96" />
+								<param name="disc_left" value="18" />
+								<param name="top" value="48" />
+								<param name="height" value="444" />
+								<param name="hit_height" value="352" />
+								<param name="tone" value="Dialog" />
+								<param name="shown" value="Container(50).HasPrevious + $EXP[NextVideoInfoSet]" />
+								<param name="page" value="PageUp" />
+								<param name="caret" value="left" />
+							</include>
+							<include content="NextRowPager">
+								<param name="id" value="507" />
+								<param name="other_id" value="506" />
+								<param name="list_id" value="50" />
+								<param name="left" value="1680" />
+								<param name="width" value="240" />
+								<param name="disc_left" value="162" />
+								<param name="top" value="48" />
+								<param name="height" value="444" />
+								<param name="hit_height" value="352" />
+								<param name="tone" value="Dialog" />
+								<param name="shown" value="Container(50).HasNext + $EXP[NextVideoInfoSet]" />
+								<param name="page" value="PageDown" />
+								<param name="caret" value="right" />
+							</include>
 						</control>
 						<!-- A season has no cast of its own: the show's, from the library. -->
 						<control type="group" id="5330">
@@ -357,9 +419,13 @@
 								<animation effect="fade" start="0" end="100" time="300" condition="Integer.IsGreater(Container(5400).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 								<orientation>horizontal</orientation>
 								<include>NextRowScroll</include>
+								<pagecontrol>54003</pagecontrol>
+								<hitrect x="96" y="48" w="1664" h="280" />
 								<preloaditems>2</preloaditems>
+								<onup>ClearProperty(Next.Info.InRows,home)</onup>
 								<onup>5000</onup>
 								<ondown>noop</ondown>
+								<onback>ClearProperty(Next.Info.InRows,home)</onback>
 								<onback>5000</onback>
 								<onclick>noop</onclick>
 								<itemlayout width="208" height="280">
@@ -379,6 +445,14 @@
 								</focusedlayout>
 								<content target="videos">$VAR[NextVideoInfoShowCastPath]</content>
 							</control>
+							<include content="NextRowPagers">
+								<param name="list_id" value="5400" />
+								<param name="height" value="280" />
+								<param name="left" value="1760" />
+								<param name="width" value="160" />
+								<param name="disc_left" value="82" />
+								<param name="tone" value="Dialog" />
+							</include>
 						</control>
 					</control>
 				</control>
@@ -391,6 +465,35 @@
 				</include>
 			</control>
 		</control>
-		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>
+		<!-- The wheel's and swipes' steps (NextPageStep's, for a page with one
+		     place to go): the pills, and the first row. -->
+		<control type="button" id="5990">
+			<include>HiddenObject</include>
+			<onfocus>ClearProperty(Next.Info.InRows,home)</onfocus>
+			<onfocus>SetFocus(5000)</onfocus>
+		</control>
+		<control type="button" id="5991">
+			<include>HiddenObject</include>
+			<onfocus condition="Control.IsVisible(5310) | Control.IsVisible(5320)">SetProperty(Next.Info.InRows,1,home)</onfocus>
+			<onfocus condition="Control.IsVisible(5310)">SetFocus(5300)</onfocus>
+			<onfocus condition="!Control.IsVisible(5310) + Control.IsVisible(5320)">SetFocus(50)</onfocus>
+			<onfocus condition="!Control.IsVisible(5310) + !Control.IsVisible(5320) + Control.IsVisible(5330) + Integer.IsGreater(Container(5400).NumItems,0)">SetFocus(5400)</onfocus>
+			<onfocus condition="!Control.IsVisible(5310) + !Control.IsVisible(5320) + ![Control.IsVisible(5330) + Integer.IsGreater(Container(5400).NumItems,0)]">SetFocus(5000)</onfocus>
+		</control>
+		<include content="NextPagePagers">
+			<param name="up_id" value="5992" />
+			<param name="up_step" value="5990" />
+			<param name="up_shown" value="$EXP[NextVideoInfoPosterRow]" />
+			<param name="down_id" value="5993" />
+			<param name="down_step" value="5991" />
+			<param name="down_shown" value="!$EXP[NextVideoInfoPosterRow] + !$EXP[NextVideoInfoMenuOpen] + [Control.IsVisible(5310) | [$EXP[NextVideoInfoSet] + Control.IsVisible(5320)]]" />
+			<param name="top" value="164" />
+			<param name="tone" value="Dialog" />
+		</include>
+		<include content="NextWayBack">
+			<param name="view" value="5000" />
+			<param name="top" value="66" />
+			<param name="tone" value="Dialog" />
+		</include>
 	</controls>
 </window>

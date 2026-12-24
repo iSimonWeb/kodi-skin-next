@@ -777,6 +777,63 @@ Windows can't move a folder with an open file. Any picture with a plain
 path does (GUITextureManager::HasTexture); one with an `image://` path
 doesn't.
 
+## The pointer lights cards, and never moves the page
+
+Kodi focuses whatever is under the pointer, on every mouse move and as a
+finger lands, and unfocuses it when the pointer leaves. Our pages of rows
+took their position from the focused row, so hovering slid the page, which
+put another card under the pointer, and so on. Read in the source of 21 and
+22, and measured on both.
+
+- **The page keeps a place of its own**, a property of Home's window:
+  `Next.Home.Row`, `Next.Search.Row` and `Next.Info.InRows`. The rows'
+  `<onup>` and `<ondown>` set it as they move focus, so only the keys, the
+  wheel and swipes change it. We didn't ask instead whether the pointer
+  shows (`Window.IsActive(10099)`): Kodi updates that a frame after the
+  event, so the first hover and the first key would each count as the other.
+- **The wheel and swipes focus a hidden button** (`NextPageStep`), through
+  the helper's keymap. Its `<onfocus>` puts focus back on the page's row and
+  presses Up or Down, so hidden rows are skipped as for the keys, with no
+  Python run per notch. A keymap can't click a skin button or run a
+  condition, but it can move focus. Kodi hides the pointer on a wheel mapped
+  this way, until it moves again.
+- **A row that empties under the page hands its place to the next one**
+  (the helper's `page_row.py`), as focus can't tell us any more.
+- **The helper paces the wheel** (`wheel.py`): a row per notch, 200 ms apart
+  at the closest, and one row per trackpad scroll, however long it glides.
+  Kodi drops an event's size, so only a crowd of them tells a trackpad. The
+  skin can't count them: it sees one only when focus moves, every 40 ms or
+  so. Through the helper a step takes a median 46 ms against 31 for the
+  keymap focusing the button itself, which we accept. That takes a 20 ms wait
+  in the helper's loop, as Kodi calls back only between waits; with no pointer
+  about it waits 100 ms.
+- **Faded controls step off the screen**, as Kodi hit-tests what it draws at
+  zero opacity. That slide takes 1 ms: Kodi never reverses a delayed slide
+  of zero length.
+- **Two things that take focus never overlap for the pointer.** Kodi leaves
+  focus on a control while the pointer is inside it, even with another on
+  top, and then sends no focus back to it, so `Control.HasFocus` keeps naming
+  the one on top. That left the rail's More list open over the content, a
+  rail row lit, and a library's first hovered card without its ring. So a
+  row's list ends where its pager starts, and the closed rail takes the
+  pointer only on its glyphs.
+- **The open rail has no gaps**: its rows meet each other and the menus beside
+  them, since the content behind would take the pointer and close it. More
+  and Actions open with the pointer on them.
+- **Pages with no rail have one way out, in their bar**: the mark, Home's button
+  on the rail, on those that open from Home, and an arrow back on those under
+  another page. It comes in while the bar has focus and pushes the left side
+  over. A bar of only a title takes focus from the pointer alone, since Up
+  from the lists under it already wraps; where it has buttons, a remote
+  reaches the way out too.
+- **Looks inside a bar ask its groups for focus**, not `Control.HasFocus`: the
+  invisible reach behind the bar's controls overlaps them, and a group's
+  answer stays true to where focus is.
+
+What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
+the page's chevrons cover it. Library windows, the guide and dialogs keep
+Kodi's own panels, which scroll under the pointer without moving to it.
+
 ## Small limits we leave to Kodi
 
 **Looked into while polishing, and left as they are.**

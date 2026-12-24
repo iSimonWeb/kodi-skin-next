@@ -35,6 +35,7 @@ RECENTS_KEPT = 6
 # the next search: that row reads the recents once, as it opens, so this
 # disables it straight after.
 PROP_CLEARED = "Next.Search.Cleared"
+PROP_ROW = "Next.Search.Row"     # the page's own row (Includes_NextSearch.xml)
 ADDON_SEARCH = "addons://search/{}"
 # Kodi reads the add-on search's term as the path's last segment, raw (an
 # escape stays literal), so these would cut or break it.
@@ -42,22 +43,25 @@ ADDON_UNSAFE = str.maketrans("/?#\\", "    ")
 YOUTUBE = "plugin.video.youtube"
 YOUTUBE_SEARCH = "plugin://plugin.video.youtube/kodion/search/query/?q={}"
 # 1107's rows N = 1..7 are group 4N10, list 4N00 and loader 4N01; the page is
-# grouplist 2001, the empty state group 4910 and its pill 4900.
+# grouplist 2001, the empty state group 4910 and its pill 4900. Focusing 4989
+# focuses the page's own row, or its first with none.
 ROW_IDS = range(41, 48)
-PAGE = 2001
+PAGE_FOCUS = 4989
 EMPTY_PILL = 4900
 EMPTY_STATE = 4910
 # Rows show while they load, so focus can land on one that then hides, or on
 # nothing at all, and a list keeps its place when its path changes. Once the
 # loaders and the shown rows (a hidden list never reloads, so reads as
-# updating) hold the new items, each row goes back to its first card and
-# stranded focus goes to the page, whose first visible row (or the empty
-# state's pill) takes it.
+# updating) hold the new items, each row goes back to its first card, and
+# focus that is stranded, or on a row while the page is at its top, goes to
+# the page's first visible row (or the empty state's pill).
 LOADING = " | ".join(f"Container({n}01).IsUpdating | [Control.IsVisible({n}10) + Container({n}00).IsUpdating]"
                      for n in ROW_IDS)
 STRANDED = " | ".join([f"[Control.HasFocus({n}00) + !Control.IsVisible({n}10)]" for n in ROW_IDS]
                       + [f"[Control.HasFocus({EMPTY_PILL}) + !Control.IsVisible({EMPTY_STATE})]",
                          "String.IsEmpty(System.CurrentControlID)"])
+AT_TOP = (f"String.IsEmpty(Window(Home).Property({PROP_ROW})) + ["
+          + " | ".join(f"Control.HasFocus({n}00)" for n in ROW_IDS) + "]")
 OPEN_WAIT_MS = 200     # for the window to open and its rows to start loading
 SETTLE_WAIT_MS = 50
 SETTLE_TRIES = 100      # for a slow library
@@ -137,6 +141,7 @@ def run():
         return
     remember(query)
     win.clearProperty(PROP_CLEARED)
+    win.clearProperty(PROP_ROW)     # the page starts at its top
     paths = [row_path(base, kind, field, query) for _, base, kind, field in ROWS]
     for (name, *_), path in zip(ROWS, paths):
         win.setProperty(f"Next.Search.{name}", path)
@@ -208,5 +213,8 @@ def settle_focus(paths):
         current = xbmc.getInfoLabel(f"Container({n}00).CurrentItem")
         if current.isdigit() and int(current) > 1:
             xbmc.executebuiltin(f"Control.Move({n}00,{1 - int(current)})")
-    if xbmc.getCondVisibility(f"{active} + [{STRANDED}]"):
-        xbmc.executebuiltin(f"SetFocus({PAGE})")
+    stranded = xbmc.getCondVisibility(f"{active} + [{STRANDED}]")
+    if stranded:
+        xbmcgui.Window(HOME_WINDOW_ID).clearProperty(PROP_ROW)
+    if stranded or xbmc.getCondVisibility(f"{active} + {AT_TOP}"):
+        xbmc.executebuiltin(f"SetFocus({PAGE_FOCUS})")

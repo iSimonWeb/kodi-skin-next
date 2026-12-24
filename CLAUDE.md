@@ -36,6 +36,9 @@ How things behave, settled while building it; new windows follow them.
   safe margins (PLAN §4.4).
 - What opened a menu keeps its focused look while the menu is open, so it
   marks where the menu came from.
+- The pointer lights what it is on and never moves a page; the wheel, swipes
+  and chevrons do. What fades out steps off the screen too, or it still
+  catches clicks.
 - A focused look is one layer over the resting look and fades as a whole:
   text never sits on a half-faded fill.
 - Back and Esc close the topmost thing first: a menu that must close on Back
@@ -56,6 +59,24 @@ Things that must change together but aren't linked in code:
   regenerate the tables with `tools/dev/build_menu_placement.py`, because
   Kodi centres a context menu on the whole container, as if the grouplist
   rows above took no room (`.scratch/context-menu-placement.md`).
+- Add a row to Home, Search or the video info, or change how focus moves
+  between rows, then set the page's place with it (`Next.Home.Row`,
+  `Next.Search.Row`, `Next.Info.InRows`) and check with
+  `tools/dev/mouse.sh`, because the page follows that property, not focus
+  (decisions.md, "The pointer lights cards, and never moves the page").
+- Change the ids of the pages' steps (2990, 4990, 5990 and the ones after
+  them), then change `PAGES` in `script.next.helper/resources/lib/keymap.py`.
+- Add a full-screen window without the rail, then put its bar in a group with
+  `NextBarReach`, `NextBarPush` and `NextWayHome`, or `NextWayUp` when it opens
+  from another page, because a pointer has no Back button.
+- Change the room `NextBarPush` makes, then change `MARK_ROOM` in
+  `script.next.helper/resources/lib/search_fit.py`, because Search's pill is
+  capped to leave it free.
+- Move or resize a rail row, or put a control where another takes focus, then
+  check with `tools/dev/mouse.sh sweep` that the two never overlap, because
+  Kodi then loses track of focus (decisions.md, same entry).
+- Change a card's width in a row, then its pager and `hover_width` params,
+  because the right pager covers exactly the card the edge cuts.
 - Change a card include's params (`NextPosterCard`, `NextLandscapeCard`,
   `NextSquareCard`, `NextMenuCard*`), then grep every caller, because Kodi
   drops a misspelt or missing param without a word in the log.
