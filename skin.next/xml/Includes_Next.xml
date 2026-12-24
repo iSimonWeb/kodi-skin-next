@@ -777,15 +777,17 @@
 							<colordiffuse>$VAR[NextSeat]</colordiffuse>
 							<visible>!Skin.HasSetting(Next.Lite) | ![$PARAM[has_art]] | [$PARAM[logo]] | [$PARAM[glyph]]</visible>
 						</control>
-						<!-- While the helper sees art on screen still downloading, the
-						     skeleton's sweep runs under the art, which covers it once it
-						     lands. No icon: it would show through transparent art. -->
+						<!-- While the card's own art is still downloading, the skeleton's
+						     sweep runs under it, and the art covers it once it lands.
+						     Only its own: under a card with an icon for art, which the
+						     sweep shows through, another's would run in plain sight. No
+						     icon here: it would show through transparent art. -->
 						<control type="image">
 							<width>$PARAM[width]</width>
 							<height>$PARAM[height]</height>
 							<texture>next/$PARAM[mask]_sweep.apng</texture>
 							<colordiffuse>$VAR[NextLine]</colordiffuse>
-							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + String.IsEqual(Window(Home).Property(Next.Art.Pending),1) + !Skin.HasSetting(Next.Lite) + !Skin.HasSetting(Next.ReduceMotion)</visible>
+							<visible>[$PARAM[has_art]] + ![$PARAM[logo]] + ![$PARAM[glyph]] + String.IsEqual(Window(Home).Property(Next.Art.Pending),1) + $EXP[NextCardLanding] + !Skin.HasSetting(Next.Lite) + !Skin.HasSetting(Next.ReduceMotion)</visible>
 						</control>
 						<!-- Stretched by default. The cast card scales, cropping a portrait
 						     to fill its disc: scalediffuse="false" fits the mask to the
@@ -1069,9 +1071,9 @@
 	     again. -->
 	<!-- A card whose own art is still downloading, or landed a moment ago,
 	     after the window settled: the helper puts such cards' paths in
-	     Next.Art.Landing.1 to 12 (art_pending.py, LANDING_SLOTS), and the
+	     Next.Art.Landing.1 to 18 (art_pending.py, LANDING_SLOTS), and the
 	     card fades its art in. -->
-	<expression name="NextCardLanding">!Skin.HasSetting(Next.Lite) + !String.IsEmpty(Window(Home).Property(Next.Art.Landing.1)) + !String.IsEmpty(ListItem.FolderPath) + [String.IsEqual(Window(Home).Property(Next.Art.Landing.1),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.2),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.3),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.4),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.5),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.6),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.7),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.8),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.9),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.10),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.11),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.12),ListItem.FolderPath)]</expression>
+	<expression name="NextCardLanding">!Skin.HasSetting(Next.Lite) + !String.IsEmpty(Window(Home).Property(Next.Art.Landing.1)) + !String.IsEmpty(ListItem.FolderPath) + [String.IsEqual(Window(Home).Property(Next.Art.Landing.1),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.2),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.3),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.4),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.5),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.6),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.7),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.8),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.9),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.10),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.11),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.12),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.13),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.14),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.15),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.16),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.17),ListItem.FolderPath) | String.IsEqual(Window(Home).Property(Next.Art.Landing.18),ListItem.FolderPath)]</expression>
 	<expression name="NextCardSettled">$EXP[NextHelperOff] | Skin.HasSetting(Next.Lite) | [String.IsEqual(Window(Home).Property(Next.Art.Settled),Window.Property(xmlfile)) + String.IsEqual(Window(Home).Property(Next.Art.SettledPath),Container.FolderPath)]</expression>
 	<!-- Kodi ends a row whose content it capped with an item of its own, "More...",
 	     which opens the whole list; it marks it with this node type. -->

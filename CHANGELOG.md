@@ -31,6 +31,21 @@ All notable changes to this project are documented here. The format follows
   window on the main display: on our second one Kodi has drawn only 25 frames
   a second, and 120 to 240 on the laptop's own.
 
+## [0.89.5] - 2026-12-24
+
+### Fixed
+
+- **A card whose picture is missing no longer looks as if it were still
+  loading.** The loading sweep ran under every card of the focused row while
+  any of them waited for its art, and an icon lets it show through: one radio
+  station's dead logo set its neighbours sweeping, though they had nothing to
+  wait for. A card now sweeps only for its own art.
+- Helper 0.40.4: art that never lands was waited for a minute, and again from
+  the start each time its row came back. Once it has had 5 s on screen, over
+  all its visits, leaving the row ends the wait until Kodi restarts.
+- The helper names up to 18 cards that are loading, where it named 12: since
+  0.89.4 a 21:9 grid shows that many, and the rest wouldn't have faded in.
+
 ## [0.89.4] - 2026-12-24
 
 ### Fixed

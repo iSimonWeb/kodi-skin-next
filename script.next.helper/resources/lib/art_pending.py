@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Whether a card on screen is still waiting for its art. A sweep runs under
-the art of every card while Next.Art.Pending is set (skin NextCard), and the
-art covers it once it lands. Kodi has no signal for an image landing, so we
-look in its texture cache for the art each visible card of the focused
-container shows, as the skin picks it (NextPosterArt and its siblings). The
-flag also holds back naming the window settled (art_settled).
+"""Whether a card on screen is still waiting for its art. While
+Next.Art.Pending is set, a sweep runs under the art of each card the landing
+slots name (skin NextCard), and the art covers it once it lands. Kodi has no
+signal for an image landing, so we look in its texture cache for the art each
+visible card of the focused container shows, as the skin picks it
+(NextPosterArt and its siblings). The flag also holds back naming the window
+settled (art_settled).
 
 Next.Art.Landing.1 to LANDING_SLOTS hold the paths of the cards whose art is
 pending, then of those whose art landed within LANDED_HOLD_S: such a card
@@ -19,10 +20,13 @@ from resources.lib.textures import cacheable
 
 PROP_ART_PENDING = "Next.Art.Pending"
 PROP_LANDING = "Next.Art.Landing.{}"
-LANDING_SLOTS = 12     # the most cards a followed container shows; NextCardLanding's
+LANDING_SLOTS = 18     # the most cards a followed container shows; NextCardLanding's
 LANDED_HOLD_S = 0.6    # past the skin's art fade, so a landed card doesn't jump
 PENDING_S = 1.0        # between looks while art is pending
 PENDING_MAX_S = 60     # art that never lands stops being waited for
+# Art that had this long on screen, over all its visits, isn't waited for again
+# once its card leaves: a dead link's card would sweep under its icon each time.
+RETURN_MAX_S = 5
 BLANK_S = 1.0          # how long a card with no art may still be getting it
 KNOWN_MAX = 2000       # cached and given-up URLs we remember before starting over
 
@@ -150,7 +154,8 @@ def card_art(item, shape, spoilers=False):
 class ArtPending:
     """Flags the focused container while art on screen isn't cached, looking
     each PENDING_S, and clears the flag once it all is. Art waited for
-    PENDING_MAX_S is given up. With nothing pending we look again only when
+    PENDING_MAX_S is given up, as is art that leaves the screen after
+    RETURN_MAX_S on it, over all its visits. With nothing pending we look again only when
     the container, its items or its scroll change."""
 
     def __init__(self):
@@ -159,7 +164,9 @@ class ArtPending:
         self.blank_since = None
         self.seen = None        # what the last look saw, to skip looks
         self.next_look = 0.0
-        self.since = {}         # pending URL: when we first saw it uncached
+        self.since = {}         # pending URL: when its wait began, less earlier visits
+        self.waited = {}        # URL that left pending: how long it has waited
+        self.looked = 0.0       # the last look: a scroll is no time on screen
         self.cached = set()
         self.given_up = set()
         self.paths = {}         # pending URL: the paths of the cards showing it
@@ -190,7 +197,20 @@ class ArtPending:
                 win.clearProperty(PROP_LANDING.format(n + 1))
         self.landing = landing
 
+    def _leave(self, still=()):
+        """Banks the wait of the art that is no longer on screen."""
+        for url, started in self.since.items():
+            if url in still or url in self.cached or url in self.given_up:
+                continue
+            waited = self.looked - started
+            if waited >= RETURN_MAX_S:
+                self.given_up.add(url)
+                self.waited.pop(url, None)
+            else:
+                self.waited[url] = waited
+
     def clear(self, win):
+        self._leave()
         self._set(win, False)
         self.paths = {}
         self.landed = {}
@@ -224,6 +244,7 @@ class ArtPending:
         if len(self.cached) + len(self.given_up) > KNOWN_MAX:
             self.cached.clear()
             self.given_up.clear()
+            self.waited.clear()
         waiting = {}
         paths = {}
         blank = False
@@ -245,13 +266,15 @@ class ArtPending:
                     for landed in self.paths[url] | ({path} if path else set()):
                         self.landed[landed] = now + LANDED_HOLD_S
                 continue
-            started = self.since.get(url, now)
+            started = self.since.get(url, now - self.waited.get(url, 0.0))
             if now - started >= PENDING_MAX_S:
                 self.given_up.add(url)
             else:
                 waiting[url] = started
                 if path:
                     paths.setdefault(url, set()).add(path)
+        self._leave(waiting)
+        self.looked = now
         self.since = waiting
         self.paths = paths
         if self.landed and not waiting:

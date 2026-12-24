@@ -76,7 +76,8 @@ from resources.lib import art_pending, canvas, small_copies, textures, wide_art 
 sys.path.insert(1, str(Path(__file__).resolve().parent))
 import build_canvas_sizes  # noqa: E402
 from resources.lib.art_pending import (  # noqa: E402
-    ArtPending, BLANK_S, GRID, GRID_LANDSCAPE_SHOWN, PENDING_MAX_S, PENDING_S, PROP_ART_PENDING)
+    ArtPending, BLANK_S, GRID, GRID_LANDSCAPE_SHOWN, PENDING_MAX_S, PENDING_S, PROP_ART_PENDING,
+    RETURN_MAX_S)
 from resources.lib.art_settled import (  # noqa: E402
     ArtSettled, PROP_SETTLED, PROP_SETTLED_PATH, SETTLE_S, WINDOW_KEY)
 from resources.lib.art_pending import (  # noqa: E402
@@ -178,6 +179,44 @@ def run():
     p.tick(win, 80.0)
     expect("given-up art shown again", win, False)
     CACHED.add("http://x/p4b.jpg")
+
+    # Art that had its chance isn't waited for again when its row comes back,
+    # nor art seen for a moment each time, once the moments add up.
+    leave = lambda at: (STATE.update(focus="3100"), p.tick(win, at), STATE.update(focus="2200"))
+    hidden = dict(STATE["items"])
+    STATE["items"][2200] = [movie(1, poster="http://x/dead.jpg")]
+    STATE["items"][2100] = STATE["items"][2300] = []
+    p.tick(win, 81.0)
+    expect("dead art, first visit", win, True)
+    p.tick(win, 81.0 + RETURN_MAX_S)
+    leave(100.0)
+    p.tick(win, 101.0)
+    expect("dead art, second visit", win, False)
+    leave(105.0)
+    STATE["items"][2200] = [movie(1, poster="http://x/dead2.jpg")]
+    for visit in range(3):
+        p.tick(win, 110.0 + 10 * visit)
+        expect(f"dead art, short visit {visit + 1}", win, True)
+        p.tick(win, 112.0 + 10 * visit)
+        leave(113.0 + 10 * visit)
+    p.tick(win, 140.0)
+    expect("dead art, after three short visits", win, False)
+    # A long scroll away isn't time on screen: art seen for a moment before
+    # it is still waited for when it comes back.
+    slow = [movie(1, poster="http://x/slow.jpg")]
+    STATE["items"][2200] = slow
+    p.tick(win, 150.0)
+    STATE["scrolling"] = True
+    for second in range(1, 9):
+        p.tick(win, 150.0 + second)
+    STATE["scrolling"] = False
+    STATE["items"][2200] = [movie(2, poster="http://x/p1.jpg")]
+    p.tick(win, 159.0)
+    STATE["items"][2200] = slow
+    p.tick(win, 160.0)
+    expect("slow art back after a long scroll", win, True)
+    STATE["items"].clear()
+    STATE["items"].update(hidden)
 
     # Glyph cards and the skin's own images are never waited for.
     STATE["items"][2200] = [
@@ -466,6 +505,12 @@ def check_layouts(expressions):
                        r"ListItem\.FolderPath\)", expressions["NextCardLanding"])
     if slots != [str(n) for n in range(1, LANDING_SLOTS + 1)]:
         failures.append(f"NextCardLanding slots drifted: skin {slots}, helper {LANDING_SLOTS}")
+
+    most = max([art_pending.grid_count(size, *cell) for size in canvas.SIZES.values() for *_, cell in GRID_LAYOUTS]
+               + [-(-(size[0] - ROW_LEFT) // width) for size in canvas.SIZES.values()
+                  for _, width in [*HOME_ROWS.values(), *SEARCH_ROWS.values()]])
+    if most > LANDING_SLOTS:
+        failures.append(f"a canvas shows {most} cards, more than the {LANDING_SLOTS} landing slots")
 
     views = ET.parse(SKIN_XML / "Includes_NextLibraryViews.xml").getroot()
     panel = next(c for c in views.iter("control") if c.get("id") == str(GRID))
