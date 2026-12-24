@@ -39,7 +39,7 @@
 				<label>$LOCALIZE[31142]</label>
 			</control>
 			<control type="button" id="11">
-				<left>1528</left>
+				<right>336</right>
 				<top>28</top>
 				<width>56</width>
 				<height>56</height>
@@ -56,7 +56,7 @@
 				<onclick>PlayerControl(TempoDown)</onclick>
 			</control>
 			<control type="label">
-				<left>1584</left>
+				<right>176</right>
 				<top>32</top>
 				<width>160</width>
 				<height>48</height>
@@ -67,7 +67,7 @@
 				<label>$INFO[Player.PlaySpeed,,×]</label>
 			</control>
 			<control type="button" id="12">
-				<left>1744</left>
+				<right>120</right>
 				<top>28</top>
 				<width>56</width>
 				<height>56</height>

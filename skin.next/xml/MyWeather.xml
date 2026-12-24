@@ -76,7 +76,7 @@
 					<defaultcontrol>20</defaultcontrol>
 					<left>0</left>
 					<top>0</top>
-					<width>1920</width>
+					<width>100%</width>
 					<height>2400</height>
 					<orientation>vertical</orientation>
 					<!-- Dimmed, not hidden, while it fetches, so focus stays put. -->
@@ -337,7 +337,7 @@
 						<control type="label">
 							<left>120</left>
 							<top>310</top>
-							<width>1680</width>
+							<right>120</right>
 							<height>72</height>
 							<align>center</align>
 							<aligny>center</aligny>
@@ -346,7 +346,7 @@
 							<label>$LOCALIZE[31910]</label>
 						</control>
 						<control type="textbox">
-							<left>360</left>
+							<centerleft>50%</centerleft>
 							<top>398</top>
 							<width>1200</width>
 							<height>84</height>
@@ -358,7 +358,7 @@
 						<control type="grouplist">
 							<left>120</left>
 							<top>522</top>
-							<width>1680</width>
+							<right>120</right>
 							<height>72</height>
 							<orientation>horizontal</orientation>
 							<align>center</align>

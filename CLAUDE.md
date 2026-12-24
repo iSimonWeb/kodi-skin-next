@@ -19,12 +19,17 @@ designing a window. What gets missed most:
   (`xml/Includes_NextLibrary.xml`), and in `xml/Includes_Next.xml`
   `NextHeroPill`, `NextPosterCard`/`NextLandscapeCard`/`NextSquareCard`,
   `NextBarIcon`, `NextBusySpinner`.
-- 120 px side margins on the 1920 canvas; no drop shadows outside dialogs;
+- 120 px side margins, whatever the canvas; no drop shadows outside dialogs;
   sentence case; empty states centred at Home's heights (`xml/Home.xml` 3210).
 - Full-screen layers (backdrops, dims, scrims, washes) size with
   `FullScreenDimensions` or 100% and a `<bottom>` anchor, never a fixed
   1920 or 1080: addon.xml declares canvases from 4:3 to 21:9. Pictures
   take `scale`, which fills and crops.
+- Place by both edges (`<left>` with `<right>`, `<bottom>`), never with a width
+  or a left that assumes 1920: canvases run to 2560 wide and 1440 tall. The
+  player's parts take `NextPlayerFoot`. What needs a number per canvas comes
+  from `tools/dev/build_canvas_sizes.py`. See a shape with
+  `tools/dev/ratio.sh 21:9`.
 - Check light and dark both (skin bool `Next.Light`, from our SkinSettings).
 
 ## Design principles
@@ -75,8 +80,18 @@ Things that must change together but aren't linked in code:
 - Move or resize a rail row, or put a control where another takes focus, then
   check with `tools/dev/mouse.sh sweep` that the two never overlap, because
   Kodi then loses track of focus (decisions.md, same entry).
-- Change a card's width in a row, then its pager and `hover_width` params,
-  because the right pager covers exactly the card the edge cuts.
+- Change a card's width in a row, the Grid's or the guide's sizes, or a
+  `<res>` in addon.xml, then rerun `tools/dev/build_canvas_sizes.py`,
+  `tools/brand/build_seek_offset.py` and
+  `tools/dev/build_menu_placement.py` (all take `--check`) and update `SIZES`
+  in `script.next.helper/resources/lib/canvas.py`, because the right pager
+  covers exactly the card the edge cuts, and the menus stand beside cards by
+  number.
+- Add an animation that never ends (`pulse`, `loop`, a long `time`), then put it
+  in a group that hides when it can't be seen, because Kodi draws the whole
+  screen again on every frame while one runs, faded out or not.
+- Add or move a Home row, then its `far` param, because it names the rows
+  between it and the page's own.
 - Change a card include's params (`NextPosterCard`, `NextLandscapeCard`,
   `NextSquareCard`, `NextMenuCard*`), then grep every caller, because Kodi
   drops a misspelt or missing param without a word in the log.

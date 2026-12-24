@@ -82,7 +82,7 @@
 				<!-- The miniplayer before the clock, as on Home, level with the
 				     shortcuts; the clock keeps Settings' baseline. -->
 				<control type="grouplist" id="9150">
-					<left>1000</left>
+					<right>120</right>
 					<top>86</top>
 					<width>800</width>
 					<height>60</height>
@@ -117,7 +117,7 @@
 			<control type="list" id="9000">
 				<left>120</left>
 				<top>200</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>72</height>
 				<orientation>horizontal</orientation>
 				<onup>9100</onup>

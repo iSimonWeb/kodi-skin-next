@@ -26,20 +26,19 @@
 			     what the helper finds of the favourite's target (favourites.py):
 			     a heading, meta tokens and a plot, in the info panel's styles. -->
 			<control type="group">
-				<left>1286</left>
+				<include>NextViewPanelPlace</include>
 				<top>176</top>
 				<bottom>176</bottom>
-				<width>516</width>
 				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
 				<control type="grouplist">
-					<width>516</width>
+					<width>100%</width>
 					<bottom>0</bottom>
 					<orientation>vertical</orientation>
 					<itemgap>28</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<control type="textbox">
-						<width>516</width>
+						<width>100%</width>
 						<height max="140">auto</height>
 						<font>next_display_xb56</font>
 						<textcolor>$VAR[NextScreen]</textcolor>
@@ -75,7 +74,7 @@
 					</control>
 					<!-- Fades in once the helper has them, and goes at once. -->
 					<control type="grouplist">
-						<width>516</width>
+						<width>100%</width>
 						<height>252</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
@@ -83,7 +82,7 @@
 						<visible>$EXP[NextFavDetails]</visible>
 						<animation effect="fade" start="0" end="100" time="200">Visible</animation>
 						<control type="label">
-							<width>516</width>
+							<width>100%</width>
 							<height>34</height>
 							<font>next_body_medium26</font>
 							<textcolor>$VAR[NextScreen]</textcolor>
@@ -92,7 +91,7 @@
 						</control>
 						<control type="grouplist">
 							<top>6</top>
-							<width>516</width>
+							<width>100%</width>
 							<height>29</height>
 							<orientation>horizontal</orientation>
 							<itemgap>28</itemgap>
@@ -125,7 +124,7 @@
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -134,7 +133,7 @@
 					<label>$LOCALIZE[31926]</label>
 				</control>
 				<control type="textbox">
-					<left>460</left>
+					<centerleft>50%</centerleft>
 					<top>558</top>
 					<width>1000</width>
 					<height>84</height>

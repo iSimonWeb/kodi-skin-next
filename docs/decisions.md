@@ -854,6 +854,47 @@ hand.**
   scaling the browser rounds the two to pixels apart, and it showed as a line
   at the edge; `object-fit` changes nothing there.
 
+## Every canvas we declare is laid out for
+
+**Yes: the skin fills each shape in `addon.xml`, by its edges first and by
+generated numbers where edges can't say it.**
+
+- The narrow shapes aren't narrow: 4:3, 3:2 and 16:10 are 1920 wide and
+  taller. So pills and bars have at 4:3 the room they have at 16:9, and we
+  didn't trade labels for glyphs. What broke was wider than 16:9, where rows,
+  the library and its clock stopped at 1920, and what was placed from the top
+  on a tall canvas: the player's controls.
+- Kodi takes `<left>` with `<right>` and no width, the same on 21 and 22, so
+  most of the skin needs no condition.
+- Three things need numbers: a row's right pager, the whole columns the Grid
+  takes, and the context menu's place, as Kodi centres it on the list. They
+  are generated from `addon.xml`'s sizes, and picked by `Skin.AspectRatio`.
+  Kodi names the closest shape there, so a screen that isn't exactly one, as
+  1366x768, finds its place too; the height we worked out from the screen's
+  pixels before didn't.
+- The Grid gives a wide canvas more columns, and the info panel the rest. The
+  List keeps its rows and widens the panel up to 860 px, a comfortable line.
+  Settings keeps its four tiles a row at the left margin.
+
+## What Home costs at rest
+
+**Nothing that can't be seen may animate, and far rows step out.**
+
+- Kodi draws the whole screen again whenever anything on it changed. The
+  hero's push-in went on under the rows, faded to nothing: resting on a row
+  took 18 % of a laptop core, and 7 % once it hides (Kodi 21, both at the same
+  frame rate). Settings, at rest, takes 3 %.
+- A grouplist works through all its children on every frame, on screen or not
+  (`CGUIControlGroupList::Process`). Home's page is one, so a filled row far
+  from the page's own hides its list, never its group, which holds the row's
+  room and is what the other conditions ask about. An empty row stays, as a
+  hidden list doesn't load.
+- Under the hero the page still draws every frame, for the push-in and the
+  running dot. That is the design's own motion, and Reduce motion and Lite
+  drop the push-in.
+- Compare CPU, not `System.FPS`: the label keeps its last value when nothing
+  is drawn.
+
 ## Small limits we leave to Kodi
 
 **Looked into while polishing, and left as they are.**

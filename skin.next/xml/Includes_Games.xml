@@ -77,7 +77,7 @@
 					<description>Description Area</description>
 					<left>120</left>
 					<top>$PARAM[description_top]</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>96</height>
 					<font>next_body26</font>
 					<textcolor>$VAR[NextDim$PARAM[tone]]</textcolor>

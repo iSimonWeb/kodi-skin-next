@@ -51,7 +51,8 @@
 		     the video item does, and gives way to the album's information. -->
 		<control type="group">
 			<left>120</left>
-			<top>336</top>
+			<bottom>274</bottom>
+			<height>470</height>
 			<visible>$EXP[NextPlayerInfo]</visible>
 			<visible>!Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation)</visible>
 			<include>NextOsdSlide</include>

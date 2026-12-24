@@ -72,14 +72,16 @@ for name in ("xbmcgui", "xbmcvfs"):
     sys.modules[name] = types.ModuleType(name)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script.next.helper"))
-from resources.lib import art_pending, small_copies, textures, wide_art  # noqa: E402
+from resources.lib import art_pending, canvas, small_copies, textures, wide_art  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parent))
+import build_canvas_sizes  # noqa: E402
 from resources.lib.art_pending import (  # noqa: E402
     ArtPending, BLANK_S, GRID, GRID_LANDSCAPE_SHOWN, PENDING_MAX_S, PENDING_S, PROP_ART_PENDING)
 from resources.lib.art_settled import (  # noqa: E402
     ArtSettled, PROP_SETTLED, PROP_SETTLED_PATH, SETTLE_S, WINDOW_KEY)
 from resources.lib.art_pending import (  # noqa: E402
-    GRID_HEIGHT, GRID_LAYOUTS, GRID_POSTER, GRID_WIDTH, HOME_ROW_WIDTH, HOME_ROWS, LANDSCAPE,
-    LANDED_HOLD_S, LANDING_SLOTS, POSTER, PROP_LANDING, SEARCH, SEARCH_ROWS, SQUARE, card_art,
+    GRID_LAYOUTS, GRID_PITCH, GRID_POSTER, GRID_TOP, GRID_WIDTH, HOME_ROWS, LANDSCAPE,
+    LANDED_HOLD_S, LANDING_SLOTS, POSTER, PROP_LANDING, ROW_LEFT, SEARCH, SEARCH_ROWS, SQUARE, card_art,
     cacheable)
 
 SKIN_XML = Path(__file__).resolve().parents[2] / "skin.next" / "xml"
@@ -446,8 +448,8 @@ def check_layouts(expressions):
     nxt = ET.parse(SKIN_XML / "Includes_Next.xml").getroot()
     row = next(i for i in nxt.iter("include") if i.get("name") == "NextHomeRow")
     lst = next(c for c in row.iter("control") if c.get("id") == "$PARAM[list_id]")
-    if int(lst.findtext("width")) != HOME_ROW_WIDTH:
-        failures.append(f"Home row width drifted: skin {lst.findtext('width')}")
+    if (lst.findtext("left"), lst.findtext("right"), lst.find("width")) != (str(ROW_LEFT), "0", None):
+        failures.append("Home rows no longer run from {} to the canvas's edge".format(ROW_LEFT))
 
     rows = {}
     for params in include_params(search, "NextSearchRow"):
@@ -458,8 +460,8 @@ def check_layouts(expressions):
     found = ET.parse(SKIN_XML / "Includes_NextSearch.xml").getroot()
     row = next(i for i in found.iter("include") if i.get("name") == "NextSearchRow")
     lst = next(c for c in row.iter("control") if c.get("id") == "$PARAM[n]00")
-    if int(lst.findtext("width")) != HOME_ROW_WIDTH:
-        failures.append(f"Search row width drifted: skin {lst.findtext('width')}")
+    if (lst.findtext("left"), lst.findtext("right"), lst.find("width")) != (str(ROW_LEFT), "0", None):
+        failures.append("Search rows no longer run from {} to the canvas's edge".format(ROW_LEFT))
     slots = re.findall(r"String\.IsEqual\(Window\(Home\)\.Property\(Next\.Art\.Landing\.(\d+)\),"
                        r"ListItem\.FolderPath\)", expressions["NextCardLanding"])
     if slots != [str(n) for n in range(1, LANDING_SLOTS + 1)]:
@@ -467,9 +469,14 @@ def check_layouts(expressions):
 
     views = ET.parse(SKIN_XML / "Includes_NextLibraryViews.xml").getroot()
     panel = next(c for c in views.iter("control") if c.get("id") == str(GRID))
-    size = (int(panel.findtext("width")), 1080 - int(panel.findtext("top")) - int(panel.findtext("bottom")))
-    if size != (GRID_WIDTH, GRID_HEIGHT):
-        failures.append(f"grid size drifted: skin {size}, helper {(GRID_WIDTH, GRID_HEIGHT)}")
+    if (panel.findtext("top"), panel.findtext("bottom")) != (str(GRID_TOP), "0"):
+        failures.append(f"the grid no longer runs from {GRID_TOP} to the canvas's bottom")
+    if (GRID_WIDTH, GRID_PITCH) != (build_canvas_sizes.GRID_WIDTH, build_canvas_sizes.GRID_PITCH):
+        failures.append("the grid's width drifted from build_canvas_sizes.py")
+    declared = {a: (int(w), int(h)) for w, h, a in re.findall(
+        r'<res width="(\d+)" height="(\d+)" aspect="([^"]+)"', (SKIN_XML.parent / "addon.xml").read_text())}
+    if declared != canvas.SIZES:
+        failures.append(f"canvases drifted: skin {declared}, helper {canvas.SIZES}")
 
     def expand(condition):
         condition = re.sub(r"!\$EXP\[(\w+)\]", lambda m: f"![{expressions[m.group(1)]}]", condition)

@@ -4,8 +4,8 @@ NextContextMenuAt (offsets for DialogContextMenu's <coordinates>, relative to
 Kodi's centring on the focused container), NextMenuSpotAt (slides to the card's
 centre, absolute, for Custom_1111_MenuSpot.xml) and NextMenuRowTop (the
 page's own row's title y on Home and Search, to which the helper adds the room
-to a row the pointer focused). Prints XML to stdout; paste over
-the old blocks.
+to a row the pointer focused). Writes them in place; --check fails if they
+are stale.
 
 Geometry is the skin's (Home.xml rows, Includes_NextLibraryViews.xml views,
 NextLauncherGrid, Custom_1107_Search.xml's rows, which are Home's and take
@@ -16,15 +16,23 @@ card. Where the far end would leave less than PEEK of the next card
 showing, the panel reaches that card's edge instead.
 """
 import re
+import sys
 from pathlib import Path
+
+from build_canvas_sizes import GRID_WIDTH, canvases, grid_extra
 
 PANEL_W = 480
 GAP = 32
 PEEK = 48
 SAFE = 120
 ZOOM = 1.08
-SCREENS = (1080, 1200)
-TALLEST = 1440       # the 4:3 canvas (addon.xml)
+# addon.xml's canvases, told apart by Skin.AspectRatio: the heights with the
+# aspects that have them, the widths by Includes_NextCanvas.xml's names.
+SCREENS = {1080: "$EXP[NextCanvas1080]", 1200: "$EXP[NextCanvas1200]",
+           1280: "String.IsEqual(Skin.AspectRatio,3:2)", 1440: "String.IsEqual(Skin.AspectRatio,4:3)"}
+TALLEST = max(SCREENS)
+WIDTHS = sorted(canvases())
+WIDEST = max(WIDTHS)
 
 
 def P(name):
@@ -40,7 +48,11 @@ def eq(name, v):
 
 
 def screen(s):
-    return f"String.IsEqual({P('Screen')},{s})"
+    return SCREENS[s]
+
+
+def wide(w):
+    return f"$EXP[NextCanvasWide{w}]"
 
 
 def num(v):
@@ -48,7 +60,7 @@ def num(v):
     return str(int(v)) if v == int(v) else str(v)
 
 
-def panel_left(card_cx, ring_half, slot=None, card=None):
+def panel_left(card_cx, ring_half, slot=None, card=None, width=1920):
     # slot, card: the row's pitch and card width, so the edge can stop at the
     # next card's near edge and the panel's far end leave no sliver of the
     # card it ends over (a peek under PEEK is a sliver).
@@ -60,7 +72,7 @@ def panel_left(card_cx, ring_half, slot=None, card=None):
         if 0 < over < PEEK and edge + over <= slot - card / 2:
             edge += over
     right = card_cx + edge
-    if right + PANEL_W <= 1920 - SAFE:
+    if right + PANEL_W <= width - SAFE:
         return right
     return card_cx - edge - PANEL_W
 
@@ -70,6 +82,17 @@ def ring_half(ring_w, zoom=True):
 
 
 lefts, tops, spot_x, spot_y = [], [], [], []
+
+
+def place_x(cond, count, cx, ring, slot, card, left, list_width):
+    """The menu's x and the card's centre, by the card's place in its row, on
+    every canvas width. count and list_width take the width."""
+    for w in WIDTHS:
+        for i in range(count(w)):
+            lefts.append((f"{cond(i)} + {wide(w)}", kodi_x(
+                left + list_width(w) / 2, panel_left(cx(i), ring, slot, card, w))))
+    for i in range(count(WIDEST)):
+        spot_x.append((cond(i), cx(i)))
 
 
 def kodi_x(container_cx, panel):
@@ -142,18 +165,15 @@ def shown_tops(window, rows, top):
 ROW_TOPS = (lifted_tops("Custom_1107_Search.xml", SEARCH_ROWS, SEARCH_TOP) + row_tops(SEARCH_ROWS, SEARCH_TOP, SEARCH_PAGE)
             + lifted_tops("Home.xml", HOME_ROWS, HOME_TOP) + row_tops(HOME_ROWS, HOME_TOP, HOME_PAGE))
 
-# Their cards: list x 96, 1824 wide, card at 24 in its slot.
-HOME = [("home_landscape", 448, 400, 225, 408, 4),
-        ("home_poster", 264, 216, 324, 224, 6),
-        ("home_square", 298, 250, 250, 258, 6)]
+# Their cards: list x 96, to the right edge, card at 24 in its slot.
+HOME = [("home_landscape", 448, 400, 225, 408),
+        ("home_poster", 264, 216, 324, 224),
+        ("home_square", 298, 250, 250, 258)]
 HOME_TOPS = sorted(shown_tops("Home.xml", HOME_ROWS, HOME_TOP)
                    | shown_tops("Custom_1107_Search.xml", SEARCH_ROWS, SEARCH_TOP))
-for name, iw, cw, ch, rw, slots in HOME:
-    for p in range(slots):
-        cx = 96 + 24 + p * iw + cw / 2
-        lefts.append((f"{cell(name)} + {eq('Position', p)}",
-                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw), iw, cw))))
-        spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
+for name, iw, cw, ch, rw in HOME:
+    place_x(lambda p: f"{cell(name)} + {eq('Position', p)}", lambda w: (w - 96) // iw,
+            lambda p: 96 + 24 + p * iw + cw / 2, ring_half(rw), iw, cw, 96, lambda w: w - 96)
     for t in HOME_TOPS:
         spot_y.append((f"{cell(name)} + {eq('RowTop', t)}", t + 48 + 24 + ch / 2))
 # Kodi centres the menu on the focused row as if the rows above it took no
@@ -170,16 +190,15 @@ def shifts(rows):
 for s in sorted(set(shifts(HOME_ROWS)) | set(shifts(SEARCH_ROWS))):
     tops.append((f"String.StartsWith({P('Cell')},home_) + {eq('Shift', s)}", HOME_MENU_DY + s))
 
-# The library Grid (5100): x 124, top 152, 1080 wide, to the screen's bottom.
+# The library Grid (5100): x 124, top 152, to the screen's bottom, as wide as
+# build_canvas_sizes.py has it.
 GRID = [("poster", 264, 444, 216, 324, 224),
         ("square", 264, 360, 216, 216, 224),
         ("landscape", 448, 345, 400, 225, 408)]
 for name, iw, ih, cw, ch, rw in GRID:
-    for c in range(1080 // iw):
-        cx = 124 + c * iw + 24 + cw / 2
-        lefts.append((f"{cell(name)} + {eq('Column', c)}",
-                      kodi_x(124 + 540, panel_left(cx, ring_half(rw), iw, cw))))
-        spot_x.append((f"{cell(name)} + {eq('Column', c)}", cx))
+    grid_width = lambda w: GRID_WIDTH + grid_extra(w)
+    place_x(lambda c: f"{cell(name)} + {eq('Column', c)}", lambda w: grid_width(w) // iw,
+            lambda c: 124 + c * iw + 24 + cw / 2, ring_half(rw), iw, cw, 124, grid_width)
     for s in SCREENS:
         for r in range((s - 152) // ih):
             cy = 152 + r * ih + 24 + ch / 2
@@ -187,12 +206,9 @@ for name, iw, ih, cw, ch, rw in GRID:
             tops.append((cond, cy - (152 + (s - 152) / 2)))
             spot_y.append((cond, cy))
 
-# The add-on launcher's grids (5101-5107): x 96, top 296, 1608 wide.
-for c in range(1608 // 264):
-    cx = 96 + c * 264 + 24 + 108
-    lefts.append((f"{cell('launcher')} + {eq('Column', c)}",
-                  kodi_x(96 + 804, panel_left(cx, ring_half(224), 264, 216))))
-    spot_x.append((f"{cell('launcher')} + {eq('Column', c)}", cx))
+# The add-on launcher's grids (5101-5107): x 96, top 296, to the right edge.
+place_x(lambda c: f"{cell('launcher')} + {eq('Column', c)}", lambda w: (w - 96) // 264,
+        lambda c: 96 + c * 264 + 24 + 108, ring_half(224), 264, 216, 96, lambda w: w - 96)
 for s in SCREENS:
     for r in range((s - 296) // 360):
         cy = 296 + r * 360 + 24 + 108
@@ -212,8 +228,8 @@ for name, h in (("row72", 72), ("row88", 88)):
             tops.append((cond, cy - (176 + (s - 176) / 2)))
             spot_y.append((cond, cy))
 
-# The video info's rows (DialogVideoInfo.xml): lists as Home's (x 96, 1824
-# wide, card at 24 in its slot), 444 tall, in a page anchored to the
+# The video info's rows (DialogVideoInfo.xml): lists as Home's (x 96, to
+# the right edge, card at 24 in its slot), 444 tall, in a page anchored to the
 # screen's bottom whose first row's title sits at 712, lifted 536 while a
 # poster row has focus. The seasons are always its first row and lift; the
 # show's cast under a season lies below the cast (list 50, a 328 row with
@@ -222,11 +238,8 @@ INFO_TOP, INFO_LIFT, INFO_LIST_H = 712, 536, 444
 INFO = [("info_poster", 264, 216, 324, 224, (0,), True),
         ("info_cast", 208, 160, 160, 168, (0, 352), False)]
 for name, iw, cw, ch, rw, shifts_, lifted in INFO:
-    for p in range(1824 // iw):
-        cx = 96 + 24 + p * iw + cw / 2
-        lefts.append((f"{cell(name)} + {eq('Position', p)}",
-                      kodi_x(96 + 1824 / 2, panel_left(cx, ring_half(rw), iw, cw))))
-        spot_x.append((f"{cell(name)} + {eq('Position', p)}", cx))
+    place_x(lambda p: f"{cell(name)} + {eq('Position', p)}", lambda w: (w - 96) // iw,
+            lambda p: 96 + 24 + p * iw + cw / 2, ring_half(rw), iw, cw, 96, lambda w: w - 96)
     for sh in shifts_:
         tops.append((f"{cell(name)} + {eq('Shift', sh)}", 24 + ch / 2 - INFO_LIST_H / 2 + sh))
         for s in SCREENS:
@@ -242,21 +255,39 @@ def block(name, entries, tag):
     return "\n".join(out)
 
 
-print('\t<include name="NextContextMenuAt">')
-print(block("at", lefts, "Left"))
-print(block("at", tops, "Top"))
-print('\t</include>')
-print('\t<include name="NextMenuSpotAt">')
-for cond, v in spot_x:
-    print(f'\t\t<animation effect="slide" end="{num(v)},0" time="0" condition="{cond}">Conditional</animation>')
-for cond, v in spot_y:
-    print(f'\t\t<animation effect="slide" end="0,{num(v)}" time="0" condition="{cond}">Conditional</animation>')
-print('\t</include>')
+def tables():
+    out = ['\t<include name="NextContextMenuAt">', block("at", lefts, "Left"), block("at", tops, "Top"), '\t</include>',
+           '\t<include name="NextMenuSpotAt">']
+    out += [f'\t\t<animation effect="slide" end="{num(v)},0" time="0" condition="{cond}">Conditional</animation>'
+            for cond, v in spot_x]
+    out += [f'\t\t<animation effect="slide" end="0,{num(v)}" time="0" condition="{cond}">Conditional</animation>'
+            for cond, v in spot_y]
+    out += ['\t</include>', '\t<variable name="NextMenuRowTop">']
+    out += [f'\t\t<value condition="{cond}">{y}</value>' for cond, y in ROW_TOPS]
+    out += [f'\t\t<value condition="Window.IsActive(1107)">{SEARCH_TOP}</value>',
+            f'\t\t<value condition="$EXP[NextHeroRest]">{HERO_TOP}</value>',
+            f'\t\t<value>{HOME_TOP}</value>', '\t</variable>']
+    return "\n".join(out)
 
-print('\t<variable name="NextMenuRowTop">')
-for cond, y in ROW_TOPS:
-    print(f'\t\t<value condition="{cond}">{y}</value>')
-print(f'\t\t<value condition="Window.IsActive(1107)">{SEARCH_TOP}</value>')
-print(f'\t\t<value condition="$EXP[NextHeroRest]">{HERO_TOP}</value>')
-print(f'\t\t<value>{HOME_TOP}</value>')
-print('\t</variable>')
+
+def patched(xml):
+    """Includes_Next.xml with its three blocks replaced, each where it stands."""
+    new = tables()
+    for tag, name in (("include", "NextContextMenuAt"), ("include", "NextMenuSpotAt"), ("variable", "NextMenuRowTop")):
+        shape = re.compile(rf'\t<{tag} name="{name}">.*?\n\t</{tag}>', re.S)
+        xml, found = shape.subn(lambda _: shape.search(new).group(0), xml)
+        if found != 1:
+            sys.exit(f"{name}: found {found} times in Includes_Next.xml")
+    return xml
+
+
+if __name__ == "__main__":
+    target = XML / "Includes_Next.xml"
+    old = target.read_text()
+    new_text = patched(old)
+    if "--check" in sys.argv:
+        if new_text != old:
+            sys.exit("the menu tables are stale: run tools/dev/build_menu_placement.py")
+        print("menu placement: ok")
+    else:
+        target.write_text(new_text)

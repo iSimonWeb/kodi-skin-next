@@ -37,7 +37,7 @@
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -46,7 +46,7 @@
 					<label>$LOCALIZE[31933]</label>
 				</control>
 				<control type="textbox">
-					<left>460</left>
+					<centerleft>50%</centerleft>
 					<top>558</top>
 					<width>1000</width>
 					<height>84</height>

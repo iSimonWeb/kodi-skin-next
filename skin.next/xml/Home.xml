@@ -144,7 +144,7 @@
 				<animation effect="slide" end="0,584" time="450" tween="cubic" easing="inout" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + $EXP[NextHeroRest]">Conditional</animation>
 				<animation effect="slide" end="0,584" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + $EXP[NextHeroRest]">Conditional</animation>
 				<control type="grouplist" id="2001">
-					<width>1920</width>
+					<width>100%</width>
 					<height>4000</height>
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
@@ -194,10 +194,6 @@
 						<param name="far" value="[$EXP[NextHomeFrom4] + Control.IsVisible(2310)]" />
 						<param name="list_id" value="2200" />
 						<param name="any_below" value="$EXP[NextHomeAny3]" />
-						<param name="pager_left" value="1680" />
-						<param name="pager_width" value="240" />
-						<param name="pager_disc" value="162" />
-						<param name="hover_width" value="1584" />
 						<param name="pager_hit" value="352" />
 						<param name="loader_id" value="2201" />
 						<param name="title" value="$LOCALIZE[20386]" />
@@ -397,7 +393,7 @@
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -406,7 +402,7 @@
 					<label>$LOCALIZE[31852]</label>
 				</control>
 				<control type="textbox">
-					<left>460</left>
+					<centerleft>50%</centerleft>
 					<top>558</top>
 					<width>1000</width>
 					<height>84</height>
@@ -418,7 +414,7 @@
 				<control type="grouplist" id="3200">
 					<left>120</left>
 					<top>682</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<orientation>horizontal</orientation>
 					<align>center</align>
@@ -443,7 +439,7 @@
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -452,7 +448,7 @@
 					<label>$VAR[NextHelperOffTitle]</label>
 				</control>
 				<control type="textbox">
-					<left>460</left>
+					<centerleft>50%</centerleft>
 					<top>558</top>
 					<width>1000</width>
 					<height>84</height>
@@ -464,7 +460,7 @@
 				<control type="grouplist" id="3300">
 					<left>120</left>
 					<top>682</top>
-					<width>1680</width>
+					<right>120</right>
 					<height>72</height>
 					<orientation>horizontal</orientation>
 					<align>center</align>

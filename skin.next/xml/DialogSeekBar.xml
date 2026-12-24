@@ -67,7 +67,8 @@
 			     buttons show, it rises over VideoOSD's Details pill. -->
 			<control type="group">
 				<left>120</left>
-				<top>448</top>
+				<bottom>274</bottom>
+				<height>358</height>
 				<visible>[$EXP[NextPlayerInfo]] + $EXP[NextPlayerVideo]</visible>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
@@ -222,6 +223,7 @@
 			     or times. -->
 			<control type="group">
 				<visible>![$EXP[NextPlayerStream]]</visible>
+				<include>NextPlayerFoot</include>
 				<include>NextOsdSlide</include>
 				<control type="group">
 					<visible>![$EXP[NextPlayerPvr]]</visible>
@@ -246,6 +248,7 @@
 			     remaining; live TV's clock times at the window's ends. -->
 			<control type="group">
 				<visible>![$EXP[NextPlayerStream]]</visible>
+				<include>NextPlayerFoot</include>
 				<include>NextOsdSlide</include>
 				<include>NextPlayerLift</include>
 				<include content="NextPlayerTimes">

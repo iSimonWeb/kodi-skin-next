@@ -62,7 +62,7 @@
 			<control type="label">
 				<left>120</left>
 				<top>270</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>66</height>
 				<align>center</align>
 				<aligny>center</aligny>
@@ -76,7 +76,7 @@
 			<control type="list" id="52">
 				<left>120</left>
 				<top>384</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>420</height>
 				<onleft>52</onleft>
 				<onright>52</onright>
@@ -124,7 +124,7 @@
 			<control type="grouplist">
 				<left>0</left>
 				<top>888</top>
-				<width>1920</width>
+				<width>100%</width>
 				<height>72</height>
 				<orientation>horizontal</orientation>
 				<align>center</align>

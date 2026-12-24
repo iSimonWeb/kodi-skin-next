@@ -31,6 +31,34 @@ All notable changes to this project are documented here. The format follows
   window on the main display: on our second one Kodi has drawn only 25 frames
   a second, and 120 to 240 on the laptop's own.
 
+## [0.89.4] - 2026-12-24
+
+### Fixed
+
+- **Next fills every screen shape, from 4:3 to 21:9.** On anything wider than
+  16:9 the rows of Home, Search and the info pages stopped at 1920 px with a
+  card cut in mid-air, and the library, the TV guide, the weather and their
+  clocks stayed in the left part of the screen. Rows now run to the edge, the
+  library shows up to six posters a row beside a wider info panel, the guide
+  and the weather show more, and what is centred is centred on the screen.
+- On a tall screen (4:3, 3:2, 16:10) the player's controls sit at the bottom,
+  over their shade, not two thirds of the way down, and the TV guide shows up
+  to ten channels in place of six.
+- The context menu stands beside its card on every shape. In the library it
+  knew only 1080 and 1200 px of height, so at 4:3, 3:2, on wide screens and at
+  1366x768 the lit card was drawn at the top edge, away from its own place.
+- The player's menus, the volume bar and the page's chevrons keep to the right
+  edge of a wide screen, and the subtitle search, the stream details and a
+  picture's information to its middle.
+- Helper 0.40.3: it knows how many cards a wide or tall screen shows, so all of
+  them fade their art in as it lands.
+
+### Changed
+
+- The sizes that depend on the screen's shape are generated from `addon.xml`
+  (`tools/dev/build_canvas_sizes.py`), and the context menu's tables are now
+  written in place. The 16:9 numbers came out the same as before.
+
 ## [0.89.3] - 2026-12-24
 
 ### Fixed

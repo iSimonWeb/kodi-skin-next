@@ -6,8 +6,8 @@ Kodi centres the menu on the whole focused container, and once it is open
 the skin can no longer read the card. So we note the opener first, in
 Window(Home).Property(Next.Menu.*): the focused control, its cursor's
 position, row and column, the skin's name for the cell ($VAR[NextMenuCell]),
-Home's focused row's place ($VAR[NextMenuRowTop]) and the skin's height on
-this screen, and the card's own values. DialogContextMenu.xml places itself
+and Home's focused row's place ($VAR[NextMenuRowTop]), and the card's own
+values. DialogContextMenu.xml places itself
 beside that card and keeps it lit, and Custom_1111_MenuSpot.xml draws the
 backdrop with the card again over it.
 
@@ -34,11 +34,10 @@ import xbmcgui
 
 HOME_WINDOW_ID = 10000
 PREFIX = "Next.Menu."
-SKIN_WIDTH = 1920   # Kodi keeps the skin's width and fits its height to the screen
 TOKEN = "Token"     # which run wrote the note, so an older run can't clear a newer one
 ARMED = "Armed"     # the control's id in a note no menu has opened on yet
 NOTE = ("Control", ARMED, "Position", "Row", "Column", "Cell", "RowTop", "Shift",
-        "Screen", "Label", "Path", TOKEN)
+        "Label", "Path", TOKEN)
 # The card itself, for Custom_1111_MenuSpot.xml to draw it again over its
 # scrim: the skin picks the card and its values ($VAR[NextMenuCard...] in
 # Includes_NextLibraryViews.xml) from the cell, so Cell is written first.
@@ -172,7 +171,6 @@ def _note():
         "Cell": cell,
         "RowTop": _row_top(control),
         "Shift": _shift(control),
-        "Screen": str(round(SKIN_WIDTH * xbmcgui.getScreenHeight() / xbmcgui.getScreenWidth())),
         "Label": xbmc.getInfoLabel("System.CurrentControl"),
         "Path": xbmc.getInfoLabel("ListItem.FileNameAndPath"),
     }

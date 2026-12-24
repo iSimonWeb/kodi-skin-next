@@ -54,7 +54,7 @@
 			<control type="image">
 				<left>120</left>
 				<top>113</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>6</height>
 				<texture border="3">next/disc6.png</texture>
 				<colordiffuse>$VAR[NextLineDark]</colordiffuse>
@@ -63,7 +63,7 @@
 				<description>Slider</description>
 				<left>120</left>
 				<top>100</top>
-				<width>1680</width>
+				<right>120</right>
 				<height>32</height>
 				<texturesliderbar colordiffuse="00FFFFFF">next/disc32.png</texturesliderbar>
 				<textureslidernib colordiffuse="$VAR[NextScreenDark]">next/disc32.png</textureslidernib>
@@ -94,7 +94,7 @@
 					<onclick>SetFocus(13)</onclick>
 				</control>
 				<control type="button" id="14">
-					<left>1824</left>
+					<right>56</right>
 					<top>96</top>
 					<width>40</width>
 					<height>40</height>

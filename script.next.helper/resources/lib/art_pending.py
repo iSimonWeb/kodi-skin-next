@@ -13,7 +13,7 @@ downloaded later doesn't pop in beside cards whose art was cached. One path
 a slot, as the skin can only match a path whole: one can begin another."""
 import xbmc
 
-from resources.lib import small_copies, textures
+from resources.lib import canvas, small_copies, textures
 from resources.lib.small_copies import first_art as _first
 from resources.lib.textures import cacheable
 
@@ -36,7 +36,7 @@ SQUARE, THUMB, ICON = "square", "thumb", "icon"
 # Kodi draws, and so loads art for, only the items on screen; we look at as
 # many from the first one shown as fit, a partly shown one included. Home's
 # rows: the list's width over the row's item width, rounded up.
-HOME_ROW_WIDTH = 1824
+ROW_LEFT = 96     # a row's list runs from here to the canvas's edge
 HOME_ROWS = {2100: (LANDSCAPE, 448), 2200: (POSTER, 264), 2300: (LANDSCAPE, 448),
              2400: (LANDSCAPE, 448), 2500: (SQUARE, 298), 2600: (LANDSCAPE, 448),
              2700: (SQUARE, 298)}
@@ -49,7 +49,9 @@ SEARCH_ROWS = {4100: (POSTER, 264), 4200: (POSTER, 264), 4300: (LANDSCAPE, 448),
 # partly shown. Its layouts in the skin's order, the first that holds wins:
 # condition, shape, the card the skin draws, and the cell's size.
 GRID = 5100
-GRID_WIDTH, GRID_HEIGHT = 1080, 928
+# On a wider canvas it takes the whole posters more that fit; down, it runs to
+# the canvas's bottom.
+GRID_WIDTH, GRID_PITCH, GRID_TOP = 1080, 264, 152
 GRID_PICTURES = "Window.IsActive(pictures) + Container.Content(images)"
 GRID_GAMES = "Window.IsActive(games) + Container.Content(games)"
 GRID_MUSIC = "Container.Content(artists) | Container.Content(albums) | Container.Content(songs)"
@@ -75,6 +77,12 @@ def _ceil_div(a, b):
     return -(-a // b)
 
 
+def grid_count(size, w, h):
+    """How many w by h cells the library grid shows on a canvas of size."""
+    width = GRID_WIDTH + (size[0] - canvas.BASE[0]) // GRID_PITCH * GRID_PITCH
+    return (width // w) * _ceil_div(size[1] - GRID_TOP, h)
+
+
 def followed():
     """The focused container's id, its shape and how many items it shows, or
     None when it isn't one we follow. On Home or Search with focus above the
@@ -95,12 +103,12 @@ def followed():
             return None
     if rows is not None:
         shape, width = rows[cid]
-        return cid, shape, _ceil_div(HOME_ROW_WIDTH, width)
+        return cid, shape, _ceil_div(canvas.size()[0] - ROW_LEFT, width)
     if cid != GRID:
         return None
     for condition, shape, _card, (w, h) in GRID_LAYOUTS:
         if xbmc.getCondVisibility(condition):
-            return cid, shape, (GRID_WIDTH // w) * _ceil_div(GRID_HEIGHT, h)
+            return cid, shape, grid_count(canvas.size(), w, h)
     return None
 
 

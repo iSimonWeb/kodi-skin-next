@@ -30,8 +30,8 @@
 				<info>Player.Volume</info>
 			</control>
 			<control type="group">
-				<left>1776</left>
-				<top>320</top>
+				<right>72</right>
+				<centertop>50%</centertop>
 				<width>72</width>
 				<height>440</height>
 				<control type="image">

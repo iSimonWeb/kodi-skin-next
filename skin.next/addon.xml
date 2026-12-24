@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.89.3" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.89.4" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
-		<import addon="script.next.helper" version="0.40.2"/>
+		<import addon="script.next.helper" version="0.40.3"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
@@ -35,7 +35,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.89.2: On the Add-ons page, the Updates tab grows to fit its count, and the entries that install updates have an icon of their own.
+		<news>0.89.4: Next fills every screen shape, from 4:3 to 21:9: more posters and channels where there is room, and menus and player controls where they belong. Home rests while you browse its rows.
+0.89.2: On the Add-ons page, the Updates tab grows to fit its count, and the entries that install updates have an icon of their own.
 0.89.1: Next now works with a mouse and a trackpad. Point at a card and the page stays still, scroll to move from row to row, and right-click a card for its menu. Settings, Weather, Add-ons, Search and the pages under them have a button in their top bar that takes you back. Touch screens get a first step too.
 0.87.2: Continue watching offers the next episode of the series you are watching, and Home marks the TV or radio channel now playing.
 0.85.8: Notifications, the miniplayer, long plots on Home, the last row of search results and the weather at sunset look right.
