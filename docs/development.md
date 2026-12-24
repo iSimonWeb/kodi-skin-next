@@ -131,6 +131,11 @@ one sentence that reads on its own, in the What's new's plain words. The build
 stops when a release has none, or when a screenshot in `skin.next/addon.xml`
 has no card in `tools/release/index.html`.
 
+The add-on's screenshots are JPEGs of 1920x1080, taken on Kodi 21 full screen
+with `tools/dev/grab.sh OUT.png` and saved at quality 88. Kodi's add-on checker
+takes only 1280x720 or 1920x1080, up to 750 KB each. Focus a card whose title
+fits, as a longer one scrolls while it has focus.
+
 The TV on the page plays a film of the skin, which `python3
 tools/release/film.py` makes again when a page it shows changes its
 look: it plays the short story at its top in Kodi 21, in dark and in

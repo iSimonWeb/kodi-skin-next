@@ -4,7 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
-## [Unreleased]
+## [0.89.6] - 2026-12-24
+
+### Changed
+
+- **The add-on's screenshots are new, and in full HD.** The nine pictures show
+  the same pages as before, on Kodi 21 at 1920x1080 instead of 1280x720: the
+  install page's slideshow showed the old ones larger than they were. Each
+  stays well under the 750 KB that Kodi's add-on checker allows; the largest is
+  about 400 KB.
 
 ### Added
 
