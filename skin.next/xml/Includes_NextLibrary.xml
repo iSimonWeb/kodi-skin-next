@@ -105,11 +105,14 @@
 	     the clock at the right margin; nothing in it takes focus. The
 	     playlist editor draws its own clock, after its buttons. -->
 	<include name="NextLibraryHeader">
+		<param name="pushed">false</param>
+		<definition>
 		<control type="group">
 			<depth>DepthBars</depth>
 			<control type="grouplist">
 				<left>148</left>
 				<top>48</top>
+				<include content="NextBarPush" condition="$PARAM[pushed]" />
 				<width>1400</width>
 				<height>96</height>
 				<orientation>horizontal</orientation>
@@ -203,6 +206,7 @@
 				<visible>!Window.IsActive(musicplaylisteditor)</visible>
 			</control>
 		</control>
+		</definition>
 	</include>
 	<!-- The section the folder belongs to, by the rail's names, then where in it. -->
 	<variable name="NextLibraryTitle">

@@ -19,7 +19,7 @@
 		<value>      $LOCALIZE[137] </value>
 	</variable>
 	<variable name="NextSearchGlyphColour">
-		<value condition="Control.HasFocus(9001)">$VAR[NextRoom]</value>
+		<value condition="Control.HasFocus(9001) + ControlGroup(9004).HasFocus">$VAR[NextRoom]</value>
 		<value>$VAR[NextDim]</value>
 	</variable>
 	<!-- The empty state: no hits, or no query since Clear. -->
@@ -176,7 +176,7 @@
 		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1520)"><param name="cap" value="1520" /></include>
 		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1540)"><param name="cap" value="1540" /></include>
 		<include content="NextSearchQueryCap" condition="String.IsEqual(Skin.String(Next.SearchCap),1560)"><param name="cap" value="1560" /></include>
-		<include content="NextSearchQueryCap" condition="String.IsEmpty(Skin.String(Next.SearchCap))"><param name="cap" value="960" /></include>
+		<include content="NextSearchQueryCap" condition="String.IsEmpty(Skin.String(Next.SearchCap))"><param name="cap" value="860" /></include>
 	</include>
 	<include name="NextSearchQueryCap">
 		<definition>

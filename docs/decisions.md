@@ -810,8 +810,25 @@ put another card under the pointer, and so on. Read in the source of 21 and
 - **Faded controls step off the screen**, as Kodi hit-tests what it draws at
   zero opacity. That slide takes 1 ms: Kodi never reverses a delayed slide
   of zero length.
-- **A list's `<hitrect>` stops where its pager starts.** Kodi leaves focus on
-  a list while the pointer is inside it, even with a button on top.
+- **Two things that take focus never overlap for the pointer.** Kodi leaves
+  focus on a control while the pointer is inside it, even with another on
+  top, and then sends no focus back to it, so `Control.HasFocus` keeps naming
+  the one on top. That left the rail's More list open over the content, a
+  rail row lit, and a library's first hovered card without its ring. So a
+  row's list ends where its pager starts, and the closed rail takes the
+  pointer only on its glyphs.
+- **The open rail has no gaps**: its rows meet each other and the menus beside
+  them, since the content behind would take the pointer and close it. More
+  and Actions open with the pointer on them.
+- **Pages with no rail have one way out, in their bar**: the mark, Home's button
+  on the rail, on those that open from Home, and an arrow back on those under
+  another page. It comes in while the bar has focus and pushes the left side
+  over. A bar of only a title takes focus from the pointer alone, since Up
+  from the lists under it already wraps; where it has buttons, a remote
+  reaches the way out too.
+- **Looks inside a bar ask its groups for focus**, not `Control.HasFocus`: the
+  invisible reach behind the bar's controls overlaps them, and a group's
+  answer stays true to where focus is.
 
 What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
 the page's chevrons cover it. Library windows, the guide and dialogs keep

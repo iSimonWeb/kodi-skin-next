@@ -18,6 +18,7 @@ CLEAR = 9002
 RIGHT_ITEMS = (4901, 4902, 4903, 4904, 4905, 4906)
 RIGHT_GAP = 8
 LINE_WIDTH = 1680          # the header line, between the 120 px margins
+MARK_ROOM = 88             # the way home, ahead of the pill (NextBarPush in Includes_Next.xml)
 PILLS_GAP = 32             # from Clear to the first add-on pill
 CLOCK_SLACK = 24           # a clock a digit wider than the one measured
 # Keep in step with NextSearchQueryWidth's ladder.
@@ -44,7 +45,7 @@ def room():
         return None
     right += RIGHT_GAP * (shown - 1)
     clear = win.getControl(CLEAR)
-    return LINE_WIDTH - right - PILLS_GAP - (clear.getX() + clear.getWidth()) - CLOCK_SLACK
+    return LINE_WIDTH - MARK_ROOM - right - PILLS_GAP - (clear.getX() + clear.getWidth()) - CLOCK_SLACK
 
 
 class SearchFit:

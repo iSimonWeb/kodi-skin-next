@@ -34,14 +34,26 @@
 			<include>NextWindowOpenClose</include>
 
 			<!-- Heading and clock, sharing a baseline. -->
-			<control type="label" id="2">
-				<left>120</left>
-				<top>72</top>
-				<width>1200</width>
-				<height>62</height>
-				<font>next_display_xb56</font>
-				<textcolor>$VAR[NextScreen]</textcolor>
-				<label></label>
+			<control type="group" id="9980">
+				<include content="NextBarReach">
+					<param name="view" value="3" />
+				</include>
+				<control type="group">
+					<include>NextBarPush</include>
+					<control type="label" id="2">
+						<left>120</left>
+						<top>72</top>
+						<width>1200</width>
+						<height>62</height>
+						<font>next_display_xb56</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label></label>
+					</control>
+				</control>
+				<include content="NextWayUp">
+					<param name="view" value="3" />
+					<param name="right" value="3" />
+				</include>
 			</control>
 			<control type="grouplist">
 				<right>120</right>

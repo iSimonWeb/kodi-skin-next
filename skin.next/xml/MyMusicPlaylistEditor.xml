@@ -13,46 +13,60 @@
 		<include>NextLibraryBackground</include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
-			<include>NextLibraryHeader</include>
-			<!-- The pills and the clock, the clock where the header has it. -->
-			<control type="grouplist" id="9000">
-				<left>1000</left>
-				<top>60</top>
-				<width>800</width>
-				<height>72</height>
-				<orientation>horizontal</orientation>
-				<align>right</align>
-				<itemgap>16</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<onleft>noop</onleft>
-				<onright>noop</onright>
-				<onup>noop</onup>
-				<ondown>9001</ondown>
-				<control type="button" id="6">
-					<include content="NextHeroPill">
-						<param name="label" value="$LOCALIZE[502]" />
-					</include>
-				</control>
-				<control type="button" id="7">
-					<include content="NextHeroPill">
-						<param name="label" value="$LOCALIZE[190]" />
-					</include>
-				</control>
-				<control type="button" id="8">
-					<include content="NextHeroPill">
-						<param name="label" value="$LOCALIZE[192]" />
-					</include>
-				</control>
-				<!-- With the item gaps, Home's 32 px before the clock. -->
-				<control type="image">
-					<width>0</width>
+			<control type="group" id="9980">
+				<include content="NextBarReach">
+					<param name="view" value="9001" />
+					<param name="top" value="32" />
+				</include>
+				<include content="NextLibraryHeader">
+					<param name="pushed" value="true" />
+				</include>
+				<!-- The pills and the clock, the clock where the header has it. -->
+				<control type="grouplist" id="9000">
+					<left>1000</left>
+					<top>60</top>
+					<width>800</width>
 					<height>72</height>
-					<texture />
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>16</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<onleft>9990</onleft>
+					<onright>noop</onright>
+					<onup>noop</onup>
+					<ondown>9001</ondown>
+					<control type="button" id="6">
+						<include content="NextHeroPill">
+							<param name="label" value="$LOCALIZE[502]" />
+						</include>
+					</control>
+					<control type="button" id="7">
+						<include content="NextHeroPill">
+							<param name="label" value="$LOCALIZE[190]" />
+						</include>
+					</control>
+					<control type="button" id="8">
+						<include content="NextHeroPill">
+							<param name="label" value="$LOCALIZE[192]" />
+						</include>
+					</control>
+					<!-- With the item gaps, Home's 32 px before the clock. -->
+					<control type="image">
+						<width>0</width>
+						<height>72</height>
+						<texture />
+					</control>
+					<include content="NextClockItems">
+						<param name="top" value="6" />
+						<param name="amtop" value="-2" />
+						<param name="pmtop" value="10" />
+					</include>
 				</control>
-				<include content="NextClockItems">
-					<param name="top" value="6" />
-					<param name="amtop" value="-2" />
-					<param name="pmtop" value="10" />
+				<include content="NextWayUp">
+					<param name="view" value="9001" />
+					<param name="right" value="6" />
+					<param name="left" value="148" />
+					<param name="top" value="60" />
 				</include>
 			</control>
 			<!-- The panes' group remembers which of them had focus, for Down. -->

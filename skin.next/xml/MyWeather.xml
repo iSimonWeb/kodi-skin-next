@@ -8,6 +8,8 @@
      when the window opens. -->
 <window>
 	<defaultcontrol always="true">2000</defaultcontrol>
+	<onload>SetProperty(Next.Weather.Open,1)</onload>
+	<onunload>ClearProperty(Next.Weather.Open)</onunload>
 	<backgroundcolor>background</backgroundcolor>
 	<menucontrol>10000</menucontrol>
 	<controls>
@@ -71,6 +73,7 @@
 					<param name="when" value="Control.HasFocus(15300) + !$EXP[NextWeatherHours]" />
 				</include>
 				<control type="grouplist" id="2000">
+					<defaultcontrol>20</defaultcontrol>
 					<left>0</left>
 					<top>0</top>
 					<width>1920</width>
@@ -82,37 +85,52 @@
 					<!-- Heading and clock, sharing a baseline: the place, or Weather,
 					     and beside it the one action here, a pill centred on the
 					     heading's capitals. -->
-					<control type="group">
+					<control type="group" id="9980">
 						<height>160</height>
+						<!-- Not the pointer's reach, nor the mark. -->
+						<defaultcontrol always="true">20</defaultcontrol>
 						<include content="NextWeatherFade">
 							<param name="when" value="Control.HasFocus(15300)" />
 						</include>
-						<control type="grouplist">
-							<left>120</left>
-							<width>1260</width>
-							<height>160</height>
-							<orientation>horizontal</orientation>
-							<itemgap>32</itemgap>
-							<usecontrolcoords>true</usecontrolcoords>
-							<control type="label">
-								<top>72</top>
-								<width max="900">auto</width>
-								<height>62</height>
-								<font>next_display_xb56</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$VAR[NextWeatherHeading]</label>
-							</control>
-							<control type="button" id="20">
-								<top>83</top>
-								<include content="NextHeroPill">
-									<param name="label" value="$LOCALIZE[31909]" />
-								</include>
-								<onclick>Weather.LocationNext</onclick>
-								<ondown condition="$EXP[NextWeatherHours]">15200</ondown>
-								<ondown condition="!$EXP[NextWeatherHours]">15100</ondown>
-								<!-- Kodi clears Locations while it fetches the next place: the
-								     pill holds on to focus through it. -->
-								<visible>Integer.IsGreater(Window(weather).Property(Locations),1) | [Control.HasFocus(20) + String.IsEmpty(Window(weather).Property(Locations))]</visible>
+						<include content="NextBarReach">
+							<param name="view" value="15200" />
+							<!-- Not while the window opens: with one location
+							     there is no pill, and it would take the page's
+							     first focus. -->
+							<param name="ready" value="!String.IsEmpty(Window.Property(Next.Weather.Open))" />
+						</include>
+						<control type="group">
+							<include>NextBarPush</include>
+							<control type="grouplist">
+								<left>120</left>
+								<width>1260</width>
+								<height>160</height>
+								<orientation>horizontal</orientation>
+								<itemgap>32</itemgap>
+								<usecontrolcoords>true</usecontrolcoords>
+								<onleft>9990</onleft>
+								<!-- The grouplist links its items' moves by id, so what comes before
+								     the first pill carries one: Left passes through to the mark. -->
+								<control type="label" id="9982">
+									<top>72</top>
+									<width max="900">auto</width>
+									<height>62</height>
+									<font>next_display_xb56</font>
+									<textcolor>$VAR[NextScreen]</textcolor>
+									<label>$VAR[NextWeatherHeading]</label>
+								</control>
+								<control type="button" id="20">
+									<top>83</top>
+									<include content="NextHeroPill">
+										<param name="label" value="$LOCALIZE[31909]" />
+									</include>
+									<onclick>Weather.LocationNext</onclick>
+									<ondown condition="$EXP[NextWeatherHours]">15200</ondown>
+									<ondown condition="!$EXP[NextWeatherHours]">15100</ondown>
+									<!-- Kodi clears Locations while it fetches the next place: the
+									     pill holds on to focus through it. -->
+									<visible>Integer.IsGreater(Window(weather).Property(Locations),1) | [Control.HasFocus(20) + String.IsEmpty(Window(weather).Property(Locations))]</visible>
+								</control>
 							</control>
 						</control>
 						<control type="grouplist">
@@ -126,6 +144,11 @@
 							<usecontrolcoords>true</usecontrolcoords>
 							<include>NextClockItems</include>
 						</control>
+						<include content="NextWayHome">
+							<param name="view" value="15200" />
+							<param name="ready" value="!String.IsEmpty(Window.Property(Next.Weather.Open))" />
+							<param name="right" value="20" />
+						</include>
 					</control>
 
 					<!-- The hero: the glyph, the temperature (a day's high, its low

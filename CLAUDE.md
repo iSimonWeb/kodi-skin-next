@@ -66,6 +66,15 @@ Things that must change together but aren't linked in code:
   (decisions.md, "The pointer lights cards, and never moves the page").
 - Change the ids of the pages' steps (2990, 4990, 5990 and the ones after
   them), then change `PAGES` in `script.next.helper/resources/lib/keymap.py`.
+- Add a full-screen window without the rail, then put its bar in a group with
+  `NextBarReach`, `NextBarPush` and `NextWayHome`, or `NextWayUp` when it opens
+  from another page, because a pointer has no Back button.
+- Change the room `NextBarPush` makes, then change `MARK_ROOM` in
+  `script.next.helper/resources/lib/search_fit.py`, because Search's pill is
+  capped to leave it free.
+- Move or resize a rail row, or put a control where another takes focus, then
+  check with `tools/dev/mouse.sh sweep` that the two never overlap, because
+  Kodi then loses track of focus (decisions.md, same entry).
 - Change a card's width in a row, then its pager and `hover_width` params,
   because the right pager covers exactly the card the edge cuts.
 - Change a card include's params (`NextPosterCard`, `NextLandscapeCard`,

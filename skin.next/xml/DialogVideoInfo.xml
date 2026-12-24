@@ -487,9 +487,13 @@
 			<param name="down_id" value="5993" />
 			<param name="down_step" value="5991" />
 			<param name="down_shown" value="!$EXP[NextVideoInfoPosterRow] + !$EXP[NextVideoInfoMenuOpen] + [Control.IsVisible(5310) | [$EXP[NextVideoInfoSet] + Control.IsVisible(5320)]]" />
-			<param name="top" value="170" />
+			<param name="top" value="164" />
 			<param name="tone" value="Dialog" />
 		</include>
-		<include condition="Skin.HasSetting(touchmode)">TouchBackButton</include>
+		<include content="NextWayBack">
+			<param name="view" value="5000" />
+			<param name="top" value="66" />
+			<param name="tone" value="Dialog" />
+		</include>
 	</controls>
 </window>

@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.89.0] - 2026-12-24
+
+### Added
+
+- The pages with no rail have a way out in their bar, which comes in at its
+  head while the bar has focus, as the title or the first button makes room.
+  Settings, Weather, Add-ons and Search have Kodi's mark, which goes Home; the
+  pages under another one (the settings pages, the file manager and the
+  playlist editor) have an arrow back to it. Where the bar has buttons, Left
+  from the first one reaches it with a remote too.
+- The film, music, add-on and programme dialogs have an arrow back in their
+  left margin, for the pointer and touch, in place of Estuary's touch button.
+
+### Changed
+
+- Search's query pill gives up the mark's width, 88 px, so the two fit with
+  the longest query.
+
 ## [0.88.2] - 2026-12-24
 
 ### Changed

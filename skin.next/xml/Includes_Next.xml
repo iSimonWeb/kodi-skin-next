@@ -2764,7 +2764,7 @@
 					<visible>Window.IsActive(10099) + [Control.HasFocus($PARAM[list_id]) | Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[other_id])]</visible>
 					<animation effect="fade" time="200">VisibleChange</animation>
 					<include content="NextPagerDisc">
-						<param name="id" value="$PARAM[id]" />
+						<param name="lit" value="Control.HasFocus($PARAM[id])" />
 						<param name="height" value="$PARAM[height]" />
 						<param name="tone" value="$PARAM[tone]" />
 						<param name="caret" value="$PARAM[caret]" />
@@ -2784,7 +2784,7 @@
 				<param name="ink" value="$VAR[NextScreen$PARAM[tone]]" />
 			</include>
 			<control type="group">
-				<visible>Control.HasFocus($PARAM[id])</visible>
+				<visible>$PARAM[lit]</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
 				<include content="NextPagerDiscLayer">
 					<param name="height" value="$PARAM[height]" />
@@ -2815,6 +2815,157 @@
 					<texture>next/caret_$PARAM[caret].png</texture>
 					<colordiffuse>$PARAM[ink]</colordiffuse>
 				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The way home on the pages that have no rail and open from Home: the mark, Home's button on the
+	     rail, comes in at the head of the page's bar while the bar has focus,
+	     and the bar's left side makes room (NextBarPush). The bar is the group
+	     $PARAM[bar], which holds, in this order: NextBarReach, the bar's own
+	     controls, and this. Left from the bar's first button reaches it.
+	     Looks ask groups for focus, as Control.HasFocus goes stale over the
+	     reach (decisions.md, "The pointer lights cards, and never moves the
+	     page"). top centres the mark's 72 px pill on the bar's title. -->
+	<include name="NextWayHome">
+		<param name="bar">9980</param>
+		<param name="left">120</param>
+		<param name="top">80</param>
+		<param name="ready">true</param>
+		<definition>
+			<control type="group" id="9981">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<visible>ControlGroup($PARAM[bar]).HasFocus</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<control type="button" id="9990">
+					<left>-18</left>
+					<width>88</width>
+					<height>72</height>
+					<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
+					<texturenofocus />
+					<label />
+					<enable>$PARAM[ready]</enable>
+					<onclick>ActivateWindow(home)</onclick>
+					<onup>noop</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>noop</onleft>
+					<onright>$PARAM[right]</onright>
+				</control>
+				<control type="image">
+					<top>10</top>
+					<width>190</width>
+					<height>52</height>
+					<texture>logo/logo-horizontal-icon.png</texture>
+					<colordiffuse>$VAR[NextWayHomeInk]</colordiffuse>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<variable name="NextWayHomeInk">
+		<value condition="ControlGroup(9981).HasFocus">$VAR[NextRoom]</value>
+		<value>$VAR[NextAccent]</value>
+	</variable>
+	<!-- The same for a page below another one: an arrow back to it, in the
+	     mark's place and room. -->
+	<include name="NextWayUp">
+		<param name="bar">9980</param>
+		<param name="left">120</param>
+		<param name="top">80</param>
+		<definition>
+			<control type="group" id="9981">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<visible>ControlGroup($PARAM[bar]).HasFocus</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<control type="button" id="9990">
+					<left>-18</left>
+					<width>88</width>
+					<height>72</height>
+					<texturefocus />
+					<texturenofocus />
+					<label />
+					<onclick>Action(Back)</onclick>
+					<onup>noop</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>noop</onleft>
+					<onright>$PARAM[right]</onright>
+				</control>
+				<include content="NextPagerDisc">
+					<param name="height" value="72" />
+					<param name="caret" value="left" />
+					<param name="lit" value="ControlGroup(9981).HasFocus" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<!-- What the pointer finds of a bar between its controls: a title takes no
+	     focus itself. Only for the pointer and touch, so it never takes the
+	     keys' focus. -->
+	<include name="NextBarReach">
+		<param name="top">48</param>
+		<param name="view">noop</param>
+		<param name="ready">true</param>
+		<definition>
+			<control type="button" id="9992">
+				<left>100</left>
+				<top>$PARAM[top]</top>
+				<width>1720</width>
+				<height>112</height>
+				<texturefocus />
+				<texturenofocus />
+				<label />
+				<enable>$EXP[NextWayOutShown] + [$PARAM[ready]]</enable>
+				<onup>noop</onup>
+				<ondown>$PARAM[view]</ondown>
+				<onleft>9990</onleft>
+				<onright>$PARAM[view]</onright>
+			</control>
+		</definition>
+	</include>
+	<!-- The room for the mark: its 52 px and a gap of 36. The helper keeps it
+	     free of Search's pill (search_fit.py). -->
+	<include name="NextBarPush">
+		<param name="bar">9980</param>
+		<definition>
+			<animation effect="slide" end="88,0" time="240" tween="cubic" easing="out" condition="ControlGroup($PARAM[bar]).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" end="88,0" time="0" condition="ControlGroup($PARAM[bar]).HasFocus + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
+		</definition>
+	</include>
+	<!-- The way back from a full-screen dialog, for the pointer and touch: a
+	     caret in the left margin. A remote has Back, so it shows only with
+	     the pointer, in touch mode, or while it has focus. A key pressed on it
+	     goes to view. -->
+	<expression name="NextWayOutShown">[Window.IsActive(10099) | Skin.HasSetting(touchmode)]</expression>
+	<include name="NextWayBack">
+		<param name="top">66</param>
+		<param name="tone"></param>
+		<definition>
+			<control type="group">
+				<left>30</left>
+				<top>$PARAM[top]</top>
+				<width>60</width>
+				<height>60</height>
+				<visible>$EXP[NextWayOutShown] | Control.HasFocus(9991)</visible>
+				<animation effect="fade" time="200">VisibleChange</animation>
+				<control type="button" id="9991">
+					<width>60</width>
+					<height>60</height>
+					<texturefocus />
+					<texturenofocus />
+					<label />
+					<onclick>Action(Back)</onclick>
+					<onup>$PARAM[view]</onup>
+					<ondown>$PARAM[view]</ondown>
+					<onleft>$PARAM[view]</onleft>
+					<onright>$PARAM[view]</onright>
+				</control>
+				<include content="NextPagerDisc">
+					<param name="lit" value="Control.HasFocus(9991)" />
+					<param name="height" value="60" />
+					<param name="tone" value="$PARAM[tone]" />
+					<param name="caret" value="left" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -2969,7 +3120,7 @@
 				<visible>Window.IsActive(10099)</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
 				<include content="NextPagerDisc">
-					<param name="id" value="$PARAM[id]" />
+					<param name="lit" value="Control.HasFocus($PARAM[id])" />
 					<param name="height" value="60" />
 					<param name="tone" value="$PARAM[tone]" />
 					<param name="caret" value="$PARAM[caret]" />
