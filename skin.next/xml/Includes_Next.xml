@@ -2178,15 +2178,15 @@
 		<value>&#xE3D0;</value>
 	</variable>
 	<variable name="NextMiniPlayerGlyph">
-		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value condition="ControlGroup(9189).HasFocus">$VAR[NextRoom]</value>
 		<value>$VAR[NextAccent]</value>
 	</variable>
 	<variable name="NextMiniPlayerTitleColor">
-		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value condition="ControlGroup(9189).HasFocus">$VAR[NextRoom]</value>
 		<value>$VAR[NextScreen]</value>
 	</variable>
 	<variable name="NextMiniPlayerSubColor">
-		<value condition="Control.HasFocus(9190)">$VAR[NextRoom]</value>
+		<value condition="ControlGroup(9189).HasFocus">$VAR[NextRoom]</value>
 		<value>$VAR[NextDim]</value>
 	</variable>
 	<!-- The logo pair: icon in the accent and type in screen, both room on the
@@ -2369,6 +2369,7 @@
 	     closed. rail is true in the library rail. -->
 	<include name="NextMoreList">
 		<param name="rail">false</param>
+		<param name="lit">true</param>
 		<definition>
 			<itemlayout width="368" height="80">
 				<control type="label">
@@ -2388,6 +2389,7 @@
 					<height>80</height>
 					<texture border="12">next/disc24.png</texture>
 					<colordiffuse>$VAR[NextLine]</colordiffuse>
+					<visible>$PARAM[lit]</visible>
 				</control>
 				<control type="image">
 					<top>16</top>
@@ -2395,6 +2397,7 @@
 					<height>48</height>
 					<texture border="3">next/disc6.png</texture>
 					<colordiffuse>$VAR[NextAccent]</colordiffuse>
+					<visible>$PARAM[lit]</visible>
 				</control>
 				<control type="label">
 					<left>40</left>
@@ -2460,6 +2463,7 @@
 		<param name="pager_width">80</param>
 		<param name="pager_disc">2</param>
 		<param name="hover_width">1744</param>
+		<param name="pager_hit">190</param>
 		<definition>
 			<control type="group" id="$PARAM[group_id]">
 				<height>$PARAM[height]</height>
@@ -2666,6 +2670,7 @@
 					<param name="left" value="$PARAM[pager_left]" />
 					<param name="width" value="$PARAM[pager_width]" />
 					<param name="disc_left" value="$PARAM[pager_disc]" />
+					<param name="hit_height" value="$PARAM[pager_hit]" />
 				</include>
 			</control>
 		</definition>
@@ -2683,6 +2688,7 @@
 		<param name="disc_left">2</param>
 		<param name="tone"></param>
 		<param name="when">true</param>
+		<param name="hit_height">190</param>
 		<definition>
 			<control type="scrollbar" id="$PARAM[list_id]3">
 				<left>-100</left>
@@ -2700,6 +2706,7 @@
 				<param name="disc_left" value="18" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="height" value="$PARAM[height]" />
+				<param name="hit_height" value="$PARAM[hit_height]" />
 				<param name="tone" value="$PARAM[tone]" />
 				<param name="shown" value="Container($PARAM[list_id]).HasPrevious + [$PARAM[when]]" />
 				<param name="page" value="PageUp" />
@@ -2714,6 +2721,7 @@
 				<param name="disc_left" value="$PARAM[disc_left]" />
 				<param name="top" value="$PARAM[top]" />
 				<param name="height" value="$PARAM[height]" />
+				<param name="hit_height" value="$PARAM[hit_height]" />
 				<param name="tone" value="$PARAM[tone]" />
 				<param name="shown" value="Container($PARAM[list_id]).HasNext + [$PARAM[when]]" />
 				<param name="page" value="PageDown" />
@@ -2722,6 +2730,7 @@
 		</definition>
 	</include>
 	<include name="NextRowPager">
+		<param name="hit_height">190</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[left]</left>
@@ -2732,6 +2741,9 @@
 				<control type="button" id="$PARAM[id]">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
+					<!-- Short of the foot of a row, where the page's own chevron
+					     can stand. -->
+					<hitrect x="0" y="0" w="$PARAM[width]" h="$PARAM[hit_height]" />
 					<texturefocus />
 					<texturenofocus />
 					<label />
@@ -2936,10 +2948,10 @@
 	     row. -->
 	<include name="NextPagePagers">
 		<param name="tone"></param>
-		<param name="top">170</param>
+		<param name="top">164</param>
 		<definition>
 			<control type="group">
-				<left>1836</left>
+				<left>1840</left>
 				<top>$PARAM[top]</top>
 				<width>72</width>
 				<height>60</height>
@@ -2952,7 +2964,7 @@
 				</include>
 			</control>
 			<control type="group">
-				<left>1836</left>
+				<left>1840</left>
 				<bottom>12</bottom>
 				<width>72</width>
 				<height>60</height>
@@ -2982,7 +2994,7 @@
 				<onright>$PARAM[step]</onright>
 			</control>
 			<control type="group">
-				<left>6</left>
+				<left>2</left>
 				<visible>Window.IsActive(10099)</visible>
 				<animation effect="fade" time="200">VisibleChange</animation>
 				<include content="NextPagerDisc">

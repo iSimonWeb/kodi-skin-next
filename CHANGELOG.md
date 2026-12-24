@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.88.1] - 2026-12-24
+
+### Fixed
+
+- The library's closed rail takes the pointer only on its icons. Its rows
+  reached 300 px over the cards, and the closed More list lay over more.
+- Leaving More for the content with the pointer closes it. It stayed open,
+  over a More row with no text.
+- The first card the pointer finds in a library has its ring, and a rail icon
+  goes back to rest once the pointer has left.
+- The open rail stays open under the pointer: between its rows, beside its
+  menus and under its last row, the pointer fell through to the cards. More
+  and Actions open as soon as the pointer is on them.
+
 ## [0.88.0] - 2026-12-24
 
 ### Added

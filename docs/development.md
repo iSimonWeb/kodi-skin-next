@@ -63,8 +63,9 @@ help` lists the rest.
 
 `tools/dev/mouse.sh` gives Kodi mouse input without touching the real
 cursor, by posting messages to its window: `mouse.sh move 700 400 wheel 2
-rclick 700 800`, in the skin's 1920-wide pixels, and `glide 25` for a
-trackpad's flick. Wait for the page to settle between a wheel and a click.
+rclick 700 800`, in the skin's 1920-wide pixels, `glide 25` for a
+trackpad's flick, and `sweep 700 400` to cross what lies between as a hand
+does, which `move` jumps over. Wait for the page to settle between a wheel and a click.
 With `-` it reads steps from stdin.
 
 `python3 tools/dev/snapshot.py` saves the library as JSON, with its artwork,

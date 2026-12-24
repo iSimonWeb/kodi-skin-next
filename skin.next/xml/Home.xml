@@ -191,6 +191,7 @@
 						<param name="pager_width" value="240" />
 						<param name="pager_disc" value="162" />
 						<param name="hover_width" value="1584" />
+						<param name="pager_hit" value="352" />
 						<param name="loader_id" value="2201" />
 						<param name="title" value="$LOCALIZE[20386]" />
 						<param name="section" value="movies" />
@@ -724,7 +725,7 @@
 			<param name="down_id" value="2993" />
 			<param name="down_step" value="2991" />
 			<param name="down_shown" value="$EXP[NextHomeMoreBelow] | [$EXP[NextHeroRest] + $EXP[NextHomeAny1]]" />
-			<param name="top" value="170" />
+			<param name="top" value="164" />
 		</include>
 		<!-- Outside the group above, whose fades would stop them laying out. -->
 		<include>NextHomeBarProbes</include>

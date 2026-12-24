@@ -250,6 +250,7 @@
 		<param name="pager_width">80</param>
 		<param name="pager_disc">2</param>
 		<param name="hover_width">1744</param>
+		<param name="pager_hit">190</param>
 		<definition>
 			<control type="group" id="$PARAM[n]10">
 				<height>$PARAM[height]</height>
@@ -320,6 +321,7 @@
 					<param name="left" value="$PARAM[pager_left]" />
 					<param name="width" value="$PARAM[pager_width]" />
 					<param name="disc_left" value="$PARAM[pager_disc]" />
+					<param name="hit_height" value="$PARAM[pager_hit]" />
 				</include>
 			</control>
 		</definition>

@@ -359,7 +359,7 @@
 						<width>440</width>
 						<height>72</height>
 						<control type="button" id="9010">
-							<include content="NextRailButton"><param name="id" value="9010" /><param name="view" value="$PARAM[view]" /><param name="height" value="72" /><param name="radius" value="36" /></include>
+							<include content="NextRailButton"><param name="id" value="9010" /><param name="view" value="$PARAM[view]" /><param name="height" value="72" /><param name="radius" value="36" /><param name="hit_top" value="-60" /><param name="hit_height" value="144" /></include>
 							<onup>noop</onup>
 							<include>NextRailLogoDown</include>
 							<onclick>ActivateWindow(home)</onclick>
@@ -395,7 +395,7 @@
 						<width>440</width>
 						<height>60</height>
 						<control type="button" id="9008">
-							<include content="NextRailButton"><param name="id" value="9008" /><param name="view" value="$PARAM[view]" /></include>
+							<include content="NextRailButton"><param name="id" value="9008" /><param name="view" value="$PARAM[view]" /><param name="hit_height" value="92" /></include>
 							<onup>9007</onup>
 							<ondown>9019</ondown>
 							<onclick>SetFocus(9310)</onclick>
@@ -664,6 +664,25 @@
 							<param name="logging" value="$PARAM[logging]" />
 						</include>
 					</control>
+					<!-- Under the last row, so the pointer stays on the open rail. It
+					     runs behind the miniplayer, whose look asks its group for
+					     focus: Control.HasFocus goes stale over an overlap. -->
+					<control type="group">
+						<height>0</height>
+						<control type="button" id="9018">
+							<top>-2</top>
+							<width>472</width>
+							<height>1000</height>
+							<texturefocus />
+							<texturenofocus />
+							<label />
+							<animation effect="slide" end="-3000,0" time="0" condition="!ControlGroup(9000).HasFocus">Conditional</animation>
+							<onup>9009</onup>
+							<ondown>9009</ondown>
+							<onleft>noop</onleft>
+							<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
+						</control>
+					</control>
 				</control>
 				<include content="NextRailMiniPlayer"><param name="view" value="$PARAM[view]" /></include>
 			</control>
@@ -756,8 +775,15 @@
 	     only happens with the rail open. Its text is drawn by the row. Focus
 	     stores the row with its view, for the rail's next opening (9009): its
 	     own id, as Kodi may read the focused one only once a page that Select
-	     opened has taken focus. -->
+	     opened has taken focus.
+	     What the pointer finds: closed, the glyphs' column alone, short of
+	     the content; open, rows that meet each other and the menus beside
+	     them. An overlap would leave Kodi's focus on both controls, and a gap
+	     would let the pointer through to the content (decisions.md, "The
+	     pointer lights cards, and never moves the page"). -->
 	<include name="NextRailButton">
+		<param name="hit_top">-2</param>
+		<param name="hit_height">64</param>
 		<param name="height">60</param>
 		<param name="radius">30</param>
 		<definition>
@@ -770,6 +796,8 @@
 			<texturefocus border="$PARAM[radius]" colordiffuse="$VAR[NextAccent]">next/disc$PARAM[height].png</texturefocus>
 			<texturenofocus />
 			<label />
+			<hitrect x="0" y="$PARAM[hit_top]" w="472" h="$PARAM[hit_height]" />
+			<animation effect="slide" end="-368,0" time="0" condition="!ControlGroup(9000).HasFocus">Conditional</animation>
 			<onleft>noop</onleft>
 			<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
 		</definition>
@@ -948,7 +976,9 @@
 	     would pass the safe bottom (NextRailMoreUp, generated with the rows
 	     above More). The panel takes the list's rows, up to seven; past
 	     those the list scrolls. Left and Back return to More, Right to the
-	     view. -->
+	     view. A pointer on More opens it as Select does, since the first
+	     move after a click puts focus back on More. -->
+	<expression name="NextRailMoreOpen">[Control.HasFocus(9310) | [Control.HasFocus(9008) + Window.IsActive(10099)]]</expression>
 	<include name="NextRailMore">
 		<definition>
 		<control type="group">
@@ -965,7 +995,7 @@
 			<height>112</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,1)</visible>
+			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,1)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -975,7 +1005,7 @@
 			<height>192</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,2)</visible>
+			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,2)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -985,7 +1015,7 @@
 			<height>272</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,3)</visible>
+			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,3)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -995,7 +1025,7 @@
 			<height>352</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,4)</visible>
+			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,4)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -1005,7 +1035,7 @@
 			<height>432</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,5)</visible>
+			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,5)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -1015,7 +1045,7 @@
 			<height>512</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + Integer.IsEqual(Container(9310).NumItems,6)</visible>
+			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,6)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="image">
@@ -1025,7 +1055,7 @@
 			<height>592</height>
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
-			<visible>Control.HasFocus(9310) + Integer.IsGreater(Container(9310).NumItems,6)</visible>
+			<visible>$EXP[NextRailMoreOpen] + Integer.IsGreater(Container(9310).NumItems,6)</visible>
 			<include>NextRailFade</include>
 		</control>
 		<control type="list" id="9310">
@@ -1033,7 +1063,10 @@
 			<top>-10</top>
 			<width>368</width>
 			<height>560</height>
-			<visible allowhiddenfocus="true">Control.HasFocus(9310)</visible>
+			<visible allowhiddenfocus="true">$EXP[NextRailMoreOpen]</visible>
+			<!-- Closed it can still take focus, so it steps away from the
+			     pointer. -->
+			<animation effect="slide" end="-3000,0" time="1" delay="200" condition="!$EXP[NextRailMoreOpen]">Conditional</animation>
 			<include>NextRailFade</include>
 			<onup>noop</onup>
 			<ondown>noop</ondown>
@@ -1044,7 +1077,27 @@
 			<include content="NextMoreList">
 				<param name="back" value="SetFocus(9008)" />
 				<param name="rail" value="true" />
+				<param name="lit" value="Control.HasFocus(9310)" />
 			</include>
+		</control>
+		<!-- The list is as tall as seven rows, and takes the pointer all over:
+		     under a shorter panel this hands it on to the view. -->
+		<control type="button" id="9311">
+			<left>472</left>
+			<top>86</top>
+			<width>368</width>
+			<height>480</height>
+			<texturefocus />
+			<texturenofocus />
+			<label />
+			<visible>$EXP[NextRailMoreOpen] + !Integer.IsGreater(Container(9310).NumItems,6)</visible>
+			<animation effect="slide" end="0,80" time="0" condition="Integer.IsEqual(Container(9310).NumItems,2)">Conditional</animation>
+			<animation effect="slide" end="0,160" time="0" condition="Integer.IsEqual(Container(9310).NumItems,3)">Conditional</animation>
+			<animation effect="slide" end="0,240" time="0" condition="Integer.IsEqual(Container(9310).NumItems,4)">Conditional</animation>
+			<animation effect="slide" end="0,320" time="0" condition="Integer.IsEqual(Container(9310).NumItems,5)">Conditional</animation>
+			<animation effect="slide" end="0,400" time="0" condition="Integer.IsEqual(Container(9310).NumItems,6)">Conditional</animation>
+			<onfocus condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onfocus>
+			<onfocus condition="!String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus(5301)</onfocus>
 		</control>
 		</control>
 		</definition>
@@ -1056,7 +1109,9 @@
 	     the watched filter (10), party mode (16) and unlock (11), and in the
 	     PVR windows, the add-on browser, Pictures, the playlists and the
 	     event log their own buttons and radios (see NextLibraryFrame). Left
-	     and Back return to its row, Right to the view. -->
+	     and Back return to its row, Right to the view. A pointer on the row
+	     opens it, as More's list. -->
+	<expression name="NextRailMenuOpen">[ControlGroup(9300).HasFocus | [Control.HasFocus(9016) + Window.IsActive(10099)]]</expression>
 	<include name="NextRailMenu">
 		<definition>
 			<control type="image">
@@ -1066,7 +1121,7 @@
 				<height>56</height>
 				<texture border="28">next/disc56.png</texture>
 				<colordiffuse>$VAR[NextSeat]</colordiffuse>
-				<visible>ControlGroup(9300).HasFocus</visible>
+				<visible>$EXP[NextRailMenuOpen]</visible>
 				<include>NextRailFade</include>
 			</control>
 			<control type="grouplist" id="9300">
@@ -1080,9 +1135,10 @@
 				<!-- Shown, though clear, while its row has focus: Kodi doesn't
 				     update a hidden list's rows, so they'd keep the visibility
 				     of the folder the window opened on, and Select would find
-				     no row to focus. A mouse over the clear rows opens it. -->
+				     no row to focus. Otherwise it steps away from the pointer. -->
 				<visible allowhiddenfocus="true">ControlGroup(9300).HasFocus | Control.HasFocus(9016)</visible>
-				<animation effect="fade" start="100" end="0" time="200" condition="!ControlGroup(9300).HasFocus">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[NextRailMenuOpen]">Conditional</animation>
+				<animation effect="slide" end="-3000,0" time="1" delay="200" condition="!ControlGroup(9300).HasFocus + !Control.HasFocus(9016)">Conditional</animation>
 				<include>NextRailFade</include>
 				<control type="group">
 					<width>560</width>
@@ -1725,6 +1781,7 @@
 				<texturenofocus border="30" colordiffuse="$VAR[NextLine]">next/disc60.png</texturenofocus>
 				<label />
 				<visible allowhiddenfocus="true">ControlGroup(9000).HasFocus</visible>
+				<animation effect="slide" end="-320,0" time="0" condition="!ControlGroup(9000).HasFocus">Conditional</animation>
 				<include>NextRailFade</include>
 				<onclick>Action(FullScreen)</onclick>
 				<onup>9016</onup>
