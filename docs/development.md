@@ -114,5 +114,8 @@ versions into `dist/site`: the zips (`tools/dev/package.sh`, which needs
 Kodi's packer: `sudo apt install kodi-tools-texturepacker`), the list Kodi
 reads and the page at the address. With `--push`, once `main` is pushed, it
 replaces the `gh-pages` branch, and every Kodi with our repository updates
-itself. Before that, write the new version's What's new in
-`skin.next/addon.xml`.
+itself. Before that, write the new version's What's new, the `<news>` in
+`skin.next/addon.xml` and `script.next.helper/addon.xml`: one entry for
+everything since the last published version, with only what matters to someone
+using the skin, in their words. The changelog has the rest. `publish.sh` stops
+without an entry for each version.

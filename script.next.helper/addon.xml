@@ -15,7 +15,8 @@
 		<email>hello@madebysimon.dev</email>
 		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.39.0: Finds the next episode of the series you are watching, and which channel is playing.
+		<news>0.40.2: Lets the skin work with a mouse and a trackpad.
+0.39.0: Finds the next episode of the series you are watching, and which channel is playing.
 0.37.5: Waits for the skin after an update, so your accent stays.
 0.37.4: The picture shown during an update no longer stops it on Windows.
 0.37.3: Ready for the Next Repository, which keeps it up to date along with the skin.</news>

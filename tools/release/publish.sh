@@ -21,9 +21,11 @@ git fetch -q --prune origin
 if [[ -n $push ]]; then
 	# What we publish must be what the public source says.
 	[[ -z $(git status --porcelain) ]] || { echo "commit or drop local changes first" >&2; exit 1; }
-	version=$(grep -oP '<addon id="skin.next" version="\K[0-9.]+' skin.next/addon.xml) \
-		|| { echo "no version in skin.next/addon.xml" >&2; exit 1; }
-	grep -qF "<news>$version:" skin.next/addon.xml || { echo "write $version's What's new in skin.next/addon.xml" >&2; exit 1; }
+	for addon in skin.next script.next.helper; do
+		version=$(grep -oP "<addon id=\"$addon\" version=\"\K[0-9.]+" "$addon/addon.xml") \
+			|| { echo "no version in $addon/addon.xml" >&2; exit 1; }
+		grep -qF "<news>$version:" "$addon/addon.xml" || { echo "write $version's What's new in $addon/addon.xml" >&2; exit 1; }
+	done
 	[[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] || { echo "push main first" >&2; exit 1; }
 fi
 
