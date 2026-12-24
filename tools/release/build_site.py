@@ -12,6 +12,8 @@ import re
 import shutil
 import sys
 import zipfile
+from datetime import date
+from itertools import groupby
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -20,6 +22,9 @@ DOMAIN = "kodi.madebysimon.dev"
 REPOSITORY = "repository.next"
 SKIN = "skin.next"
 KEEP = 3
+NEWS_COUNT = 10
+KINDS = {"Added": "New", "Changed": "Improved", "Fixed": "Fixed", "Security": "Fixed",
+         "Removed": "Removed", "Deprecated": "Retired"}
 DATA = "repo"   # what repository.next's paths point into
 HEROES = ("hero-dark.jpg", "hero-light.jpg")
 FONTS = ("BricolageGrotesque-ExtraBold.ttf", "AtkinsonHyperlegibleNext-Regular.ttf",
@@ -71,6 +76,40 @@ def add(data, archive):
     return addon
 
 
+def changes():
+    """What the changelog has for people using the skin, newest first: its
+    entries that open with a bold sentence, as (date, kind, version, sentence)."""
+    changelog = (HERE.parents[1] / "CHANGELOG.md").read_text()
+    for release in re.split(r"^## ", changelog, flags=re.M):
+        head = re.match(r"\[([\d.]+)\] - (\S+)", release)
+        if not head:
+            continue
+        for part in re.split(r"^### ", release, flags=re.M)[1:]:
+            for lead in re.findall(r"^- \*\*(.+?)\*\*", part, flags=re.M | re.S):
+                kind = KINDS[part.split(None, 1)[0]]
+                yield date.fromisoformat(head[2]), kind, head[1], " ".join(lead.replace("`", "").split())
+
+
+def news(skin):
+    """The page's What's new. Stops when the skin's own newest What's new has
+    nothing here, so the two can't drift apart."""
+    found = list(changes())
+    newest, before = [tuple(map(int, v.split("."))) for v in
+                      re.findall(r"^([\d.]+):", skin.findtext(".//news"), flags=re.M)[:2]]
+    if not any(before < tuple(map(int, version.split("."))) <= newest for _, _, version, _ in found):
+        sys.exit("no changelog entry since the last What's new opens with a bold sentence: "
+                 "the page would miss this release")
+    if len(found) < NEWS_COUNT:
+        sys.exit(f"the changelog has {len(found)} entries for the page, not {NEWS_COUNT}")
+    out = []
+    for day, entries in groupby(found[:NEWS_COUNT], key=lambda entry: entry[0]):
+        out.append(f'<div class="day">\n<h3><time datetime="{day}">{day:%B} {day.day}, {day.year}</time></h3>\n<ul>')
+        out += [f"<li>{html.escape(text, quote=False)} <span>{kind} in {version}</span></li>"
+                for _, kind, version, text in entries]
+        out.append("</ul>\n</div>")
+    return "\n".join(out)
+
+
 def main():
     site = Path(sys.argv[1])
     data = site / DATA
@@ -100,6 +139,10 @@ def main():
     for name, value in {"INSTALLER": installer, "VERSION": addons[SKIN].get("version"),
                         "DOMAIN": DOMAIN}.items():
         page = page.replace("{{" + name + "}}", html.escape(value))
+    page = page.replace("{{NEWS}}", news(addons[SKIN]))
+    for shot in addons[SKIN].iterfind(".//screenshot"):
+        if page.count(f"{DATA}/{SKIN}/{shot.text}") < 2:
+            sys.exit(f"index.html has no card for {shot.text}")
     (site / "index.html").write_text(page)
     (site / "CNAME").write_text(DOMAIN + "\n")
     (site / ".nojekyll").write_text("")

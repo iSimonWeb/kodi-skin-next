@@ -119,3 +119,9 @@ itself. Before that, write the new version's What's new, the `<news>` in
 everything since the last published version, with only what matters to someone
 using the skin, in their words. The changelog has the rest. `publish.sh` stops
 without an entry for each version.
+
+The page's own What's new is the ten latest changelog entries that open with a
+bold sentence. Give one to each entry that matters to someone using the skin:
+one sentence that reads on its own, in the What's new's plain words. The build
+stops when a release has none, or when a screenshot in `skin.next/addon.xml`
+has no card in `tools/release/index.html`.

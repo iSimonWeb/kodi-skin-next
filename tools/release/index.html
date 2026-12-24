@@ -22,8 +22,6 @@
 body { background: var(--room); color: var(--screen); font: 1.125rem/1.6 Atkinson, system-ui, sans-serif; overflow-x: hidden; }
 .wrap { max-width: 80rem; margin: 0 auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
 h1, h2 { font-family: Bricolage, system-ui, sans-serif; font-weight: 800; }
-h1 { font-size: clamp(4.5rem, 10vw, 9rem); letter-spacing: -.03em; line-height: .9; margin-top: 1.75rem; }
-h2 { font-size: 2rem; line-height: 1.05; margin-bottom: 1.25rem; }
 /* A living room at night (by day in light mode), seen from behind the sofa:
    the screen on the wall, its bias light, a low cabinet, and the sofa's back,
    which carries the title and becomes the page. */
@@ -46,8 +44,57 @@ h2 { font-size: 2rem; line-height: 1.05; margin-bottom: 1.25rem; }
 .pills { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 .pill { padding: .7rem 1.6rem; border-radius: 99px; background: var(--seat); color: var(--screen); font-weight: 700; text-decoration: none; }
 .pill.main { background: var(--accent); color: var(--room); }
-#install { padding-top: clamp(2.5rem, 6vw, 5rem); }
-.install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 3rem clamp(2rem, 6vw, 5rem); align-items: start; }
+/* The skin's labelled grid of wide cards (PLAN 4.4): in focus a card grows to
+   1.08, takes the accent ring and glows, and its label drops clear of it. */
+section { padding-top: clamp(3.5rem, 7vw, 6rem); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 2.75rem 1.75rem; padding: 0; list-style: none; isolation: isolate; }
+.cards li { padding: 0; margin: 0; max-width: none; }
+.card { position: relative; display: block; white-space: normal; color: var(--dim); text-decoration: none; line-height: 1.4; }
+.shot { display: block; width: 100%; height: auto; border-radius: 18px; background: var(--seat); outline: 4px solid transparent; transition: scale .24s cubic-bezier(.33, 1, .68, 1), outline-color .24s; }
+.glow { position: absolute; inset: 0 0 auto; z-index: -1; width: 100%; height: auto; filter: blur(45px) saturate(2) brightness(var(--lamp)); opacity: 0; transition: opacity .4s; }
+.label { display: block; padding-top: .8rem; transition: translate .24s cubic-bezier(.33, 1, .68, 1); }
+.label b, .label span { display: block; }
+.label b { transition: color .24s; }
+.label span { font-size: 1rem; }
+.card:focus-visible { outline: none; }
+.card:focus-visible .shot { scale: 1.08; outline-color: var(--accent); }
+.card:focus-visible .glow { opacity: var(--glow); }
+.card:focus-visible .label { translate: 0 .75rem; }
+.card:focus-visible b { color: var(--screen); }
+@media (hover: hover) {
+  .card:hover .shot { scale: 1.08; outline-color: var(--accent); }
+  .card:hover .glow { opacity: var(--glow); }
+  .card:hover .label { translate: 0 .75rem; }
+  .card:hover b { color: var(--screen); }
+}
+/* The slideshow turns the room's lights down: dark in both modes, as the
+   skin's player is, and lit only by the picture in the middle. */
+body:has(.show[open]) { overflow: hidden; }
+.show { --seat: #1e2029; --screen: #f2f3f6; --dim: #9a9dab; --accent: #30aee0; --room: #14151b; --w: min(100vw - 2.5rem, 78rem, (100dvh - 15.5rem) * 16 / 9); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; background: none; color: var(--screen); overflow: hidden; }
+.show::backdrop { background: #08090ceb; }
+.strip { display: flex; align-items: center; gap: clamp(1.25rem, 3vw, 3rem); height: 100%; margin: 0; padding: 0 calc((100% - var(--w)) / 2); list-style: none; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; }
+.strip li { position: relative; flex: 0 0 var(--w); max-width: none; margin: 0; padding: 0; scroll-snap-align: center; isolation: isolate; opacity: .3; cursor: pointer; transition: opacity .4s; }
+.strip .current { opacity: 1; cursor: auto; }
+.strip .current .glow { opacity: .6; }
+.strip .glow { filter: blur(70px) saturate(2) brightness(1.5); }
+.strip .label { padding-top: 1.25rem; text-align: center; opacity: 0; transition: opacity .4s; }
+.strip .label b { font: 800 1.5rem/1.2 Bricolage, system-ui, sans-serif; }
+.strip .label span { margin-top: .25rem; font-size: 1.125rem; color: var(--dim); }
+.strip .current .label { opacity: 1; }
+.show button { position: absolute; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; padding: 0; border: 0; border-radius: 50%; background: var(--seat); color: var(--screen); cursor: pointer; }
+.show button:focus-visible { outline: 3px solid var(--screen); outline-offset: 3px; }
+.show button:disabled { visibility: hidden; }
+.show svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.back, .next { top: calc(50% - 1.75rem); }
+.back { left: clamp(.75rem, 2vw, 2rem); }
+.next { right: clamp(.75rem, 2vw, 2rem); }
+.close { top: clamp(.75rem, 2vw, 1.5rem); right: clamp(.75rem, 2vw, 2rem); }
+@media (hover: hover) { .show button:hover { background: var(--accent); color: var(--room); } }
+@media (hover: none) { .back, .next { display: none; } }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+::view-transition-group(*) { animation-duration: .3s; animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+.install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 3rem clamp(2rem, 6vw, 5rem); align-items: start; padding-top: clamp(3.5rem, 7vw, 6rem); }
+.install section { padding-top: 0; }
 ol { padding-left: 1.5rem; }
 li { padding-left: .5rem; margin-bottom: 1.25rem; max-width: 60ch; }
 li::marker { color: var(--accent); font-weight: 700; }
@@ -59,10 +106,25 @@ li a { white-space: nowrap; }
 aside { color: var(--dim); }
 aside p + p { margin-top: 1rem; }
 aside b { color: var(--screen); }
+/* What's new, by the day it came out. */
+.day { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 1.25rem clamp(2rem, 4vw, 3rem); }
+.day + .day { margin-top: 3rem; }
+h3 { font: 800 1.25rem/1.3 Bricolage, system-ui, sans-serif; }
+.day ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.75rem clamp(2rem, 4vw, 3rem); padding: 0; list-style: none; }
+.day li { padding: 0; margin: 0; line-height: 1.45; }
+.day span { display: block; margin-top: .25rem; color: var(--dim); font-size: 1rem; }
+.all { margin-top: 3rem; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem clamp(2rem, 6vw, 5rem); margin-block: 4rem 3rem; padding-top: 2rem; border-top: 1px solid color-mix(in srgb, var(--dim) 30%, transparent); color: var(--dim); font-size: 1rem; }
 footer p { flex: 1 1 24rem; }
 @media (max-width: 56rem) { .light { height: 85vw; } .light img { filter: blur(36px) saturate(2) brightness(var(--lamp)); } }
-@media (max-width: 48rem) { .install { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 48rem) { .install { grid-template-columns: minmax(0, 1fr); } .day { grid-template-columns: minmax(0, 1fr); } }
+@media (max-height: 32rem) { .show { --w: min(100vw - 2.5rem, (100dvh - 6rem) * 16 / 9); } .strip .label { padding-top: .75rem; } .strip .label span { display: none; } }
+/* On a phone the cards are a row, cut by the screen's edge as the skin's are. */
+@media (max-width: 40rem) {
+  .cards { --side: clamp(1.25rem, 5vw, 4rem); grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 1.25rem; margin: -1.5rem calc(var(--side) * -1) 0; padding: 1.5rem var(--side) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--side); scrollbar-width: none; }
+  .cards li { scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .shot, .label { transition: none; } }
 </style>
 </head>
 <body>
@@ -104,10 +166,127 @@ footer p { flex: 1 1 24rem; }
 <p><b>Already installed it from a zip?</b> Follow the same steps once, as Kodi only updates what came from a repository. In the last one choose <b>More</b>, <b>Versions</b> and {{VERSION}} rather than Install, which would first remove the skin you are using.</p>
 </aside>
 </div>
+<section>
+<h2>Screenshots</h2>
+<ul class="cards">
+<li><a class="card" href="repo/skin.next/resources/screenshot-01.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-01.jpg" width="1280" height="720" loading="lazy" alt="Home in Kodi: a film's artwork fills the screen, with its logo, plot and Play button, and a row of things to continue watching."><span class="label"><b>Home</b> <span>The film on screen lights the room</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-02.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-02.jpg" width="1280" height="720" loading="lazy" alt="The page of a film: its logo, plot and buttons over its artwork, and a row of round portraits of the cast."><span class="label"><b>A film's page</b> <span>Its own logo, its cast, its colors</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-03.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-03.jpg" width="1280" height="720" loading="lazy" alt="The movie library: a grid of posters, with the focused film's logo, details and plot on the right."><span class="label"><b>Movies</b> <span>The plot sits beside the posters</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-04.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-04.jpg" width="1280" height="720" loading="lazy" alt="A paused film with its logo, a timeline split into chapters and round buttons along the bottom."><span class="label"><b>The player</b> <span>Controls along the foot of the film</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-05.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-05.jpg" width="1280" height="720" loading="lazy" alt="The TV guide: channel groups on the left, a timetable of programs, and the focused program's picture and plot below."><span class="label"><b>TV guide</b> <span>What's on now, and what comes next</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-06.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-06.jpg" width="1280" height="720" loading="lazy" alt="Home in light mode, scrolled to its rows: Continue watching, with one card in focus, and recently added movies."><span class="label"><b>Home in light mode</b> <span>It can follow the sun where you live</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-07.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-07.jpg" width="1280" height="720" loading="lazy" alt="The TV show library in light mode: a grid of posters, with the focused show's logo, plot and watched episodes on the right."><span class="label"><b>TV shows in light mode</b> <span>How far you are in every series</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-08.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-08.jpg" width="1280" height="720" loading="lazy" alt="The music library: a grid of album covers, with the focused album's title, artist and length on the right."><span class="label"><b>Music</b> <span>Album covers light the room too</span></span></a></li>
+<li><a class="card" href="repo/skin.next/resources/screenshot-09.jpg"><img class="shot" src="repo/skin.next/resources/screenshot-09.jpg" width="1280" height="720" loading="lazy" alt="The weather page: conditions now, then hourly and daily forecasts drawn as temperature curves."><span class="label"><b>Weather</b> <span>The next hours and the days ahead</span></span></a></li>
+</ul>
+</section>
+<section>
+<h2>What's new</h2>
+{{NEWS}}
+<p class="all">The <a href="https://github.com/iSimonWeb/kodi-skin-next/blob/main/CHANGELOG.md">changelog</a> has every change.</p>
+</section>
 <footer>
 <p>Next is made by <a href="https://madebysimon.dev">madebysimon</a> and builds on Estuary, by phil65 and Ichabod Fletchman.</p>
 <p>An independent project, not affiliated with or endorsed by Team Kodi. Film and series artwork belongs to its owners.</p>
 </footer>
 </main>
+<dialog class="show" aria-label="Screenshots">
+<ul class="strip" tabindex="-1"></ul>
+<button class="back" type="button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="next" type="button" aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<p class="said" aria-live="polite"></p>
+</dialog>
+<script>
+// Without this script each card is a link to its picture.
+const cards = [...document.querySelectorAll('.card')];
+const show = document.querySelector('.show');
+const [strip, back, next, close, said] = ['.strip', '.back', '.next', '.close', '.said'].map(name => show.querySelector(name));
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let at = 0;
+
+const slides = cards.map((card, i) => {
+  const shot = card.querySelector('.shot');
+  const glow = shot.cloneNode();
+  glow.className = 'glow';
+  glow.alt = '';
+  card.prepend(glow);
+  const slide = document.createElement('li');
+  slide.append(...[...card.children].map(part => part.cloneNode(true)));
+  slide.addEventListener('click', () => i !== at && go(i));
+  card.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    morph(shot, () => { show.showModal(); go(i, 'instant'); return picture(i); });
+  });
+  return slide;
+});
+strip.append(...slides);
+
+const picture = i => slides[i].querySelector('.shot');
+
+function mark(i) {
+  at = i;
+  slides.forEach((slide, n) => slide.classList.toggle('current', n === i));
+  const lost = document.activeElement;
+  back.disabled = i === 0;
+  next.disabled = i === slides.length - 1;
+  if (lost.disabled) (lost === next ? back : next).focus();
+  said.textContent = `${cards[i].querySelector('b').textContent}, ${i + 1} of ${cards.length}`;
+}
+
+function go(i, behavior = calm.matches ? 'instant' : 'smooth') {
+  if (i < 0 || i >= slides.length) return;
+  mark(i);
+  strip.scrollTo({ left: slides[i].offsetLeft - (strip.clientWidth - slides[i].offsetWidth) / 2, behavior });
+}
+
+// The card grows into the picture, and back into the card of the one on show.
+function morph(from, change) {
+  if (!document.startViewTransition || calm.matches) { change(); return; }
+  let to;
+  from.style.viewTransitionName = 'shot';
+  const morphing = document.startViewTransition(() => {
+    from.style.viewTransitionName = '';
+    to = change();
+    to.style.viewTransitionName = 'shot';
+  });
+  morphing.ready.catch(() => {}); // Skipped by the next one: the change still happens.
+  morphing.finished.finally(() => { to.style.viewTransitionName = ''; });
+}
+
+function leave() {
+  morph(picture(at), () => {
+    show.close();
+    cards[at].focus();
+    return cards[at].querySelector('.shot');
+  });
+}
+
+// A swipe says where it stopped once the strip has settled.
+let settled;
+strip.addEventListener('scroll', () => {
+  clearTimeout(settled);
+  settled = setTimeout(() => {
+    if (!show.open) return;
+    const middle = strip.scrollLeft + strip.clientWidth / 2;
+    const near = slides.findIndex(slide => middle < slide.offsetLeft + slide.offsetWidth + 40);
+    if (near !== at && near >= 0) mark(near);
+  }, 120);
+});
+addEventListener('resize', () => show.open && go(at, 'instant'));
+back.addEventListener('click', () => go(at - 1));
+next.addEventListener('click', () => go(at + 1));
+close.addEventListener('click', leave);
+strip.addEventListener('click', event => event.target === strip && leave());
+show.addEventListener('cancel', event => { event.preventDefault(); leave(); });
+show.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: slides.length - 1 }[event.key];
+  if (to === undefined) return;
+  event.preventDefault();
+  go(to);
+});
+</script>
 </body>
 </html>

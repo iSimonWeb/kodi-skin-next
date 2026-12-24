@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The install page shows the skin's nine screenshots as a grid of its own
+  wide cards, with the ring, the zoom and the glow of a focused one. A click
+  opens them as a slideshow over the dimmed page: the card grows into the
+  picture, its neighbours show at the sides, and arrows, swipes and Esc
+  work. On a phone the grid is a row that scrolls sideways. Without scripts each card is a link to its picture.
+- The install page lists the ten latest changes. They come from this file:
+  an entry that opens with a bold sentence is on the page, in that sentence.
+  The site's build stops when the skin's newest What's new has no such
+  entry, or a screenshot of the add-on has no card.
+
 ## [0.89.1] - 2026-12-24
 
 ### Changed
@@ -18,12 +30,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- The pages with no rail have a way out in their bar, which comes in at its
-  head while the bar has focus, as the title or the first button makes room.
-  Settings, Weather, Add-ons and Search have Kodi's mark, which goes Home; the
-  pages under another one (the settings pages, the file manager and the
-  playlist editor) have an arrow back to it. Where the bar has buttons, Left
-  from the first one reaches it with a remote too.
+- **Settings, Weather, Add-ons and Search have a button in their top bar that
+  goes Home.** The pages with no rail have a way out in their bar, which
+  comes in at its head while the bar has focus, as the title or the first
+  button makes room. Settings, Weather, Add-ons and Search have Kodi's mark,
+  which goes Home; the pages under another one (the settings pages, the file
+  manager and the playlist editor) have an arrow back to it. Where the bar has
+  buttons, Left from the first one reaches it with a remote too.
 - The film, music, add-on and programme dialogs have an arrow back in their
   left margin, for the pointer and touch, in place of Estuary's touch button.
 
@@ -58,12 +71,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Home, Search and the info dialog work with a mouse and with touch. The
-  pointer lights the card it is on and never moves the page. Before, Kodi's
-  hover focus slid the rows, which put another card under the pointer, which
-  slid them again: moving 20 px at a time over one spot of Home took focus
-  through rows 1, 2, 1, 3 and 5, and resting on a row's title dropped the
-  page back to the hero.
+- **Next works with a mouse and a trackpad: point at a card to light it, and
+  scroll to move from row to row.** Home, Search and the info dialog take both,
+  and touch. The pointer lights the card it is on and never moves the page.
+  Before, Kodi's hover focus slid the rows, which put another card under the
+  pointer, which slid them again: moving 20 px at a time over one spot of Home
+  took focus through rows 1, 2, 1, 3 and 5, and resting on a row's title
+  dropped the page back to the hero.
 - The wheel turns the page a row at a time, and stops with the last two rows
   on it. A trackpad's flick, dozens of small wheel events that ran straight
   to the last row, now moves a row per 200 ms. On touch screens a vertical
@@ -74,8 +88,8 @@ All notable changes to this project are documented here. The format follows
   row's right one also covers the card the screen's edge cuts: Kodi gave a
   click on that card to the one before it, so the seventh poster opened the
   sixth.
-- A right-click, a long press and a two-finger tap open the context menu
-  beside its card, as the keys do. Away from any card they still go back.
+- **Right-click a card for its menu.** A long press and a two-finger tap open it
+  too, beside its card, as the keys do. Away from any card they still go back.
 - Home's compact bar opens up while the pointer is on it, without leaving
   the rows, and so does Search's header.
 
@@ -114,7 +128,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- Home shows its last row whole when it comes straight under the movies.
+- **Home shows its last row whole when it comes straight under the movies.**
   Albums or radio ran about 12 px past the foot of a 16:9 screen, and
   episodes or TV shows stopped right at it; the page lifts a little, by the
   slides Search has since 0.85.6.
@@ -131,30 +145,30 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Home's TV and radio rows show the animated bars on the channel now playing,
-  as every other row has since 0.83.0. Their items are the helper's plugin
-  paths, which Kodi never reports as playing, so the helper (0.39.0) names
-  the playing channel by its id. Names wouldn't do: 94 of the names in our
-  radio list repeat.
+- **Home marks the TV or radio channel now playing.** Its rows show the
+  animated bars, as every other row has since 0.83.0. Their items are the
+  helper's plugin paths, which Kodi never reports as playing, so the helper
+  (0.39.0) names the playing channel by its id. Names wouldn't do: 94 of the
+  names in our radio list repeat.
 
 ## [0.86.0] - 2026-12-22
 
 ### Added
 
-- Continue watching offers the next episode of each series being watched
-  (helper 0.38.0): the first unwatched one after the last played, or, with
-  none after it, one skipped before. It sits where that series was last
-  watched. An old episode left halfway doesn't hold it back, and one stopped
-  halfway that is itself next isn't listed twice. Asking only for the series
-  recent enough to make the row, the feed takes about 0.1 s longer against
-  our NAS (0.37 s, from 0.25). `tools/dev/check_next_episode.py` checks the
-  choice.
+- **Continue watching offers the next episode of each series you are
+  watching.** It is (helper 0.38.0) the first unwatched one after the last
+  played, or, with none after it, one skipped before. It sits where that series
+  was last watched. An old episode left halfway doesn't hold it back, and one
+  stopped halfway that is itself next isn't listed twice. Asking only for the
+  series recent enough to make the row, the feed takes about 0.1 s longer
+  against our NAS (0.37 s, from 0.25). `tools/dev/check_next_episode.py` checks
+  the choice.
 
 ## [0.85.8] - 2026-12-22
 
 ### Fixed
 
-- The weather page follows a switch between light and dark while it is open.
+- **The weather page follows a switch between light and dark while it is open.**
   The focused hour or day kept the old mode's plate under the new mode's
   text, unreadable until focus moved, and the curves kept the old accent.
 
@@ -170,34 +184,34 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- Search shows its last row whole. Under a row of posters it ran 29 to 128 px
-  past the foot of a 16:9 screen; focused, it now lifts the page by what was
-  cut, with the row above still in view and the context menu beside its card.
-  Taller screens fit it, but for posters under posters at 16:10, which lift
-  less (worked out from the heights, not seen on such a screen).
+- **Search shows its last row of results whole.** Under a row of posters it ran
+  29 to 128 px past the foot of a 16:9 screen; focused, it now lifts the page
+  by what was cut, with the row above still in view and the context menu beside
+  its card. Taller screens fit it, but for posters under posters at 16:10,
+  which lift less (worked out from the heights, not seen on such a screen).
 
 ## [0.85.5] - 2026-12-22
 
 ### Fixed
 
-- The plot on Home's hero fades out where it is cut, as in the library and
-  the info screens, in place of stopping mid-sentence. One that fits its two
-  lines shows in full.
+- **A long plot on Home fades out where it is cut.** It does so as in the
+  library and the info screens, in place of stopping mid-sentence. One that
+  fits its two lines shows in full.
 
 ## [0.85.4] - 2026-12-22
 
 ### Fixed
 
-- A notification's art has rounded corners, and no disc behind it in light
-  mode, where it showed through transparent art. Kodi's plain icons keep the
-  disc and sit smaller on it, with a clear rim around them.
+- **The picture in a notification has rounded corners.** It has no disc behind
+  it in light mode, where it showed through transparent art. Kodi's plain icons
+  keep the disc and sit smaller on it, with a clear rim around them.
 
 ## [0.85.3] - 2026-12-22
 
 ### Fixed
 
-- The miniplayer's cover is rounded whatever the art's shape, on Home and in
-  the library rail. The mask stretched over the whole picture, so on a film's
+- **The miniplayer's cover is rounded, whatever the art's shape.** On Home and
+  in the library rail the mask stretched over the whole picture, so on a film's
   or an episode's poster, which the square crops, its corners fell outside.
   Music covers, square already, were right.
 
@@ -205,7 +219,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- An update of the skin and the helper together keeps the accent. The new
+- **An update keeps your accent color.** With the skin and the helper updated
+  together, the new
   helper (0.37.5) started while the skin was still being replaced, read an
   empty accent, and wrote the default blue's shades over the picked one's
   until the next start of Kodi. It now waits for the skin to be loaded
@@ -215,7 +230,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- Updates of the skin install on Windows. The helper's Updating picture
+- **Updates install on Windows.** The helper's Updating picture
   (0.37.4) was named by its file path, which Kodi first looks for in the
   skin's `Textures.xbt`: that opened the old skin's pack again, and Windows
   won't move a folder with an open file, so the update failed and left the
@@ -229,7 +244,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Next updates itself: a small add-on, `repository.next`, points Kodi at
+- **Next updates itself.** A small add-on, `repository.next`, points Kodi at
   https://kodi.madebysimon.dev, which GitHub Pages serves from this
   repository's `gh-pages` branch, with a page that explains the install.
   `tools/release/publish.sh` builds and publishes it all. A copy installed

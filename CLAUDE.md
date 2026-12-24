@@ -94,6 +94,10 @@ Things that must change together but aren't linked in code:
   Atkinson faces, or how Home looks, then check `tools/release/index.html`,
   `FONTS` in `tools/release/build_site.py` and the page's `hero-dark.jpg` and
   `hero-light.jpg`, because the site copies them by hand.
+- Retake the add-on's screenshots, then check the captions and descriptions of
+  the cards in `tools/release/index.html` and the ones in `README.md`, because
+  they say what each picture shows; the site's build only checks that every
+  screenshot has a card.
 - Change the claim ("puts your library center stage") or its second line
   ("Ready out of the box"), then change it in `README.md`,
   `tools/release/index.html` (under the title and in both descriptions) and
