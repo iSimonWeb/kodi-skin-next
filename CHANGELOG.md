@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.89.1] - 2026-12-24
+
+### Changed
+
+- The library rail's More and Actions stay up for 400 ms after the pointer
+  slips to another row, so a menu's lower entries can be reached by cutting
+  the corner. Leaving the rail still closes them at once.
+
 ## [0.89.0] - 2026-12-24
 
 ### Added
