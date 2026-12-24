@@ -16,9 +16,8 @@ in light and dark.
 ## 2. Before the next phase
 
 - A full Kodi 21 pass over everything since the last full one (2026-12-11).
-- The site's hero plays the skin instead of showing one still: a short,
-  silent loop, or a slideshow of the screenshots. Last, so that it films
-  the finished rows, and new screenshots come from the same session.
+- New screenshots, 1920 px wide: the site's slideshow shows today's 1280 px
+  ones larger than they are.
 
 ## Larger pieces, not scheduled
 

@@ -27,9 +27,20 @@ h1, h2 { font-family: Bricolage, system-ui, sans-serif; font-weight: 800; }
    which carries the title and becomes the page. */
 .room { position: relative; overflow: hidden; padding-top: clamp(1.25rem, 5svh, 4rem); text-align: center; }
 .light { position: absolute; inset: 0 0 auto; height: min(66vw, 100svh); -webkit-mask-image: radial-gradient(62% 72% at 50% 46%, #000 42%, transparent); mask-image: radial-gradient(62% 72% at 50% 46%, #000 42%, transparent); }
-.light img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); filter: blur(70px) saturate(2) brightness(var(--lamp)); opacity: var(--glow); }
+.light img, .light canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); filter: blur(70px) saturate(2) brightness(var(--lamp)); opacity: var(--glow); }
 .screen { position: relative; display: block; width: min(88vw, 104svh, 74rem); margin-inline: auto; padding: clamp(3px, .45vw, 7px); border-radius: clamp(6px, .8vw, 12px); background: #07080b; box-shadow: 0 0 0 1px #ffffff14, 0 2.2vw 4vw -1vw #0009; }
-.screen img { display: block; width: 100%; height: auto; border-radius: clamp(3px, .45vw, 6px); }
+.screen img, .screen video { display: block; width: 100%; height: auto; border-radius: clamp(3px, .45vw, 6px); }
+.screen video { position: absolute; inset: 0; padding: inherit; border-radius: inherit; opacity: 0; transition: opacity .6s; }
+.light canvas { transition: opacity .6s; }
+.light:not(.live) canvas { opacity: 0; }
+.live video { opacity: 1; }
+/* Gone once the film covers it: on a scaled display it showed as a line at the edge. */
+.live picture { visibility: hidden; transition: visibility 0s .6s; }
+.hold { position: absolute; right: clamp(.75rem, 1.5vw, 1.25rem); bottom: clamp(.75rem, 1.5vw, 1.25rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: #1e2029; color: #f2f3f6; cursor: pointer; opacity: 0; transition: opacity .24s; }
+.hold svg { width: 1.25rem; fill: currentColor; }
+.screen:hover .hold, .hold:focus-visible { opacity: 1; }
+.hold:focus-visible { outline: 3px solid #f2f3f6; outline-offset: 3px; }
+@media (hover: none) { .hold { opacity: .8; } }
 .cabinet { position: relative; width: min(66vw, 78svh, 56rem); height: clamp(2.5rem, 6vw, 5.5rem); margin: clamp(1rem, 2.4vw, 2.25rem) auto 0; border-radius: 8px 8px 0 0; background: linear-gradient(var(--wood), var(--wood-low)); box-shadow: inset 0 1px 0 var(--rim); }
 .sofa { position: relative; margin-top: clamp(-3.75rem, -4vw, -1.75rem); }
 .sofa svg { display: block; width: max(100%, 60rem); margin-left: 50%; transform: translateX(-50%); height: auto; }
@@ -119,7 +130,7 @@ footer p { flex: 1 1 18rem; }
 .maker { flex: none; color: var(--screen); }
 .maker svg { display: block; height: 2.5rem; fill: currentColor; }
 @media (hover: hover) { .maker:hover { color: var(--accent); } }
-@media (max-width: 56rem) { .light { height: 85vw; } .light img { filter: blur(36px) saturate(2) brightness(var(--lamp)); } }
+@media (max-width: 56rem) { .light { height: 85vw; } .light img, .light canvas { filter: blur(36px) saturate(2) brightness(var(--lamp)); } }
 @media (max-width: 48rem) { .install { grid-template-columns: minmax(0, 1fr); } .day { grid-template-columns: minmax(0, 1fr); } }
 @media (max-height: 32rem) { .show { --w: min(100vw - 2.5rem, (100dvh - 6rem) * 16 / 9); } .strip .label { padding-top: .75rem; } .strip .label span { display: none; } }
 /* On a phone the cards are a row, cut by the screen's edge as the skin's are. */
@@ -133,7 +144,7 @@ footer p { flex: 1 1 18rem; }
 <body>
 <header class="room">
 <picture class="light" aria-hidden="true"><source srcset="hero-light.jpg" media="(prefers-color-scheme: light)"><img src="hero-dark.jpg" alt=""></picture>
-<picture class="screen"><source srcset="hero-light.jpg" media="(prefers-color-scheme: light)"><img src="hero-dark.jpg" width="1920" height="1080" alt="Next's home screen in Kodi on a large TV, with a film's artwork colouring the whole room and a row of things to continue watching."></picture>
+<div class="screen"><picture><source srcset="hero-light.jpg" media="(prefers-color-scheme: light)"><img src="hero-dark.jpg" width="1920" height="1080" alt="Next's home screen in Kodi on a large TV, with a film's artwork colouring the whole room and a row of things to continue watching."></picture></div>
 <div class="cabinet" aria-hidden="true"></div>
 <div class="sofa" aria-hidden="true">
 <svg viewBox="0 0 1440 260">
@@ -292,6 +303,71 @@ show.addEventListener('keydown', event => {
   event.preventDefault();
   go(to);
 });
+
+// The TV plays film.py's loop, and the wall takes its colours as it goes. The
+// still stays for anyone who asked for less motion or less data.
+const tv = document.querySelector('.screen');
+const wall = document.querySelector('.light');
+const day = matchMedia('(prefers-color-scheme: light)');
+
+function roll() {
+  const film = document.createElement('video');
+  Object.assign(film, { muted: true, loop: true, playsInline: true });
+  film.setAttribute('aria-label', tv.querySelector('img').alt); // The still, which has it, goes.
+  let held = false, seen = true, last = 0;
+  const still = () => { tv.classList.remove('live'); wall.classList.remove('live'); };
+  const strike = () => { film.remove(); hold.remove(); still(); };
+  const load = () => {
+    still();
+    last = 0;
+    const name = `film-${day.matches ? 'light' : 'dark'}`;
+    film.innerHTML = `<source src="${name}.webm" type='video/webm; codecs="av01.0.09M.10"'><source src="${name}.mp4" type="video/mp4">`;
+    film.lastChild.addEventListener('error', strike); // Neither one plays.
+    film.load();
+  };
+  const paint = document.createElement('canvas');
+  paint.width = 48;
+  paint.height = 27;
+  const brush = paint.getContext('2d');
+  const hold = document.createElement('button');
+  hold.className = 'hold';
+  hold.type = 'button';
+  const icons = { pause: 'M7 5h4v14H7zM13 5h4v14h-4z', play: 'M8 5l11 7-11 7z' };
+  const update = () => {
+    hold.setAttribute('aria-label', held ? 'Play the film' : 'Pause the film');
+    hold.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${held ? icons.play : icons.pause}"/></svg>`;
+    if (held || !seen) film.pause(); else film.play().catch(refused);
+  };
+  // A browser may refuse to start a film by itself: then the button offers it.
+  const refused = error => {
+    if (error.name !== 'NotAllowedError') return;
+    held = true;
+    update();
+  };
+  // A few small frames a second, each laid lightly over the last, so the
+  // light follows a cut as a lamp would.
+  const glow = now => {
+    if (now - last > 66 && !film.paused && film.readyState > 1) {
+      brush.globalAlpha = last ? .22 : 1;
+      brush.drawImage(film, 0, 0, paint.width, paint.height);
+      last = now;
+    }
+    if (seen) requestAnimationFrame(glow);
+  };
+  film.addEventListener('playing', () => { tv.classList.add('live'); wall.classList.add('live'); });
+  film.addEventListener('error', strike);
+  hold.addEventListener('click', () => { held = !held; update(); });
+  day.addEventListener('change', () => { load(); update(); });
+  new IntersectionObserver(entries => {
+    seen = entries.at(-1).isIntersecting;
+    update();
+    if (seen) requestAnimationFrame(glow);
+  }).observe(tv);
+  load();
+  tv.append(film, hold);
+  wall.append(paint);
+}
+if (!calm.matches && !navigator.connection?.saveData) addEventListener('load', roll);
 </script>
 </body>
 </html>

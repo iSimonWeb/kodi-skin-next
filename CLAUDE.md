@@ -92,8 +92,14 @@ Things that must change together but aren't linked in code:
   the Arial fontset follows what the faces lack.
 - Change the tokens (PLAN §4.1), the names of the shipped Bricolage and
   Atkinson faces, or how Home looks, then check `tools/release/index.html`,
-  `FONTS` in `tools/release/build_site.py` and the page's `hero-dark.jpg` and
-  `hero-light.jpg`, because the site copies them by hand.
+  `FONTS` in `tools/release/build_site.py`, and film the page's TV again with
+  `tools/release/film.py`, because the site copies them by hand.
+- Change the hero's autoscroll time in `xml/Home.xml` (list 3001), then
+  `SLIDE_TIME` in `tools/release/film.py`, because the film is cut around the
+  slide's turn.
+- Change the .webm's size, frame rate or depth in `ENCODERS` there, then its
+  `codecs` string in the page's `roll()`, because browsers trust it to pick
+  the file.
 - Retake the add-on's screenshots, then check the captions and descriptions of
   the cards in `tools/release/index.html` and the ones in `README.md`, because
   they say what each picture shows; the site's build only checks that every

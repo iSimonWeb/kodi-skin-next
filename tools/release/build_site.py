@@ -26,7 +26,8 @@ NEWS_COUNT = 10
 KINDS = {"Added": "New", "Changed": "Improved", "Fixed": "Fixed", "Security": "Fixed",
          "Removed": "Removed", "Deprecated": "Retired"}
 DATA = "repo"   # what repository.next's paths point into
-HEROES = ("hero-dark.jpg", "hero-light.jpg")
+HEROES = ("hero-dark.jpg", "hero-light.jpg",
+          "film-dark.webm", "film-dark.mp4", "film-light.webm", "film-light.mp4")   # film.py makes them
 FONTS = ("BricolageGrotesque-ExtraBold.ttf", "AtkinsonHyperlegibleNext-Regular.ttf",
          "AtkinsonHyperlegibleNext-Bold.ttf", "bricolage_license.txt", "atkinson_next_license.txt")
 

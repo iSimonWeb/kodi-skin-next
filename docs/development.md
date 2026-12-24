@@ -125,3 +125,15 @@ bold sentence. Give one to each entry that matters to someone using the skin:
 one sentence that reads on its own, in the What's new's plain words. The build
 stops when a release has none, or when a screenshot in `skin.next/addon.xml`
 has no card in `tools/release/index.html`.
+
+The TV on the page plays a film of the skin, which `python3
+tools/release/film.py` makes again when a page it shows changes its
+look: it plays the short story at its top in Kodi 21, in dark and in
+light, records the window with FFmpeg on Windows (`winget install
+Gyan.FFmpeg`), cuts and encodes it with the one in WSL (`sudo apt install
+ffmpeg`), and writes the films and the page's `hero-*.jpg`, their first
+frames. Leave the PC alone for the few minutes it takes. Kodi's weather
+must be on `CITY`: turn to it on the weather page and restart Kodi, as the
+weather add-on keeps an hour of the last city until then. The story's titles
+come from the test library, so change `OPENING` when that film leaves Home's
+hero. `--encode` cuts and encodes the last recording again without Kodi.

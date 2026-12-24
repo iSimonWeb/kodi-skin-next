@@ -12,7 +12,8 @@ All notable changes to this project are documented here. The format follows
   wide cards, with the ring, the zoom and the glow of a focused one. A click
   opens them as a slideshow over the dimmed page: the card grows into the
   picture, its neighbours show at the sides, and arrows, swipes and Esc
-  work. On a phone the grid is a row that scrolls sideways. Without scripts each card is a link to its picture.
+  work. On a phone the grid is a row that scrolls sideways. Without scripts
+  each card is a link to its picture.
 - The install page lists the ten latest changes. They come from this file:
   an entry that opens with a bold sentence is on the page, in that sentence.
   The site's build stops when the skin's newest What's new has no such
@@ -21,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   The mark is only its outer shape, light on dark and dark on light, and the
   wordmark, live text on madebysimon.dev, is outlined from Red Hat Mono Bold
   at that site's size and spacing, so the page loads no font for it.
+- The TV on the install page plays the skin: a silent loop of 22 s, in dark
+  and in light, from Home's hero to a film's context menu and page, the film
+  library and the weather. The wall behind it takes its colours as it plays.
+  It has a pause button, stops when it is out of view, and leaves the still to
+  anyone who asked for less motion or less data. `tools/release/film.py` films
+  it, so a change of the skin's look takes one command. It records Kodi in a window on the main
+  display: on ours, a second one on a USB dock, Kodi draws only 25 frames a
+  second, and 120 to 240 on the laptop's own.
 
 ## [0.89.2] - 2026-12-24
 
