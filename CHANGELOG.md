@@ -17,6 +17,10 @@ All notable changes to this project are documented here. The format follows
   an entry that opens with a bold sentence is on the page, in that sentence.
   The site's build stops when the skin's newest What's new has no such
   entry, or a screenshot of the add-on has no card.
+- The install page's footer is signed with madebysimon's mark and wordmark.
+  The mark is only its outer shape, light on dark and dark on light, and the
+  wordmark, live text on madebysimon.dev, is outlined from Red Hat Mono Bold
+  at that site's size and spacing, so the page loads no font for it.
 
 ## [0.89.1] - 2026-12-24
 

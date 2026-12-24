@@ -98,6 +98,9 @@ Things that must change together but aren't linked in code:
   the cards in `tools/release/index.html` and the ones in `README.md`, because
   they say what each picture shows; the site's build only checks that every
   screenshot has a card.
+- Change madebysimon's mark or wordmark in its own project, then change the
+  outlined copy in the footer of `tools/release/index.html`, because the page
+  has no link to it.
 - Change the claim ("puts your library center stage") or its second line
   ("Ready out of the box"), then change it in `README.md`,
   `tools/release/index.html` (under the title and in both descriptions) and
