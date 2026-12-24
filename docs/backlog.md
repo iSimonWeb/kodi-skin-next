@@ -6,6 +6,13 @@ this file in the commit that ships it: the changelog tells what we did, and
 are in [PLAN.md](PLAN.md) §7. Each skin item is checked on Kodi 21 and 22,
 in light and dark.
 
+## 0. New screenshots
+
+- Retake the add-on's nine screenshots at 1920x1080, and update the site with
+  them: its slideshow shows today's 1280x720 ones larger than they are. They
+  ship in the skin, so it takes a version of its own, and the page's cards
+  take the new size, captions and descriptions.
+
 ## 1. Settings
 
 - A small credits section in the skin settings, with madebysimon, Estuary's
@@ -16,8 +23,6 @@ in light and dark.
 ## 2. Before the next phase
 
 - A full Kodi 21 pass over everything since the last full one (2026-12-11).
-- New screenshots, 1920 px wide: the site's slideshow shows today's 1280 px
-  ones larger than they are.
 
 ## Larger pieces, not scheduled
 

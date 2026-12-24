@@ -834,6 +834,26 @@ What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
 the page's chevrons cover it. Library windows, the guide and dialogs keep
 Kodi's own panels, which scroll under the pointer without moving to it.
 
+## The site shows the skin by itself
+
+**The page's What's new and its film are made from the project, not kept by
+hand.**
+
+- What's new is the ten latest changelog entries that open with a bold
+  sentence. The add-ons' own `<news>` is too short to hold ten, and an edit to
+  it needs a new version. A list of its own would drift, so the build stops
+  when the newest release has no such entry. What we haven't tried on a
+  device, as touch, takes none.
+- The TV plays a film that `tools/release/film.py` records from Kodi, and no
+  footage of a real film is in it. It records Kodi's window on the main
+  display: our second one, on a USB dock, takes 25 frames a second, and Kodi
+  draws no faster than its display. The film ends on Home, unseen, because
+  Windows sends no frames of a still page and the recorder then neither stops
+  nor times its end right.
+- The still under the film is hidden once that plays. At 125 % and 150 %
+  scaling the browser rounds the two to pixels apart, and it showed as a line
+  at the edge; `object-fit` changes nothing there.
+
 ## Small limits we leave to Kodi
 
 **Looked into while polishing, and left as they are.**
