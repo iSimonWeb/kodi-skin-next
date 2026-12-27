@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.89.9] - 2026-12-28
+
+### Fixed
+
+- **The rows of a film's, show's, album's or add-on's page scroll under a
+  finger.** The invisible row that places their More menu, 1680 px wide and
+  916 px tall, lay over them and claimed the drags, and so did the hidden
+  menu's own list. With an injected finger on Kodi 21 for Windows a film's cast
+  didn't move before, and now scrolls. We went through every window for other
+  lists covered this way and found none.
+
 ## [0.89.8] - 2026-12-27
 
 ### Fixed

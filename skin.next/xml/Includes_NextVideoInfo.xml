@@ -277,10 +277,14 @@
 							</control>
 						</control>
 					</control>
+					<!-- Closed, it can still take focus, and so drags: its empty
+					     hitrect leaves them to the rows under it. Open, its
+					     backing above takes them. -->
 					<control type="grouplist" id="5100">
 						<top>16</top>
 						<width>560</width>
 						<height>$PARAM[list_height]</height>
+						<hitrect x="-10" y="-10" w="0" h="0" />
 						<orientation>vertical</orientation>
 						<align>center</align>
 						<itemgap>0</itemgap>

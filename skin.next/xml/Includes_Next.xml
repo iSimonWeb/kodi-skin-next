@@ -3400,8 +3400,9 @@
 	     drop their last (more false), the anchor lands on its left edge and
 	     the menu slides by $PARAM[flip_x] to hang left of it. placement below:
 	     no probe, the menu places itself under the anchor. The row clips to
-	     $PARAM[height], so that must take in the menu. Pass placement and
-	     probe_id alike to both parts. -->
+	     $PARAM[height], so that must take in the menu, and its empty hitrect
+	     leaves drags to what lies under it. Pass placement and probe_id alike
+	     to both parts. -->
 	<include name="NextMenuRow">
 		<param name="placement">beside</param>
 		<param name="gap">16</param>
@@ -3422,6 +3423,7 @@
 				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>$PARAM[height]</height>
+				<hitrect x="-10" y="-10" w="0" h="0" />
 				<orientation>horizontal</orientation>
 				<itemgap>$PARAM[gap]</itemgap>
 				<include content="$PARAM[pills]">

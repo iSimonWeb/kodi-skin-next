@@ -838,7 +838,10 @@ Read in the source of 21 and 22, after trying the skin on an Android phone.
   when it can't scroll. The library's rail is 1500 px wide so as not to clip
   its menus, and it swallowed the drags meant for the list under it. Its
   `<hitrect>` is now the closed rail's column. That limits only what the
-  grouplist takes for itself: its rows and menus still take the pointer.
+  grouplist takes for itself: its rows and menus still take the pointer. The
+  info pages had two more: the invisible row that places their More menu, and
+  the menu's own list, which `allowhiddenfocus` keeps touchable while hidden.
+  `.scratch/touch/overlaps.py` lists what lies over each window's lists.
 - **A long press is Kodi's own RightClick, not our script.** As a finger lands,
   Android asks Kodi which gestures the control takes, and until the touch
   ends that keeps the list from selecting what is under the finger. Only an

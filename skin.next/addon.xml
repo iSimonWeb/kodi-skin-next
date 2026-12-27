@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.89.8" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.89.9" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="script.next.helper" version="0.40.5"/>
@@ -35,7 +35,7 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.89.8: On a phone or tablet, libraries scroll wherever you drag them. A long press lights the item under your finger, and a second one opens its menu.
+		<news>0.89.9: On a phone or tablet, libraries and the rows of info pages scroll wherever you drag them. A long press lights the item under your finger, and a second one opens its menu.
 0.89.6: New screenshots, in full HD.
 0.89.5: Next fills every screen shape, from 4:3 to 21:9: more posters and channels where there is room, and menus and player controls where they belong. Home rests while you browse its rows. A card whose picture is missing no longer looks as if it were still loading.
 0.89.2: On the Add-ons page, the Updates tab grows to fit its count, and the entries that install updates have an icon of their own.
