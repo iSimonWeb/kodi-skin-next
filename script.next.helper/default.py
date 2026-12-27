@@ -165,7 +165,7 @@ def context_menu():
 
 
 def pointer_menu():
-    """The same for a right-click, a long press or a two-finger tap."""
+    """The same for a right-click or a long click of the mouse."""
     from resources.lib import menu_anchor
     menu_anchor.open_pointer_menu()
 

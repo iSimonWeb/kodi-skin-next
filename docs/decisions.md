@@ -830,6 +830,22 @@ put another card under the pointer, and so on. Read in the source of 21 and
   invisible reach behind the bar's controls overlaps them, and a group's
   answer stays true to where focus is.
 
+### Touch
+
+Read in the source of 21 and 22, after trying the skin on an Android phone.
+
+- **A long press is Kodi's own RightClick, not our script.** As a finger lands,
+  Android asks Kodi which gestures the control takes, and until the touch
+  ends that keeps the list from selecting what is under the finger. Only an
+  action of Kodi's carries the finger's place, and a script gets none, so ours
+  opened the menu of the item focused before. RightClick selects the item
+  pressed, and opens the menu if it was selected already: so the first press
+  lights a card and the second opens its menu, in Kodi's place rather than
+  beside the card. No control can take that query in the list's place, and a
+  keymap runs one action per gesture. We didn't have the helper guess a press
+  from the selection moving, as a tap on a slow item looks the same.
+  A press where nothing has a menu goes back, a row's pagers included.
+
 What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
 the page's chevrons cover it. Library windows, the guide and dialogs keep
 Kodi's own panels, which scroll under the pointer without moving to it.

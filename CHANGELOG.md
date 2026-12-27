@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.89.7] - 2026-12-27
+
+### Fixed
+
+- A long press or a two-finger tap no longer opens the menu of another item.
+  On Android a finger landing on a list selects nothing, so our menu opened
+  for whatever had focus before. Both gestures are Kodi's own again (helper
+  0.40.5): the first press lights the item, and a second one opens its menu,
+  in Kodi's place. Read in Kodi's source and not yet tried on a phone; one
+  press can't do both there (docs/decisions.md, "Touch").
+  Holding a row's chevron now goes back, as holding anything without a menu does.
+
 ## [0.89.6] - 2026-12-24
 
 ### Changed

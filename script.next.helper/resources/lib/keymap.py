@@ -1,5 +1,5 @@
 """Our keymap: Space plays the focused item in Next's non-video library
-windows, the keys, clicks and touches Kodi maps to its context menu run our
+windows, the keys and clicks Kodi maps to its context menu run our
 script first, so the menu can open beside the card
 (resources/lib/menu_anchor.py), and the wheel and swipes turn our pages of rows.
 
@@ -33,13 +33,15 @@ CONTEXT_KEYS_22 = {
 }
 
 
-# The pointer's ways to a context menu, from Kodi's mouse.xml and
-# touchscreen.xml, which open it centred. Windows with their own meaning for
-# them (the player, the slideshow, the menu itself) keep it.
+# The mouse's ways to a context menu, from Kodi's mouse.xml, which open it
+# centred. Windows with their own meaning for them (the player, the slideshow,
+# the menu itself) keep it. Touch keeps Kodi's own RightClick: on Android a
+# finger landing selects nothing (docs/decisions.md, "Touch"), and only an
+# action of Kodi's carries where it is, so a script would open the menu of
+# the item that had focus before.
 POINTER_MENU = "RunScript(script.next.helper,pointer_menu)"
 POINTER_KEYS = {
     "mouse": ("rightclick", 'longclick id="0"'),
-    "touch": ("longpress", 'tap pointers="2"'),
 }
 # Pages of rows, and the skin's buttons that step them (Includes_Next.xml's
 # NextPageStep). Kodi would turn a wheel over a row into a sideways scroll. A

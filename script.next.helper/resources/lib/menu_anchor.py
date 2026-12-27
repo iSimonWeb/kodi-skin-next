@@ -281,9 +281,9 @@ PAGERS = ({f"{rid}{n}" for rid in (*ROW_PITCH, 50, 5300, 5400) for n in (4, 5)}
 
 
 def open_pointer_menu():
-    """A right-click, a long press or a two-finger tap, whose keymaps can't
-    carry where it was: Kodi has already focused what is there. As Kodi does,
-    one on nothing that has a menu goes back."""
+    """A right-click or a long click, whose keymap can't carry where it was:
+    Kodi has already focused what is there. As Kodi does, one on nothing that
+    has a menu goes back."""
     control = xbmc.getInfoLabel("System.CurrentControlId")
     if control in PAGERS:
         return      # held too long, not a wish to leave
