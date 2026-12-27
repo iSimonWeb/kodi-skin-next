@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.89.8] - 2026-12-27
+
+### Fixed
+
+- **Libraries scroll under a finger, wherever the drag starts.** On a phone a
+  drag moved the list only from the very bottom edge, where Android's own
+  gestures are. The rail's row list, transparent but 1500 px wide and 1014 px
+  tall, claimed every drag that started inside it. It now claims only the
+  closed rail's 120 px, and a drag on the open rail still leaves the list
+  behind it alone. Tried on Kodi 21 for Windows with an injected finger: a drag
+  in the middle of the Grid moved nothing before, and now scrolls the Grid and
+  the List.
+
 ## [0.89.7] - 2026-12-27
 
 ### Fixed

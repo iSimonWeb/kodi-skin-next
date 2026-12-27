@@ -25,10 +25,12 @@ in light and dark.
   audio) in place of plain tokens, with better official logos where the
   stock ones fall short. Research comes first: what the flags cover, the
   image packs available, and their licences.
-- **Touch on a device.** Home, Search and the info dialog take swipes, taps
-  and long presses since 0.88.0, on what Kodi's source says: try them on an
-  Android phone or tablet. The rest of the skin under a finger, the player's
-  controls first, hasn't been looked at.
+- **Touch on a device.** Home takes swipes on an Android phone, though one
+  sometimes skips a row, for a reason we haven't found. The libraries scroll
+  and a long press lights the card pressed since 0.89.8: check both there.
+  The menu taking a second press is Kodi's (decisions.md, "Touch"), so a fix
+  belongs upstream. The rest of the skin under a finger, the player's controls
+  first, hasn't been looked at.
 - **Weather video.** A full-screen short-loop backdrop with the weather of
   the focused day or hour; the clips and their licences come first.
 

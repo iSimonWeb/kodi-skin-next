@@ -834,6 +834,11 @@ put another card under the pointer, and so on. Read in the source of 21 and
 
 Read in the source of 21 and 22, after trying the skin on an Android phone.
 
+- **A grouplist claims every drag that starts in its box**, empty or not, even
+  when it can't scroll. The library's rail is 1500 px wide so as not to clip
+  its menus, and it swallowed the drags meant for the list under it. Its
+  `<hitrect>` is now the closed rail's column. That limits only what the
+  grouplist takes for itself: its rows and menus still take the pointer.
 - **A long press is Kodi's own RightClick, not our script.** As a finger lands,
   Android asks Kodi which gestures the control takes, and until the touch
   ends that keeps the list from selecting what is under the finger. Only an

@@ -87,6 +87,10 @@ Things that must change together but aren't linked in code:
   in `script.next.helper/resources/lib/canvas.py`, because the right pager
   covers exactly the card the edge cuts, and the menus stand beside cards by
   number.
+- Put a grouplist over something that scrolls, or widen one, then give it a
+  `<hitrect>` that leaves the rest free, because it claims every drag that
+  starts in its box (decisions.md, "Touch"; `.scratch/touch/drag.ps1` drags a
+  finger over Kodi on Windows).
 - Add an animation that never ends (`pulse`, `loop`, a long `time`), then put it
   in a group that hides when it can't be seen, because Kodi draws the whole
   screen again on every frame while one runs, faded out or not.

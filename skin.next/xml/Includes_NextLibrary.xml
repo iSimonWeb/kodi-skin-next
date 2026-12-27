@@ -330,6 +330,13 @@
 					<visible>ControlGroup(9000).HasFocus</visible>
 					<include>NextRailSlide</include>
 				</control>
+				<!-- Keeps a drag on the open rail from scrolling the view behind:
+				     Kodi lets a grouplist claim any drag that starts inside it. -->
+				<control type="grouplist">
+					<width>440</width>
+					<height>100%</height>
+					<visible>ControlGroup(9000).HasFocus</visible>
+				</control>
 				<!-- Where the rail opens, every time: this hands focus on to the
 				     view's section row, then to the row the rail last had in this
 				     view (NextRailButton keeps it), which wins where it can take
@@ -349,11 +356,14 @@
 					<include>HiddenObject</include>
 				</control>
 				<!-- Wide and tall enough not to clip the More list and the
-				     three-dot menu. -->
+				     three-dot menu. It claims drags only on the closed rail's
+				     column, or none would reach the views under the rest of it;
+				     its rows and menus still take the pointer all over. -->
 				<control type="grouplist" id="9001">
 					<top>60</top>
 					<width>1500</width>
 					<height>1014</height>
+					<hitrect x="0" y="60" w="120" h="1014" />
 					<orientation>vertical</orientation>
 					<itemgap>4</itemgap>
 					<!-- The logo: the mark alone, and the logotype beside it once the
