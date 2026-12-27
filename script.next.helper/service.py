@@ -78,6 +78,7 @@ from resources.lib.art_settled import ArtSettled  # noqa: E402
 from resources.lib import small_copies  # noqa: E402
 from resources.lib.search_fit import SearchFit  # noqa: E402
 from resources.lib.page_row import PageRow  # noqa: E402
+from resources.lib import touch  # noqa: E402
 from resources.lib import wheel  # noqa: E402
 from resources.lib.row_counts import ANY_UPDATING as HOME_ROWS_LOADING  # noqa: E402
 from resources.lib.search import LOADING as SEARCH_LOADING  # noqa: E402
@@ -786,6 +787,7 @@ def main():
     search_fit = SearchFit()
     page_row = PageRow()
     wheel.start()
+    touch.start()
     last_pub = 0.0
     last_save = time.monotonic()
     hero_empty_at = None  # when focus was first seen on an empty hero
@@ -881,7 +883,7 @@ def main():
             log(f"weather failed: {e}", xbmc.LOGWARNING)
         try:
             if xbmc.getSkinDir() == SKIN:
-                armed.tick(win)     # the Resume menu's card (menu_anchor.py)
+                armed.tick(win)     # the card of a menu Kodi opens (menu_anchor.py)
         except Exception as e:
             log(f"armed menu note failed: {e}", xbmc.LOGWARNING)
         try:

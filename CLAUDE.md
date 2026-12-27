@@ -91,6 +91,9 @@ Things that must change together but aren't linked in code:
   `<hitrect>` that leaves the rest free, because it claims every drag that
   starts in its box (decisions.md, "Touch"; `.scratch/touch/drag.ps1` drags a
   finger over Kodi on Windows).
+- Change the text viewer's scrollbar id (3000) or its windows, then change
+  `TEXTS` in `script.next.helper/resources/lib/keymap.py`, because flicks turn
+  its pages by that id.
 - Add an animation that never ends (`pulse`, `loop`, a long `time`), then put it
   in a group that hides when it can't be seen, because Kodi draws the whole
   screen again on every frame while one runs, faded out or not.

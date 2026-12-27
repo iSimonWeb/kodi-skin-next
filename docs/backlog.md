@@ -27,10 +27,11 @@ in light and dark.
   image packs available, and their licences.
 - **Touch on a device.** Home takes swipes on an Android phone, though one
   sometimes skips a row, for a reason we haven't found. The libraries scroll
-  and a long press lights the card pressed since 0.89.8: check both there.
-  The menu taking a second press is Kodi's (decisions.md, "Touch"), so a fix
-  belongs upstream. The rest of the skin under a finger, the player's controls
-  first, hasn't been looked at.
+  and a long press lights the card pressed since 0.89.8, the info pages' rows
+  scroll since 0.89.9, and long texts turn by flicks and settings keep one row
+  lit since 0.89.10: check them there. The menu taking a second press is Kodi's
+  (decisions.md, "Touch"), so a fix belongs upstream. The rest of the skin under
+  a finger, the player's controls first, hasn't been looked at.
 - **Weather video.** A full-screen short-loop backdrop with the weather of
   the focused day or hour; the clips and their licences come first.
 

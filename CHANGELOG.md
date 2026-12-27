@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.89.10] - 2026-12-28
+
+### Fixed
+
+- **On a touch screen, a second long press opens the menu beside its card**, on
+  Home, in Search and in the libraries, where it opened in the middle of the
+  list. In the info pages it still does. The helper (0.40.6) notes the focused
+  card, but only on a device that has been touched: a flick tells it, which no
+  remote can send, so a TV pays nothing.
+  Any flick counts but those that turn a page of rows, which go straight to it.
+- Settings keep one row lit under a finger. A focused row dragged out of view
+  stayed lit, and came back beside the row touched next.
+- A flick turns the pages of a changelog or any other long text, where only the
+  thin scrollbar moved it.
+- Tried on Kodi 21 for Windows, which sends neither flicks nor long presses: we
+  set the touched state by hand, and the two lit rows came from the wheel. The
+  flicks themselves wait for a phone.
+
 ## [0.89.9] - 2026-12-28
 
 ### Fixed

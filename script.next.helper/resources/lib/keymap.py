@@ -1,7 +1,8 @@
 """Our keymap: Space plays the focused item in Next's non-video library
 windows, the keys and clicks Kodi maps to its context menu run our
 script first, so the menu can open beside the card
-(resources/lib/menu_anchor.py), and the wheel and swipes turn our pages of rows.
+(resources/lib/menu_anchor.py), the wheel and swipes turn our pages of rows
+and of text, and other flicks tell us that the device is touched (touch.py).
 
 Kodi loads keymaps from system/keymaps, then the master profile's and the
 profile's keymaps folders, each folder's files sorted by name, and a later
@@ -49,6 +50,31 @@ POINTER_KEYS = {
 WHEEL = "NotifyAll(script.next.helper,wheel,{})"      # wheel.py paces it
 PAGES = {"Home": (2990, 2991), "window1107": (4990, 4991), "MovieInformation": (5990, 5991)}
 
+# The text viewers, by the scrollbar whose pages their text turns
+# (Includes_NextTextViewer.xml): Kodi's text boxes take no drags.
+TEXTS = {"TextViewer": 3000, "window1102": 3000}
+# Flicks that mean nothing to Kodi where we map them: a list scrolls by the drag
+# itself. The slideshow turns its pictures by them, so there they stay Kodi's.
+TOUCH = "NotifyAll(script.next.helper,touch)"
+
+
+def _flicks():
+    texts = "".join(
+        f"  <{w}>\n    <touch>\n"
+        f'      <swipe direction="down">PageUp({bar})</swipe>\n'
+        f'      <swipe direction="up">PageDown({bar})</swipe>\n'
+        f"    </touch>\n  </{w}>\n"
+        for w, bar in TEXTS.items())
+    return (
+        "  <global>\n    <touch>\n"
+        f'      <swipe direction="down">{TOUCH}</swipe>\n'
+        f'      <swipe direction="up">{TOUCH}</swipe>\n'
+        "    </touch>\n  </global>\n"
+        "  <SlideShow>\n    <touch>\n"
+        '      <swipe direction="down">SwipeDown</swipe>\n'
+        '      <swipe direction="up">SwipeUp</swipe>\n'
+        "    </touch>\n  </SlideShow>\n" + texts)
+
 
 def _paging():
     return "".join(
@@ -58,6 +84,8 @@ def _paging():
         "    </mouse>\n    <touch>\n"
         f'      <swipe direction="down">SetFocus({up})</swipe>\n'
         f'      <swipe direction="up">SetFocus({down})</swipe>\n'
+        f'      <swipe direction="left">{TOUCH}</swipe>\n'
+        f'      <swipe direction="right">{TOUCH}</swipe>\n'
         f"    </touch>\n  </{w}>\n"
         for w, (up, down) in PAGES.items())
 
@@ -85,7 +113,7 @@ def _context_menu_keys():
 
 
 def _content():
-    body = _context_menu_keys() + _paging() + "".join(
+    body = _context_menu_keys() + _flicks() + _paging() + "".join(
         f"  <{w}>\n    <keyboard>\n      <space>PlayPause</space>\n    </keyboard>\n  </{w}>\n"
         for w in WINDOWS)
     return f"{MARKER}\n<keymap>\n{body}</keymap>\n"

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Kodi's context menu, opened from our keymap's context-menu keys, or by
-Kodi itself on Select over a partly watched item (Resume, Play from beginning).
+Kodi itself: on Select over a partly watched item (Resume, Play from
+beginning), and on a long press.
 
 Kodi centres the menu on the whole focused container, and once it is open
 the skin can no longer read the card. So we note the opener first, in
@@ -11,9 +12,11 @@ values. DialogContextMenu.xml places itself
 beside that card and keeps it lit, and Custom_1111_MenuSpot.xml draws the
 backdrop with the card again over it.
 
-A script on Select would delay every press, so for Kodi's own menu the service
-keeps a note armed while a resumable item has focus (Armed): its id is in Armed
-rather than Control, and nothing draws a note without a Control. A menu that
+A script on Select would delay every press, and one on a long press can't know
+where the finger is, so for Kodi's own menus the service keeps a note armed
+while a resumable item has focus, or any item on a touched device (touch.py):
+its id is in Armed rather than Control, and nothing draws a note without a
+Control. A menu that
 opens on the noted item moves the id over, and the service then follows it as
 below; one that opens before we have noted the next item drops the note and
 gets Kodi's place, never the last card's (NextMenuTakes in Includes_Next.xml).
@@ -31,6 +34,8 @@ import time
 
 import xbmc
 import xbmcgui
+
+from resources.lib.touch import TOUCHED
 
 HOME_WINDOW_ID = 10000
 PREFIX = "Next.Menu."
@@ -313,11 +318,11 @@ def open_menu():
 
 
 class Armed:
-    """The service's side: keeps a note armed on the focused resumable item,
-    and follows the menu that opens on it. With nothing resumable in focus a
+    """The service's side: keeps a note armed on the focused item Kodi may open
+    a menu on by itself, and follows that menu. With no such item in focus a
     tick is one condition."""
 
-    WANTED = "ListItem.IsResumable + !System.HasActiveModalDialog"
+    WANTED = f"[ListItem.IsResumable | {TOUCHED}] + !System.HasActiveModalDialog"
     # The note is still of the focused item, at the same place and progress.
     HOLDS = (f"String.IsEqual(System.CurrentControlId,Window(Home).Property({PREFIX}{ARMED}))"
              f" + String.IsEqual(System.CurrentControl,Window(Home).Property({PREFIX}Label))"

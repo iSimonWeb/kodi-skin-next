@@ -848,11 +848,25 @@ Read in the source of 21 and 22, after trying the skin on an Android phone.
   action of Kodi's carries the finger's place, and a script gets none, so ours
   opened the menu of the item focused before. RightClick selects the item
   pressed, and opens the menu if it was selected already: so the first press
-  lights a card and the second opens its menu, in Kodi's place rather than
-  beside the card. No control can take that query in the list's place, and a
+  lights a card and the second opens its menu. The menu stands beside the
+  card because the service notes the card while it has focus, as it did for
+  the Resume menu. No control can take that query in the list's place, and a
   keymap runs one action per gesture. We didn't have the helper guess a press
   from the selection moving, as a tap on a slow item looks the same.
   A press where nothing has a menu goes back, a row's pagers included.
+- **A touched device is one that has sent a flick** (`touch.py`). Kodi tells a
+  skin nothing about touch, and "Android" would include TVs, which would pay
+  for a note at every card. A remote can't flick, so our keymap reports the
+  first one and a skin setting (`Next.Touch`) keeps it. Up and down on Home,
+  Search and the video info don't count, as they turn the page without a stop
+  at the helper. Until one does, and always in the info pages, a menu opens in
+  Kodi's place.
+- **On a touched device we focus each settings row again.** A touch moves focus
+  without telling the row that had it, and Kodi clears only rows in sight
+  (CGUIControlGroupList::UnfocusFromPoint), so one dragged out of view came
+  back lit beside the new one. SetFocus by id clears all of a list's rows. We
+  know Kodi's own rows by their ids, which are below zero.
+- **Flicks turn the text viewer's pages**, as Kodi's text boxes take no drags.
 
 What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
 the page's chevrons cover it. Library windows, the guide and dialogs keep
