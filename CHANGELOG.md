@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.90.2] - 2026-12-28
+
+### Fixed
+
+- **The rail's More and Actions lists always show when they open.** Once closed
+  with the remote, either took focus from then on without being drawn, until the
+  window loaded again. It dates from 0.89.1, which gave them a second way to fade
+  out, for the mouse.
+- **With Reduce motion on, the rail no longer vanishes after its first use**: from
+  the second opening only its glyphs were left. Home's compact bar and the
+  player's controls were built the same way.
+- When a control shows again Kodi undoes only the first of its hide animations,
+  whichever one ran, on 21 and 22. No control has two now, and
+  `tools/dev/check_animations.py` keeps it so.
+
 ## [0.90.1] - 2026-12-28
 
 ### Fixed

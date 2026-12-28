@@ -962,6 +962,19 @@ generated numbers where edges can't say it.**
 - Compare CPU, not `System.FPS`: the label keeps its last value when nothing
   is drawn.
 
+## A control hides with one animation
+
+**A control takes one Hidden animation. Where two settings want different ones,
+a conditional include picks which loads.**
+
+When a control shows again, Kodi undoes the first Hidden animation it lists,
+without asking whether that is the one that ran (CGUIControl::QueueAnimation, 21
+and 22). A second one that faded the control out stays applied: it is there,
+takes focus, and is clear. Conditions on the animations don't help, as Kodi skips
+them for this. Where the state decides at run time, as the rail's menus waiting
+for a pointer, the extra fade is a Conditional one, which undoes itself.
+`tools/dev/check_animations.py` finds a second.
+
 ## Small limits we leave to Kodi
 
 **Looked into while polishing, and left as they are.**

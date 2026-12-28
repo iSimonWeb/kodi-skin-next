@@ -48,7 +48,5 @@ in light and dark.
 - Updates: when Home loads a row in the moment the helper is being replaced,
   Kodi asks for a second whether to install it, until the skin's reload
   closes the question (once, on Kodi 22, 2026-12-22).
-- The rail's Actions menu, hovered, once had focus without being drawn (Kodi 22,
-  2026-12-28). The same moves drew it the five times we tried again.
 - First visit to our repository: Kodi 21 once hung loading its list, right
   after installing it, until it was restarted (2026-12-22).

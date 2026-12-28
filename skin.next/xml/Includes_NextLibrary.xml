@@ -984,27 +984,35 @@
 
 	<!-- Motion (PLAN §4.5): the panel slides out over 240 ms, cubic out, as
 	     the focus zoom; the labels follow it 16 px. Reduce motion keeps the
-	     fades, and Lite swaps at once. -->
+	     fades, and Lite swaps at once. Which of the two loads is the include's
+	     choice, not the animation's: a control takes one Hidden animation, as
+	     Kodi undoes just the first when it shows again (check_animations.py). -->
 	<include name="NextRailSlide">
-		<animation type="Visible" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<include condition="!Skin.HasSetting(Next.ReduceMotion)">NextRailSlideMoving</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion)">NextRailFadeReduced</include>
+	</include>
+	<include name="NextRailSlideMoving">
+		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="slide" start="-320,0" end="0,0" time="240" tween="cubic" easing="out" />
 			<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
 		</animation>
-		<animation type="Hidden" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="slide" start="0,0" end="-320,0" time="200" tween="cubic" easing="in" />
 			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="in" />
 		</animation>
-		<include>NextRailFadeReduced</include>
 	</include>
 	<include name="NextRailReveal">
-		<animation type="Visible" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<include condition="!Skin.HasSetting(Next.ReduceMotion)">NextRailRevealMoving</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion)">NextRailFadeReduced</include>
+	</include>
+	<include name="NextRailRevealMoving">
+		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="slide" start="-16,0" end="0,0" time="240" tween="cubic" easing="out" />
 			<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
 		</animation>
-		<animation type="Hidden" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="100" end="0" time="120" />
 		</animation>
-		<include>NextRailFadeReduced</include>
 	</include>
 	<include name="NextRailFade">
 		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
@@ -1017,17 +1025,21 @@
 	<!-- The rail's menus fade alike, but wait 400 ms when the pointer has only
 	     moved to another row: the way from a menu's row to its lower entries
 	     cuts across the rows below. The menu takes the pointer meanwhile, and
-	     then steps away (NextRailMenuAway). -->
+	     then steps away (NextRailMenuAway). open is the menu's own state. The
+	     waiting fade is the only Hidden one, as Kodi undoes just the first when
+	     a control shows again and a second would leave it clear for good;
+	     without a pointer, a conditional one that undoes itself comes first. -->
 	<include name="NextRailMenuFade">
-		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
-			<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
-		</animation>
-		<animation type="Hidden" condition="$EXP[NextRailPointed]">
-			<effect type="fade" start="100" end="0" time="200" delay="400" />
-		</animation>
-		<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
-			<effect type="fade" start="100" end="0" time="200" />
-		</animation>
+		<definition>
+			<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
+				<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
+			</animation>
+			<animation type="Hidden">
+				<effect type="fade" start="100" end="0" time="200" delay="400" />
+			</animation>
+			<animation effect="fade" start="100" end="0" time="200" condition="!$PARAM[open] + !$EXP[NextRailPointed] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="1" condition="!$PARAM[open] + !$EXP[NextRailPointed] + Skin.HasSetting(Next.Lite)">Conditional</animation>
+		</definition>
 	</include>
 	<expression name="NextRailPointed">[Window.IsActive(10099) + ControlGroup(9000).HasFocus]</expression>
 	<!-- A closed menu can still take focus, so it steps away from the
@@ -1039,10 +1051,10 @@
 		</definition>
 	</include>
 	<include name="NextRailFadeReduced">
-		<animation type="Visible" condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="0" end="100" time="200" />
 		</animation>
-		<animation type="Hidden" condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="100" end="0" time="200" />
 		</animation>
 	</include>
@@ -1072,7 +1084,7 @@
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
 			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,1)</visible>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 		</control>
 		<control type="image">
 			<left>456</left>
@@ -1082,7 +1094,7 @@
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
 			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,2)</visible>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 		</control>
 		<control type="image">
 			<left>456</left>
@@ -1092,7 +1104,7 @@
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
 			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,3)</visible>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 		</control>
 		<control type="image">
 			<left>456</left>
@@ -1102,7 +1114,7 @@
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
 			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,4)</visible>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 		</control>
 		<control type="image">
 			<left>456</left>
@@ -1112,7 +1124,7 @@
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
 			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,5)</visible>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 		</control>
 		<control type="image">
 			<left>456</left>
@@ -1122,7 +1134,7 @@
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
 			<visible>$EXP[NextRailMoreOpen] + Integer.IsEqual(Container(9310).NumItems,6)</visible>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 		</control>
 		<control type="image">
 			<left>456</left>
@@ -1132,7 +1144,7 @@
 			<texture border="28">next/disc56.png</texture>
 			<colordiffuse>$VAR[NextSeat]</colordiffuse>
 			<visible>$EXP[NextRailMoreOpen] + Integer.IsGreater(Container(9310).NumItems,6)</visible>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 		</control>
 		<control type="list" id="9310">
 			<left>472</left>
@@ -1141,7 +1153,7 @@
 			<height>560</height>
 			<visible allowhiddenfocus="true">$EXP[NextRailMoreOpen]</visible>
 			<include content="NextRailMenuAway"><param name="closed" value="!$EXP[NextRailMoreOpen]" /></include>
-			<include>NextRailMenuFade</include>
+			<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMoreOpen]" /></include>
 			<onup>noop</onup>
 			<ondown>noop</ondown>
 			<onleft>9008</onleft>
@@ -1196,7 +1208,7 @@
 				<texture border="28">next/disc56.png</texture>
 				<colordiffuse>$VAR[NextSeat]</colordiffuse>
 				<visible>$EXP[NextRailMenuOpen]</visible>
-				<include>NextRailMenuFade</include>
+				<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMenuOpen]" /></include>
 			</control>
 			<control type="grouplist" id="9300">
 				<left>456</left>
@@ -1211,9 +1223,8 @@
 				     of the folder the window opened on, and Select would find
 				     no row to focus. Otherwise it steps away from the pointer. -->
 				<visible allowhiddenfocus="true">ControlGroup(9300).HasFocus | Control.HasFocus(9016)</visible>
-				<animation effect="fade" start="100" end="0" time="200" condition="!$EXP[NextRailMenuOpen] + !$EXP[NextRailPointed]">Conditional</animation>
 				<include content="NextRailMenuAway"><param name="closed" value="!ControlGroup(9300).HasFocus + !Control.HasFocus(9016)" /></include>
-				<include>NextRailMenuFade</include>
+				<include content="NextRailMenuFade"><param name="open" value="$EXP[NextRailMenuOpen]" /></include>
 				<control type="group">
 					<width>560</width>
 					<height>16</height>

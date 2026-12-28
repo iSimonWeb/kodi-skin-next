@@ -205,10 +205,17 @@
 		<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
 		</animation>
-		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
+		<!-- One Hidden animation: Kodi undoes just the first. -->
+		<include condition="!Skin.HasSetting(Next.ReduceMotion)">NextOsdSlideOff</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion)">NextOsdSlideOffReduced</include>
+	</include>
+	<include name="NextOsdSlideOff">
+		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="slide" start="0,0" end="0,24" time="220" tween="cubic" easing="out" />
 			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
 		</animation>
+	</include>
+	<include name="NextOsdSlideOffReduced">
 		<animation type="Hidden" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
 		</animation>
@@ -608,7 +615,6 @@
 				<include>$PARAM[place]</include>
 				<width>560</width>
 				<visible>!Window.IsActive(DialogSettings.xml) + !Window.IsActive(DialogSlider.xml) + !Window.IsActive(GameVideoFilter) + !Window.IsActive(GameStretchMode) + !Window.IsActive(GameControllers) + !Window.IsActive(GamePorts) + !Window.IsActive(GameVideoRotation)</visible>
-				<include>Visible_Fade</include>
 				<include>NextOsdSlide</include>
 				<control type="image">
 					<top>$PARAM[foot]</top>
