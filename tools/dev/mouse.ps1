@@ -34,13 +34,13 @@ $r = New-Object Win+RECT
 $scale = ($r.R - $r.L) / 1920.0
 function Pack([int]$x, [int]$y) { [IntPtr]((($y -band 0xFFFF) -shl 16) -bor ($x -band 0xFFFF)) }
 function Post($m, $w, $l) { [void][Win]::PostMessage($h, $m, [IntPtr]$w, $l) }
-$script:x = 0; $script:y = 0
+$script:x = 0; $script:y = 0; $script:placed = $false
 function MoveTo([double]$cx, [double]$cy) {
   $nx = [int]($cx * $scale); $ny = [int]($cy * $scale)
   # Two steps: Kodi shows the pointer only for a move past its threshold.
   Post 0x200 0 (Pack ($nx - 6) ($ny - 6)); Start-Sleep -Milliseconds 30
   Post 0x200 0 (Pack $nx $ny); Start-Sleep -Milliseconds 30
-  $script:x = $nx; $script:y = $ny
+  $script:x = $nx; $script:y = $ny; $script:placed = $true
 }
 Post 0x7 0 ([IntPtr]::Zero)    # WM_SETFOCUS: Kodi ignores the mouse without focus
 Start-Sleep -Milliseconds 30
@@ -49,7 +49,9 @@ function Run($Steps) {
     switch ($Steps[$i]) {
       'move'   { MoveTo $Steps[$i+1] $Steps[$i+2]; $i += 3 }
       # A hand's move: every 10 ms on the way, so what lies between is hovered.
-    'sweep'  { $x0 = $x; $y0 = $y; $tx = [double]$Steps[$i+1] * $scale; $ty = [double]$Steps[$i+2] * $scale
+    # It starts where this call last moved: a new call would sweep from the corner.
+    'sweep'  { if (-not $placed) { throw 'sweep needs a move before it in the same call' }
+               $x0 = $x; $y0 = $y; $tx = [double]$Steps[$i+1] * $scale; $ty = [double]$Steps[$i+2] * $scale
                $n = [Math]::Max(2, [int]([Math]::Sqrt([Math]::Pow($tx - $x0, 2) + [Math]::Pow($ty - $y0, 2)) / 12))
                for ($k = 1; $k -le $n; $k++) {
                  $script:x = [int]($x0 + ($tx - $x0) * $k / $n); $script:y = [int]($y0 + ($ty - $y0) * $k / $n)
