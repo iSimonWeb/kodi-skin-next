@@ -17,6 +17,7 @@
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
 			<include>NextGridView</include>
 			<include>NextListView</include>
+			<include>NextJumpTab</include>
 			<include content="NextLibraryFrame">
 				<param name="addons" value="true" />
 				<param name="search" value="9024" />
@@ -26,6 +27,7 @@
 				<param name="hide_incompatible" value="8" />
 				<param name="addon_settings" value="5" />
 			</include>
+			<include>NextJumpBar</include>
 		</control>
 		<!-- Kodi's side menu heading, kept hidden. -->
 		<control type="label" id="201">

@@ -2,13 +2,14 @@
 """Writes skin.next/xml/Includes_NextCanvas.xml: the sizes Kodi can't work out
 from <left> and <right>, one set per canvas (addon.xml's <res>).
 
-Most of the skin follows the canvas by itself. Three things need numbers:
+Most of the skin follows the canvas by itself. These need numbers:
 - a row's right pager, which covers exactly the card the edge cuts, and the
   row's hit area, which stops at it;
 - the library Grid, which takes the whole columns that fit, and the side
   panel that takes the rest;
 - the weather's strips, which end on a whole column, and the TV guide, which
-  ends on a whole channel.
+  ends on a whole channel;
+- the jump bar, which shows whole entries.
 
 --check fails if the file on disk differs.
 """
@@ -32,6 +33,9 @@ HOUR = 112                 # an hour's column (Includes_NextWeather.xml)
 # date and ruler, and a channel.
 GUIDE_TOP, GUIDE_BELOW, GUIDE_HEAD, GUIDE_ROW = 176, 336, 88, 80
 
+# The jump bar (Includes_NextJumpBar.xml): its list's top, the room under it, an entry.
+JUMP_TOP, JUMP_BELOW, JUMP_ROW = 146, 72, 44
+
 
 def canvases():
     """{width: [aspects]}, from addon.xml."""
@@ -54,6 +58,10 @@ def heights():
 def guide_height(height):
     room = height - GUIDE_TOP - GUIDE_BELOW - GUIDE_HEAD
     return GUIDE_HEAD + room // GUIDE_ROW * GUIDE_ROW
+
+
+def jump_height(height):
+    return (height - JUMP_TOP - JUMP_BELOW) // JUMP_ROW * JUMP_ROW
 
 
 def grid_extra(width):
@@ -120,9 +128,10 @@ def build():
     lines += include("NextWeatherStripWidth", sized(
         "NextWidth", widths, lambda w: {"w": (w - 2 * SAFE) // HOUR * HOUR}))
 
-    lines += include("NextGuideHeight", [
-        f'<include content="NextHeight" condition="{cond}"><param name="h" value="{guide_height(h)}" /></include>'
-        for h, cond in heights().items()])
+    for name, sized_height in (("NextGuideHeight", guide_height), ("NextJumpHeight", jump_height)):
+        lines += include(name, [
+            f'<include content="NextHeight" condition="{cond}"><param name="h" value="{sized_height(h)}" /></include>'
+            for h, cond in heights().items()])
     lines += """\t<include name="NextHeight">
 \t\t<definition>
 \t\t\t<height>$PARAM[h]</height>

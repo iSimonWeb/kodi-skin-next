@@ -16,9 +16,11 @@
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
 			<include>NextGridView</include>
 			<include>NextListView</include>
+			<include>NextJumpTab</include>
 			<include content="NextLibraryFrame">
 				<param name="rail_default" value="19" />
 			</include>
+			<include>NextJumpBar</include>
 		</control>
 	</controls>
 </window>

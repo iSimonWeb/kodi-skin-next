@@ -452,6 +452,8 @@ class Monitor(xbmc.Monitor):
                     self.titles_changed = True
         elif method in playing_channel.EVENTS:
             self.channel.note(method, data)
+        elif sender == ADDON_ID and method == "Other.jump":
+            self.actions.append(["jump", data])   # from the skin, whose NotifyAll can't quote a list
         elif sender == ADDON_ID and method == "Other.run":
             try:
                 args = json.loads(data)

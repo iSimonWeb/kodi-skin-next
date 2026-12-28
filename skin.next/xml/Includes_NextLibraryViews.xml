@@ -23,8 +23,7 @@
 				<include>NextGridWidth</include>
 				<bottom>0</bottom>
 				<onleft>9000</onleft>
-				<!-- Kodi wraps a row round on Right without an action of its own. -->
-				<onright>noop</onright>
+				<include>NextJumpOpen</include>
 				<viewtype label="31867">icon</viewtype>
 				<preloaditems>2</preloaditems>
 				<include>NextRowScroll</include>
@@ -567,7 +566,7 @@
 				<width>1058</width>
 				<bottom>0</bottom>
 				<onleft>9000</onleft>
-				<onright>noop</onright>
+				<include>NextJumpOpen</include>
 				<viewtype label="535">list</viewtype>
 				<preloaditems>2</preloaditems>
 				<include>NextRowScroll</include>

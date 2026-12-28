@@ -59,15 +59,7 @@
 		<param name="logging">9349</param>
 		<definition>
 			<include>NextLibraryHeader</include>
-			<control type="image">
-				<depth>DepthSideBlade</depth>
-				<include>FullScreenDimensions</include>
-				<texture>colors/white.png</texture>
-				<colordiffuse>$VAR[NextRoom]</colordiffuse>
-				<visible>ControlGroup(9000).HasFocus</visible>
-				<animation effect="fade" start="72" end="72" time="0" condition="true">Conditional</animation>
-				<include>NextRailFade</include>
-			</control>
+			<include content="NextRailScrim"><param name="rail" value="9000" /></include>
 			<include content="NextRail">
 				<param name="library" value="$PARAM[library]" />
 				<param name="view" value="$PARAM[view]" />
@@ -98,6 +90,22 @@
 				<param name="clear_events" value="$PARAM[clear_events]" />
 				<param name="logging" value="$PARAM[logging]" />
 			</include>
+		</definition>
+	</include>
+
+	<!-- What dims the library under an open rail, or under the jump bar
+	     (Includes_NextJumpBar.xml): rail is the group that has focus. -->
+	<include name="NextRailScrim">
+		<definition>
+			<control type="image">
+				<depth>DepthSideBlade</depth>
+				<include>FullScreenDimensions</include>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextRoom]</colordiffuse>
+				<visible>ControlGroup($PARAM[rail]).HasFocus</visible>
+				<animation effect="fade" start="72" end="72" time="0" condition="true">Conditional</animation>
+				<include>NextRailFade</include>
+			</control>
 		</definition>
 	</include>
 

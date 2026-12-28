@@ -80,13 +80,19 @@ Things that must change together but aren't linked in code:
 - Move or resize a rail row, or put a control where another takes focus, then
   check with `tools/dev/mouse.sh sweep` that the two never overlap, because
   Kodi then loses track of focus (decisions.md, same entry).
-- Change a card's width in a row, the Grid's or the guide's sizes, or a
-  `<res>` in addon.xml, then rerun `tools/dev/build_canvas_sizes.py`,
+- Change a card's width in a row, the Grid's, the guide's or the jump bar's
+  sizes, or a `<res>` in addon.xml, then rerun `tools/dev/build_canvas_sizes.py`,
   `tools/brand/build_seek_offset.py` and
   `tools/dev/build_menu_placement.py` (all take `--check`) and update `SIZES`
   in `script.next.helper/resources/lib/canvas.py`, because the right pager
   covers exactly the card the edge cuts, and the menus stand beside cards by
   number.
+- Add a window with the Grid or the List (`NextGridView`, `NextListView`), then
+  give it `NextJumpTab` before `NextLibraryFrame` and `NextJumpBar` after it,
+  because Right in those views asks the helper for the bar, which focuses it by
+  id, and each scrim dims what comes before it (`jump.py`; decisions.md, "The
+  jump bar reads the list on show"). The playlists go without, as Kodi
+  never sorts them.
 - Put a grouplist over something that scrolls, or widen one, then give it a
   `<hitrect>` that leaves the rest free, because it claims every drag that
   starts in its box (decisions.md, "Touch"; `.scratch/touch/drag.ps1` drags a

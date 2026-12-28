@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.90.0] - 2026-12-28
+
+### Added
+
+- **Libraries have a jump bar: "#" to Z, or the years.** Right on the Grid's
+  last column, or anywhere in the List, opens a panel at the right edge, like the
+  rail across from it, over the dimmed library. It opens on the entry of the item
+  in focus. Select goes to the first item under an entry, Left and Back return to
+  where the list was, and Up from the first entry reaches the last. Carets show
+  when there are more entries than fit.
+- **A tab peeks from the right edge wherever the bar can open**, for a mouse or a
+  finger, which can't press Right. The same glyph closes the bar.
+- It follows the sort. By title, name, artist or album it has the letters the
+  list really holds, with "#" for digits and signs and É under E. Where folders
+  come before files, a letter goes to its folders. By year it has the years, or
+  the decades when there are more than 27. Any other sort opens nothing, and
+  neither does a list that fits its page.
+- The helper (0.41.0) reads the list on show, so the watched filter, sort titles,
+  ignored articles and the ".." item are already accounted for. It takes 6 µs an
+  item on our laptop: 30 ms for 5,000.
+- Tried on Kodi 21, and on 22 on every screen shape we declare, in light and
+  dark, with the keys, a mouse and an injected finger, not yet on a phone.
+
 ## [0.89.10] - 2026-12-28
 
 ### Fixed

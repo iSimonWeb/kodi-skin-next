@@ -203,6 +203,13 @@ def search_action(name):
     return act
 
 
+def jump_bar(clicked=""):
+    """Right at the edge of a library's view, or a click on the tab there ("1"):
+    its jump bar (resources/lib/jump.py)."""
+    from resources.lib import jump
+    jump.open_bar(clicked == "1")
+
+
 ACTIONS = {
     "accent_input": input_accent,
     "bar": choose_bar,
@@ -226,6 +233,7 @@ ACTIONS = {
 ARG_ACTIONS = {
     "accent": set_accent,
     "details": show_details,
+    "jump": jump_bar,
     "mode": set_mode,
     "sources": choose_sources,
     "stream": pick_stream,

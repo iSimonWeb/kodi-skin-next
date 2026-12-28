@@ -16,6 +16,7 @@
 	<include file="Includes_NextSeekOffset.xml" />
 	<include file="Includes_NextLibrary.xml" />
 	<include file="Includes_NextLibraryViews.xml" />
+	<include file="Includes_NextJumpBar.xml" />
 	<include file="Includes_NextLibraryGlows.xml" />
 	<include file="Includes_NextVideoInfo.xml" />
 	<include file="Includes_NextMusicInfo.xml" />

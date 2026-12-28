@@ -132,6 +132,14 @@
 			<include content="NextHeight" condition="String.IsEqual(Skin.AspectRatio,4:3)"><param name="h" value="888" /></include>
 		</definition>
 	</include>
+	<include name="NextJumpHeight">
+		<definition>
+			<include content="NextHeight" condition="String.IsEqual(Skin.AspectRatio,17:9) | String.IsEqual(Skin.AspectRatio,16:9) | String.IsEqual(Skin.AspectRatio,21:9) | String.IsEqual(Skin.AspectRatio,19.5:9) | String.IsEqual(Skin.AspectRatio,18:9)"><param name="h" value="836" /></include>
+			<include content="NextHeight" condition="String.IsEqual(Skin.AspectRatio,16:10)"><param name="h" value="968" /></include>
+			<include content="NextHeight" condition="String.IsEqual(Skin.AspectRatio,3:2)"><param name="h" value="1056" /></include>
+			<include content="NextHeight" condition="String.IsEqual(Skin.AspectRatio,4:3)"><param name="h" value="1188" /></include>
+		</definition>
+	</include>
 	<include name="NextHeight">
 		<definition>
 			<height>$PARAM[h]</height>

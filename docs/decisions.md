@@ -872,6 +872,30 @@ What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
 the page's chevrons cover it. Library windows, the guide and dialogs keep
 Kodi's own panels, which scroll under the pointer without moving to it.
 
+## The jump bar reads the list on show
+
+**The helper fills the bar from the view's own items when Right asks for it,
+rather than from the library.**
+
+- Kodi gives each item's sort letter (`ListItem.SortLetter`), taken from the
+  current sort: articles, sort titles and filters are already in it, and the
+  index is the one `SetFocus(id,index,absolute)` takes, ".." included. A
+  JSON-RPC query would have to copy Kodi's sort and filters to number items.
+- We read every item instead of searching for each letter's start: it is quick
+  (CHANGELOG, 0.90.0), and an item out of place can't mislead it.
+- Only the letters present show, so scripts other than Latin get theirs, with
+  room for two alphabets in one list. A script with more first letters than
+  that, as Chinese, shows every nth. Decades are plain numbers, so they need no translation.
+- The open bar is the rail's panel on the other side, scrim included. Bare
+  letters in the margin, our first version, looked adrift, and to fit them all
+  they had to be small. Closed, the panel is off the screen, not hidden, as Kodi
+  updates no button inside a hidden group and we need one ready to focus.
+- The tab says it was clicked, where Right relies on the view's focus: Kodi takes
+  focus from what a finger taps. The panel's glyph takes focus too, or the first
+  move of the mouse after clicking the tab would land on nothing and close it.
+- Select jumps, and moving along the bar doesn't: Kodi moves a list to an item
+  only by giving it focus.
+
 ## The site shows the skin by itself
 
 **The page's What's new and its film are made from the project, not kept by
