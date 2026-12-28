@@ -23,145 +23,152 @@
 			<include content="NextRailScrim"><param name="rail" value="5600" /></include>
 			<control type="group" id="5600">
 				<depth>DepthSideBlade</depth>
-				<right>0</right>
-				<width>104</width>
-				<animation effect="fade" start="100" end="0" time="200" condition="!ControlGroup(5600).HasFocus + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-				<animation effect="fade" start="100" end="0" time="1" condition="!ControlGroup(5600).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<control type="button" id="5604">
+					<left>0</left>
+					<right>104</right>
+					<include content="NextRailOutside"><param name="rail" value="5600" /><param name="view" value="5100" /></include>
+				</control>
 				<control type="group">
-					<animation effect="slide" end="160,0" time="240" tween="cubic" easing="in" condition="!ControlGroup(5600).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-					<animation effect="slide" end="160,0" time="1" delay="200" condition="!ControlGroup(5600).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-					<animation effect="slide" end="160,0" time="1" condition="!ControlGroup(5600).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
-					<control type="image">
-						<width>144</width>
-						<height>100%</height>
-						<texture border="28">next/disc56.png</texture>
-						<colordiffuse>$VAR[NextSeat]</colordiffuse>
-					</control>
-					<!-- The glyph closes the panel, and keeps it open under a pointer that
-					     has just clicked the tab: over nothing, Kodi drops focus. -->
-					<control type="button" id="5603">
-						<left>16</left>
-						<top>60</top>
-						<width>72</width>
-						<height>72</height>
-						<hitrect x="0" y="0" w="104" h="146" />
-						<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
-						<texturenofocus />
-						<label />
-						<onup>5601</onup>
-						<ondown>5601</ondown>
-						<onleft>5100</onleft>
-						<onright>noop</onright>
-						<onback>5100</onback>
-						<onclick>SetFocus(5100)</onclick>
-					</control>
-					<control type="grouplist" id="5601">
-						<top>146</top>
-						<include>NextJumpHeight</include>
-						<width>104</width>
-						<orientation>vertical</orientation>
-						<usecontrolcoords>true</usecontrolcoords>
-						<itemgap>0</itemgap>
-						<onleft>5100</onleft>
-						<onright>noop</onright>
-						<onback>5100</onback>
-						<include content="NextJumpEntry"><param name="n" value="1" /><param name="id" value="5611" /></include>
-						<include content="NextJumpEntry"><param name="n" value="2" /><param name="id" value="5612" /></include>
-						<include content="NextJumpEntry"><param name="n" value="3" /><param name="id" value="5613" /></include>
-						<include content="NextJumpEntry"><param name="n" value="4" /><param name="id" value="5614" /></include>
-						<include content="NextJumpEntry"><param name="n" value="5" /><param name="id" value="5615" /></include>
-						<include content="NextJumpEntry"><param name="n" value="6" /><param name="id" value="5616" /></include>
-						<include content="NextJumpEntry"><param name="n" value="7" /><param name="id" value="5617" /></include>
-						<include content="NextJumpEntry"><param name="n" value="8" /><param name="id" value="5618" /></include>
-						<include content="NextJumpEntry"><param name="n" value="9" /><param name="id" value="5619" /></include>
-						<include content="NextJumpEntry"><param name="n" value="10" /><param name="id" value="5620" /></include>
-						<include content="NextJumpEntry"><param name="n" value="11" /><param name="id" value="5621" /></include>
-						<include content="NextJumpEntry"><param name="n" value="12" /><param name="id" value="5622" /></include>
-						<include content="NextJumpEntry"><param name="n" value="13" /><param name="id" value="5623" /></include>
-						<include content="NextJumpEntry"><param name="n" value="14" /><param name="id" value="5624" /></include>
-						<include content="NextJumpEntry"><param name="n" value="15" /><param name="id" value="5625" /></include>
-						<include content="NextJumpEntry"><param name="n" value="16" /><param name="id" value="5626" /></include>
-						<include content="NextJumpEntry"><param name="n" value="17" /><param name="id" value="5627" /></include>
-						<include content="NextJumpEntry"><param name="n" value="18" /><param name="id" value="5628" /></include>
-						<include content="NextJumpEntry"><param name="n" value="19" /><param name="id" value="5629" /></include>
-						<include content="NextJumpEntry"><param name="n" value="20" /><param name="id" value="5630" /></include>
-						<include content="NextJumpEntry"><param name="n" value="21" /><param name="id" value="5631" /></include>
-						<include content="NextJumpEntry"><param name="n" value="22" /><param name="id" value="5632" /></include>
-						<include content="NextJumpEntry"><param name="n" value="23" /><param name="id" value="5633" /></include>
-						<include content="NextJumpEntry"><param name="n" value="24" /><param name="id" value="5634" /></include>
-						<include content="NextJumpEntry"><param name="n" value="25" /><param name="id" value="5635" /></include>
-						<include content="NextJumpEntry"><param name="n" value="26" /><param name="id" value="5636" /></include>
-						<include content="NextJumpEntry"><param name="n" value="27" /><param name="id" value="5637" /></include>
-						<include content="NextJumpEntry"><param name="n" value="28" /><param name="id" value="5638" /></include>
-						<include content="NextJumpEntry"><param name="n" value="29" /><param name="id" value="5639" /></include>
-						<include content="NextJumpEntry"><param name="n" value="30" /><param name="id" value="5640" /></include>
-						<include content="NextJumpEntry"><param name="n" value="31" /><param name="id" value="5641" /></include>
-						<include content="NextJumpEntry"><param name="n" value="32" /><param name="id" value="5642" /></include>
-						<include content="NextJumpEntry"><param name="n" value="33" /><param name="id" value="5643" /></include>
-						<include content="NextJumpEntry"><param name="n" value="34" /><param name="id" value="5644" /></include>
-						<include content="NextJumpEntry"><param name="n" value="35" /><param name="id" value="5645" /></include>
-						<include content="NextJumpEntry"><param name="n" value="36" /><param name="id" value="5646" /></include>
-						<include content="NextJumpEntry"><param name="n" value="37" /><param name="id" value="5647" /></include>
-						<include content="NextJumpEntry"><param name="n" value="38" /><param name="id" value="5648" /></include>
-						<include content="NextJumpEntry"><param name="n" value="39" /><param name="id" value="5649" /></include>
-						<include content="NextJumpEntry"><param name="n" value="40" /><param name="id" value="5650" /></include>
-						<include content="NextJumpEntry"><param name="n" value="41" /><param name="id" value="5651" /></include>
-						<include content="NextJumpEntry"><param name="n" value="42" /><param name="id" value="5652" /></include>
-						<include content="NextJumpEntry"><param name="n" value="43" /><param name="id" value="5653" /></include>
-						<include content="NextJumpEntry"><param name="n" value="44" /><param name="id" value="5654" /></include>
-						<include content="NextJumpEntry"><param name="n" value="45" /><param name="id" value="5655" /></include>
-						<include content="NextJumpEntry"><param name="n" value="46" /><param name="id" value="5656" /></include>
-						<include content="NextJumpEntry"><param name="n" value="47" /><param name="id" value="5657" /></include>
-						<include content="NextJumpEntry"><param name="n" value="48" /><param name="id" value="5658" /></include>
-						<include content="NextJumpEntry"><param name="n" value="49" /><param name="id" value="5659" /></include>
-						<include content="NextJumpEntry"><param name="n" value="50" /><param name="id" value="5660" /></include>
-						<include content="NextJumpEntry"><param name="n" value="51" /><param name="id" value="5661" /></include>
-						<include content="NextJumpEntry"><param name="n" value="52" /><param name="id" value="5662" /></include>
-						<include content="NextJumpEntry"><param name="n" value="53" /><param name="id" value="5663" /></include>
-						<include content="NextJumpEntry"><param name="n" value="54" /><param name="id" value="5664" /></include>
-						<include content="NextJumpEntry"><param name="n" value="55" /><param name="id" value="5665" /></include>
-						<include content="NextJumpEntry"><param name="n" value="56" /><param name="id" value="5666" /></include>
-						<include content="NextJumpEntry"><param name="n" value="57" /><param name="id" value="5667" /></include>
-						<include content="NextJumpEntry"><param name="n" value="58" /><param name="id" value="5668" /></include>
-						<include content="NextJumpEntry"><param name="n" value="59" /><param name="id" value="5669" /></include>
-						<include content="NextJumpEntry"><param name="n" value="60" /><param name="id" value="5670" /></include>
-						<include content="NextJumpEntry"><param name="n" value="61" /><param name="id" value="5671" /></include>
-						<include content="NextJumpEntry"><param name="n" value="62" /><param name="id" value="5672" /></include>
-						<include content="NextJumpEntry"><param name="n" value="63" /><param name="id" value="5673" /></include>
-						<include content="NextJumpEntry"><param name="n" value="64" /><param name="id" value="5674" /></include>
-					</control>
-				</control>
-				<!-- More entries than show, before and after. -->
-				<control type="image">
-					<left>40</left>
-					<top>122</top>
-					<width>24</width>
-					<height>24</height>
-					<texture>next/caret_up.png</texture>
-					<aspectratio>keep</aspectratio>
-					<colordiffuse>$VAR[NextDim]</colordiffuse>
-					<visible>Container(5601).HasPrevious</visible>
-				</control>
-				<control type="image">
-					<left>40</left>
-					<bottom>56</bottom>
-					<width>24</width>
-					<height>24</height>
-					<texture>next/caret_down.png</texture>
-					<aspectratio>keep</aspectratio>
-					<colordiffuse>$VAR[NextDim]</colordiffuse>
-					<visible>Container(5601).HasNext</visible>
-				</control>
-				<!-- Outside the slide, so it stays where the tab has it. -->
-				<control type="label">
-					<top>60</top>
+					<right>0</right>
 					<width>104</width>
-					<height>72</height>
-					<align>center</align>
-					<aligny>center</aligny>
-					<font>next_icon40</font>
-					<textcolor>$VAR[NextJumpGlyphInk]</textcolor>
-					<label>$VAR[NextJumpGlyph]</label>
+					<animation effect="fade" start="100" end="0" time="200" condition="!ControlGroup(5600).HasFocus + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="1" condition="!ControlGroup(5600).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<control type="group">
+						<animation effect="slide" end="160,0" time="240" tween="cubic" easing="in" condition="!ControlGroup(5600).HasFocus + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<animation effect="slide" end="160,0" time="1" delay="200" condition="!ControlGroup(5600).HasFocus + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<animation effect="slide" end="160,0" time="1" condition="!ControlGroup(5600).HasFocus + Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<control type="image">
+							<width>144</width>
+							<height>100%</height>
+							<texture border="28">next/disc56.png</texture>
+							<colordiffuse>$VAR[NextSeat]</colordiffuse>
+						</control>
+						<!-- The glyph closes the panel, and keeps it open under a pointer that
+						     has just clicked the tab: over nothing, Kodi drops focus. -->
+						<control type="button" id="5603">
+							<left>16</left>
+							<top>60</top>
+							<width>72</width>
+							<height>72</height>
+							<hitrect x="0" y="0" w="104" h="146" />
+							<texturefocus border="36" colordiffuse="$VAR[NextAccent]">next/disc72.png</texturefocus>
+							<texturenofocus />
+							<label />
+							<onup>5601</onup>
+							<ondown>5601</ondown>
+							<onleft>5100</onleft>
+							<onright>noop</onright>
+							<onback>5100</onback>
+							<onclick>SetFocus(5100)</onclick>
+						</control>
+						<control type="grouplist" id="5601">
+							<top>146</top>
+							<include>NextJumpHeight</include>
+							<width>104</width>
+							<orientation>vertical</orientation>
+							<usecontrolcoords>true</usecontrolcoords>
+							<itemgap>0</itemgap>
+							<onleft>5100</onleft>
+							<onright>noop</onright>
+							<onback>5100</onback>
+							<include content="NextJumpEntry"><param name="n" value="1" /><param name="id" value="5611" /></include>
+							<include content="NextJumpEntry"><param name="n" value="2" /><param name="id" value="5612" /></include>
+							<include content="NextJumpEntry"><param name="n" value="3" /><param name="id" value="5613" /></include>
+							<include content="NextJumpEntry"><param name="n" value="4" /><param name="id" value="5614" /></include>
+							<include content="NextJumpEntry"><param name="n" value="5" /><param name="id" value="5615" /></include>
+							<include content="NextJumpEntry"><param name="n" value="6" /><param name="id" value="5616" /></include>
+							<include content="NextJumpEntry"><param name="n" value="7" /><param name="id" value="5617" /></include>
+							<include content="NextJumpEntry"><param name="n" value="8" /><param name="id" value="5618" /></include>
+							<include content="NextJumpEntry"><param name="n" value="9" /><param name="id" value="5619" /></include>
+							<include content="NextJumpEntry"><param name="n" value="10" /><param name="id" value="5620" /></include>
+							<include content="NextJumpEntry"><param name="n" value="11" /><param name="id" value="5621" /></include>
+							<include content="NextJumpEntry"><param name="n" value="12" /><param name="id" value="5622" /></include>
+							<include content="NextJumpEntry"><param name="n" value="13" /><param name="id" value="5623" /></include>
+							<include content="NextJumpEntry"><param name="n" value="14" /><param name="id" value="5624" /></include>
+							<include content="NextJumpEntry"><param name="n" value="15" /><param name="id" value="5625" /></include>
+							<include content="NextJumpEntry"><param name="n" value="16" /><param name="id" value="5626" /></include>
+							<include content="NextJumpEntry"><param name="n" value="17" /><param name="id" value="5627" /></include>
+							<include content="NextJumpEntry"><param name="n" value="18" /><param name="id" value="5628" /></include>
+							<include content="NextJumpEntry"><param name="n" value="19" /><param name="id" value="5629" /></include>
+							<include content="NextJumpEntry"><param name="n" value="20" /><param name="id" value="5630" /></include>
+							<include content="NextJumpEntry"><param name="n" value="21" /><param name="id" value="5631" /></include>
+							<include content="NextJumpEntry"><param name="n" value="22" /><param name="id" value="5632" /></include>
+							<include content="NextJumpEntry"><param name="n" value="23" /><param name="id" value="5633" /></include>
+							<include content="NextJumpEntry"><param name="n" value="24" /><param name="id" value="5634" /></include>
+							<include content="NextJumpEntry"><param name="n" value="25" /><param name="id" value="5635" /></include>
+							<include content="NextJumpEntry"><param name="n" value="26" /><param name="id" value="5636" /></include>
+							<include content="NextJumpEntry"><param name="n" value="27" /><param name="id" value="5637" /></include>
+							<include content="NextJumpEntry"><param name="n" value="28" /><param name="id" value="5638" /></include>
+							<include content="NextJumpEntry"><param name="n" value="29" /><param name="id" value="5639" /></include>
+							<include content="NextJumpEntry"><param name="n" value="30" /><param name="id" value="5640" /></include>
+							<include content="NextJumpEntry"><param name="n" value="31" /><param name="id" value="5641" /></include>
+							<include content="NextJumpEntry"><param name="n" value="32" /><param name="id" value="5642" /></include>
+							<include content="NextJumpEntry"><param name="n" value="33" /><param name="id" value="5643" /></include>
+							<include content="NextJumpEntry"><param name="n" value="34" /><param name="id" value="5644" /></include>
+							<include content="NextJumpEntry"><param name="n" value="35" /><param name="id" value="5645" /></include>
+							<include content="NextJumpEntry"><param name="n" value="36" /><param name="id" value="5646" /></include>
+							<include content="NextJumpEntry"><param name="n" value="37" /><param name="id" value="5647" /></include>
+							<include content="NextJumpEntry"><param name="n" value="38" /><param name="id" value="5648" /></include>
+							<include content="NextJumpEntry"><param name="n" value="39" /><param name="id" value="5649" /></include>
+							<include content="NextJumpEntry"><param name="n" value="40" /><param name="id" value="5650" /></include>
+							<include content="NextJumpEntry"><param name="n" value="41" /><param name="id" value="5651" /></include>
+							<include content="NextJumpEntry"><param name="n" value="42" /><param name="id" value="5652" /></include>
+							<include content="NextJumpEntry"><param name="n" value="43" /><param name="id" value="5653" /></include>
+							<include content="NextJumpEntry"><param name="n" value="44" /><param name="id" value="5654" /></include>
+							<include content="NextJumpEntry"><param name="n" value="45" /><param name="id" value="5655" /></include>
+							<include content="NextJumpEntry"><param name="n" value="46" /><param name="id" value="5656" /></include>
+							<include content="NextJumpEntry"><param name="n" value="47" /><param name="id" value="5657" /></include>
+							<include content="NextJumpEntry"><param name="n" value="48" /><param name="id" value="5658" /></include>
+							<include content="NextJumpEntry"><param name="n" value="49" /><param name="id" value="5659" /></include>
+							<include content="NextJumpEntry"><param name="n" value="50" /><param name="id" value="5660" /></include>
+							<include content="NextJumpEntry"><param name="n" value="51" /><param name="id" value="5661" /></include>
+							<include content="NextJumpEntry"><param name="n" value="52" /><param name="id" value="5662" /></include>
+							<include content="NextJumpEntry"><param name="n" value="53" /><param name="id" value="5663" /></include>
+							<include content="NextJumpEntry"><param name="n" value="54" /><param name="id" value="5664" /></include>
+							<include content="NextJumpEntry"><param name="n" value="55" /><param name="id" value="5665" /></include>
+							<include content="NextJumpEntry"><param name="n" value="56" /><param name="id" value="5666" /></include>
+							<include content="NextJumpEntry"><param name="n" value="57" /><param name="id" value="5667" /></include>
+							<include content="NextJumpEntry"><param name="n" value="58" /><param name="id" value="5668" /></include>
+							<include content="NextJumpEntry"><param name="n" value="59" /><param name="id" value="5669" /></include>
+							<include content="NextJumpEntry"><param name="n" value="60" /><param name="id" value="5670" /></include>
+							<include content="NextJumpEntry"><param name="n" value="61" /><param name="id" value="5671" /></include>
+							<include content="NextJumpEntry"><param name="n" value="62" /><param name="id" value="5672" /></include>
+							<include content="NextJumpEntry"><param name="n" value="63" /><param name="id" value="5673" /></include>
+							<include content="NextJumpEntry"><param name="n" value="64" /><param name="id" value="5674" /></include>
+						</control>
+					</control>
+					<!-- More entries than show, before and after. -->
+					<control type="image">
+						<left>40</left>
+						<top>122</top>
+						<width>24</width>
+						<height>24</height>
+						<texture>next/caret_up.png</texture>
+						<aspectratio>keep</aspectratio>
+						<colordiffuse>$VAR[NextDim]</colordiffuse>
+						<visible>Container(5601).HasPrevious</visible>
+					</control>
+					<control type="image">
+						<left>40</left>
+						<bottom>56</bottom>
+						<width>24</width>
+						<height>24</height>
+						<texture>next/caret_down.png</texture>
+						<aspectratio>keep</aspectratio>
+						<colordiffuse>$VAR[NextDim]</colordiffuse>
+						<visible>Container(5601).HasNext</visible>
+					</control>
+					<!-- Outside the slide, so it stays where the tab has it. -->
+					<control type="label">
+						<top>60</top>
+						<width>104</width>
+						<height>72</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>next_icon40</font>
+						<textcolor>$VAR[NextJumpGlyphInk]</textcolor>
+						<label>$VAR[NextJumpGlyph]</label>
+					</control>
 				</control>
 			</control>
 		</definition>

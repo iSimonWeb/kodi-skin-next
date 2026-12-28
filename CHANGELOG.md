@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.90.1] - 2026-12-28
+
+### Fixed
+
+- **A tap beside the open rail or jump bar only closes it.** It went through the
+  dimmed library and opened the film or show under the finger. A mouse still
+  closes them by moving away, as hovering opens the rail. Tried on Kodi 21 and
+  22 with an injected finger, a mouse and the keys.
+
 ## [0.90.0] - 2026-12-28
 
 ### Added

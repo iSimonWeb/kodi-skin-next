@@ -109,6 +109,30 @@
 		</definition>
 	</include>
 
+	<!-- The dimmed library beside an open rail or jump bar: a click or a tap
+	     there closes it and touches nothing under it. The pointer closes it
+	     just by coming here, as hovering opened it; a finger, which shows no
+	     pointer, by its tap. It stays a moment after closing, so a tap that
+	     is slow to follow its focus doesn't land on a card. First in its
+	     rail's group, so the rail and its menus come before it. -->
+	<include name="NextRailOutside">
+		<definition>
+			<height>100%</height>
+			<texturefocus />
+			<texturenofocus />
+			<label />
+			<animation effect="slide" end="-6000,0" time="1" delay="200" condition="!ControlGroup($PARAM[rail]).HasFocus">Conditional</animation>
+			<onfocus condition="Window.IsActive(10099) + String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onfocus>
+			<onfocus condition="Window.IsActive(10099) + !String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus(5301)</onfocus>
+			<onclick condition="String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus($PARAM[view])</onclick>
+			<onclick condition="!String.IsEmpty(Window.Property(Next.PVR.Addons))">SetFocus(5301)</onclick>
+			<onup>$PARAM[view]</onup>
+			<ondown>$PARAM[view]</ondown>
+			<onleft>$PARAM[view]</onleft>
+			<include content="NextRailToView"><param name="view" value="$PARAM[view]" /></include>
+		</definition>
+	</include>
+
 	<!-- The header: title, breadcrumb and item count on the content's axis,
 	     the clock at the right margin; nothing in it takes focus. The
 	     playlist editor draws its own clock, after its buttons. -->
@@ -329,6 +353,12 @@
 			<control type="group" id="9000">
 				<depth>DepthSideBlade</depth>
 				<defaultcontrol always="true">9009</defaultcontrol>
+				<!-- From where the rows' own reach ends (NextRailButton). -->
+				<control type="button" id="9099">
+					<left>472</left>
+					<right>0</right>
+					<include content="NextRailOutside"><param name="rail" value="9000" /><param name="view" value="$PARAM[view]" /></include>
+				</control>
 				<control type="image">
 					<left>-40</left>
 					<width>480</width>

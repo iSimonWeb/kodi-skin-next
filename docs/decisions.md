@@ -820,6 +820,11 @@ put another card under the pointer, and so on. Read in the source of 21 and
 - **The open rail has no gaps**: its rows meet each other and the menus beside
   them, since the content behind would take the pointer and close it. More
   and Actions open with the pointer on them.
+- **Beside an open rail or jump bar lies a button that only closes it**
+  (`NextRailOutside`), or a tap would open the card under it. The pointer closes
+  it by arriving, since hovering is what opens the rail; a finger shows no
+  pointer (`Window.IsActive(10099)`), so its tap does. It leaves 200 ms after
+  they close, for a tap that comes late.
 - **Pages with no rail have one way out, in their bar**: the mark, Home's button
   on the rail, on those that open from Home, and an arrow back on those under
   another page. It comes in while the bar has focus and pushes the left side
