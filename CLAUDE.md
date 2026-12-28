@@ -46,6 +46,9 @@ How things behave, settled while building it; new windows follow them.
   catches clicks.
 - A focused look is one layer over the resting look and fades as a whole:
   text never sits on a half-faded fill.
+- Room follows content, from the canvas down to the parts of a row: what is empty
+  gives its place to its neighbour, a short text takes only its own width, and a
+  clear gap always stays between two.
 - Back and Esc close the topmost thing first: a menu that must close on Back
   while something plays is a dialog, since Home hands Back to the player.
 - Areas (the rail, More, the launcher) replace the open window, so Back at
@@ -108,6 +111,12 @@ Things that must change together but aren't linked in code:
 - Change a card include's params (`NextPosterCard`, `NextLandscapeCard`,
   `NextSquareCard`, `NextMenuCard*`), then grep every caller, because Kodi
   drops a misspelt or missing param without a word in the log.
+- Add a value to a column of a List row (`NextListColumn` beside a
+  `NextListTitle`), then start it with the three no-break spaces the others have,
+  in the row and in `xml/Custom_1111_MenuSpot.xml`, because they are the gap that
+  keeps a title from touching it. Give its widest text to
+  `tools/dev/check_rows.py` (decisions.md, "A row's title takes the room its
+  columns leave").
 - Change anything that leans on Kodi's own controls, ids or info labels,
   then check it on Kodi 21 as well as 22, because the TV runs 21.2 and the
   two differ in places (Kodi 21 gives a film's cast no context menu, and

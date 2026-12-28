@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.90.3] - 2026-12-29
+
+### Fixed
+
+- **In the List, long names take all the room the row has.** They were cut at the
+  middle, where the columns for a size, an artist or a year begin, even when those
+  were empty. A title now ends where the text on its right really starts, with a
+  clear gap between the two, in every kind of row: files and folders, songs,
+  albums, films and episodes. The list keeps its width.
+- Kodi does the measuring, on 21 and 22: in a list it cuts a label where a
+  right-aligned one beside it begins. The row drawn behind an open menu is a list
+  of one item now, for the same.
+- Beside a title too long for the row, a year, a runtime or a size still shows
+  whole, and an artist keeps the 300 px it had.
+- Tried on Kodi 21 and 22, in light and dark, with files, folders, songs, films
+  and episodes, one playing, and with the menu open.
+
 ## [0.90.2] - 2026-12-28
 
 ### Fixed

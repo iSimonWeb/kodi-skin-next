@@ -975,6 +975,26 @@ them for this. Where the state decides at run time, as the rail's menus waiting
 for a pointer, the extra fade is a Conditional one, which undoes itself.
 `tools/dev/check_animations.py` finds a second.
 
+## A row's title takes the room its columns leave
+
+**In lists, titles and columns overlap on purpose, and Kodi trims them.**
+
+- Kodi has no flexible layout: a label is as wide as we say or as its text, and
+  nothing takes the rest. Inside a list there is an exception. Where a
+  left-aligned label and a right-aligned one overlap, Kodi measures both and ends
+  the first 20 px before the other's text (CGUILabel::CheckAndCorrectOverlap, the
+  same on 21 and 22). Widths by the kind of value, a duration or a size, were our
+  first try: more conditions, and wrong for everything else.
+- It works only between siblings in a list's layout, so `NextListTitle` puts its
+  labels beside the columns, and the row behind a context menu
+  (`Custom_1111_MenuSpot.xml`) is a list of one item.
+- When both texts are long they meet halfway between the title's right end and the
+  column's left, so a column's box starts well left of its text: far enough that
+  its widest value stays whole beside any title. `tools/dev/check_rows.py` does
+  the sums, spaces included; our first boxes forgot those and cut the year.
+- Texts that just miss each other aren't overlapping, and Kodi would leave them
+  touching. The values start with three no-break spaces, which count as text.
+
 ## Small limits we leave to Kodi
 
 **Looked into while polishing, and left as they are.**
