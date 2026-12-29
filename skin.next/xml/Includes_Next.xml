@@ -8,7 +8,8 @@
 	     the screen the slots carry its slide's colours and only the glows show,
 	     under the hero's own fanart; the fanart fades in with the rows. The
 	     library windows pass their own conditions: shown while nothing plays
-	     behind them, and the fanart always. -->
+	     behind them, and the fanart always. Lite draws neither slot, only
+	     NextLiteBackdrop. -->
 	<include name="ColourBackdrop">
 		<param name="shown">$EXP[NextHomeInRows] | $EXP[NextHeroHasSlides]</param>
 		<param name="fanart_shown">$EXP[NextHomeInRows] | !$EXP[NextHeroHasSlides]</param>
@@ -31,6 +32,9 @@
 				<include content="NextBiasSlot">
 					<param name="slot" value="B" />
 					<param name="active" value="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
+					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
+				</include>
+				<include content="NextLiteBackdrop">
 					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
 				</include>
 			</control>
@@ -108,17 +112,15 @@
 	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
 	     pair from the helper (no art) draws the accent's default glow. A flip
 	     crossfades the two slots over 400 ms (the prototype's FLIP_MS), glows
-	     and fanart together, so nothing dips. Lite mode drops the glows and
-	     swaps the slots at once. The glows drift while the fanart
+	     and fanart together, so nothing dips. The glows drift while the fanart
 	     downloads. -->
 	<include name="NextBiasSlot">
 		<definition>
 			<control type="group">
 				<depth>DepthBackground</depth>
-				<visible>[$PARAM[active]] | !Skin.HasSetting(Next.Lite)</visible>
-				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<visible>!Skin.HasSetting(Next.Lite)</visible>
+				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]]">Conditional</animation>
 				<control type="group">
-					<visible>!Skin.HasSetting(Next.Lite)</visible>
 					<animation effect="fade" start="55" end="55" time="0" reversible="false" condition="Skin.HasSetting(Next.Light)">Conditional</animation>
 					<control type="image">
 						<include>FullScreenDimensions</include>
@@ -146,6 +148,32 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Lite's backdrop: one picture and no glows. Its fadetime makes Kodi hold
+	     the old picture until the new one is ready, so nothing goes blank between
+	     two titles, and is too short to see. The backdrop outlives a window, so
+	     the picture waits until the helper has read an item of the one on show
+	     (Next.Backdrop.In): until then the window stands on plain room. An info
+	     dialog doesn't wait, as it opens over its item's backdrop. -->
+	<include name="NextLiteBackdrop">
+		<definition>
+			<control type="image">
+				<depth>DepthBackground</depth>
+				<include>FullScreenDimensions</include>
+				<aspectratio>scale</aspectratio>
+				<fadetime>1</fadetime>
+				<colordiffuse>$VAR[NextBiasFanart]</colordiffuse>
+				<texture background="true">$VAR[NextLiteFanart]</texture>
+				<visible>Skin.HasSetting(Next.Lite) + [$PARAM[fanart_shown]] + [String.IsEqual(Window(Home).Property(Next.Backdrop.In),Window.Property(xmlfile)) | String.StartsWith(Window.Property(xmlfile),Dialog)]</visible>
+				<!-- A download can take seconds, too long to hold another title's
+				     picture; alpha still loads the new one. -->
+				<animation effect="fade" start="100" end="0" time="0" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending))">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+	<variable name="NextLiteFanart">
+		<value condition="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)">$INFO[Window(Home).Property(Next.Fanart.B)]</value>
+		<value>$INFO[Window(Home).Property(Next.Fanart.A)]</value>
+	</variable>
 
 	<!-- Cards (PLAN §4.3, §4.4): the art drawn through its shape's mask, a resume
 	     bar inside it, and for the focused card the 4 px accent ring and its title
@@ -3337,8 +3365,9 @@
 	<include name="NextHeroFadeSlow">
 		<fadetime>900</fadetime>
 	</include>
+	<!-- Not 0, which would blank the hero while the next slide loads. -->
 	<include name="NextHeroFadeNone">
-		<fadetime>0</fadetime>
+		<fadetime>1</fadetime>
 	</include>
 	<!-- In light mode a white clearlogo would vanish into room, so it takes
 	     screen: colordiffuse multiplies, so it reads as dark lettering. Only a

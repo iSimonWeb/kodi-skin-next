@@ -200,6 +200,10 @@ CACHE_VERSION = 2     # 2: art with no hue gives the empty pair
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
+# The file of the window whose item the backdrop shows, never a dialog's, which
+# the skin compares with its own: the backdrop outlives a window, and Lite waits
+# for the new one's instead of cutting from the old.
+PROP_BACKDROP_IN = "Next.Backdrop.In"
 PROP_RECENT = "Next.Recent.Stamp"
 # The info panel's or info dialog's clearlogo once we have decided how to show
 # it, whether light mode inks it, the shadow light mode draws behind a mixed
@@ -349,6 +353,11 @@ class Store:
             self.dirty = False
         except Exception as e:
             log(f"cache save failed: {e}", xbmc.LOGWARNING)
+
+
+def window_file():
+    """The open window's xml file, whatever dialog is over it."""
+    return xbmc.getInfoLabel(f"Window({xbmcgui.getCurrentWindowId()}).Property(xmlfile)")
 
 
 def item_label():
@@ -974,11 +983,14 @@ def main():
             # backdrop keeps the item it shows; the other reads in
             # item_label() name their container and still read.
             focused = item_label() == FOCUSED_ITEM
+            window = window_file()   # before the art, so never newer than it
+            held = False     # the item can't be read, and we keep the last one's art
             key = None
             if (seen is not None
                     and (focused or xbmc.getCondVisibility(PVR_GUIDES))
                     and xbmc.getCondVisibility(KEEP_ART)):
                 art = seen
+                held = True
             else:
                 art = item_art()
                 if focused:
@@ -993,6 +1005,7 @@ def main():
                     blank_at = now
                 if now - blank_at < ART_GONE_S:
                     art = seen
+                    held = True
             else:
                 blank_at = None
             if art != seen:
@@ -1035,6 +1048,10 @@ def main():
                     publish(pair, ms, fanart)
                     shown = (pair, fanart)
                     last_pub = time.monotonic()
+            # After the publish, so the skin never shows the last window's fanart.
+            if (not held and shown is not None and shown[1] == art[0]
+                    and win.getProperty(PROP_BACKDROP_IN) != window):
+                win.setProperty(PROP_BACKDROP_IN, window)
 
         try:
             if xbmc.getSkinDir() == SKIN:

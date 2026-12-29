@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.2] - 2026-12-30
+
+### Fixed
+
+- **Lite mode no longer flashes as the backdrop changes.** Three places cut to
+  something wrong or empty, all seen in a user's video of their TV and filmed again
+  on Kodi 21:
+  - A library opened over the picture Home had left, for about half a second here.
+    It now stands on the plain room until its own is there.
+  - From one title to the next, the backdrop went blank for about 100 ms while the new
+    picture loaded. The old one now stays until the new one is ready. Only a picture
+    Kodi still has to download shows the plain room meanwhile, as before.
+  - Home's hero did the same between two slides.
+- Lite draws its backdrop as one picture that Kodi swaps by itself, in place of the two
+  slots that crossfade in the normal mode: one full-screen layer less to keep. The
+  helper (0.41.1) also says which window the backdrop belongs to, by the window's
+  file, as Kodi's name for the current window turns into a dialog's when one opens.
+
 ## [0.91.1] - 2026-12-29
 
 ### Changed
