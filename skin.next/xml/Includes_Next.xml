@@ -1292,30 +1292,42 @@
 	<include name="NextRowScrollNone">
 		<scrolltime>0</scrolltime>
 	</include>
-	<!-- Window open and close: a fade plus a zoom from 98, 200 ms, cubic out,
-	     about the screen's centre: at window level and on groups without a size,
-	     center="auto" has no rect to find a centre in. Estuary's shared window
-	     animations point here. Lite has none. Conditional includes choose,
-	     not the animations' own conditions: on a window itself Kodi ignores
-	     those (check_animations.py). -->
-	<include name="NextWindowOpenClose">
-		<include condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowOpenCloseMoving</include>
-		<include condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowOpenCloseFading</include>
+	<!-- A dialog opens and closes, a full window only opens: a fade plus a zoom
+	     from 98, 200 ms, cubic out, about the screen's centre: at window level
+	     and on groups without a size, center="auto" has no rect to find a centre
+	     in. Kodi plays a window's close before it builds the next one, so
+	     closing with a fade would leave the screen empty while that loads
+	     (decisions.md, "An open window waits for the next, and Lite cuts").
+	     Estuary's shared window animations point here. Lite has none.
+	     Conditional includes choose, not the animations' own conditions: on a
+	     window itself Kodi ignores those (check_animations.py). -->
+	<include name="NextWindowOpen">
+		<include condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowOpenMoving</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowOpenFading</include>
 	</include>
-	<include name="NextWindowOpenCloseMoving">
+	<include name="NextWindowOpenClose">
+		<include>NextWindowOpen</include>
+		<include condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowCloseMoving</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowCloseFading</include>
+	</include>
+	<include name="NextWindowOpenMoving">
 		<animation type="WindowOpen" reversible="false">
 			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
 			<effect type="zoom" start="98" end="100" time="200" tween="cubic" easing="out" center="50%,50%" />
 		</animation>
+	</include>
+	<include name="NextWindowOpenFading">
+		<animation type="WindowOpen" reversible="false">
+			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
+		</animation>
+	</include>
+	<include name="NextWindowCloseMoving">
 		<animation type="WindowClose" reversible="false">
 			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
 			<effect type="zoom" start="100" end="98" time="200" tween="cubic" easing="out" center="50%,50%" />
 		</animation>
 	</include>
-	<include name="NextWindowOpenCloseFading">
-		<animation type="WindowOpen" reversible="false">
-			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
-		</animation>
+	<include name="NextWindowCloseFading">
 		<animation type="WindowClose" reversible="false">
 			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
 		</animation>

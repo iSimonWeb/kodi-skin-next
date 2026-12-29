@@ -31,7 +31,7 @@
 		</control>
 
 		<control type="group">
-			<include>NextWindowOpenClose</include>
+			<include>NextWindowOpen</include>
 
 			<!-- The logo pair and the clock, on Home's bar line. -->
 			<control type="image">

@@ -31,7 +31,7 @@
 		</control>
 
 		<control type="group">
-			<include>NextWindowOpenClose</include>
+			<include>NextWindowOpen</include>
 
 			<!-- The heading, and the shortcuts into the add-on browser after it,
 			     which leaves the row below to the tabs. -->

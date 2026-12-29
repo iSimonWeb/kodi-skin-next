@@ -34,7 +34,6 @@
 			<aspectratio>scale</aspectratio>
 			<fadetime>600</fadetime>
 			<animation effect="fade" start="0" end="100" time="400" condition="!Skin.HasSetting(Next.Lite)">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300" condition="!Skin.HasSetting(Next.Lite)">WindowClose</animation>
 			<animation effect="fade" time="400" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<imagepath background="true" colordiffuse="bg_overlay">$VAR[HomeFanartVar]</imagepath>
 			<!-- Estuary's fanart stays up under the helper's opaque backdrop,
@@ -96,7 +95,7 @@
 			<param name="target" value="music" />
 		</include>
 		<control type="group">
-			<include>NextWindowOpenClose</include>
+			<include>NextWindowOpen</include>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<animation effect="fade" start="100" end="0" time="0" condition="$EXP[infodialog_active] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 

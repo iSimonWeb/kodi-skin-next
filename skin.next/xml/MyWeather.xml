@@ -59,7 +59,7 @@
 		</include>
 
 		<control type="group">
-			<include>NextWindowOpenClose</include>
+			<include>NextWindowOpen</include>
 			<!-- The page fits one screen, and lifts only for the maps, to the days
 			     at the top. The grouplist only stacks, so a hidden strip closes
 			     up; it is tall enough never to scroll itself. -->

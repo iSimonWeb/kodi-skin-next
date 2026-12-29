@@ -981,14 +981,15 @@ them for this. Where the state decides at run time, as the rail's menus waiting
 for a pointer, the extra fade is a Conditional one, which undoes itself.
 `tools/dev/check_animations.py` finds a second.
 
-## Lite cuts, and an open window waits for the next
+## An open window waits for the next, and Lite cuts
 
-**In Lite no window, page or card animates, so Home stays up until the next window is ready.**
+**A full window opens with an animation and never closes with one; dialogs do
+both. In Lite no window, page or card animates.**
 
 - Kodi plays a window's close animations, each control's included, before it
   builds the next one. With a fade, the screen is empty while the library loads;
-  with none, the old window stays until the new one draws. In normal mode the
-  empty moment is still there.
+  with none, the old window stays until the new one draws. `check_animations.py`
+  finds a full window that closes with one.
 - An animation right under `<window>` plays whatever its `condition` says, so
   what a setting drops there is chosen by a conditional include
   (`NextWindowOpenClose`). `tools/dev/check_animations.py` finds a condition

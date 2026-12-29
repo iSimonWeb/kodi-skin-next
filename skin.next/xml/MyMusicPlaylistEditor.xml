@@ -12,7 +12,7 @@
 	<controls>
 		<include>NextLibraryBackground</include>
 		<control type="group">
-			<include>NextWindowOpenClose</include>
+			<include>NextWindowOpen</include>
 			<control type="group" id="9980">
 				<include content="NextBarReach">
 					<param name="view" value="9001" />

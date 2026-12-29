@@ -32,7 +32,7 @@
 		</control>
 
 		<control type="group">
-			<include>NextWindowOpenClose</include>
+			<include>NextWindowOpen</include>
 
 			<!-- Heading and clock, sharing a baseline. -->
 			<control type="group" id="9980">

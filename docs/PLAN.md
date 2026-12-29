@@ -311,7 +311,7 @@ quick, functional feedback.
 | Hero push-in | zoom 100→106 on fanart, sine, `pulse` | 14 s |
 | Hero → rows handoff | hero slides up 420 px and fades out, rows slide up, top bar compacts | 450 ms, cubic in-out |
 | Bias colour change | the two backdrop slots, glows and fanart, crossfade (`Conditional` fade per slot); Lite has one picture and swaps it once the new one is ready | 400 ms |
-| Window open/close | fade, plus zoom 98→100 | 200 ms |
+| Window open, dialog open/close | fade, plus zoom 98→100; a full window closes with none | 200 ms |
 | OSD in/out | gradient fades; controls slide 24 px up and fade | 220 ms |
 
 - **Reduce motion** skin setting: removes push-in, zooms and slides, and

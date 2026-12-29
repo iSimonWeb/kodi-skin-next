@@ -53,7 +53,7 @@
 		</include>
 
 		<control type="group">
-			<include>NextWindowOpenClose</include>
+			<include>NextWindowOpen</include>
 
 			<!-- The query, the add-on pills and the clock, sharing a centre
 			     line; they fade as the page lifts past them. The query pill is

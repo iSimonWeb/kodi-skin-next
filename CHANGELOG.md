@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.4] - 2026-12-30
+
+### Fixed
+
+- **Opening a library from Home no longer goes through an empty screen.** Home faded out
+  before Kodi began to build the library, so its loading showed as nothing at all: 0.45 s
+  on our PC, 0.8 s in a user's video of their TV. Home now stays until the library takes
+  its place, as Lite has done since 0.91.3.
+- The same goes for every full page: Settings and its categories, the weather, Search,
+  the add-on launcher, the file manager. A page still opens with its fade; only dialogs
+  close with one. `check_animations.py` finds a page that would.
+- Home drops a second fanart from Estuary, which could never show there.
+
 ## [0.91.3] - 2026-12-30
 
 ### Fixed
