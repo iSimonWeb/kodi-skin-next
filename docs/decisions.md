@@ -759,9 +759,15 @@ the installer. So everything else sits under `repo/`. We found this
 following our own steps, which ended in "Could not connect to repository".
 
 Kodi checks a zip against the `.sha256` file beside it and the list against
-its own (Repository.cpp), so both are published. It looks for updates about
-once a day, and a published version must never change content: the build
-stops if one would.
+its own (Repository.cpp), so both are published. A published version must
+never change content: the build stops if one would.
+
+Kodi looks for updates once a day, unless the answer to
+`repo/addons.xml.sha256` carries `X-Kodi-Recheck-After`, in seconds, from an
+hour to a week. Since 2026-12-29 ours asks for six hours, so a fix doesn't
+wait a day. GitHub Pages can't add headers: a Response Header Transform Rule
+in Cloudflare does, for that one file, and moving the site elsewhere means
+setting it again. A device follows it from its next check on.
 
 An add-on installed from a zip has no origin, and Kodi looks for its updates
 in the official repository only (AddonRepos.cpp, DoAddonUpdateCheck). So
