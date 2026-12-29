@@ -1624,3 +1624,15 @@ msgstr ""
 msgctxt "#31958"
 msgid "Can't change here"
 msgstr ""
+
+#: /xml/DialogButtonMenu.xml
+#. CoreELEC only: restart the box into the system on its internal storage
+msgctxt "#31959"
+msgid "Reboot from eMMC/NAND"
+msgstr ""
+
+#: /xml/DialogButtonMenu.xml
+#. Restart the application, not the device ("Reboot" is beside it)
+msgctxt "#31960"
+msgid "Restart Kodi"
+msgstr ""

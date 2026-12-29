@@ -1949,6 +1949,104 @@
 		<value>&#xE300;</value>
 	</variable>
 
+	<!-- RestartApp only quits Kodi, for whatever started it to start it again:
+	     kodi.sh does on Linux, CoreELEC and LibreELEC included. Nothing does on
+	     Windows, or on Android and webOS, which count as Linux too. -->
+	<expression name="NextCanRestartKodi">System.Platform.Linux + !System.Platform.Android + !System.Platform.WebOS</expression>
+	<!-- CoreELEC run from a card or a stick, with another system on the box's
+	     own storage. Copied from CoreELEC's Estuary: System.PathExist is its
+	     own patch, and any other Kodi reads it as false. -->
+	<expression name="NextCanRebootInternal">System.PathExist("/dev/system") | System.PathExist("/dev/super") | System.PathExist("/dev/userdata") | System.PathExist("/dev/data")</expression>
+	<!-- The power menu's items (DialogButtonMenu.xml). -->
+	<include name="NextPowerItems">
+		<item>
+			<label>$LOCALIZE[13012]</label>
+			<property name="Next.Glyph">&#xE42A;</property>
+			<onclick>Quit()</onclick>
+			<visible>System.ShowExitButton</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[13016]</label>
+			<property name="Next.Glyph">&#xE3DA;</property>
+			<onclick>Powerdown()</onclick>
+			<visible>System.CanPowerDown</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[13011]</label>
+			<property name="Next.Glyph">&#xE330;</property>
+			<onclick>Dialog.Close(shutdownmenu)</onclick>
+			<onclick>Suspend()</onclick>
+			<visible>System.CanSuspend</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[13010]</label>
+			<property name="Next.Glyph">&#xE58E;</property>
+			<onclick>Dialog.Close(shutdownmenu)</onclick>
+			<onclick>Hibernate()</onclick>
+			<visible>System.CanHibernate</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[13013]</label>
+			<property name="Next.Glyph">&#xE036;</property>
+			<onclick>Reset()</onclick>
+			<visible>System.CanReboot</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[31959]</label>
+			<property name="Next.Glyph">&#xE610;</property>
+			<onclick>System.ExecWait("/usr/sbin/rebootfromnand")</onclick>
+			<onclick>Reset()</onclick>
+			<visible>$EXP[NextCanRebootInternal]</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[31960]</label>
+			<property name="Next.Glyph">&#xE094;</property>
+			<onclick>RestartApp()</onclick>
+			<visible>$EXP[NextCanRestartKodi]</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[20150]</label>
+			<property name="Next.Glyph">&#xE492;</property>
+			<onclick>AlarmClock(shutdowntimer,Shutdown())</onclick>
+			<visible>!System.HasAlarm(shutdowntimer)</visible>
+			<visible>System.CanPowerDown | System.CanSuspend | System.CanHibernate</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[20151]</label>
+			<label2>$INFO[System.AlarmPos]</label2>
+			<property name="Next.Glyph">&#xE492;</property>
+			<onclick>CancelAlarm(shutdowntimer)</onclick>
+			<visible>System.HasAlarm(shutdowntimer)</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[20126]</label>
+			<label2>$INFO[System.ProfileName]</label2>
+			<property name="Next.Glyph">&#xE756;</property>
+			<onclick>dialog.close(all,true)</onclick>
+			<onclick>System.LogOff</onclick>
+			<visible>System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)</visible>
+			<visible>System.Loggedon</visible>
+		</item>
+		<item>
+			<label>$VAR[MasterModeLabel]</label>
+			<property name="Next.Glyph">$VAR[NextPowerMasterGlyph]</property>
+			<onclick>mastermode</onclick>
+			<visible>System.HasLocks</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[13017]</label>
+			<property name="Next.Glyph">&#xE1C2;</property>
+			<onclick>InhibitIdleShutdown(true)</onclick>
+			<visible>System.HasShutdown + !System.IdleShutdownInhibited</visible>
+		</item>
+		<item>
+			<label>$LOCALIZE[13018]</label>
+			<property name="Next.Glyph">&#xE2BA;</property>
+			<onclick>InhibitIdleShutdown(false)</onclick>
+			<visible>System.HasShutdown + System.IdleShutdownInhibited</visible>
+		</item>
+	</include>
+
 	<!-- The hero-to-rows handoff (PLAN §4.5), while a row has focus: the hero
 	     and its fanart slide up by the prototype's hero lift, 420 px, and fade, 450 ms,
 	     cubic in-out. Reduce motion keeps a short fade, and Lite swaps at once,

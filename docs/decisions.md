@@ -1004,6 +1004,10 @@ for a pointer, the extra fade is a Conditional one, which undoes itself.
   5-minute block, so the first one starts left of the programmes and the
   grid cuts it. The grid exposes no scroll offset, so a skin can't hide the
   cut label; Estuary clips the same way.
+- "Restart Kodi" is in the power menu on Linux only. Kodi's RestartApp quits with
+  a code of its own and leaves the restart to whatever launched it: `kodi.sh`
+  does it, on CoreELEC and LibreELEC too, and nothing does on Windows, Android
+  or webOS.
 - Some add-ons' backdrops leave bars above and below. Ours scale to fill the
   screen and crop the rest, so the bars are part of the add-on's own fanart.
   Only the view-fanart window (`Custom_1104`) keeps a picture's shape, as it

@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.0] - 2026-12-29
+
+### Added
+
+- **The power menu can restart Kodi on Linux, and on CoreELEC reboot from
+  eMMC/NAND.** The reboot shows where CoreELEC's own Estuary shows it, by the same
+  conditions, and runs the same command.
+- Restart Kodi stays off Windows, Android and webOS, where nothing starts Kodi
+  again: we tried it on Windows, and it only quits.
+- Past eight actions the menu grows a third row. Its grids and the count behind
+  them now share one list, which used to be written out three times.
+- Tried on Kodi 21 and 22 with five and eleven actions, by forcing the conditions
+  on a PC, in light and dark. The two actions haven't run on a CoreELEC box yet.
+
 ## [0.90.4] - 2026-12-29
 
 ### Fixed

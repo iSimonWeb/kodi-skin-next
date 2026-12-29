@@ -148,6 +148,9 @@ Things that must change together but aren't linked in code:
   ("Ready out of the box"), then change it in `README.md`,
   `tools/release/index.html` (under the title and in both descriptions) and
   the GitHub repo's description, because each holds its own copy.
+- Add or change an action of the power menu, then do it in both `NextPowerItems`
+  (`xml/Includes_Next.xml`, for the grids and the count) and the row's tiles in
+  `xml/DialogButtonMenu.xml`, because the row can't take list items.
 - Change a file of an add-on that is already published, then bump that
   add-on's version, because Kodi never fetches a version twice;
   `tools/release/publish.sh` refuses to publish otherwise.
