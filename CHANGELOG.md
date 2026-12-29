@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.6] - 2026-12-30
+
+### Fixed
+
+- **Cast members without a photo show their icon in light mode.** It was white on a white
+  disc, so the disc looked empty. It now takes the dimmed colour the square cards already
+  give theirs.
+
 ## [0.91.5] - 2026-12-30
 
 ### Fixed

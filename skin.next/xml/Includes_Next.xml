@@ -421,7 +421,7 @@
 		<param name="art">$INFO[ListItem.Art(thumb)]</param>
 		<param name="title">$INFO[ListItem.Label]</param>
 		<param name="sub">$INFO[ListItem.Label2]</param>
-		<param name="art_tint">FFFFFFFF</param>
+		<param name="art_tint">$VAR[NextCardArtTint]</param>
 		<param name="label_width">400</param>
 		<definition>
 			<include content="NextCard">
@@ -4797,7 +4797,7 @@
 		<value>9914151B</value>
 	</variable>
 	<!-- The noted card's logo tint, for its copy over the scrim. -->
-	<!-- A square card whose art is Kodi's Default* icon, or the row's
+	<!-- A square or cast card whose art is Kodi's Default* icon, or the row's
 	     fallback for none: a white glyph, dimmed on a light seat. -->
 	<variable name="NextCardArtTint">
 		<value condition="Skin.HasSetting(Next.Light) + String.IsEmpty(ListItem.Art(thumb)) + [String.IsEmpty(ListItem.Icon) | String.StartsWith(ListItem.Icon,Default)]">$VAR[NextDim]</value>
