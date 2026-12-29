@@ -4,6 +4,28 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.3] - 2026-12-30
+
+### Fixed
+
+- **Lite mode is instant: pages, cards and menus no longer fade, slide or grow.** It used to drop
+  only some of the motion. Cards still zoomed, rows and pages still slid, and windows,
+  menus and info pages still faded, all of which a slow TV shows as a few jerky
+  steps. Lite now drops what Reduce motion drops, and the fades too.
+- With no fade to wait for, Home stays on screen until a library is ready to take its
+  place. It used to fade out first and leave the screen empty while Kodi built the
+  library: about 0.45 s on our PC, 0.8 s in a user's video.
+- The settings, the add-on launcher, the login screen and the weather no longer draw
+  their two full-screen glows in Lite, as Home and the libraries already didn't.
+- Reduce motion now also drops the small zoom of dialogs and menus. It never had: Kodi
+  ignores the condition of an animation that sits on a window itself. Conditional
+  includes choose now, and `check_animations.py` looks for the mistake.
+- A context menu no longer dims its own card for a moment before lighting it.
+- Kept on purpose: the busy spinner, which would look like a hang if it stood still; its
+  fades and the buffering ring's, which spare a flash when things are quick; the short
+  crossfade of pictures that swap in place, as Kodi holds the old one with it; and the
+  short scroll of the lists in dialogs.
+
 ## [0.91.2] - 2026-12-30
 
 ### Fixed

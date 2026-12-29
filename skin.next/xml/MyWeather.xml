@@ -80,7 +80,8 @@
 					<height>2400</height>
 					<orientation>vertical</orientation>
 					<!-- Dimmed, not hidden, while it fetches, so focus stays put. -->
-					<animation effect="fade" start="100" end="30" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+					<animation effect="fade" start="100" end="30" time="200" condition="$EXP[NextWeatherBusy] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="30" time="0" condition="$EXP[NextWeatherBusy] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 
 					<!-- Heading and clock, sharing a baseline: the place, or Weather,
 					     and beside it the one action here, a pill centred on the
@@ -376,7 +377,7 @@
 
 		<control type="group">
 			<visible>$EXP[NextWeatherBusy]</visible>
-			<animation effect="fade" time="300">VisibleChange</animation>
+			<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<include>NextBusySpinner</include>
 		</control>
 	</controls>

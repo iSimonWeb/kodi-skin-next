@@ -33,9 +33,9 @@
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
 			<fadetime>600</fadetime>
-			<animation effect="fade" start="0" end="100" time="400">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
-			<animation effect="fade" time="400">VisibleChange</animation>
+			<animation effect="fade" start="0" end="100" time="400" condition="!Skin.HasSetting(Next.Lite)">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="300" condition="!Skin.HasSetting(Next.Lite)">WindowClose</animation>
+			<animation effect="fade" time="400" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<imagepath background="true" colordiffuse="bg_overlay">$VAR[HomeFanartVar]</imagepath>
 			<!-- Estuary's fanart stays up under the helper's opaque backdrop,
 			     so ours fades over a still image (see HomeFanartVar). -->
@@ -97,7 +97,8 @@
 		</include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="$EXP[infodialog_active] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 
 			<!-- The hero's fanart, full-bleed through hero_fade.png: opaque top
 			     right, faint under the text, gone at the bottom. A new slide
@@ -113,7 +114,7 @@
 					<include>NextHeroFadeTime</include>
 					<texture background="true" diffuse="next/hero_fade.png">$INFO[Container(3001).ListItem.Art(fanart)]</texture>
 					<visible>$EXP[NextHeroHasSlides]</visible>
-					<animation effect="fade" time="300">VisibleChange</animation>
+					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 					<include>NextHandoffOut</include>
 					<animation effect="zoom" start="100" end="106" time="14000" tween="sine" easing="inout" center="960,540" pulse="true" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 				</control>
@@ -148,16 +149,16 @@
 					<height>4000</height>
 					<orientation>vertical</orientation>
 					<itemgap>24</itemgap>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + $EXP[NextHomeFrom2] + $EXP[NextHomeTwo2]">Conditional</animation>
-					<animation effect="slide" end="0,-516" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + $EXP[NextHomeFrom3] + $EXP[NextHomeTwo3]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + $EXP[NextHomeFrom4] + $EXP[NextHomeTwo4]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + $EXP[NextHomeFrom5] + $EXP[NextHomeTwo5]">Conditional</animation>
-					<animation effect="slide" end="0,-442" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + $EXP[NextHomeFrom6] + $EXP[NextHomeTwo6]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2110) + $EXP[NextHomeFrom2] + $EXP[NextHomeTwo2]">Conditional</animation>
-					<animation effect="slide" end="0,-516" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2210) + $EXP[NextHomeFrom3] + $EXP[NextHomeTwo3]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2310) + $EXP[NextHomeFrom4] + $EXP[NextHomeTwo4]">Conditional</animation>
-					<animation effect="slide" end="0,-417" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2410) + $EXP[NextHomeFrom5] + $EXP[NextHomeTwo5]">Conditional</animation>
-					<animation effect="slide" end="0,-442" time="0" condition="Skin.HasSetting(Next.ReduceMotion) + Control.IsVisible(2510) + $EXP[NextHomeFrom6] + $EXP[NextHomeTwo6]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + Control.IsVisible(2110) + $EXP[NextHomeFrom2] + $EXP[NextHomeTwo2]">Conditional</animation>
+					<animation effect="slide" end="0,-516" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + Control.IsVisible(2210) + $EXP[NextHomeFrom3] + $EXP[NextHomeTwo3]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + Control.IsVisible(2310) + $EXP[NextHomeFrom4] + $EXP[NextHomeTwo4]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + Control.IsVisible(2410) + $EXP[NextHomeFrom5] + $EXP[NextHomeTwo5]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="300" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + Control.IsVisible(2510) + $EXP[NextHomeFrom6] + $EXP[NextHomeTwo6]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + Control.IsVisible(2110) + $EXP[NextHomeFrom2] + $EXP[NextHomeTwo2]">Conditional</animation>
+					<animation effect="slide" end="0,-516" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + Control.IsVisible(2210) + $EXP[NextHomeFrom3] + $EXP[NextHomeTwo3]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + Control.IsVisible(2310) + $EXP[NextHomeFrom4] + $EXP[NextHomeTwo4]">Conditional</animation>
+					<animation effect="slide" end="0,-417" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + Control.IsVisible(2410) + $EXP[NextHomeFrom5] + $EXP[NextHomeTwo5]">Conditional</animation>
+					<animation effect="slide" end="0,-442" time="0" condition="[Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)] + Control.IsVisible(2510) + $EXP[NextHomeFrom6] + $EXP[NextHomeTwo6]">Conditional</animation>
 					<include content="NextRowSlide">
 						<param name="when" value="HomeLowWide" />
 						<param name="y" value="24" />
@@ -326,7 +327,7 @@
 			     and the slideshow dots, lifted and faded while a row has focus. -->
 			<control type="group">
 				<visible>$EXP[NextHeroHasSlides]</visible>
-				<animation effect="fade" time="300">VisibleChange</animation>
+				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<!-- A fade, not a visibility, so Up from the first row can still
 				     land on the buttons. -->
 				<include>NextHandoffOut</include>
@@ -388,8 +389,9 @@
 			     button. -->
 			<control type="group" id="3210">
 				<visible>$EXP[NextHomeEmpty]</visible>
-				<animation effect="fade" start="0" end="100" time="300" delay="500">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<animation effect="fade" start="0" end="100" time="300" delay="500" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+				<animation effect="fade" start="0" end="100" time="0" delay="500">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
@@ -434,8 +436,8 @@
 			     confirm) or, when it isn't installed, installs it. -->
 			<control type="group" id="3310">
 				<visible>$EXP[NextHelperOff]</visible>
-				<animation effect="fade" start="0" end="100" time="300">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<animation effect="fade" start="0" end="100" time="300" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
 				<control type="label">
 					<left>120</left>
 					<top>470</top>
@@ -579,7 +581,7 @@
 					<width>148</width>
 					<height>60</height>
 					<visible>$EXP[NextWeatherChipShown]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
+					<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 					<animation effect="slide" end="136,0" time="450" tween="cubic" easing="inout" condition="$EXP[NextBarCompact] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="slide" end="136,0" time="200" condition="$EXP[NextBarCompact] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="slide" end="136,0" time="0" condition="$EXP[NextBarCompact] + Skin.HasSetting(Next.Lite)">Conditional</animation>
@@ -600,7 +602,8 @@
 						<onleft>9108</onleft>
 						<onright>9151</onright>
 						<include>NextHomeBarDown</include>
-						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<animation effect="fade" start="100" end="40" time="0" condition="$EXP[NextWeatherBusy] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					</control>
 					<control type="label">
 						<left>16</left>
@@ -611,7 +614,8 @@
 						<textcolor>$VAR[NextDim]</textcolor>
 						<label>$INFO[Window(home).Property(Next.Weather.Now.Glyph)]</label>
 						<visible>!Control.HasFocus(9188)</visible>
-						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<animation effect="fade" start="100" end="40" time="0" condition="$EXP[NextWeatherBusy] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					</control>
 					<control type="label">
 						<left>16</left>
@@ -622,7 +626,8 @@
 						<textcolor>$VAR[NextRoom]</textcolor>
 						<label>$INFO[Window(home).Property(Next.Weather.Now.Glyph)]</label>
 						<visible>Control.HasFocus(9188)</visible>
-						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy]">Conditional</animation>
+						<animation effect="fade" start="100" end="40" time="200" condition="$EXP[NextWeatherBusy] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<animation effect="fade" start="100" end="40" time="0" condition="$EXP[NextWeatherBusy] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					</control>
 				</control>
 				<control type="button" id="9151">

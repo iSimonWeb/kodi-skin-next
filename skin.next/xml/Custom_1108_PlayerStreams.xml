@@ -101,8 +101,10 @@
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<include content="NextStreamsListSlides"><param name="list" value="11095" /></include>
-				<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="!VideoPlayer.HasSubtitles">Conditional</animation>
-				<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="VideoPlayer.Content(livetv)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="!VideoPlayer.HasSubtitles + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,160" time="0" condition="!VideoPlayer.HasSubtitles + Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="VideoPlayer.Content(livetv) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="slide" start="0,0" end="0,160" time="0" condition="VideoPlayer.Content(livetv) + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<include content="NextStreamsHeading"><param name="label" value="$LOCALIZE[287]" /></include>
 				<!-- Kodi's toggle, which keeps the chosen track. -->
 				<control type="group">

@@ -250,7 +250,7 @@
 						<align>center</align>
 						<itemgap>0</itemgap>
 						<visible>$EXP[NextVideoInfoMenuOpen]</visible>
-						<animation effect="fade" time="200">VisibleChange</animation>
+						<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 						<control type="group">
 							<width>560</width>
 							<height>16</height>
@@ -290,7 +290,7 @@
 						<itemgap>0</itemgap>
 						<defaultcontrol always="true">$PARAM[default]</defaultcontrol>
 						<visible allowhiddenfocus="true">$EXP[NextVideoInfoMenuOpen]</visible>
-						<animation effect="fade" time="200">VisibleChange</animation>
+						<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 						<include content="$PARAM[items]">
 							<param name="row" value="NextVideoInfoMenuRow" />
 							<param name="toggle" value="$PARAM[toggle]" />
@@ -579,7 +579,7 @@
 			<width>596</width>
 			<height>413</height>
 			<visible>$EXP[NextVideoInfoDetailsShown]</visible>
-			<animation effect="fade" time="200">VisibleChange</animation>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="image">
 				<top>0</top>
 				<width>596</width>

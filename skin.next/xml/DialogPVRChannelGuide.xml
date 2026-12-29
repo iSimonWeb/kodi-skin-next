@@ -17,7 +17,8 @@
 			<height>904</height>
 			<visible>String.IsEmpty(Window(home).Property(Next.ProgrammeInfo))</visible>
 			<include>NextOsdSlide</include>
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="$EXP[infodialog_active] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<include content="NextPVROsdPanel">
 				<param name="header" value="$INFO[VideoPlayer.ChannelName]" />
 			</include>

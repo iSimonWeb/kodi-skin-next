@@ -17,7 +17,8 @@
 	<controls>
 		<include>NextLibraryBackground</include>
 		<control type="group">
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="$EXP[infodialog_active] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<!-- Kodi focuses its view-as button (2) once the queue empties:
 			     ours hands focus back to the list. Cleared, the list holds
 			     only a ".." row that Container.NumItems leaves out, so it
@@ -32,8 +33,9 @@
 			</control>
 			<control type="group">
 				<visible>$EXP[NextPlaylistNone]</visible>
-				<animation effect="fade" start="0" end="100" time="300" delay="300">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<animation effect="fade" start="0" end="100" time="300" delay="300" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+				<animation effect="fade" start="0" end="100" time="0" delay="300">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
 				<control type="label">
 					<left>120</left>
 					<top>470</top>

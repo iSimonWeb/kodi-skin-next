@@ -30,16 +30,17 @@
 	<controls>
 		<include condition="$EXP[NextMenuTakes]">NextMenuTaken</include>
 		<!-- A menu beside its card leaves the scrim to Custom_1111_MenuSpot.xml,
-		     which keeps the card out of it. -->
+		     which keeps the card out of it. 1099 says so from the first frame
+		     (NextMenuTaken), before the note is in effect. -->
 		<control type="image">
 			<left>-1920</left>
 			<top>-1200</top>
 			<width>5760</width>
 			<height>3600</height>
-			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<animation effect="fade" start="0" end="100" time="300" condition="!Skin.HasSetting(Next.Lite)">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200" condition="!Skin.HasSetting(Next.Lite)">WindowClose</animation>
 			<texture colordiffuse="$VAR[NextScrimDialog]">colors/white.png</texture>
-			<visible>!$EXP[NextMenuPlaced]</visible>
+			<visible>!$EXP[NextMenuPlaced] + !Control.IsVisible(1099)</visible>
 		</control>
 		<control type="button">
 			<left>-1920</left>

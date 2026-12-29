@@ -49,7 +49,8 @@
 				     the pills as the video info's header is, with room for a title
 				     on two lines over the episode, as the facts below are few. -->
 				<control type="group">
-					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoMenuOpen] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<control type="grouplist">
 						<left>95</left>
 						<top>38</top>

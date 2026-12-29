@@ -40,7 +40,8 @@
 		<include>NextLibraryBackground</include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="Window.IsVisible(script-embuary-video.xml) | Window.IsVisible(script-embuary-person.xml) | Window.IsVisible(script-embuary-image.xml)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="[Window.IsVisible(script-embuary-video.xml) | Window.IsVisible(script-embuary-person.xml) | Window.IsVisible(script-embuary-image.xml)] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="[Window.IsVisible(script-embuary-video.xml) | Window.IsVisible(script-embuary-person.xml) | Window.IsVisible(script-embuary-image.xml)] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<!-- The fanart, full-bleed through Home's hero fade: opaque top right,
 			     faint under the text, gone by the rows. -->
 			<control type="image">
@@ -85,7 +86,8 @@
 					     px left of the text, its items 25 px in, so a mixed logo's
 					     shadow isn't cut at the logo's left. -->
 					<control type="group">
-						<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoMenuOpen] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 						<control type="grouplist">
 							<left>95</left>
 							<top>38</top>
@@ -113,7 +115,8 @@
 									<fadetime>160</fadetime>
 									<texture>$VAR[NextInfoLogo]</texture>
 									<colordiffuse>$VAR[NextInfoLogoTint]</colordiffuse>
-									<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady]">Conditional</animation>
+									<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+									<animation effect="fade" start="0" end="100" time="0" condition="$EXP[NextInfoLogoReady] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 								</control>
 							</control>
 							<control type="textbox">
@@ -198,7 +201,7 @@
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$VAR[NextInfoTitle]</label>
 					<visible>$EXP[NextVideoInfoPosterRow]</visible>
-					<animation effect="fade" time="300">VisibleChange</animation>
+					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				</control>
 
 				<!-- The rows. At rest the first one's title sits at y=712, so a cast
@@ -207,7 +210,8 @@
 				     Home it stops under its predecessor and the seasons stay up. -->
 				<control type="group">
 					<top>712</top>
-					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoMenuOpen] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="slide" end="0,-536" time="450" tween="cubic" easing="inout" condition="$EXP[NextVideoInfoPosterRow] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="slide" end="0,-536" time="0" condition="$EXP[NextVideoInfoPosterRow] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
 					<control type="grouplist">

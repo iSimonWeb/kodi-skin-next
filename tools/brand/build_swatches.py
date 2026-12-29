@@ -151,7 +151,7 @@ def build():
                     "\t\t\t\t<font>next_display_xb40</font>\n"
                     "\t\t\t\t<textcolor>$VAR[NextRoom]</textcolor>\n"
                     "\t\t\t\t<label>#</label>\n"
-                    f"\t\t\t\t<animation effect=\"zoom\" end=\"108\" center=\"auto\" time=\"240\" tween=\"cubic\" easing=\"out\" condition=\"Control.HasFocus({cid}) + !Skin.HasSetting(Next.ReduceMotion)\">Conditional</animation>\n"
+                    f"\t\t\t\t<animation effect=\"zoom\" end=\"108\" center=\"auto\" time=\"240\" tween=\"cubic\" easing=\"out\" condition=\"Control.HasFocus({cid}) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)\">Conditional</animation>\n"
                     "\t\t\t</control>\n")
             else:
                 click = f"RunScript(script.next.helper,accent,{pid})"
@@ -172,7 +172,7 @@ def build():
                 f"\t\t\t\t<width>{PICK}</width>\n\t\t\t\t<height>{PICK}</height>\n"
                 f"\t\t\t\t<texture>next/disc{PICK}.png</texture>\n"
                 f"\t\t\t\t<colordiffuse>$VAR[{var_name(pid)}]</colordiffuse>\n"
-                f"\t\t\t\t<animation effect=\"zoom\" end=\"108\" center=\"auto\" time=\"240\" tween=\"cubic\" easing=\"out\" condition=\"Control.HasFocus({cid}) + !Skin.HasSetting(Next.ReduceMotion)\">Conditional</animation>\n"
+                f"\t\t\t\t<animation effect=\"zoom\" end=\"108\" center=\"auto\" time=\"240\" tween=\"cubic\" easing=\"out\" condition=\"Control.HasFocus({cid}) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)\">Conditional</animation>\n"
                 "\t\t\t</control>\n"
                 f"{glyph}"
                 "\t\t\t<control type=\"image\">\n"
@@ -188,7 +188,7 @@ def build():
                 f"\t\t\t\t<texture>next/ring{ring}.png</texture>\n"
                 "\t\t\t\t<colordiffuse>$VAR[NextScreen]</colordiffuse>\n"
                 f"\t\t\t\t<visible>Control.HasFocus({cid})</visible>\n"
-                "\t\t\t\t<animation effect=\"fade\" time=\"240\" tween=\"cubic\" easing=\"out\">VisibleChange</animation>\n"
+                "\t\t\t\t<animation effect=\"fade\" time=\"240\" tween=\"cubic\" easing=\"out\" condition=\"!Skin.HasSetting(Next.Lite)\">VisibleChange</animation>\n"
                 "\t\t\t</control>\n"
                 "\t\t</control>")
     out.insert(0, "\n".join([

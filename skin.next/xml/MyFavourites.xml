@@ -12,7 +12,8 @@
 	<controls>
 		<include>NextLibraryBackground</include>
 		<control type="group">
-			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="$EXP[infodialog_active] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<!-- With none yet, Kodi's ".." is the only item: the views fade out
 			     but keep focus, so Left still opens the rail. -->
 			<control type="group">
@@ -30,7 +31,7 @@
 				<top>176</top>
 				<bottom>176</bottom>
 				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="grouplist">
 					<width>100%</width>
 					<bottom>0</bottom>
@@ -80,7 +81,7 @@
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<visible>$EXP[NextFavDetails]</visible>
-						<animation effect="fade" start="0" end="100" time="200">Visible</animation>
+						<animation effect="fade" start="0" end="100" time="200" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
 						<control type="label">
 							<width>100%</width>
 							<height>34</height>
@@ -119,8 +120,9 @@
 			</control>
 			<control type="group">
 				<visible>$EXP[NextFavouritesNone]</visible>
-				<animation effect="fade" start="0" end="100" time="300" delay="300">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+				<animation effect="fade" start="0" end="100" time="300" delay="300" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+				<animation effect="fade" start="0" end="100" time="0" delay="300">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="200" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
 				<control type="label">
 					<left>120</left>
 					<top>470</top>

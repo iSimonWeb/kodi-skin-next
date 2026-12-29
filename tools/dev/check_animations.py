@@ -4,6 +4,8 @@ Kodi. When a control shows again, Kodi undoes only its first one
 (CGUIControl::QueueAnimation), whichever ran: a second that faded it out leaves
 it clear for good. Choose between two with conditional includes, or fade with a
 Conditional animation, which undoes itself.
+Also that no animation on a window itself has a condition: Kodi ignores it
+there, and plays the animation always.
 Not seen: an include named by a param, and what a caller puts in <nested />.
 Run: python3 -I tools/dev/check_animations.py
 """
@@ -44,10 +46,25 @@ def hides(node, on, seen=()):
     return count
 
 
+def conditioned(node, on, seen=()):
+    """The conditions of the animations right under node, through includes."""
+    for child in node:
+        if child.tag == "animation" and child.get("condition"):
+            yield child.get("condition")
+        elif child.tag == "include" and loads(child.get("condition"), on):
+            name = child.get("content") or (child.text or "").strip()
+            if name in includes and name not in seen:
+                body = includes[name].find("definition")
+                yield from conditioned(includes[name] if body is None else body, on, (*seen, name))
+
+
 bad = set()
 for size in range(len(SETTINGS) + 1):
     for on in itertools.combinations(SETTINGS, size):
         for name, root in roots.items():
+            if root.tag == "window":
+                for condition in conditioned(root, on):
+                    bad.add(f"{name}: an animation on the window asks {condition}")
             for control in root.iter("control"):
                 if hides(control, on) > 1:
                     bad.add(f"{name}: {control.get('type')} {control.get('id') or ''} with {', '.join(on) or 'neither setting'}")

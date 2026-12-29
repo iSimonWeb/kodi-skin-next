@@ -76,7 +76,8 @@
 					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextMusicInfoRow] + Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextMusicInfoRow] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<control type="group">
-						<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+						<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoMenuOpen] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 						<include>NextMusicInfoPool</include>
 						<!-- The cover, the card's square at the header's height, its
 						     foot level with the text's. -->
@@ -140,7 +141,8 @@
 									<fadetime>160</fadetime>
 									<texture>$VAR[NextInfoLogo]</texture>
 									<colordiffuse>$VAR[NextInfoLogoTint]</colordiffuse>
-									<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady]">Conditional</animation>
+									<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoLogoReady] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+									<animation effect="fade" start="0" end="100" time="0" condition="$EXP[NextInfoLogoReady] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 								</control>
 							</control>
 							<control type="textbox">
@@ -236,7 +238,7 @@
 					<textcolor>$VAR[NextScreen]</textcolor>
 					<label>$VAR[NextMusicInfoTitle]</label>
 					<visible>$EXP[NextMusicInfoRow]</visible>
-					<animation effect="fade" time="300">VisibleChange</animation>
+					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				</control>
 
 				<!-- Kodi's list 50, a vertical panel so one control can be both
@@ -249,7 +251,8 @@
 				<control type="group">
 					<top>712</top>
 					<visible>$EXP[NextMusicInfoHasList]</visible>
-					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoMenuOpen] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="slide" end="0,-536" time="450" tween="cubic" easing="inout" condition="$EXP[NextMusicInfoRow] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="slide" end="0,-536" time="0" condition="$EXP[NextMusicInfoRow] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
 					<animation effect="slide" end="1120,-624" time="0" condition="$EXP[NextMusicInfoColumn]">Conditional</animation>

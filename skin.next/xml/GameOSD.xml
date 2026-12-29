@@ -20,7 +20,7 @@
 				<width>768</width>
 				<centertop>50%</centertop>
 				<height>1000</height>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<include content="DialogBackgroundCommons">
 					<param name="width" value="768" />
 					<param name="height" value="1000" />
@@ -80,7 +80,7 @@
 			</control>
 			<control type="group" id="20">
 				<visible>!System.GetBool(gamesgeneral.showosdhelp)</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="group">
 					<centerleft>50%</centerleft>
 					<width>768</width>

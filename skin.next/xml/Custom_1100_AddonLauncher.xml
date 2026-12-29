@@ -8,7 +8,8 @@
 	<defaultcontrol>9000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<!-- The backdrop: room, and the bias glows in the accent, stepped back. -->
+		<!-- The backdrop: room, and the bias glows in the accent, stepped back;
+		     Lite has none. -->
 		<control type="image">
 			<include>FullScreenDimensions</include>
 			<texture>colors/white.png</texture>
@@ -19,12 +20,14 @@
 			<aspectratio>scale</aspectratio>
 			<texture>next/bias_glow_tr.png</texture>
 			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
+			<visible>!Skin.HasSetting(Next.Lite)</visible>
 		</control>
 		<control type="image">
 			<include>FullScreenDimensions</include>
 			<aspectratio>scale</aspectratio>
 			<texture>next/bias_glow_bl.png</texture>
 			<colordiffuse>$VAR[NextAccentGlow]</colordiffuse>
+			<visible>!Skin.HasSetting(Next.Lite)</visible>
 		</control>
 
 		<control type="group">

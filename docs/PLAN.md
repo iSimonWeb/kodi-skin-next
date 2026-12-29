@@ -316,8 +316,10 @@ quick, functional feedback.
 
 - **Reduce motion** skin setting: removes push-in, zooms and slides, and
   keeps short fades.
-- **Lite mode** skin setting for low-power boxes (Fire TV, Raspberry Pi): no
-  colour crossfade, no glow, fewer layered textures.
+- **Lite mode** skin setting for low-power boxes (Fire TV, Raspberry Pi): what
+  Reduce motion drops, and the fades too, so every change is one cut; no glow,
+  fewer layered textures. What stays: the busy spinner and the buffering ring, waits
+  that spare a flash, and the short crossfade of a picture that swaps in place.
 
 ### 4.6 Review against the brief (what we changed and why)
 

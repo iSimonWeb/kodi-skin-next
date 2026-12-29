@@ -16,7 +16,7 @@
 		<definition>
 			<control type="group">
 				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
-				<animation effect="fade" time="300">VisibleChange</animation>
+				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<!-- Opaque base in room: Estuary's background and fanart don't show through. -->
 				<control type="image">
 					<depth>DepthBackground</depth>
@@ -47,7 +47,7 @@
 			<control type="group">
 				<depth>DepthBackground</depth>
 				<visible>$PARAM[visible]</visible>
-				<animation effect="fade" time="300">VisibleChange</animation>
+				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="image">
 					<include>FullScreenDimensions</include>
 					<texture>colors/white.png</texture>
@@ -119,7 +119,8 @@
 			<control type="group">
 				<depth>DepthBackground</depth>
 				<visible>!Skin.HasSetting(Next.Lite)</visible>
-				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]]">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="0" condition="![$PARAM[active]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<control type="group">
 					<animation effect="fade" start="55" end="55" time="0" reversible="false" condition="Skin.HasSetting(Next.Light)">Conditional</animation>
 					<control type="image">
@@ -143,7 +144,8 @@
 					<visible>$PARAM[fanart_shown]</visible>
 					<include>NextHandoffFadeIn</include>
 					<!-- Hides the slot's last picture while the new one loads; alpha still loads it. -->
-					<animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending))">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="0" time="0" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				</control>
 			</control>
 		</definition>
@@ -1205,7 +1207,7 @@
 	</variable>
 
 	<!-- Motion (PLAN §4.5). Reduce motion drops the zooms and slides and keeps
-	     the fades. Kodi runs only the first animation of a type whose condition
+	     the fades; Lite drops the fades too. Kodi runs only the first animation of a type whose condition
 	     holds, so a reduced variant follows the full one. -->
 	<!-- A labelled card's lines travel between their resting place and the
 	     focused one in step with the zoom, so they move rather than jump:
@@ -1213,10 +1215,10 @@
 	<include name="NextCardLabelDrop">
 		<param name="motion">true</param>
 		<definition>
-			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion) + [$PARAM[motion]]">
+			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + [$PARAM[motion]]">
 				<effect type="slide" start="0,-$PARAM[drop]" end="0,0" time="240" tween="cubic" easing="out" />
 			</animation>
-			<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 				<effect type="slide" start="0,0" end="0,-$PARAM[drop]" time="240" tween="cubic" easing="out" />
 			</animation>
 		</definition>
@@ -1226,7 +1228,7 @@
 	     way back the focused lines take over at once. -->
 	<include name="NextCardLabelRise">
 		<definition>
-			<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 				<effect type="slide" start="0,$PARAM[drop]" end="0,0" time="240" tween="cubic" easing="out" />
 			</animation>
 		</definition>
@@ -1236,10 +1238,10 @@
 	<include name="NextCardFocusZoom">
 		<param name="motion">true</param>
 		<definition>
-			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion) + [$PARAM[motion]]">
+			<animation type="Focus" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + [$PARAM[motion]]">
 				<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
 			</animation>
-			<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion)">
+			<animation type="Unfocus" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 				<effect type="zoom" start="108" end="100" time="240" tween="cubic" easing="out" center="auto" />
 			</animation>
 		</definition>
@@ -1253,7 +1255,7 @@
 	<include name="NextCardFocusJump">
 		<param name="motion">true</param>
 		<definition>
-			<animation type="Focus" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + ![$PARAM[motion]]">
+			<animation type="Focus" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite) + ![$PARAM[motion]]">
 				<effect type="zoom" start="108" end="108" time="0" center="auto" />
 			</animation>
 		</definition>
@@ -1261,28 +1263,28 @@
 	<!-- A card shown focused outside a list (the settings preview). Not
 	     reversible: reversing a 108 to 108 zoom would hold it at 108. -->
 	<include name="NextCardHeldZoom">
-		<animation effect="zoom" start="108" end="108" time="0" center="auto" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+		<animation effect="zoom" start="108" end="108" time="0" center="auto" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 	</include>
 	<!-- The ring and the title fade over the zoom's time and curve, so the ring
 	     doesn't land before the card has grown. -->
 	<include name="NextFocusFade">
-		<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out">Focus</animation>
-		<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Unfocus</animation>
+		<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.Lite)">Focus</animation>
+		<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.Lite)">Unfocus</animation>
 	</include>
 	<!-- A card's ring and title: NextFocusFade, with the fade in only while
 	     focus_motion holds (NextCardFocusZoom). -->
 	<include name="NextCardFocusFade">
 		<param name="motion">true</param>
 		<definition>
-			<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out" condition="$PARAM[motion]">Focus</animation>
-			<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Unfocus</animation>
+			<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out" condition="[$PARAM[motion]] + !Skin.HasSetting(Next.Lite)">Focus</animation>
+			<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.Lite)">Unfocus</animation>
 		</definition>
 	</include>
-	<!-- A row's scroll: 300 ms, cubic out; with reduce motion, a jump. Kodi reads
+	<!-- A row's scroll: 300 ms, cubic out; with reduce motion or Lite, a jump. Kodi reads
 	     it when the window loads. -->
 	<include name="NextRowScroll">
-		<include condition="!Skin.HasSetting(Next.ReduceMotion)">NextRowScrollTime</include>
-		<include condition="Skin.HasSetting(Next.ReduceMotion)">NextRowScrollNone</include>
+		<include condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextRowScrollTime</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)">NextRowScrollNone</include>
 	</include>
 	<include name="NextRowScrollTime">
 		<scrolltime tween="cubic" easing="out">300</scrolltime>
@@ -1293,18 +1295,26 @@
 	<!-- Window open and close: a fade plus a zoom from 98, 200 ms, cubic out,
 	     about the screen's centre: at window level and on groups without a size,
 	     center="auto" has no rect to find a centre in. Estuary's shared window
-	     animations point here. -->
+	     animations point here. Lite has none. Conditional includes choose,
+	     not the animations' own conditions: on a window itself Kodi ignores
+	     those (check_animations.py). -->
 	<include name="NextWindowOpenClose">
-		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+		<include condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowOpenCloseMoving</include>
+		<include condition="Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">NextWindowOpenCloseFading</include>
+	</include>
+	<include name="NextWindowOpenCloseMoving">
+		<animation type="WindowOpen" reversible="false">
 			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
 			<effect type="zoom" start="98" end="100" time="200" tween="cubic" easing="out" center="50%,50%" />
 		</animation>
-		<animation type="WindowOpen" reversible="false">
-			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
-		</animation>
-		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+		<animation type="WindowClose" reversible="false">
 			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
 			<effect type="zoom" start="100" end="98" time="200" tween="cubic" easing="out" center="50%,50%" />
+		</animation>
+	</include>
+	<include name="NextWindowOpenCloseFading">
+		<animation type="WindowOpen" reversible="false">
+			<effect type="fade" start="0" end="100" time="200" tween="cubic" easing="out" />
 		</animation>
 		<animation type="WindowClose" reversible="false">
 			<effect type="fade" start="100" end="0" time="200" tween="cubic" easing="out" />
@@ -1315,18 +1325,18 @@
 	     goes as the OSD does: 24 px from the right and a fade, 220 ms, cubic
 	     out; reduce motion keeps the fade. -->
 	<include name="NextNoticeOpenClose">
-		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
 			<effect type="slide" start="24,0" end="0,0" time="220" tween="cubic" easing="out" />
 		</animation>
-		<animation type="WindowOpen" reversible="false">
+		<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="0" end="100" time="220" tween="cubic" easing="out" />
 		</animation>
-		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
 			<effect type="slide" start="0,0" end="24,0" time="220" tween="cubic" easing="out" />
 		</animation>
-		<animation type="WindowClose" reversible="false">
+		<animation type="WindowClose" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 			<effect type="fade" start="100" end="0" time="220" tween="cubic" easing="out" />
 		</animation>
 	</include>
@@ -1623,8 +1633,8 @@
 			<control type="group">
 				<visible>$PARAM[focus]</visible>
 				<include>NextFocusFade</include>
-				<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out">Visible</animation>
-				<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out">Hidden</animation>
+				<animation effect="fade" start="0" end="100" time="240" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+				<animation effect="fade" start="100" end="0" time="240" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>
@@ -1797,7 +1807,8 @@
 				</control>
 				<control type="group">
 					<visible>!Integer.IsGreater(Container($PARAM[id]).NumItems,0) + !Container($PARAM[id]).IsUpdating</visible>
-					<animation effect="fade" start="0" end="100" time="300" delay="300">Visible</animation>
+					<animation effect="fade" start="0" end="100" time="300" delay="300" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+					<animation effect="fade" start="0" end="100" time="0" delay="300">Visible</animation>
 					<control type="label">
 						<left>120</left>
 						<top>470</top>
@@ -1842,7 +1853,7 @@
 			<left>600</left>
 			<top>200</top>
 			<visible>$EXP[NextSkinDoor]</visible>
-			<animation effect="fade" time="200">VisibleChange</animation>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="image">
 				<width>1176</width>
 				<height>648</height>
@@ -2173,7 +2184,7 @@
 				<height>60</height>
 				<visible>$EXP[NextMiniPlayerShown]</visible>
 				<visible>$PARAM[visible]</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<!-- Home's compact bar hides search and settings: the pill takes
 				     their seat, 32 px before the clock as in the full bar, on the
 				     bar's own timing. -->
@@ -2933,7 +2944,7 @@
 					<width>60</width>
 					<height>$PARAM[height]</height>
 					<visible>Window.IsActive(10099) + [Control.HasFocus($PARAM[list_id]) | Control.HasFocus($PARAM[id]) | Control.HasFocus($PARAM[other_id])]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
+					<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 					<include content="NextPagerDisc">
 						<param name="lit" value="Control.HasFocus($PARAM[id])" />
 						<param name="height" value="$PARAM[height]" />
@@ -2956,7 +2967,7 @@
 			</include>
 			<control type="group">
 				<visible>$PARAM[lit]</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<include content="NextPagerDiscLayer">
 					<param name="height" value="$PARAM[height]" />
 					<param name="caret" value="$PARAM[caret]" />
@@ -3008,7 +3019,7 @@
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<visible>ControlGroup($PARAM[bar]).HasFocus</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="button" id="9990">
 					<left>-18</left>
 					<width>88</width>
@@ -3048,7 +3059,7 @@
 				<left>$PARAM[left]</left>
 				<top>$PARAM[top]</top>
 				<visible>ControlGroup($PARAM[bar]).HasFocus</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="button" id="9990">
 					<left>-18</left>
 					<width>88</width>
@@ -3118,7 +3129,7 @@
 				<width>60</width>
 				<height>60</height>
 				<visible>$EXP[NextWayOutShown] | Control.HasFocus(9991)</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="button" id="9991">
 					<width>60</width>
 					<height>60</height>
@@ -3290,7 +3301,7 @@
 			<control type="group">
 				<left>2</left>
 				<visible>Window.IsActive(10099)</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<include content="NextPagerDisc">
 					<param name="lit" value="Control.HasFocus($PARAM[id])" />
 					<param name="height" value="60" />
@@ -3345,15 +3356,16 @@
 	<expression name="NextCanvas1080">![String.IsEqual(Skin.AspectRatio,4:3) | String.IsEqual(Skin.AspectRatio,3:2) | $EXP[NextCanvas1200]]</expression>
 	<!-- One slide of a page of rows, y px up while $EXP[Next<when>] holds. -->
 	<include name="NextRowSlide">
-		<animation effect="slide" end="0,-$PARAM[y]" time="300" tween="cubic" easing="out" condition="$EXP[Next$PARAM[when]] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
-		<animation effect="slide" end="0,-$PARAM[y]" time="0" condition="$EXP[Next$PARAM[when]] + Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+		<animation effect="slide" end="0,-$PARAM[y]" time="300" tween="cubic" easing="out" condition="$EXP[Next$PARAM[when]] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="slide" end="0,-$PARAM[y]" time="0" condition="$EXP[Next$PARAM[when]] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
 	</include>
 	<!-- A row the page has passed: it fades, then steps off the screen, as a
 	     pointer would still find its cards. The step takes 1 ms: Kodi never
 	     brings back a delayed slide of none. -->
 	<include name="NextRowAbove">
 		<definition>
-			<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[above]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="200" condition="[$PARAM[above]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="[$PARAM[above]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<animation effect="slide" end="0,-2000" time="1" delay="200" condition="$PARAM[above]">Conditional</animation>
 		</definition>
 	</include>
@@ -3392,11 +3404,11 @@
 				<left>120</left>
 				<top>196</top>
 				<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index])</visible>
-				<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion)">
+				<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 					<effect type="slide" start="-40,0" end="0,0" time="450" delay="150" tween="cubic" easing="out" />
 					<effect type="fade" start="0" end="100" time="450" delay="150" tween="cubic" easing="out" />
 				</animation>
-				<animation type="Visible" reversible="false">
+				<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 					<effect type="fade" start="0" end="100" time="450" delay="150" tween="cubic" easing="out" />
 				</animation>
 				<!-- The clearlogo, kept to its shape at the box's lower left. -->
@@ -3432,7 +3444,7 @@
 				<left>120</left>
 				<top>440</top>
 				<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index])</visible>
-				<animation type="Visible" reversible="false">
+				<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 					<effect type="fade" start="0" end="100" time="450" delay="150" tween="cubic" easing="out" />
 				</animation>
 				<!-- The meta tokens, 28 px apart; the helper writes only those it has. -->
@@ -4642,10 +4654,10 @@
 					<texture border="3">next/disc6.png</texture>
 					<colordiffuse>$VAR[NextAccent]</colordiffuse>
 					<visible>Integer.IsEqual(Container(3001).CurrentItem,$PARAM[index]) + !$EXP[NextHomeInRows]</visible>
-					<animation type="Visible" reversible="false">
+					<animation type="Visible" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 						<effect type="zoom" start="0,100" end="100,100" center="0,3" time="9000" />
 					</animation>
-					<animation type="WindowOpen" reversible="false">
+					<animation type="WindowOpen" reversible="false" condition="!Skin.HasSetting(Next.Lite)">
 						<effect type="zoom" start="0,100" end="100,100" center="0,3" time="9000" />
 					</animation>
 				</control>
@@ -4918,13 +4930,13 @@
 	<expression name="NextSettingsScroll1">!String.IsEmpty(Window(Home).Property(Next.Settings.Scrolled)) + $EXP[NextSettingsShort]</expression>
 	<include name="NextSettingsScrolledPast">
 		<visible>!$EXP[NextSettingsScroll1]</visible>
-		<animation effect="fade" time="200">VisibleChange</animation>
+		<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 	</include>
 	<!-- The preview and the help, which would peek out beside the bar
 	     dialog's panel (script-next-bar.xml): hidden while it is open. -->
 	<include name="NextSettingsUnderBarDialog">
 		<visible>!Window.IsVisible(script-next-bar.xml)</visible>
-		<animation effect="fade" time="200">VisibleChange</animation>
+		<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 	</include>
 	<!-- Home's bar and the rail: how many entries are selected, which the
 	     helper words in Next.Bar.Summary, or why the order can't change. -->
@@ -5251,7 +5263,7 @@
 	</include>
 	<!-- The busy spinner: Phosphor's circle-notch turning in the accent, the
 	     player's dark one over fullscreen video and the visualisation. It
-	     turns under reduce motion too, being a small indicator. -->
+	     turns under reduce motion and Lite too: still, it would read as a hang. -->
 	<variable name="NextBusyAccent">
 		<value condition="Window.IsVisible(fullscreenvideo) | Window.IsActive(visualisation)">$VAR[NextAccentDark]</value>
 		<value>$VAR[NextAccent]</value>

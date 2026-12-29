@@ -471,7 +471,7 @@
 				<width>$PARAM[size]</width>
 				<height>$PARAM[size]</height>
 				<visible>$PARAM[visible]</visible>
-				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !Skin.HasSetting(Next.ReduceMotion)">
+				<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 					<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
 				</animation>
 				<control type="button" id="$PARAM[id]">
@@ -997,10 +997,14 @@
 	</include>
 	<include name="NextStreamsListSlides">
 		<definition>
-			<animation effect="slide" start="0,0" end="0,320" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,0)">Conditional</animation>
-			<animation effect="slide" start="0,0" end="0,240" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,1)">Conditional</animation>
-			<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,2)">Conditional</animation>
-			<animation effect="slide" start="0,0" end="0,80" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,3)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,320" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,0) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,320" time="0" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,0) + Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,240" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,1) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,240" time="0" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,1) + Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,160" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,2) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,160" time="0" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,2) + Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,80" time="160" tween="cubic" easing="out" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,3) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" start="0,0" end="0,80" time="0" condition="Integer.IsEqual(Container($PARAM[list]).NumItems,3) + Skin.HasSetting(Next.Lite)">Conditional</animation>
 		</definition>
 	</include>
 	<!-- A track: its language, the detail under it, and a check on the playing one. -->

@@ -78,12 +78,12 @@
 		<value>594B5BD6</value>
 	</variable>
 	<!-- The two glows in one family's colour: families crossfade as focus walks
-	     the strips, and Lite swaps them at once. -->
+	     the strips, and Lite has none. -->
 	<include name="NextWeatherGlow">
 		<definition>
 			<control type="group">
-				<visible>$PARAM[when]</visible>
-				<animation effect="fade" time="400" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+				<visible>[$PARAM[when]] + !Skin.HasSetting(Next.Lite)</visible>
+				<animation effect="fade" time="400">VisibleChange</animation>
 				<control type="image">
 					<include>FullScreenDimensions</include>
 					<aspectratio>scale</aspectratio>
@@ -181,11 +181,12 @@
 	<!-- The page's lift and the fade of what it lifts past; reduce motion
 	     lands at once. -->
 	<include name="NextWeatherLift">
-		<animation effect="slide" end="0,$PARAM[y]" time="300" tween="cubic" easing="out" condition="[$PARAM[when]] + !Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
-		<animation effect="slide" end="0,$PARAM[y]" time="0" condition="[$PARAM[when]] + Skin.HasSetting(Next.ReduceMotion)">Conditional</animation>
+		<animation effect="slide" end="0,$PARAM[y]" time="300" tween="cubic" easing="out" condition="[$PARAM[when]] + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="slide" end="0,$PARAM[y]" time="0" condition="[$PARAM[when]] + [Skin.HasSetting(Next.ReduceMotion) | Skin.HasSetting(Next.Lite)]">Conditional</animation>
 	</include>
 	<include name="NextWeatherFade">
-		<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[when]">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="200" condition="[$PARAM[when]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+		<animation effect="fade" start="100" end="0" time="0" condition="[$PARAM[when]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 	</include>
 
 	<!-- A strip of the forecast: its title, then narrow columns without cards,
@@ -259,7 +260,7 @@
 		<definition>
 			<control type="group">
 				<visible>$PARAM[has_focus]</visible>
-				<animation effect="fade" time="150">VisibleChange</animation>
+				<animation effect="fade" time="150" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="image">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[height]</height>

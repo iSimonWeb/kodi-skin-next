@@ -13,7 +13,8 @@
 			<width>600</width>
 			<height>120</height>
 			<include>NextNoticeOpenClose</include>
-			<animation effect="slide" end="0,144" time="220" tween="cubic" easing="out" condition="Window.IsVisible(notification)">Conditional</animation>
+			<animation effect="slide" end="0,144" time="220" tween="cubic" easing="out" condition="Window.IsVisible(notification) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="slide" end="0,144" time="0" condition="Window.IsVisible(notification) + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<control type="image">
 				<width>600</width>
 				<height>120</height>

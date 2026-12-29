@@ -18,7 +18,7 @@
 			<depth>DepthBackground</depth>
 			<visible>!Skin.HasSetting(Next.Lite)</visible>
 			<visible>!Window.IsVisible(movieinformation) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation)</visible>
-			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.ReduceMotion)">VisibleChange</animation>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="image">
 				<left>0</left>
 				<top>0</top>

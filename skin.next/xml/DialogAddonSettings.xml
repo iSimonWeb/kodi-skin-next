@@ -28,7 +28,8 @@
 				<param name="close_right" value="40" />
 			</include>
 			<control type="grouplist" id="3">
-				<animation effect="fade" start="100" end="50" time="200" condition="!$EXP[NextSettingsOnCategory]">Conditional</animation>
+				<animation effect="fade" start="100" end="50" time="200" condition="!$EXP[NextSettingsOnCategory] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="fade" start="100" end="50" time="0" condition="!$EXP[NextSettingsOnCategory] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<left>24</left>
 				<top>112</top>
 				<width>360</width>

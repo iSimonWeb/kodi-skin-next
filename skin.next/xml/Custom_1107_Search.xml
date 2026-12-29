@@ -63,7 +63,8 @@
 			     cap is the room the right side leaves, as the helper measures
 			     it (search_fit.py): keep the ids it reads in step. -->
 			<control type="group" id="9003">
-				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchLifted] + ![ControlGroup(9003).HasFocus + ![$EXP[NextSearchLiftedLow]]]">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextSearchLifted] + ![ControlGroup(9003).HasFocus + ![$EXP[NextSearchLiftedLow]]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextSearchLifted] + ![ControlGroup(9003).HasFocus + ![$EXP[NextSearchLiftedLow]]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<animation effect="slide" end="0,-2000" time="1" delay="200" condition="$EXP[NextSearchLiftedLow]">Conditional</animation>
 				<include content="NextBarReach">
 					<param name="view" value="4989" />
@@ -363,7 +364,7 @@
 					<control type="group" id="4910">
 						<height>620</height>
 						<visible>$EXP[NextSearchEmpty]</visible>
-						<animation effect="fade" start="0" end="100" time="300">Visible</animation>
+						<animation effect="fade" start="0" end="100" time="300" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
 						<control type="label">
 							<left>120</left>
 							<top>270</top>

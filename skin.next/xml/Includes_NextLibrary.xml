@@ -1034,7 +1034,7 @@
 			<animation type="Visible" condition="!Skin.HasSetting(Next.Lite)">
 				<effect type="fade" start="0" end="100" time="240" tween="cubic" easing="out" />
 			</animation>
-			<animation type="Hidden">
+			<animation type="Hidden" condition="!Skin.HasSetting(Next.Lite)">
 				<effect type="fade" start="100" end="0" time="200" delay="400" />
 			</animation>
 			<animation effect="fade" start="100" end="0" time="200" condition="!$PARAM[open] + !$EXP[NextRailPointed] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
@@ -1828,7 +1828,7 @@
 		<definition>
 		<control type="group" id="9189">
 			<visible>$EXP[NextMiniPlayerShown]</visible>
-			<animation effect="fade" time="200">VisibleChange</animation>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="group">
 				<left>32</left>
 				<bottom>72</bottom>

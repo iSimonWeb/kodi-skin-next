@@ -497,7 +497,7 @@
 				<top>176</top>
 				<bottom>176</bottom>
 				<visible>$PARAM[visible] + !String.IsEmpty($PARAM[item].Label) + !$PARAM[item].IsParentFolder</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="grouplist">
 					<top>0</top>
 					<bottom>0</bottom>
@@ -724,7 +724,7 @@
 				<width>360</width>
 				<height>160</height>
 				<visible>!String.IsEmpty(PVR.ChannelNumberInput)</visible>
-				<animation effect="fade" time="120">VisibleChange</animation>
+				<animation effect="fade" time="120" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="image">
 					<width>360</width>
 					<height>160</height>
@@ -966,7 +966,7 @@
 			<right>118</right>
 			<height>232</height>
 			<visible>!String.IsEmpty(Container(50).ListItem.Label) + Integer.IsGreater(Container(50).NumItems,0)</visible>
-			<animation effect="fade" time="200">VisibleChange</animation>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="group">
 				<width>400</width>
 				<height>225</height>
@@ -1081,7 +1081,7 @@
 					<top>4</top>
 					<width>72</width>
 					<height>72</height>
-					<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !Skin.HasSetting(Next.ReduceMotion)">
+					<animation type="Conditional" condition="Control.HasFocus($PARAM[id]) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">
 						<effect type="zoom" start="100" end="108" time="240" tween="cubic" easing="out" center="auto" />
 					</animation>
 					<control type="button" id="$PARAM[id]">
@@ -1563,7 +1563,7 @@
 				<width>760</width>
 				<height>360</height>
 				<visible>$PARAM[visible]</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="image">
 					<width>112</width>
 					<height>112</height>
@@ -1817,7 +1817,8 @@
 			<height>308</height>
 			<orientation>vertical</orientation>
 			<itemgap>0</itemgap>
-			<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen]">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="200" condition="$EXP[NextVideoInfoMenuOpen] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+			<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoMenuOpen] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			<include content="NextPVRInfoFact"><param name="title" value="$LOCALIZE[206]" /><param name="label" value="$VAR[NextPVRInfoCast]" /><param name="visible" value="!String.IsEmpty(ListItem.Cast)" /></include>
 			<include content="NextPVRInfoFact"><param name="title" value="$LOCALIZE[20339]" /><param name="label" value="$VAR[NextPVRInfoDirector]" /><param name="visible" value="!String.IsEmpty(ListItem.Director)" /></include>
 			<include content="NextPVRInfoFact"><param name="title" value="$LOCALIZE[20417]" /><param name="label" value="$VAR[NextPVRInfoWriter]" /><param name="visible" value="!String.IsEmpty(ListItem.Writer)" /></include>

@@ -1192,7 +1192,7 @@
 			<top>176</top>
 			<bottom>176</bottom>
 			<visible>!String.IsEmpty(ListItem.Label) + !$EXP[NextEventLogNone]</visible>
-			<animation effect="fade" time="200">VisibleChange</animation>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="grouplist">
 				<top>0</top>
 				<bottom>0</bottom>
@@ -1320,7 +1320,7 @@
 					<textcolor>$VAR[NextAccent]</textcolor>
 					<label>$LOCALIZE[31924]</label>
 					<visible>$PARAM[destination]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
+					<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				</control>
 				<control type="label" id="$PARAM[path_id]">
 					<left>36</left>
@@ -1332,8 +1332,9 @@
 					<haspath>true</haspath>
 					<label>$PARAM[path_label]</label>
 					<visible>!$PARAM[destination]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<animation effect="fade" start="100" end="55" time="200" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
+					<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+					<animation effect="fade" start="100" end="55" time="200" condition="!Control.HasFocus($PARAM[list_id]) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="55" time="0" condition="!Control.HasFocus($PARAM[list_id]) + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				</control>
 				<!-- The same path after "To", narrower so it stays clear of the count. -->
 				<control type="label">
@@ -1346,8 +1347,9 @@
 					<haspath>true</haspath>
 					<label>$INFO[Control.GetLabel($PARAM[path_id])]</label>
 					<visible>$PARAM[destination]</visible>
-					<animation effect="fade" time="200">VisibleChange</animation>
-					<animation effect="fade" start="100" end="55" time="200" condition="!Control.HasFocus($PARAM[list_id])">Conditional</animation>
+					<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+					<animation effect="fade" start="100" end="55" time="200" condition="!Control.HasFocus($PARAM[list_id]) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="55" time="0" condition="!Control.HasFocus($PARAM[list_id]) + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				</control>
 				<control type="label" id="$PARAM[count_id]">
 					<left>506</left>
@@ -1372,7 +1374,8 @@
 					<onright>$PARAM[onright]</onright>
 					<onup>$PARAM[onup]</onup>
 					<include>NextRowScroll</include>
-					<animation effect="fade" start="100" end="60" time="200" condition="$PARAM[destination]">Conditional</animation>
+					<animation effect="fade" start="100" end="60" time="200" condition="[$PARAM[destination]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="60" time="0" condition="[$PARAM[destination]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<itemlayout width="$PARAM[list_width]" height="72">
 						<control type="group">
 							<left>$PARAM[inset]</left>
@@ -1407,8 +1410,8 @@
 							<label>$PARAM[arrow]</label>
 							<visible>Control.HasFocus($PARAM[list_id]) + $PARAM[arrow_visible] + !ListItem.IsParentFolder</visible>
 							<animation effect="slide" start="$PARAM[arrow_slide],0" end="0,0" time="200" tween="cubic" easing="out" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Visible</animation>
-							<animation effect="fade" start="0" end="100" time="200">Visible</animation>
-							<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+							<animation effect="fade" start="0" end="100" time="200" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+							<animation effect="fade" start="100" end="0" time="120" condition="!Skin.HasSetting(Next.Lite)">Hidden</animation>
 						</control>
 					</focusedlayout>
 				</control>
@@ -1511,7 +1514,7 @@
 				<top>$PARAM[top]</top>
 				<bottom>$PARAM[bottom]</bottom>
 				<visible>!String.IsEmpty(ListItem.Label) + !ListItem.IsParentFolder + !$EXP[NextInfoBare]</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
+				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<!-- A mixed logo's shadow, outside the grouplist, which would clip
 				     it: the logo is its first item but for a song's. Each box is
 				     its logo box grown by an eighth of its height each way (see
@@ -1711,7 +1714,7 @@
 			<top>176</top>
 			<bottom>176</bottom>
 			<visible>Container.Content(images) + !String.IsEmpty(ListItem.Label) + !ListItem.IsFolder + !ListItem.IsParentFolder</visible>
-			<animation effect="fade" time="200">VisibleChange</animation>
+			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="image">
 				<width>100%</width>
 				<height>344</height>
@@ -1845,7 +1848,7 @@
 				<textcolor>$PARAM[ink]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
-				<animation effect="fade" start="0" end="100" time="220" condition="$PARAM[fadein]">Visible</animation>
+				<animation effect="fade" start="0" end="100" time="220" condition="[$PARAM[fadein]] + !Skin.HasSetting(Next.Lite)">Visible</animation>
 			</control>
 			<control type="grouplist">
 				<left>$PARAM[left]</left>
@@ -1854,7 +1857,7 @@
 				<height>$PARAM[head]</height>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext</visible>
-				<animation effect="fade" start="0" end="100" time="220" condition="$PARAM[fadein]">Visible</animation>
+				<animation effect="fade" start="0" end="100" time="220" condition="[$PARAM[fadein]] + !Skin.HasSetting(Next.Lite)">Visible</animation>
 				<control type="group">
 					<width>$PARAM[width]</width>
 					<height>$PARAM[head]</height>
@@ -1877,7 +1880,7 @@
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>[$PARAM[visible]] + $EXP[NextInfoPlotFades] + Container($PARAM[id]).HasNext</visible>
-				<animation effect="fade" start="0" end="100" time="220" condition="$PARAM[fadein]">Visible</animation>
+				<animation effect="fade" start="0" end="100" time="220" condition="[$PARAM[fadein]] + !Skin.HasSetting(Next.Lite)">Visible</animation>
 					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="0" /><param name="alpha" value="97" /></include>
 					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="3" /><param name="alpha" value="91" /></include>
 					<include content="NextInfoPlotSlice"><param name="width" value="$PARAM[width]" /><param name="head" value="$PARAM[head]" /><param name="full" value="$PARAM[full]" /><param name="label" value="$PARAM[label]" /><param name="colour" value="$PARAM[colour]" /><param name="lift" value="6" /><param name="alpha" value="85" /></include>
@@ -1942,7 +1945,8 @@
 				<aspectratio align="left" aligny="bottom">keep</aspectratio>
 				<texture>$VAR[NextInfoLogo]</texture>
 				<colordiffuse>$VAR[NextInfoPanelLogoTint]</colordiffuse>
-				<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoPanelLogoReady]">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoPanelLogoReady] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="0" condition="$EXP[NextInfoPanelLogoReady] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<visible>$EXP[NextInfoHasLogo] + [$PARAM[visible]]</visible>
 			</control>
 		</definition>
