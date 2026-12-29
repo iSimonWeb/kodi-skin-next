@@ -1808,9 +1808,7 @@
 	     category's onfocus late, once focus has crossed to it. -->
 	<expression name="NextSkinDoor">Window.IsActive(interfacesettings) + [String.IsEqual(Window.Property(Next.SkinDoor),-200) | String.IsEqual(Window.Property(Next.SkinDoor),9971)]</expression>
 	<!-- The Skin door's card, where Kodi's skin rows would be: what our page
-	     holds and how it is set now, and the way in. The pill is a picture of
-	     the action, as a remote stays on the category; for a finger or the
-	     mouse, a button with no look of its own covers the card. -->
+	     holds and how it is set now, and the button that opens it. -->
 	<include name="NextSkinDoorCard">
 		<control type="group">
 			<left>600</left>
@@ -1880,36 +1878,13 @@
 					<param name="value" value="$VAR[NextAccentName]" />
 				</include>
 			</control>
-			<control type="grouplist">
+			<control type="button" id="9971">
 				<left>64</left>
 				<top>512</top>
-				<width>1048</width>
-				<height>72</height>
-				<orientation>horizontal</orientation>
-				<itemgap>24</itemgap>
-				<usecontrolcoords>true</usecontrolcoords>
-				<control type="button">
-					<include content="NextPreviewPill">
-						<param name="fill" value="$VAR[NextAccent]" />
-						<param name="text" value="$VAR[NextRoom]" />
-						<param name="label" value="$LOCALIZE[31901]" />
-					</include>
-				</control>
-				<control type="label">
-					<width>auto</width>
-					<height>72</height>
-					<aligny>center</aligny>
-					<font>next_body26</font>
-					<textcolor>$VAR[NextDim]</textcolor>
-					<label>$LOCALIZE[31902]</label>
-				</control>
-			</control>
-			<control type="button" id="9971">
-				<width>1176</width>
-				<height>648</height>
-				<texturefocus />
-				<texturenofocus />
-				<label></label>
+				<include content="NextHeroPill">
+					<param name="nofocuscolor" value="$VAR[NextLine]" />
+					<param name="label" value="$LOCALIZE[31901]" />
+				</include>
 				<onleft>3</onleft>
 				<onright>noop</onright>
 				<onup>noop</onup>

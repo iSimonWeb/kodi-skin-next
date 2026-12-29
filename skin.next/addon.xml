@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.91.0" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.91.1" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="script.next.helper" version="0.41.0"/>
@@ -35,7 +35,7 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.91.0: On CoreELEC and other Linux systems, the power menu can restart Kodi, and on CoreELEC also reboot from eMMC/NAND. On a touch screen, the Skin card under Settings, Interface opens Next's own settings.
+		<news>0.91.1: On CoreELEC and other Linux systems, the power menu can restart Kodi, and on CoreELEC also reboot from eMMC/NAND. Under Settings, Interface, Skin, "Open skin settings" is a real button, for a finger too: with a remote, press Right, then OK.
 0.90.3: In lists, long names use all the room their row has: files, folders, songs, albums, films and episodes.
 0.90.2: The side menu's More and Actions lists always show when they open. With Reduce motion on, so does the side menu itself.
 0.90.1: Long libraries have a jump bar. Press Right at the edge of the grid or anywhere in the list, or use the tab at the right edge of the screen, and pick a letter, or a year when sorting by year. On a touch screen, a tap beside the open side menu now only closes it.

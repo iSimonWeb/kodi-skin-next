@@ -161,11 +161,10 @@
 	     Kodi numbers the categories from -200 and the settings from -180, so
 	     Interface's first category, Skin, is -200. Each category's onfocus
 	     keeps the focused id in a property, and while that is -200, or the
-	     card's button, the Skin door is open (NextSkinDoor). As focus crosses into the settings Kodi
-	     runs the category's onfocus late, with the setting's id, which closes
-	     the door as it should; that lag is why only the door relies on it. A
-	     tap focuses and clicks at once, ahead of the property, so the click
-	     asks which category has focus instead. -->
+	     card's button, the Skin door is open (NextSkinDoor). As focus crosses
+	     into the settings Kodi runs the category's onfocus late, with the
+	     setting's id, which closes the door as it should; that lag is why only
+	     the door relies on it. -->
 	<expression name="NextSettingsOnCategory">String.IsEqual(System.CurrentControlId,-200) | String.StartsWith(System.CurrentControlId,-19) | String.StartsWith(System.CurrentControlId,-181) | String.StartsWith(System.CurrentControlId,-182) | String.StartsWith(System.CurrentControlId,-183) | String.StartsWith(System.CurrentControlId,-184) | String.StartsWith(System.CurrentControlId,-185) | String.StartsWith(System.CurrentControlId,-186) | String.StartsWith(System.CurrentControlId,-187) | String.StartsWith(System.CurrentControlId,-188) | String.StartsWith(System.CurrentControlId,-189)</expression>
 	<include name="NextSettingCategory">
 		<param name="tone">Dialog</param>
@@ -178,7 +177,6 @@
 					<param name="font" value="next_body_medium26" />
 				</include>
 				<onfocus>SetProperty(Next.SkinDoor,$INFO[System.CurrentControlId])</onfocus>
-				<onclick condition="Window.IsActive(interfacesettings) + String.IsEqual(System.CurrentControlId,-200)">ActivateWindow(SkinSettings)</onclick>
 			</control>
 		</definition>
 	</include>

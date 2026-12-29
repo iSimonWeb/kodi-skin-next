@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.1] - 2026-12-29
+
+### Changed
+
+- **"Open skin settings" is a button like any other.** With a remote, Right goes to
+  it and OK opens the page, as in every other category, where Right used to open
+  the page at once. The hint beside it, "Right or OK", has nothing left to
+  explain and is gone.
+- Skin is now a category like its neighbours: OK or a tap on it only shows its
+  card. The special case that 0.90.4 corrected is gone with it.
+- Tried on Kodi 21 and 22 with the remote, an injected finger and the mouse, in
+  light and dark.
+
 ## [0.91.0] - 2026-12-29
 
 ### Added

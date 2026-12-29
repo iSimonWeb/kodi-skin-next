@@ -6,7 +6,7 @@
      categories 3 (from template 10), settings 5 (from the templates in
      NextSettingTemplates) and help 6, and labels level 20.
      Interface's Skin category is a door to SkinSettings: its rows are hidden
-     behind a card, and Right or OK opens our page (NextSkinDoor). -->
+     behind a card, whose button opens our page (NextSkinDoor). -->
 <window>
 	<defaultcontrol>3</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
@@ -68,7 +68,7 @@
 			</control>
 
 			<!-- The categories. A list longer than the column scrolls with focus.
-			     On the Skin door, Right opens SkinSettings instead of the rows. -->
+			     On the Skin door, Right goes to the card's button, not the rows. -->
 			<control type="grouplist" id="3">
 				<animation effect="fade" start="100" end="50" time="200" condition="!$EXP[NextSettingsOnCategory]">Conditional</animation>
 				<left>120</left>
@@ -78,7 +78,7 @@
 				<onup>3</onup>
 				<ondown>20</ondown>
 				<onleft>3</onleft>
-				<onright condition="$EXP[NextSkinDoor]">ActivateWindow(SkinSettings)</onright>
+				<onright condition="$EXP[NextSkinDoor]">9971</onright>
 				<onright condition="!$EXP[NextSkinDoor]">5</onright>
 			</control>
 			<include content="NextSettingCategory">

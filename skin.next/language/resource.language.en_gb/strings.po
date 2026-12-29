@@ -1300,14 +1300,9 @@ msgctxt "#31900"
 msgid "Mode, accent, motion, the clock, zoom and the choice of skin are all on Next's own settings page."
 msgstr ""
 
-#. Interface settings, Skin category: the pill on the card, a picture of what Right or OK does
+#. Interface settings, Skin category: the button on the card
 msgctxt "#31901"
 msgid "Open skin settings"
-msgstr ""
-
-#. Interface settings, Skin category: beside the pill, the keys that open the page
-msgctxt "#31902"
-msgid "Right or OK"
 msgstr ""
 
 #: /xml/SkinSettings.xml
