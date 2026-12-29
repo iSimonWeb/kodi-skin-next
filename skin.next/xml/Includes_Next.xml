@@ -13,16 +13,18 @@
 	<include name="ColourBackdrop">
 		<param name="shown">$EXP[NextHomeInRows] | $EXP[NextHeroHasSlides]</param>
 		<param name="fanart_shown">$EXP[NextHomeInRows] | !$EXP[NextHeroHasSlides]</param>
+		<param name="base">true</param>
 		<definition>
 			<control type="group">
 				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
 				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
-				<!-- Opaque base in room: Estuary's background and fanart don't show through. -->
+				<!-- Opaque base in room, over the library's scrim. -->
 				<control type="image">
 					<depth>DepthBackground</depth>
 					<include>FullScreenDimensions</include>
 					<texture>colors/white.png</texture>
 					<colordiffuse>$VAR[NextRoom]</colordiffuse>
+					<visible>$PARAM[base]</visible>
 				</control>
 				<include content="NextBiasSlot">
 					<param name="slot" value="A" />

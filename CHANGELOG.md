@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.5] - 2026-12-30
+
+### Fixed
+
+- **Home does far less work while something plays behind it.** Under its own backdrop,
+  which covers the whole screen, Home still drew the playing film or the music
+  visualisation, and two background pictures from Estuary. With nothing playing it drew
+  a second copy of each hero picture there, with a crossfade of its own. None of it could
+  be seen, and it is gone. Home now stands on one room colour.
+- Measured on Kodi 21 on our PC, old and new in turn, with the same film playing behind
+  Home's hero: from about 117 to 197 frames a second. With nothing playing we saw no
+  difference there (about 210 both ways); not measured on a TV yet.
+- Estuary's background pictures leave the package, 1.2 MB of them, with the settings and
+  properties that only they read.
+
 ## [0.91.4] - 2026-12-30
 
 ### Fixed

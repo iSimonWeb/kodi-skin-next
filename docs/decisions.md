@@ -965,8 +965,12 @@ generated numbers where edges can't say it.**
 - Under the hero the page still draws every frame, for the push-in and the
   running dot. That is the design's own motion, and Reduce motion and Lite
   drop the push-in.
+- Kodi draws a full-screen layer even when an opaque one covers it, a playing
+  film included. Home's backdrop covers everything, so Home has no video
+  window and no layer under its room colour. A film plays on without one.
 - Compare CPU, not `System.FPS`: the label keeps its last value when nothing
-  is drawn.
+  is drawn. Where something always moves, as under the hero, the label stays
+  current, and on a fast display it tells two versions apart.
 
 ## A control hides with one animation
 

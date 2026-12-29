@@ -8,8 +8,6 @@
      400, 22's 138 to 140 and 4000) are the skin's and are left out. -->
 <window>
 	<defaultcontrol always="true">5000</defaultcontrol>
-	<onload>SetProperty(infobackground,$ESCINFO[ListItem.Art(fanart)],home)</onload>
-	<onunload>ClearProperty(infobackground,home)</onunload>
 	<onunload condition="!String.IsEmpty(Window(home).Property(Next.ProgrammeInfo))">Dialog.Close(pvrchannelguide)</onunload>
 	<controls>
 		<!-- Kodi 22's same director, clicked from More. -->

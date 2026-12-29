@@ -18,29 +18,18 @@
 	<onload>ClearProperty(Next.Rail.Row,home)</onload>
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
-		<include>DefaultBackground</include>
+		<!-- One room colour under everything, whatever plays: Home shows no video or
+		     visualisation behind it, so it draws none. ColourBackdrop then needs
+		     no base of its own. -->
 		<control type="image">
 			<depth>DepthBackground</depth>
 			<include>FullScreenDimensions</include>
 			<texture>colors/white.png</texture>
 			<colordiffuse>$VAR[NextRoom]</colordiffuse>
-			<!-- While the helper is off its opaque backdrop is gone, so this
-			     covers the playing video behind the helper's message. -->
-			<visible>![Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] | !String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia)) | $EXP[NextHelperOff]</visible>
 		</control>
-		<control type="multiimage">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<fadetime>600</fadetime>
-			<animation effect="fade" start="0" end="100" time="400" condition="!Skin.HasSetting(Next.Lite)">WindowOpen</animation>
-			<animation effect="fade" time="400" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
-			<imagepath background="true" colordiffuse="bg_overlay">$VAR[HomeFanartVar]</imagepath>
-			<!-- Estuary's fanart stays up under the helper's opaque backdrop,
-			     so ours fades over a still image (see HomeFanartVar). -->
-			<visible>!Player.HasMedia</visible>
-		</control>
-		<include>ColourBackdrop</include>
+		<include content="ColourBackdrop">
+			<param name="base" value="false" />
+		</include>
 		<include content="NextDefaultBackdrop">
 			<param name="visible" value="$EXP[NextHomeEmpty] | $EXP[NextHelperOff]" />
 		</include>

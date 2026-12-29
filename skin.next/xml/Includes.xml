@@ -193,44 +193,6 @@
 			</control>
 		</definition>
 	</include>
-	<include name="ColoredBackgroundImages">
-		<control type="image">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<texture colordiffuse="primary_background">special://skin/extras/backgrounds/primary.jpg</texture>
-		</control>
-		<control type="image">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<aspectratio>scale</aspectratio>
-			<texture colordiffuse="secondary_background" fallback="special://skin/extras/backgrounds/pattern1.jpg">$INFO[Skin.String(background_overlay),special://skin/extras/backgrounds/pattern,.jpg]</texture>
-		</control>
-	</include>
-	<include name="DefaultBackground">
-		<definition>
-			<control type="videowindow">
-				<depth>DepthBackground</depth>
-				<include>FullScreenDimensions</include>
-				<visible>Player.HasVideo</visible>
-				<visible>!Slideshow.IsActive</visible>
-			</control>
-			<control type="visualisation">
-				<include>FullScreenDimensions</include>
-				<visible>!Slideshow.IsActive</visible>
-				<visible>Player.HasAudio + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia)) + Visualisation.Enabled</visible>
-			</control>
-			<control type="group">
-				<include>FullScreenDimensions</include>
-				<animation effect="zoom" center="auto" end="102,102" time="0" condition="Integer.IsGreater(System.StereoscopicMode,0)">conditional</animation>
-				<control type="group">
-					<animation effect="fade" start="100" end="bg_alpha" time="0" condition="true">Conditional</animation>
-					<animation effect="fade" start="0" end="100" time="300" condition="[Window.Previous(fullscreenvideo) | Window.Previous(FullscreenGame) | Window.Previous(startup)] + !Skin.HasSetting(Next.Lite)">WindowOpen</animation>
-					<include>ColoredBackgroundImages</include>
-				</control>
-			</control>
-		</definition>
-	</include>
 	<include name="FullScreenDimensions">
 		<left>0</left>
 		<top>0</top>
