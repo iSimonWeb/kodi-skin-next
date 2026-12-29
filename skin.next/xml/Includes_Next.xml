@@ -1804,11 +1804,13 @@
 
 	<!-- Interface's Skin category, while it is the category on show: the
 	     categories' template keeps the focused one's id in the property
-	     (NextSettingCategory). -->
-	<expression name="NextSkinDoor">Window.IsActive(interfacesettings) + String.IsEqual(Window.Property(Next.SkinDoor),-200)</expression>
+	     (NextSettingCategory), or the card's button (9971), as Kodi runs the
+	     category's onfocus late, once focus has crossed to it. -->
+	<expression name="NextSkinDoor">Window.IsActive(interfacesettings) + [String.IsEqual(Window.Property(Next.SkinDoor),-200) | String.IsEqual(Window.Property(Next.SkinDoor),9971)]</expression>
 	<!-- The Skin door's card, where Kodi's skin rows would be: what our page
 	     holds and how it is set now, and the way in. The pill is a picture of
-	     the action, as focus stays on the category. -->
+	     the action, as a remote stays on the category; for a finger or the
+	     mouse, a button with no look of its own covers the card. -->
 	<include name="NextSkinDoorCard">
 		<control type="group">
 			<left>600</left>
@@ -1901,6 +1903,18 @@
 					<textcolor>$VAR[NextDim]</textcolor>
 					<label>$LOCALIZE[31902]</label>
 				</control>
+			</control>
+			<control type="button" id="9971">
+				<width>1176</width>
+				<height>648</height>
+				<texturefocus />
+				<texturenofocus />
+				<label></label>
+				<onleft>3</onleft>
+				<onright>noop</onright>
+				<onup>noop</onup>
+				<ondown>noop</ondown>
+				<onclick>ActivateWindow(SkinSettings)</onclick>
 			</control>
 		</control>
 	</include>

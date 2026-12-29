@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.90.4] - 2026-12-29
+
+### Fixed
+
+- **On a touch screen, the Skin card in Settings opens Next's own settings.** Under
+  Interface, Skin, "Open skin settings" was only a picture of a button, for a
+  remote that stays on the category: a tap on it did nothing. The whole card takes
+  taps and clicks now.
+- With Skin on show, a tap on any other category opened Next's settings too. A
+  tap focuses and clicks at once, before the page learns which category it is on,
+  so the click now asks for the category itself.
+- Tried on Kodi 21 and 22 with an injected finger, the mouse and the remote.
+
 ## [0.90.3] - 2026-12-29
 
 ### Fixed
