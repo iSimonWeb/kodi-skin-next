@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.7] - 2026-12-31
+
+### Fixed
+
+- **Home's bar and the rail can be changed by touch.** The panel knew only a remote's
+  buttons: a tap did nothing, on a row or beside the panel. Now a tap turns an entry on or
+  off, each row has a handle that picks it up, and the next tap says where it goes. A tap
+  beside the panel puts a picked-up entry back, or closes it. The mouse works the same way.
+- **Accent colours can be tried one after another by touch.** The second tap found
+  nothing: a finger takes focus away as it lands, and the colours showed only while one of
+  them had it. The page's panels and help now stay with the last row used.
+- Tried by injected touch, mouse and remote on Kodi 21 and 22 on our PC, every row of the
+  page included; not on a phone yet.
+
 ## [0.91.6] - 2026-12-30
 
 ### Fixed

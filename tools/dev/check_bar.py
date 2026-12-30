@@ -52,6 +52,13 @@ def check():
     expect("games never locks", bar.locked(bar.parse("games,music"), "games"), False)
     expect("two ticked, none locked", bar.locked(bar.parse("movies,music"), "movies"), False)
 
+    dialog = minidom.parse(os.path.join(os.path.dirname(__file__), "..", "..",
+                                        "skin.next", "xml", "script-next-bar.xml"))
+    handles = [p.getAttribute("value") for i in dialog.getElementsByTagName("include")
+               if i.getAttribute("content") == "NextBarDialogHandle"
+               for p in i.getElementsByTagName("param") if p.getAttribute("name") == "id"]
+    expect("a handle per entry in the dialog", handles, [str(201 + i) for i in range(len(KEYS))])
+
     for text in (bar.DEFAULT, "games,music,radio", "radio,movies,music,pictures,addons,tvshows",
                  "weather", ",".join(KEYS), ",".join(reversed(KEYS))):
         order = bar.parse(text)

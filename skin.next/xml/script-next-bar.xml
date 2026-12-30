@@ -6,9 +6,20 @@
      window's properties, as Kodi moves the cursor before Python moves the
      entry. Its items' state property is on, off, locked (the last one on
      that always shows) or capped (off, with the bar full). The panel is as
-     tall as every entry: the list never scrolls. -->
+     tall as every entry: the list never scrolls, so a fixed button lies over
+     each row's handle (201 on, in rows). They are for the pointer and touch, as
+     are 90, everything beside the panel, and 91, the panel around the list. -->
 <window type="dialog">
 	<controls>
+		<control type="button" id="90">
+			<include>FullScreenDimensions</include>
+			<texturefocus />
+			<texturenofocus />
+			<onup>100</onup>
+			<ondown>100</ondown>
+			<onleft>100</onleft>
+			<onright>100</onright>
+		</control>
 		<control type="group">
 			<left>856</left>
 			<top>48</top>
@@ -19,6 +30,16 @@
 				<height>968</height>
 				<texture border="28">next/disc56.png</texture>
 				<colordiffuse>$VAR[NextSeat]</colordiffuse>
+			</control>
+			<control type="button" id="91">
+				<width>680</width>
+				<height>968</height>
+				<texturefocus />
+				<texturenofocus />
+				<onup>100</onup>
+				<ondown>100</ondown>
+				<onleft>100</onleft>
+				<onright>100</onright>
 			</control>
 			<control type="label">
 				<left>56</left>
@@ -127,6 +148,58 @@
 						</control>
 					</control>
 				</focusedlayout>
+			</control>
+			<control type="group">
+				<left>584</left>
+				<top>120</top>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="201" />
+					<param name="top" value="0" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="202" />
+					<param name="top" value="60" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="203" />
+					<param name="top" value="120" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="204" />
+					<param name="top" value="180" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="205" />
+					<param name="top" value="240" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="206" />
+					<param name="top" value="300" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="207" />
+					<param name="top" value="360" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="208" />
+					<param name="top" value="420" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="209" />
+					<param name="top" value="480" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="210" />
+					<param name="top" value="540" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="211" />
+					<param name="top" value="600" />
+				</include>
+				<include content="NextBarDialogHandle">
+					<param name="id" value="212" />
+					<param name="top" value="660" />
+				</include>
 			</control>
 			<!-- More: always last, so outside the list and never focused. -->
 			<control type="group">

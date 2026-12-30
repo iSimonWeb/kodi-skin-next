@@ -23,7 +23,12 @@ BUSY = "System.ScreenSaverActive | Player.HasVideo"
 
 DIALOG_XML = "script-next-bar.xml"
 LIST = 100
+# For the pointer and touch: everything beside the panel, and the buttons over
+# the rows' handles, the first of them.
+OUTSIDE = 90
+HANDLES = 201
 SETTINGS_ROW = 112
+ON_ROW = f"Window.IsActive(skinsettings) + Control.HasFocus({SETTINGS_ROW})"
 # ReloadSkin opens the settings window again on its default control: focus
 # leaving our row says the reload has run, and we put it back.
 RELOAD_WAIT_S = 10.0
@@ -40,9 +45,9 @@ ACTION_LEFT = 1
 ACTION_RIGHT = 2
 ACTION_UP = 3
 ACTION_DOWN = 4
-ACTION_SELECT = 7
 ACTION_PREVIOUS_MENU = 10
 ACTION_NAV_BACK = 92
+ACTION_MOUSE_MOVE = 107
 
 
 def log(msg, level=xbmc.LOGDEBUG):
@@ -165,9 +170,21 @@ def sync():
         xbmc.executebuiltin("ReloadSkin()")
 
 
-def _apply(order):
-    """Saves and renders order, reloads the skin, and puts focus back on the
-    settings row once the settings window has come back."""
+def _refocus():
+    """Puts focus back on the settings row as the dialog closes: a tap beside
+    the panel took it off. Whether it landed."""
+    for _ in range(CLOSE_POLLS):
+        if xbmc.getCondVisibility(ON_ROW):
+            return True
+        # The dialog may still be closing, and then this finds no such row.
+        xbmc.executebuiltin(f"SetFocus({SETTINGS_ROW})")
+        xbmc.sleep(RELOAD_POLL_MS)
+    return False
+
+
+def _apply(order, on_row):
+    """Saves and renders order, reloads the skin, and, if focus was on the
+    settings row, puts it back there once the settings window is back."""
     # Waits for the string to be saved: the service compares it with the file
     # as soon as that changes.
     xbmc.executebuiltin(f"Skin.SetString({bar.SETTING},{_builtin_text(bar.serialise(order))})", True)
@@ -177,13 +194,6 @@ def _apply(order):
     if not _write(order):
         _set_read_only(True)
         return
-    row = f"Window.IsActive(skinsettings) + Control.HasFocus({SETTINGS_ROW})"
-    # The dialog may still be closing, with focus in it.
-    for _ in range(CLOSE_POLLS):
-        on_row = xbmc.getCondVisibility(row)
-        if on_row:
-            break
-        xbmc.sleep(RELOAD_POLL_MS)
     xbmc.executebuiltin("ReloadSkin()")
     if not on_row:
         return
@@ -192,8 +202,8 @@ def _apply(order):
     reloaded = False
     while time.monotonic() < deadline and not monitor.abortRequested():
         if not reloaded:
-            reloaded = not xbmc.getCondVisibility(row)
-        elif xbmc.getCondVisibility(row):
+            reloaded = not xbmc.getCondVisibility(ON_ROW)
+        elif xbmc.getCondVisibility(ON_ROW):
             return
         elif xbmc.getCondVisibility("Window.IsActive(skinsettings)"):
             xbmc.executebuiltin(f"SetFocus({SETTINGS_ROW})")
@@ -202,9 +212,11 @@ def _apply(order):
 
 
 class BarDialog(xbmcgui.WindowXMLDialog):
-    """The order as a list: Select ticks, Right picks up, Up and Down carry,
-    Select (or Right, or Left) puts down, Back puts the entry back where it
-    was, and Back again closes."""
+    """The order as a list. With a remote, Select ticks, Right picks up, Up and
+    Down carry, Select (or Right, or Left) puts down, Back puts the entry back
+    where it was, and Back again closes. With a finger or the pointer, a tap
+    ticks, one on a handle picks up, the next goes where the entry should, and
+    one beside the panel is Back."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args)
@@ -250,22 +262,57 @@ class BarDialog(xbmcgui.WindowXMLDialog):
     def onAction(self, action):
         a = action.getId()
         if a in (ACTION_PREVIOUS_MENU, ACTION_NAV_BACK):
-            if self.carry is None:
-                self.close()
-            else:
-                self._undo()
+            self._back()
         elif self.carry is not None:
-            if a in (ACTION_UP, ACTION_DOWN):
-                self._follow()
-            elif a in (ACTION_SELECT, ACTION_LEFT, ACTION_RIGHT):
+            if a in (ACTION_UP, ACTION_DOWN) or (a == ACTION_MOUSE_MOVE and self._on_list()):
+                self._follow(self.list.getSelectedPosition())
+            elif a in (ACTION_LEFT, ACTION_RIGHT):
                 self._drop()
         elif a == ACTION_RIGHT:
-            self._pick()
-        elif a == ACTION_SELECT:
-            self._toggle()
+            self._pick(self.list.getSelectedPosition())
 
-    def _toggle(self):
-        i = self.list.getSelectedPosition()
+    def onFocus(self, control):
+        """The pointer on a handle lights its row, or carries the entry there."""
+        at = control - HANDLES
+        if 0 <= at < len(self.order):
+            self.list.selectItem(at)
+            if self.carry is not None:
+                self._follow(at)
+
+    def onClick(self, control):
+        """Select, a click or a tap: Kodi reports all three here."""
+        if control == OUTSIDE:
+            self._back()
+        elif control == LIST:
+            at = self.list.getSelectedPosition()
+            if self.carry is None:
+                self._toggle(at)
+            else:
+                self._follow(at)
+                self._drop()
+        elif 0 <= control - HANDLES < len(self.order):
+            at = control - HANDLES
+            self.list.selectItem(at)
+            if self.carry is None:
+                self._pick(at)
+            else:
+                self._follow(at)
+                self._drop()
+            self.setFocusId(LIST)
+
+    def _on_list(self):
+        try:
+            return self.getFocusId() == LIST
+        except RuntimeError:   # nothing has focus, as when a finger lands
+            return False
+
+    def _back(self):
+        if self.carry is None:
+            self.close()
+        else:
+            self._undo()
+
+    def _toggle(self, i):
         key, t = self.order[i]
         if t and bar.locked(self.order, key):
             return
@@ -274,8 +321,8 @@ class BarDialog(xbmcgui.WindowXMLDialog):
         self.order[i] = (key, not t)
         self._paint(i, i)
 
-    def _pick(self):
-        self.carry = self.list.getSelectedPosition()
+    def _pick(self, i):
+        self.carry = i
         self.before = (list(self.order), self.carry)
         e = bar.BY_KEY[self.order[self.carry][0]]
         self.setProperty("Next.Bar.CarryLabel", _text(e.label))
@@ -284,7 +331,7 @@ class BarDialog(xbmcgui.WindowXMLDialog):
         # Kodi reads a row's labels only when its item changes, so the first
         # pick-up would draw the carry labels unset: touching the item redraws it.
         self.touched += 1
-        self.list.getSelectedItem().setProperty("touched", str(self.touched))
+        self.list.getListItem(i).setProperty("touched", str(self.touched))
         self._ends()
 
     def _ends(self):
@@ -292,10 +339,9 @@ class BarDialog(xbmcgui.WindowXMLDialog):
         self.setProperty("Next.Bar.CarryUp", "1" if self.carry > 0 else "")
         self.setProperty("Next.Bar.CarryDown", "1" if self.carry < len(self.order) - 1 else "")
 
-    def _follow(self):
+    def _follow(self, to):
         """Kodi has moved the cursor before we run: the carried entry
         follows it, and the entries it passes shift back one."""
-        to = self.list.getSelectedPosition()
         if to == self.carry or to < 0:
             return
         self.order.insert(to, self.order.pop(self.carry))
@@ -334,5 +380,6 @@ def choose():
     dialog.doModal()
     new = dialog.order if dialog.carry is None else dialog.before[0]
     del dialog
+    on_row = _refocus()
     if new != order:
-        _apply(new)
+        _apply(new, on_row)

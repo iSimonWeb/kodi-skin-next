@@ -1593,13 +1593,13 @@ msgstr ""
 #: /xml/script-next-bar.xml
 #. The bar dialog's hint while no entry is picked up
 msgctxt "#31954"
-msgid "Select shows or hides it. Right picks it up."
+msgid "Select shows or hides it. Right or the handle moves it."
 msgstr ""
 
 #: /xml/script-next-bar.xml
 #. The bar dialog's hint while an entry is picked up
 msgctxt "#31955"
-msgid "Up and down move it. Select puts it down, Back undoes."
+msgid "Up, Down and Select, or a tap, place it. Back undoes."
 msgstr ""
 
 #: /xml/script-next-bar.xml

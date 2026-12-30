@@ -878,6 +878,15 @@ Read in the source of 21 and 22, after trying the skin on an Android phone.
   back lit beside the new one. SetFocus by id clears all of a list's rows. We
   know Kodi's own rows by their ids, which are below zero.
 - **Flicks turn the text viewer's pages**, as Kodi's text boxes take no drags.
+- **What shows beside a list of rows follows the last row focused, not focus.**
+  A finger takes focus away as it lands (CGUIWindow::OnMouseAction), a frame or
+  more before its tap counts. The skin settings' accent swatches showed while
+  one had focus, so they were gone by the second tap. The page now keeps its
+  row in a property (`Next.Settings.Row`), as Home does.
+- **The bar's order moves by two taps**, one on a row's handle and one where it
+  goes, not by a drag: Kodi's list would take the drag for a scroll. Our dialogs
+  in Python listen in `onClick`, which gets Select, clicks and taps alike;
+  `onAction` sees a tap only as a mouse click.
 
 What Kodi doesn't give us: Windows reports no vertical swipe over a row, so
 the page's chevrons cover it. Library windows, the guide and dialogs keep

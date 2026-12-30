@@ -30,13 +30,16 @@ in light and dark.
   and a long press lights the card pressed since 0.89.8, the info pages' rows
   scroll since 0.89.9, and long texts turn by flicks and settings keep one row
   lit since 0.89.10: check them there. The menu taking a second press is Kodi's
-  (decisions.md, "Touch"), so a fix belongs upstream. The rest of the skin under
+  (decisions.md, "Touch"), so a fix belongs upstream. The skin
+  settings take taps everywhere since 0.91.7. The rest of the skin under
   a finger, the player's controls first, hasn't been looked at.
 - **Weather video.** A full-screen short-loop backdrop with the weather of
   the focused day or hour; the clips and their licences come first.
 
 ## Parked until seen again
 
+- Kodi 21 hangs as it quits after about seven skin switches in one session, with
+  0.91.6 as well (Windows, 2026-12-31). Not looked into.
 - Focus lost after Esc closes a dialog. The lead: windows off the library
   frame with pills in the top bar (the add-on browser, the playlists, the
   playlist editor, the file manager), with a dialog opened from a pill.

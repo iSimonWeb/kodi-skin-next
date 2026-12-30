@@ -4923,17 +4923,17 @@
 	     variables that follow the focused swatch are generated, in
 	     Includes_NextSwatches.xml. -->
 	<variable name="NextSettingsHelp">
-		<value condition="Control.HasFocus(100)">$LOCALIZE[31811]</value>
-		<value condition="Control.HasFocus(105)">$LOCALIZE[31847]</value>
-		<value condition="Control.HasFocus(112)">$LOCALIZE[31952]</value>
-		<value condition="Control.HasFocus(102)">$LOCALIZE[31813]</value>
-		<value condition="Control.HasFocus(103)">$LOCALIZE[31814]</value>
-		<value condition="Control.HasFocus(104)">$LOCALIZE[31815]</value>
-		<value condition="Control.HasFocus(110)">$LOCALIZE[31915]</value>
-		<value condition="Control.HasFocus(106)">$LOCALIZE[31855]</value>
-		<value condition="Control.HasFocus(107)">$LOCALIZE[31856]</value>
-		<value condition="Control.HasFocus(109)">$LOCALIZE[31906]</value>
-		<value condition="Control.HasFocus(111)">$LOCALIZE[31923]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),100)">$LOCALIZE[31811]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),105)">$LOCALIZE[31847]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),112)">$LOCALIZE[31952]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),102)">$LOCALIZE[31813]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),103)">$LOCALIZE[31814]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),104)">$LOCALIZE[31815]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),110)">$LOCALIZE[31915]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),106)">$LOCALIZE[31855]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),107)">$LOCALIZE[31856]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),109)">$LOCALIZE[31906]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Settings.Row),111)">$LOCALIZE[31923]</value>
 		<value>$LOCALIZE[31812]</value>
 	</variable>
 	<!-- The list scrolls a row once focus is past the eleventh, on the
@@ -5112,7 +5112,8 @@
 	     label, and its toggle. state is the condition-free infolabel of
 	     on, off, locked (on, and the last that always shows) or capped (off,
 	     with the bar full), which draw the toggle as on, off, on in dim,
-	     and off faded with a dim label. -->
+	     and off faded with a dim label. Its handle, for the pointer and touch,
+	     is under the dialog's own buttons. -->
 	<include name="NextBarDialogRow">
 		<definition>
 			<control type="label">
@@ -5128,7 +5129,7 @@
 			</control>
 			<control type="label">
 				<left>88</left>
-				<width>440</width>
+				<width>384</width>
 				<height>60</height>
 				<aligny>center</aligny>
 				<font>next_body32</font>
@@ -5150,7 +5151,7 @@
 				</control>
 				<control type="label">
 					<left>88</left>
-					<width>440</width>
+					<width>384</width>
 					<height>60</height>
 					<aligny>center</aligny>
 					<font>next_body32</font>
@@ -5159,7 +5160,7 @@
 				</control>
 			</control>
 			<control type="group">
-				<left>560</left>
+				<left>488</left>
 				<control type="image">
 					<top>12</top>
 					<width>64</width>
@@ -5204,6 +5205,32 @@
 						<colordiffuse>$VAR[NextDim]</colordiffuse>
 					</control>
 				</control>
+			</control>
+			<control type="label">
+				<left>584</left>
+				<width>40</width>
+				<height>60</height>
+				<align>center</align>
+				<aligny>center</aligny>
+				<font>next_icon32</font>
+				<textcolor>$VAR[NextDim]</textcolor>
+				<label>&#xEAE2;</label>
+			</control>
+		</definition>
+	</include>
+	<!-- What takes a click on a row's handle, to the panel's edge. -->
+	<include name="NextBarDialogHandle">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<top>$PARAM[top]</top>
+				<width>80</width>
+				<height>60</height>
+				<texturefocus />
+				<texturenofocus />
+				<onup>100</onup>
+				<ondown>100</ondown>
+				<onleft>100</onleft>
+				<onright>100</onright>
 			</control>
 		</definition>
 	</include>
