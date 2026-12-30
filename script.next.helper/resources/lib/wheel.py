@@ -16,6 +16,8 @@ import time
 
 import xbmc
 
+from resources.lib import skin_switch
+
 SENDER = "script.next.helper"
 MESSAGE = "Other.wheel"
 WINDOW_S = 0.2
@@ -74,7 +76,7 @@ def _run():
         now = time.monotonic()
         if now - looked >= FAR_WAIT_S:
             looked = now
-            if xbmc.getCondVisibility(POINTER):
+            if skin_switch.ours() and xbmc.getCondVisibility(POINTER):
                 near = now
         # Kodi hides the pointer on a wheel we map, so its events count too.
         about = now - max(near, monitor.last) < ABOUT_S

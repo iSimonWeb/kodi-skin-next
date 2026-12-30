@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.8] - 2026-12-31
+
+### Changed
+
+- **The helper stays quiet while Kodi switches to Next.** A Shield with Kodi 21.2 crashed
+  now and then right after Yes on "Keep this skin?", as Home loads. Our helper started to
+  read from Home in that very moment, which is known to crash Kodi 22 with another skin.
+  It now waits until two seconds after Home is in, so the light behind the pages arrives
+  a little later on the first visit.
+- We haven't reproduced the crash, and Kodi has one of its own there, so this may not be
+  all of it. On our PC, 20 switches on Kodi 21 and two on Kodi 22 went through without a
+  crash, as switches did there before.
+
 ## [0.91.7] - 2026-12-31
 
 ### Fixed

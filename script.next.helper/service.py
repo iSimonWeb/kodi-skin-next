@@ -75,6 +75,7 @@ from resources.lib.weather import Weather  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
 from resources.lib.art_settled import ArtSettled  # noqa: E402
+from resources.lib import skin_switch  # noqa: E402
 from resources.lib import small_copies  # noqa: E402
 from resources.lib.search_fit import SearchFit  # noqa: E402
 from resources.lib.page_row import PageRow  # noqa: E402
@@ -83,7 +84,7 @@ from resources.lib import wheel  # noqa: E402
 from resources.lib.row_counts import ANY_UPDATING as HOME_ROWS_LOADING  # noqa: E402
 from resources.lib.search import LOADING as SEARCH_LOADING  # noqa: E402
 
-SKIN = "skin.next"
+SKIN = skin_switch.SKIN
 SKIN_LOADED = "$VAR[NextRoom]"   # a variable of ours: empty until the skin is in
 SKIN_POLL_S = 0.1
 ADDON_ID = "script.next.helper"
@@ -185,6 +186,7 @@ LOADING = (f"[Window.IsActive(home) + [{HOME_ROWS_LOADING}]]"
 
 POLL_S = 0.1
 IDLE_S = 1.0          # another skin is active
+HOLD_S = 0.5          # a switch to our skin is going on (skin_switch.py)
 AWAY_S = 0.3          # none of FOLLOWED is active
 SETTLE_S = 0.15       # the fanart must hold this long before we extract
 RETRY_S = 0.3         # between looks at the texture cache
@@ -461,6 +463,8 @@ class Monitor(xbmc.Monitor):
                     self.titles_changed = True
         elif method in playing_channel.EVENTS:
             self.channel.note(method, data)
+        elif sender == ADDON_ID and method == skin_switch.LOADED:
+            skin_switch.loaded()
         elif sender == ADDON_ID and method == "Other.jump":
             self.actions.append(["jump", data])   # from the skin, whose NotifyAll can't quote a list
         elif sender == ADDON_ID and method == "Other.run":
@@ -776,7 +780,7 @@ def main():
     channels = Refresher()
     armed = menu_anchor.Armed()
     bar_order = bar_ui.Follower()
-    copies = small_copies.Follower(SKIN)
+    copies = small_copies.Follower()
     copies.start()
     games = GameClients()
     weather = Weather()
@@ -824,12 +828,19 @@ def main():
     fontset_failed = False  # it failed, and we said so
 
     while True:
+        skin_switch.ours()
+        if skin_switch.holding():
+            # Queued for Kodi's main thread, so even this reads nothing.
+            xbmc.executebuiltin(f"SetProperty({PROP_RUNNING},1,home)")
+            if monitor.waitForAbort(HOLD_S):
+                break
+            continue
         if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
             win.setProperty(PROP_RUNNING, "1")
         try:
             # System.Language names the language Kodi has loaded: reading it is
             # cheap, and fontset.follow reads the setting only when it changes.
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 language = xbmc.getInfoLabel("System.Language")
                 if language != language_seen:
                     language_seen = language
@@ -841,13 +852,13 @@ def main():
                 log(f"fontset follow failed: {e}", xbmc.LOGWARNING)
             fontset_failed = True
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 bar_order.tick()    # the installed bar include holds the saved order
         except Exception as e:
             log(f"bar sync failed: {e}", xbmc.LOGWARNING)
         # The helper starts before the skin is chosen, so this isn't only at start.
         try:
-            if xbmc.getSkinDir() != SKIN:
+            if not skin_switch.ours():
                 zoom_reset = zoom_failed = False
             elif not zoom_reset:
                 look.reset_zoom()
@@ -858,53 +869,54 @@ def main():
                 log(f"zoom reset failed: {e}", xbmc.LOGWARNING)
             zoom_failed = True
         try:
-            auto.tick()
+            if skin_switch.ours():   # it reads our skin's settings
+                auto.tick()
         except Exception as e:
             log(f"auto mode failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:   # the sentences are our skin's strings
+            if skin_switch.ours():   # the sentences are our skin's strings
                 sun.tick(auto.mode)
         except Exception as e:
             log(f"sun panel failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 live.tick()
         except Exception as e:
             log(f"live times failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:   # the picks are our skin's strings
+            if skin_switch.ours():   # the picks are our skin's strings
                 channels.tick()
         except Exception as e:
             log(f"channels failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 ROWS.tick(win, time.monotonic())
                 monitor.channel.tick(win)
         except Exception as e:
             log(f"row counts failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 games.tick()
         except Exception as e:
             log(f"game clients failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 weather.tick(time.monotonic())
         except Exception as e:
             log(f"weather failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 armed.tick(win)     # the card of a menu Kodi opens (menu_anchor.py)
         except Exception as e:
             log(f"armed menu note failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 keymap.install()
             else:
                 keymap.remove()
         except Exception as e:
             log(f"keymap failed: {e}", xbmc.LOGWARNING)
-        if xbmc.getSkinDir() != SKIN:
+        if not skin_switch.ours():
             wait = IDLE_S
             art_pending.clear(win)
         elif not xbmc.getCondVisibility(FOLLOWED):
@@ -1054,7 +1066,7 @@ def main():
                 win.setProperty(PROP_BACKDROP_IN, window)
 
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 busy = art_pending.flagged or art_pending.unsure or xbmc.getCondVisibility(LOADING)
                 art_settled.tick(win, time.monotonic(), busy)
             else:
@@ -1062,7 +1074,7 @@ def main():
         except Exception as e:
             log(f"art settled failed: {e}", xbmc.LOGWARNING)
         try:
-            if xbmc.getSkinDir() == SKIN:
+            if skin_switch.ours():
                 landed = pending.tick(win, time.monotonic())
                 # A fanart that landed after our retries was never measured:
                 # look again, so the glows take its colours.

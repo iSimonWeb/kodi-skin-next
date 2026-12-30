@@ -23,6 +23,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import skin_switch
 from resources.lib.textures import image_url
 
 SKIN_ID = "skin.next"
@@ -96,6 +97,8 @@ class Cover(threading.Thread):
     def run(self):
         covered = True   # a skin we never saw installed isn't being updated
         while not self.monitor.waitForAbort(POLL_S):
+            if skin_switch.holding():
+                continue
             if _installed():
                 covered = False
             elif not covered and _updating():

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<onload>ReplaceWindow($INFO[System.StartupWindow])</onload>
+	<!-- Runs once the window above has loaded: the helper stays quiet until
+	     then (its skin_switch.py). -->
+	<onload>NotifyAll(script.next.helper,skin_loaded)</onload>
 	<controls />
 </window>

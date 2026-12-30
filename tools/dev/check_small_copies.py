@@ -116,7 +116,7 @@ xbmcgui.getCurrentWindowId = lambda: 10000
 sys.modules.update(xbmc=xbmc, xbmcvfs=xbmcvfs, xbmcgui=xbmcgui)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script.next.helper"))
-from resources.lib import small_copies, textures  # noqa: E402
+from resources.lib import skin_switch, small_copies, textures  # noqa: E402
 from resources.lib.small_copies import (  # noqa: E402
     CHANGED_S, PROP_READY, REREAD_S, RETRY_S, UNLOAD_S, Follower, copy_path, listed)
 
@@ -166,7 +166,7 @@ class Run:
 
     def __init__(self):
         self.now = 1000.0
-        self.f = Follower(SKIN)
+        self.f = Follower()
         expect("folder opens", self.f.copies.open())
 
     def tick(self, later=0.1):
@@ -318,6 +318,7 @@ def run():
     STATE["skin"] = "skin.other"
     expect("another skin", r.f.tick(r.now) is False)
     STATE["skin"] = SKIN
+    skin_switch._switch = skin_switch.Switch(lambda msg: None)   # done switching
     r.f.makers.stop()
 
 
@@ -497,7 +498,7 @@ def run_rows():
 def run_kodi_22():
     textures._major = 0
     STATE["version"] = "22.0"
-    f = Follower(SKIN)
+    f = Follower()
     f.copies.open = lambda: failures.append("Kodi 22: the follower ran")
     f.run()
     textures._major = 0

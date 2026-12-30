@@ -14,7 +14,8 @@ import threading
 
 import xbmc
 
-SKIN = "skin.next"
+from resources.lib import skin_switch
+
 SENDER = "script.next.helper"
 MESSAGE = "Other.touch"
 SETTING = "Next.Touch"
@@ -43,7 +44,7 @@ class LoneFocus:
 
 class _Monitor(xbmc.Monitor):
     def onNotification(self, sender, method, data):
-        if (sender == SENDER and method == MESSAGE and xbmc.getSkinDir() == SKIN
+        if (sender == SENDER and method == MESSAGE and skin_switch.ours()
                 and not xbmc.getCondVisibility(TOUCHED)):
             xbmc.executebuiltin(f"Skin.SetBool({SETTING})")
 
@@ -54,7 +55,7 @@ def _run():
     focus = LoneFocus()
     wait = UNTOUCHED_WAIT_S
     while not monitor.waitForAbort(wait):
-        if xbmc.getSkinDir() != SKIN or not xbmc.getCondVisibility(TOUCHED):
+        if not skin_switch.ours() or not xbmc.getCondVisibility(TOUCHED):
             wait = UNTOUCHED_WAIT_S
             continue
         control = xbmc.getInfoLabel("System.CurrentControlId")

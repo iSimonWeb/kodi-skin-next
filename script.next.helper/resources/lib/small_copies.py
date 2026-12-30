@@ -30,6 +30,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import skin_switch
 from resources.lib import textures
 
 PROP_READY = "Next.Small.Ready"     # the skin's NextSmallReady reads it
@@ -434,9 +435,8 @@ class Follower(threading.Thread):
     """On its own thread: reading a list and checking its copies would hold the
     service's loop up."""
 
-    def __init__(self, skin):
+    def __init__(self):
         super().__init__(daemon=True, name="next-small-copies")
-        self.skin = skin
         self.monitor = xbmc.Monitor()
         self.win = xbmcgui.Window(10000)
         self.copies = Copies()
@@ -471,9 +471,11 @@ class Follower(threading.Thread):
             self.win.clearProperty(PROP_READY)
 
     def tick(self, now):
-        """False when another skin is on."""
+        """False when another skin is on, or ours is still loading."""
+        ours = skin_switch.ours()
+        if skin_switch.holding():
+            return False
         self._collect(now)
-        ours = xbmc.getSkinDir() == self.skin
         self._find_lists([s for s in LISTS if ours and xbmc.getCondVisibility(s.shown)], now)
         if self.library.is_set():
             self.library.clear()

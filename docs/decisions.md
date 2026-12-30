@@ -1010,6 +1010,23 @@ both. In Lite no window, page or card animates.**
 - The backdrop's picture has a `fadetime` of 1 rather than 0: with one, Kodi
   holds the old picture until the new one has loaded.
 
+## The service sits out a skin switch
+
+**While Kodi switches to our skin, the helper's service reads nothing of its
+windows, from the skin's load until two seconds after Home is in.**
+
+- Kodi reads an info label for Python without its GUI lock (getInfoLabel in
+  ModuleXbmc.cpp, 21), while its main thread may be loading Home. Another skin's
+  helper (script.copacetic.helper, pull request 536) crashed Kodi 22 this way
+  after Yes on "Keep this skin?", and stopped once its reads waited.
+- We did this on a report of the same moment, a crash on a Shield with Kodi 21.2,
+  without reproducing it. Kodi has a crash of its own there, in the add-on
+  browser (xbmc issue 27552), so ours may not be the cause.
+- `Startup.xml` tells the service when Home has loaded: Kodi runs its two
+  `<onload>` actions in order, and the first returns once Home is in. Without
+  word, the service starts after 30 s.
+- It covers a switch, not a reload of our own skin, nor Kodi's start.
+
 ## A row's title takes the room its columns leave
 
 **In lists, titles and columns overlap on purpose, and Kodi trims them.**

@@ -117,6 +117,10 @@ Things that must change together but aren't linked in code:
   keeps a title from touching it. Give its widest text to
   `tools/dev/check_rows.py` (decisions.md, "A row's title takes the room its
   columns leave").
+- Read Kodi's windows from a new thread or loop of the helper's service, then ask
+  `skin_switch.ours()` first, never `xbmc.getSkinDir()`, because a read while Kodi
+  switches skins can crash it (decisions.md, "The service sits out a skin
+  switch").
 - Change anything that leans on Kodi's own controls, ids or info labels,
   then check it on Kodi 21 as well as 22, because the TV runs 21.2 and the
   two differ in places (Kodi 21 gives a film's cast no context menu, and
