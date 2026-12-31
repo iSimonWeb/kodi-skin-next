@@ -15,7 +15,8 @@
 		<email>hello@madebysimon.dev</email>
 		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.41.1: Tells the skin which page the picture behind it belongs to, so Lite mode no longer shows the last one.
+		<news>0.41.3: Home's bar can be changed by touch and mouse. Waits for Home to load when you switch to the skin, which may prevent a crash.
+0.41.1: Tells the skin which page the picture behind it belongs to, so Lite mode no longer shows the last one.
 0.41.0: Finds the letters and years for the skin's new jump bar.
 0.40.6: On touch screens, a long press lights the item under your finger, a second one opens its menu, and a flick turns the pages of long texts.
 0.40.4: Knows how many cards wide and tall screens show, and stops waiting for pictures that never arrive.
