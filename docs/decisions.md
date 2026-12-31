@@ -997,6 +997,13 @@ generated numbers where edges can't say it.**
   the GPU 4 ms in place of 25, where 60 a second leave 16.7. The cards' own
   layers don't show in the figures. A full-screen layer that blends costs 2 to
   5 ms, and twice that during a crossfade, which draws both slots.
+- Kodi wraps a textbox's text again for every copy of it, on the thread that
+  draws. A long plot takes a TV about 18 ms a copy, so the plot's fade
+  (`NextInfoPlotSlice`, a copy per slice) freezes it for a third of a second as
+  focus reaches a title. Copies that must be there come in one a frame.
+- A control inside a hidden group keeps the visibility it had: Kodi doesn't ask
+  its condition again until the group shows, so for that frame others read the
+  old answer from `Control.IsVisible`.
 - Compare CPU, not `System.FPS`: the label keeps its last value when nothing
   is drawn. Where something always moves, as under the hero, the label stays
   current, and on a fast display it tells two versions apart.
