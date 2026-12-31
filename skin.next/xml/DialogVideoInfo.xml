@@ -35,7 +35,7 @@
 		<control type="button" id="15">
 			<include>HiddenObject</include>
 		</control>
-		<include>NextLibraryBackground</include>
+		<include content="NextLibraryBackground"><param name="covered" value="false" /></include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="[Window.IsVisible(script-embuary-video.xml) | Window.IsVisible(script-embuary-person.xml) | Window.IsVisible(script-embuary-image.xml)] + !Skin.HasSetting(Next.Lite)">Conditional</animation>

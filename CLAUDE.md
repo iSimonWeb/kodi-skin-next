@@ -103,6 +103,10 @@ Things that must change together but aren't linked in code:
 - Change the text viewer's scrollbar id (3000) or its windows, then change
   `TEXTS` in `script.next.helper/resources/lib/keymap.py`, because flicks turn
   its pages by that id.
+- Add an info dialog that draws `NextLibraryBackground`, then pass it `covered`
+  false and add its window to `NextUnderInfoDialog` (`xml/Includes_Next.xml`),
+  because the page under it stops drawing its own backdrop on that condition: a
+  dialog that isn't opaque must stay off the list.
 - Add an animation that never ends (`pulse`, `loop`, a long `time`), then put it
   in a group that hides when it can't be seen, because Kodi draws the whole
   screen again on every frame while one runs, faded out or not.

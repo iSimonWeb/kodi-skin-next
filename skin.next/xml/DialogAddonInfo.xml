@@ -37,7 +37,7 @@
 			<include>HiddenObject</include>
 			<onfocus>SetFocus(5000)</onfocus>
 		</control>
-		<include>NextLibraryBackground</include>
+		<include content="NextLibraryBackground"><param name="covered" value="false" /></include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
 			<!-- The fanart, full-bleed through Home's hero fade. -->

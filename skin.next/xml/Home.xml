@@ -19,20 +19,21 @@
 	<backgroundcolor>background</backgroundcolor>
 	<controls>
 		<!-- One room colour under everything, whatever plays: Home shows no video or
-		     visualisation behind it, so it draws none. ColourBackdrop then needs
-		     no base of its own. -->
-		<control type="image">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<texture>colors/white.png</texture>
-			<colordiffuse>$VAR[NextRoom]</colordiffuse>
+		     visualisation behind it, so it draws none. Under an info dialog it all
+		     steps out (NextLibraryBackground). -->
+		<control type="group">
+			<include content="NextCoveredStepsOut"><param name="covered" value="$EXP[NextUnderInfoDialog]" /></include>
+			<control type="image">
+				<depth>DepthBackground</depth>
+				<include>FullScreenDimensions</include>
+				<texture>colors/white.png</texture>
+				<colordiffuse>$VAR[NextRoom]</colordiffuse>
+			</control>
+			<include>ColourBackdrop</include>
+			<include content="NextDefaultBackdrop">
+				<param name="visible" value="$EXP[NextHomeEmpty] | $EXP[NextHelperOff]" />
+			</include>
 		</control>
-		<include content="ColourBackdrop">
-			<param name="base" value="false" />
-		</include>
-		<include content="NextDefaultBackdrop">
-			<param name="visible" value="$EXP[NextHomeEmpty] | $EXP[NextHelperOff]" />
-		</include>
 		<!-- The hero's slides: never seen, its selected item is the slide on
 		     screen. The stamp refreshes it after library changes. The slides
 		     hold under a dialog, the busy one too while the player opens: a

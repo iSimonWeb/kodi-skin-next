@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Next's own includes and variables, alongside Estuary's. -->
 <includes>
-	<!-- Gradient backdrop in the helper's colours, under translucent fanart. Two
-	     slots crossfade: the helper writes the idle one, then flips Bias.Slot (empty
-	     reads as A). Until its first publish the backdrop is hidden, and that
-	     publish fills the active slot, so it arrives with the group's fade alone. While the hero holds
+	<!-- Gradient backdrop in the helper's colours, under translucent fanart, over
+	     the room its window draws. Two slots crossfade: the helper writes the idle
+	     one, then flips Bias.Slot (empty reads as A). Until its first publish the
+	     backdrop is hidden, and that publish fills the active slot, so it arrives
+	     with the group's fade alone. While the hero holds
 	     the screen the slots carry its slide's colours and only the glows show,
 	     under the hero's own fanart; the fanart fades in with the rows. The
 	     library windows pass their own conditions: shown while nothing plays
@@ -13,19 +14,10 @@
 	<include name="ColourBackdrop">
 		<param name="shown">$EXP[NextHomeInRows] | $EXP[NextHeroHasSlides]</param>
 		<param name="fanart_shown">$EXP[NextHomeInRows] | !$EXP[NextHeroHasSlides]</param>
-		<param name="base">true</param>
 		<definition>
 			<control type="group">
 				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
 				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
-				<!-- Opaque base in room, over the library's scrim. -->
-				<control type="image">
-					<depth>DepthBackground</depth>
-					<include>FullScreenDimensions</include>
-					<texture>colors/white.png</texture>
-					<colordiffuse>$VAR[NextRoom]</colordiffuse>
-					<visible>$PARAM[base]</visible>
-				</control>
 				<include content="NextBiasSlot">
 					<param name="slot" value="A" />
 					<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
@@ -74,30 +66,49 @@
 	</include>
 	<!-- The library windows' background: Estuary's video and visualisation
 	     while something plays behind, under a room scrim at Estuary's
-	     strength, else our backdrop. -->
+	     strength, else our backdrop on that room, opaque. The info dialogs
+	     draw all of it again, so under one a window's own steps out, by a fade
+	     rather than hiding: Kodi draws nothing of a group at zero opacity, but
+	     keeps its pictures loaded and its slots in step for when the dialog
+	     closes. Not while something plays behind, when the dialog's scrim lets
+	     it through. Those dialogs pass covered false. -->
+	<expression name="NextUnderInfoDialog">[Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation) | Window.IsActive(addoninformation) | Window.IsActive(pvrguideinfo) | Window.IsActive(pvrrecordinginfo)] + !$EXP[NextPlaysBehind]</expression>
+	<expression name="NextPlaysBehind">[Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
+	<include name="NextCoveredStepsOut">
+		<definition>
+			<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[covered]">Conditional</animation>
+		</definition>
+	</include>
 	<include name="NextLibraryBackground">
-		<control type="videowindow">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<visible>Player.HasVideo + !Slideshow.IsActive</visible>
-		</control>
-		<control type="visualisation">
-			<include>FullScreenDimensions</include>
-			<visible>!Slideshow.IsActive</visible>
-			<visible>Player.HasAudio + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia)) + Visualisation.Enabled</visible>
-		</control>
-		<control type="image">
-			<depth>DepthBackground</depth>
-			<include>FullScreenDimensions</include>
-			<texture>colors/white.png</texture>
-			<colordiffuse>$VAR[NextRoom]</colordiffuse>
-			<animation effect="fade" start="bg_alpha" end="bg_alpha" time="0" condition="true">Conditional</animation>
-		</control>
-		<include content="ColourBackdrop">
-			<param name="shown" value="![Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] | !String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))" />
-			<param name="fanart_shown" value="true" />
-		</include>
-		<include>NextLibraryGlows</include>
+		<param name="covered">$EXP[NextUnderInfoDialog]</param>
+		<definition>
+			<control type="videowindow">
+				<depth>DepthBackground</depth>
+				<include>FullScreenDimensions</include>
+				<visible>Player.HasVideo + !Slideshow.IsActive</visible>
+			</control>
+			<control type="visualisation">
+				<include>FullScreenDimensions</include>
+				<visible>!Slideshow.IsActive</visible>
+				<visible>Player.HasAudio + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia)) + Visualisation.Enabled</visible>
+			</control>
+			<control type="group">
+				<include content="NextCoveredStepsOut"><param name="covered" value="$PARAM[covered]" /></include>
+				<control type="image">
+					<depth>DepthBackground</depth>
+					<include>FullScreenDimensions</include>
+					<texture>colors/white.png</texture>
+					<colordiffuse>$VAR[NextRoom]</colordiffuse>
+					<animation effect="fade" start="100" end="bg_alpha" time="300" condition="$EXP[NextPlaysBehind] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+					<animation effect="fade" start="100" end="bg_alpha" time="0" condition="$EXP[NextPlaysBehind] + Skin.HasSetting(Next.Lite)">Conditional</animation>
+				</control>
+				<include content="ColourBackdrop">
+					<param name="shown" value="!$EXP[NextPlaysBehind]" />
+					<param name="fanart_shown" value="true" />
+				</include>
+				<include>NextLibraryGlows</include>
+			</control>
+		</definition>
 	</include>
 	<!-- The glows' drift while Next.Fanart.Pending is set: a slow swell
 	     anchored at center, a corner of the glow's own rect, so the image only

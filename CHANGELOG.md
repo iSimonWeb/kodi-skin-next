@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.10] - 2026-12-31
+
+### Changed
+
+- **Info pages and libraries ask less of a slow graphics chip.** With a film's info open,
+  the page under it still painted its whole backdrop, hidden by the info's own. It now
+  steps out until the info closes, unless something plays behind. The libraries painted
+  the room colour twice, one on top of the other, and paint it once now. With the helper
+  off, they show that colour in full rather than darkened.
+- Measured on a TV with Kodi 21.2: moving along a film's info, a frame took the graphics
+  chip 38 to 40 ms and takes 20 to 24 now, and the gap between two frames went from about
+  30 ms to 18. In Movies a frame went from 20 ms to 19.
+- What is left there is the backdrop: without it, a frame in Movies takes 4 ms. The two
+  glows in the artwork's colours cost the most, about 10 ms while a card changes.
+- Looked at and left alone: the backdrop's second set of pictures, kept ready for the next
+  title, costs nothing while it waits, and a title too long for its card stops scrolling by
+  itself after three rounds (about 16 seconds for "A Quiet Place Part II").
+
 ## [0.91.9] - 2026-12-31
 
 ### Fixed

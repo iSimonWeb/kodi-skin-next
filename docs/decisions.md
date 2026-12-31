@@ -977,6 +977,26 @@ generated numbers where edges can't say it.**
 - Kodi draws a full-screen layer even when an opaque one covers it, a playing
   film included. Home's backdrop covers everything, so Home has no video
   window and no layer under its room colour. A film plays on without one.
+- Under an info dialog, which draws the whole backdrop itself, the window's own
+  steps out while nothing plays behind (`NextCoveredStepsOut`), by a fade to
+  nothing in no time. Kodi doesn't draw a control whose own animations leave it
+  at zero opacity (`m_isCulled` in GUIControl.cpp, 21 and 22) but goes on
+  processing it. So its pictures stay loaded and its two slots in step, where a
+  hidden group would play a stale crossfade as the dialog closes. For the same
+  reason the idle slot costs nothing at rest: hiding it would save nothing.
+- A picture that fades alone inside a visible group is skipped too, but an
+  animation that never ends keeps Kodi drawing the rest of the screen, so that
+  one must hide.
+- A label with `<scroll>true</scroll>` stops after three rounds by itself
+  (`SetScrollLoopCount` in GUIListLabel.cpp and GUILabelControl.cpp).
+- Kodi's share of our laptop's graphics card can't compare two versions: the card
+  changes speed, and one version read 8 % and then 27 %. To see whether a layer
+  is drawn, put a hundred more where it is; to see what it costs, use a TV
+  ([development.md](development.md), "Test builds on a TV").
+- On an Android TV a page's cost is its backdrop: hidden, a frame of Movies takes
+  the GPU 4 ms in place of 25, where 60 a second leave 16.7. The cards' own
+  layers don't show in the figures. A full-screen layer that blends costs 2 to
+  5 ms, and twice that during a crossfade, which draws both slots.
 - Compare CPU, not `System.FPS`: the label keeps its last value when nothing
   is drawn. Where something always moves, as under the hero, the label stays
   current, and on a fast display it tells two versions apart.

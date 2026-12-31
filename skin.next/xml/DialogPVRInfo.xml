@@ -14,7 +14,7 @@
 		<control type="button" id="13">
 			<include>HiddenObject</include>
 		</control>
-		<include>NextLibraryBackground</include>
+		<include content="NextLibraryBackground"><param name="covered" value="false" /></include>
 		<control type="group">
 			<include>NextWindowOpenClose</include>
 			<!-- The programme's picture, full-bleed through Home's hero fade. -->
