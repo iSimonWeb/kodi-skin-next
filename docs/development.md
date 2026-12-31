@@ -112,6 +112,35 @@ listens on 8081, but both still want EventServer's port, so close Kodi 22
 first. The dev scripts reach it with
 `KODI_HOME=/mnt/c/Kodi21/portable_data KODI_PORT=8081`.
 
+## Test builds on a TV
+
+What is slow on a TV isn't on the PC, so a change made for one is tried there
+before it is published, as a zip only our TV gets:
+
+`TV=host:port tools/dev/beta.sh skin.next 0.91.10~beta1 --tv`
+
+It builds the add-on from the tree, uncommitted changes included, puts the zip
+in the TV's Download folder, installs it through Kodi's own "Install from zip
+file" and removes it again. `script.next.helper` works the same way; install it
+first when the skin needs the new one. Without `--tv` it only leaves the zip in
+`dist/`, to send to a tester.
+
+- Number it `X.Y.Z~betaN` after the version it will become: Kodi sorts it below
+  that release and above the one before, so the TV updates itself once we
+  publish. Raise N for each build: the script knows by the version that the new
+  one is in.
+- Once: turn on wireless debugging in the TV's developer options, `adb pair`,
+  then `adb connect host:port`. The port changes when wireless debugging
+  restarts. In Kodi, allow unknown sources and remote control from applications
+  on this system.
+- `tools/dev/tv_rpc.py` asks the TV's Kodi for labels and conditions, and sends
+  it any JSON-RPC call.
+- To find what a layer costs, build a copy with switches in it (`FROM=folder`):
+  give each layer a `<visible>` on `Skin.String(Next.Test)`, and set that from
+  here with `Settings.SetSkinSettingValue`, under its lower-case name. The GPU's
+  time per frame is in `dumpsys SurfaceFlinger --latency`.
+- Install a clean build after that, and leave the TV as it was.
+
 ## Releasing
 
 `tools/release/publish.sh` builds our Kodi repository from the committed
