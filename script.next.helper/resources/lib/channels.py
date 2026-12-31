@@ -23,6 +23,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import reads
 from resources.lib.recent import FEED_LIMIT, rpc
 
 ADDON_ID = "script.next.helper"
@@ -62,7 +63,7 @@ def log(msg, level=xbmc.LOGDEBUG):
 
 def picked(kind):
     """The add-on ids picked for kind, in their stored order."""
-    value = xbmc.getInfoLabel(f"Skin.String({KINDS[kind]['picks']})")
+    value = reads.label(f"Skin.String({KINDS[kind]['picks']})")
     return [a for a in value.split() if ADDON_ID_RE.match(a)]
 
 

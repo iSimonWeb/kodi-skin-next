@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 import xbmc
 import xbmcgui
 
-from resources.lib import auto_mode, solar
+from resources.lib import auto_mode, reads, solar
 
 HOME_WINDOW_ID = 10000
 PREFIX = "Next.Sun."
@@ -120,11 +120,11 @@ class SunPanel:
             return
         self.next_check = mono + CHECK_S
         mode = mode or "dark"
-        twelve = xbmc.getCondVisibility(CLOCK12)
-        light = xbmc.getCondVisibility(auto_mode.LIGHT)
+        twelve = reads.cond(CLOCK12)
+        light = reads.cond(auto_mode.LIGHT)
         now = time.time()
         key = (mode, twelve, light, int(now // 60))
-        if key == self.key and self.win.getProperty(PREFIX + "Now"):
+        if key == self.key and not reads.wiped(self.win, PREFIX + "Now"):
             return
         self.key = key
         self.publish(mode, twelve, now)

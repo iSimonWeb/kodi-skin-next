@@ -9,6 +9,7 @@ import re
 import xbmc
 import xbmcgui
 
+from resources.lib import reads
 from resources.lib.sun_panel import CLOCK12, HOME_WINDOW_ID, hhmm
 
 LABELS = (("Next.LiveStart", "PVR.TimeshiftProgressStartTime"),
@@ -49,18 +50,18 @@ class LiveTimes:
 
     def clear(self):
         for prop, _ in LABELS:
-            if self.win.getProperty(prop):
+            if reads.prop(self.win, prop):
                 self.win.clearProperty(prop)
         self.key = self.written = None
 
     def tick(self):
-        if not xbmc.getCondVisibility(LIVE):
+        if not reads.cond(LIVE):
             self.clear()
             return
-        twelve = xbmc.getCondVisibility(CLOCK12)
-        labels = tuple(xbmc.getInfoLabel(info) for _, info in LABELS)
+        twelve = reads.cond(CLOCK12)
+        labels = tuple(reads.labels([info for _, info in LABELS]))
         key = (twelve, labels)
-        shown = tuple(self.win.getProperty(prop) for prop, _ in LABELS)
+        shown = tuple(reads.prop(self.win, prop) for prop, _ in LABELS)
         if key == self.key and shown == self.written:
             return
         meridiem = xbmc.getRegion("meridiem")

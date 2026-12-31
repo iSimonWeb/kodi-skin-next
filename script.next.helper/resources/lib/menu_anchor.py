@@ -35,6 +35,7 @@ import time
 import xbmc
 import xbmcgui
 
+from resources.lib import reads
 from resources.lib.touch import TOUCHED
 
 HOME_WINDOW_ID = 10000
@@ -146,7 +147,7 @@ def _shift(control):
         if int(control) in lists:
             above = page[:lists.index(int(control))]
             return str(sum(pitch for _, group, pitch in above
-                           if xbmc.getCondVisibility(f"Control.IsVisible({group})")))
+                           if reads.cond(f"Control.IsVisible({group})")))
     return ""
 
 
@@ -167,17 +168,17 @@ def _note():
     cell = xbmc.getInfoLabel("$VAR[NextMenuCell]")
     if not cell:
         return {}
-    control = xbmc.getInfoLabel("System.CurrentControlId")
+    control = reads.label("System.CurrentControlId")
     return {
         "Control": control,
-        "Position": xbmc.getInfoLabel(f"Container({control}).Position"),
-        "Row": xbmc.getInfoLabel(f"Container({control}).Row"),
-        "Column": xbmc.getInfoLabel(f"Container({control}).Column"),
+        "Position": reads.label(f"Container({control}).Position"),
+        "Row": reads.label(f"Container({control}).Row"),
+        "Column": reads.label(f"Container({control}).Column"),
         "Cell": cell,
         "RowTop": _row_top(control),
         "Shift": _shift(control),
-        "Label": xbmc.getInfoLabel("System.CurrentControl"),
-        "Path": xbmc.getInfoLabel("ListItem.FileNameAndPath"),
+        "Label": reads.label("System.CurrentControl"),
+        "Path": reads.label("ListItem.FileNameAndPath"),
     }
 
 
@@ -187,9 +188,9 @@ def _write(home, note):
     for name, value in note.items():
         home.setProperty(PREFIX + name, value)
     for name, label in CARD.items():     # in order: Card picks the rest
-        home.setProperty(PREFIX + name, xbmc.getInfoLabel(label))
+        home.setProperty(PREFIX + name, reads.label(label))
     for name, condition in FLAGS.items():
-        home.setProperty(PREFIX + name, "1" if xbmc.getCondVisibility(condition) else "")
+        home.setProperty(PREFIX + name, "1" if reads.cond(condition) else "")
 
 
 def _clear(home):
@@ -197,12 +198,12 @@ def _clear(home):
         home.clearProperty(PREFIX + name)
 
 
-def _opener():
+def _opener(read=reads.label):
     """What the menu is for: the focused control and its item."""
-    control = xbmc.getInfoLabel("System.CurrentControlId")
-    return (xbmc.getInfoLabel("System.CurrentWindow"), control,
-            xbmc.getInfoLabel(f"Container({control}).CurrentItem"),
-            xbmc.getInfoLabel(f"Container({control}).ListItem.Label"))
+    control = read("System.CurrentControlId")
+    return (read("System.CurrentWindow"), control,
+            read(f"Container({control}).CurrentItem"),
+            read(f"Container({control}).ListItem.Label"))
 
 
 def _menu_shown():
@@ -337,7 +338,7 @@ class Armed:
         self.holds = ""
 
     def tick(self, home):
-        if self.opener and not home.getProperty(PREFIX + ARMED):
+        if self.opener and reads.wiped(home, PREFIX + ARMED):
             # A menu took it, the context-menu keys wrote their own note
             # over it (and follow it themselves), or a skin reload wiped it.
             opener, self.opener = self.opener, None
@@ -347,10 +348,14 @@ class Armed:
                 threading.Thread(target=_see_through, daemon=True,
                                  args=(home, token, opener, xbmc.Monitor())).start()
                 return
-        if not xbmc.getCondVisibility(self.WANTED):
-            self.drop(home)
-        elif not (self.opener and xbmc.getCondVisibility(self.holds)):
-            self.drop(home)
+        wanted = reads.cond(self.WANTED)
+        if wanted and self.opener and reads.cond(self.holds):
+            return
+        # A menu may have taken the note since the batch: the next tick follows it.
+        if self.opener and not home.getProperty(PREFIX + ARMED):
+            return
+        self.drop(home)
+        if wanted:
             self._arm(home)
 
     def drop(self, home):
@@ -361,14 +366,14 @@ class Armed:
     def _arm(self, home):
         if home.getProperty(PREFIX + TOKEN):
             return      # a note is in effect, or still fading
-        opener = _opener()
+        opener = _opener()      # from the batch, so no newer than what we note
         note = _note()
         if not note:
             return
         control = note.pop("Control")
         _write(home, note)
-        # Focus may have moved as we read: then the next tick notes it.
-        if _opener() == opener and not home.getProperty(PREFIX + TOKEN):
+        # Focus may have moved since the batch: then the next tick notes it.
+        if _opener(xbmc.getInfoLabel) == opener and not home.getProperty(PREFIX + TOKEN):
             home.setProperty(PREFIX + ARMED, control)
             self.opener = opener
             self.holds = self.HOLDS.format(control)

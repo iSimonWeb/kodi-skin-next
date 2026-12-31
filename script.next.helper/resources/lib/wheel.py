@@ -16,8 +16,6 @@ import time
 
 import xbmc
 
-from resources.lib import skin_switch
-
 SENDER = "script.next.helper"
 MESSAGE = "Other.wheel"
 WINDOW_S = 0.2
@@ -28,6 +26,8 @@ POINTER = "Window.IsActive(10099)"
 ABOUT_S = 30        # a mouse stays about this long after it moved
 NEAR_WAIT_S = 0.02
 FAR_WAIT_S = 0.1
+
+_near = float("-inf")     # when the service last saw the pointer
 
 
 class Pacer:
@@ -66,20 +66,20 @@ class _Monitor(xbmc.Monitor):
                 xbmc.executebuiltin(f"SetFocus({data})")
 
 
+def pointer_shown():
+    """From the service's loop, whose batch asks for POINTER too."""
+    global _near
+    _near = time.monotonic()
+
+
 def _run():
     # Kodi calls a monitor back on the thread that made it, and only between
     # its waits, so a notch lags by as much as we wait: little while a pointer
     # is about, and otherwise seldom enough to cost a TV nothing.
     monitor = _Monitor()
-    near = looked = float("-inf")
     while True:
-        now = time.monotonic()
-        if now - looked >= FAR_WAIT_S:
-            looked = now
-            if skin_switch.ours() and xbmc.getCondVisibility(POINTER):
-                near = now
         # Kodi hides the pointer on a wheel we map, so its events count too.
-        about = now - max(near, monitor.last) < ABOUT_S
+        about = time.monotonic() - max(_near, monitor.last) < ABOUT_S
         if monitor.waitForAbort(NEAR_WAIT_S if about else FAR_WAIT_S):
             return
 

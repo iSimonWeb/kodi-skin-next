@@ -15,7 +15,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from resources.lib import curves, outlook
+from resources.lib import curves, outlook, reads
 
 HOME_WINDOW_ID = 10000
 PREFIX = "Next.Weather."
@@ -41,6 +41,14 @@ DAYS_LIST = 15100
 HOURS = 24
 DAILY = 14
 OLD_DAYS = 7
+# All that read() can ask for.
+FORECAST = ([PROP % f"Hourly.{n}.{field}" for n in range(1, HOURS + 1)
+             for field in ("Outlook", "FanartCode", "Time", "Temperature")]
+            + [PROP % f"Daily.{n}.{field}" for n in range(1, DAILY + 1)
+               for field in ("Outlook", "FanartCode", "HighTemperature", "LowTemperature")]
+            + [PROP % f"Day{n}.{field}" for n in range(OLD_DAYS)
+               for field in ("Outlook", "FanartCode", "HighTemp", "LowTemp")]
+            + [PROP % "Daily.IsFetched", "Weather.FanartCode"])
 
 
 def log(msg, level=xbmc.LOGDEBUG):
@@ -48,12 +56,13 @@ def log(msg, level=xbmc.LOGDEBUG):
 
 
 def _prop(name):
-    return xbmc.getInfoLabel(PROP % name)
+    return reads.label(PROP % name)
 
 
 def read():
     """(current code, hours, days): an hour is (column, code, time, temperature)
     and a day (column, code, high, low), all as Kodi's text."""
+    reads.fetch(FORECAST)
     hours = [(n, _prop(f"Hourly.{n}.FanartCode"), _prop(f"Hourly.{n}.Time"), _prop(f"Hourly.{n}.Temperature"))
              for n in range(1, HOURS + 1) if _prop(f"Hourly.{n}.Outlook")]
     if _prop("Daily.IsFetched"):
@@ -63,7 +72,7 @@ def read():
     else:
         days = [(n + 1, _prop(f"Day{n}.FanartCode"), _prop(f"Day{n}.HighTemp"), _prop(f"Day{n}.LowTemp"))
                 for n in range(OLD_DAYS) if _prop(f"Day{n}.Outlook")]
-    return xbmc.getInfoLabel("Weather.FanartCode"), hours, days
+    return reads.label("Weather.FanartCode"), hours, days
 
 
 def build(data):
@@ -171,12 +180,12 @@ class Weather:
 
     def busy(self):
         busy = xbmc.getLocalizedString(BUSY_LABEL)
-        return ((bool(busy) and any(xbmc.getInfoLabel(label).startswith(busy)
+        return ((bool(busy) and any(reads.label(label).startswith(busy)
                                     for label in ("Weather.Temperature", "Weather.Location")))
-                or (self.new and xbmc.getCondVisibility("Weather.IsUpdating")))
+                or (self.new and reads.cond("Weather.IsUpdating")))
 
     def read_signs(self):
-        return [xbmc.getInfoLabel(s) for s in SIGNS + (SIGNS_22 if self.new else ())]
+        return reads.labels(SIGNS + (SIGNS_22 if self.new else ()))
 
     def tick(self, now):
         """now: time.monotonic()."""
@@ -193,14 +202,14 @@ class Weather:
         if now < self.next_check:
             return
         self.next_check = now + CHECK_S
-        if xbmc.getCondVisibility("String.IsEmpty(Weather.Plugin)"):
+        if reads.cond("String.IsEmpty(Weather.Plugin)"):
             self.clear()
             return
         if self.busy():
             return
-        if xbmc.getCondVisibility(STRANDED):
+        if reads.still(STRANDED):
             xbmc.executebuiltin(f"SetFocus({DAYS_LIST})")
-        wiped = not self.win.getProperty(READY)
+        wiped = reads.wiped(self.win, READY)
         signs = self.read_signs()
         if signs == self.signs and self.settled and not wiped and now < self.next_read:
             return

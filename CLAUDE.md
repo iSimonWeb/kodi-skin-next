@@ -121,6 +121,11 @@ Things that must change together but aren't linked in code:
   `skin_switch.ours()` first, never `xbmc.getSkinDir()`, because a read while Kodi
   switches skins can crash it (decisions.md, "The service sits out a skin
   switch").
+- Read a condition, label or Home property in the service's tick or
+  `small_copies.Follower`'s, then go through `reads.py`, never `xbmc` or
+  `getProperty` directly, unless the answer must be newer than the tick (a second
+  look before moving focus: `reads.still`), because each direct read waits for
+  the lock Kodi draws under (decisions.md, "The service reads Kodi once a tick").
 - Change anything that leans on Kodi's own controls, ids or info labels,
   then check it on Kodi 21 as well as 22, because the TV runs 21.2 and the
   two differ in places (Kodi 21 gives a film's cast no context menu, and

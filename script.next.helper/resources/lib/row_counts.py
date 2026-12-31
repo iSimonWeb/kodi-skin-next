@@ -16,6 +16,8 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import reads
+
 HOME_WINDOW_ID = 10000
 ROWS_DIR = "special://profile/addon_data/script.next.helper/"
 ROWS_FILE = ROWS_DIR + "rows.json"
@@ -100,12 +102,14 @@ def read_counts(ran):
     """Each row's count as Home shows it now, leaving out rows we can't tell;
     ran holds the loaders seen updating, the only ones whose 0 we trust."""
     counts = {}
+    reads.fetch([f"Container({i}).NumItems" for row in ROWS for i in row[:2]],
+                [f"Control.IsVisible({group_id})" for *_, group_id in ROWS])
     for list_id, loader_id, group_id in ROWS:
-        loaded = number(xbmc.getInfoLabel(f"Container({loader_id}).NumItems"))
+        loaded = number(reads.label(f"Container({loader_id}).NumItems"))
         if loaded == 0 and loader_id in ran:
             counts[str(list_id)] = 0
-        elif loaded and xbmc.getCondVisibility(f"Control.IsVisible({group_id})"):
-            n = number(xbmc.getInfoLabel(f"Container({list_id}).NumItems"))
+        elif loaded and reads.cond(f"Control.IsVisible({group_id})"):
+            n = number(reads.label(f"Container({list_id}).NumItems"))
             if n:     # 0 here is a list that hasn't loaded
                 counts[str(list_id)] = n
     return counts
@@ -113,7 +117,7 @@ def read_counts(ran):
 
 class RowCounts:
     """Call publish() first thing at start, then tick() from the service loop.
-    A tick reads three properties and two conditions while nothing changed."""
+    While nothing changed a tick reads only what the batch holds (reads.py)."""
 
     def __init__(self):
         try:
@@ -135,22 +139,23 @@ class RowCounts:
     def tick(self, win, now):
         if self.counts:
             key = next(iter(self.counts))
-            if not win.getProperty(prop(key)):   # a skin reload wiped them
+            if reads.wiped(win, prop(key)):   # a skin reload wiped them
                 self.publish(win)
-        stamps = tuple(win.getProperty(s) for s in STAMPS)
+        stamps = tuple(reads.prop(win, s) for s in STAMPS)
         if stamps != self.stamps:
             self.stamps, self.pending = stamps, True
-        home = xbmc.getCondVisibility(HOME_ALONE)
+        home = reads.cond(HOME_ALONE)
         if home and not self.home:
             self.pending = True
         self.home = home
         if not home:
             self.quiet_at = None
             return
-        if xbmc.getCondVisibility(ANY_UPDATING):
+        # Asked on every tick, so they are of the same moment as the next line.
+        updating = [loader for _, loader, _ in ROWS if reads.cond(f"Container({loader}).IsUpdating")]
+        if reads.cond(ANY_UPDATING):
             self.pending, self.quiet_at = True, None
-            self.ran.update(loader for _, loader, _ in ROWS
-                            if xbmc.getCondVisibility(f"Container({loader}).IsUpdating"))
+            self.ran.update(updating)
             return
         if not self.pending:
             return

@@ -1027,6 +1027,36 @@ windows, from the skin's load until two seconds after Home is in.**
   word, the service starts after 30 s.
 - It covers a switch, not a reload of our own skin, nor Kodi's start.
 
+## The service reads Kodi once a tick
+
+**The helper's service asks Kodi all it wants to know in one JSON-RPC batch at the
+top of a tick, and works from the answers (`reads.py`).**
+
+- `xbmc.getCondVisibility`, `getInfoLabel` and a window's `getProperty` each wait
+  for the lock Kodi draws under. On a slow box a service that asks them one by
+  one, many times a second, leaves Kodi few frames just after a key. Kodi
+  answers `XBMC.GetInfoBooleans` and `XBMC.GetInfoLabels` on its main thread, a
+  whole list in one go.
+- The batch is what the thread asked in the last ticks, so nobody keeps a list.
+  A new question is read directly and joins the next batch.
+- Labels are of one moment, and conditions of another up to a frame later, as
+  Kodi takes the two calls one after the other. Labels come first: a dialog
+  that blanks an item's label is then already known by the condition.
+- An item's label and its art are asked together (`reads.labels`, `reads.fetch`),
+  as a direct read is newer than the batch and could be another item's.
+- What acts on an answer looks again first: before moving focus (`reads.still`),
+  before taking a property of ours for wiped (`reads.wiped`), and before a menu's
+  note counts as whole (`menu_anchor.Armed`).
+- `$VAR` labels stay direct, as the batch can't resolve them. So do the
+  scripts, the update screen, which has to notice while Kodi's main thread is
+  held up, and touch, which asks seldom.
+- A batch waits for Kodi's next frames, so the main loop takes that off its pause.
+- Once the answers have been the same for a few seconds, a tick comes once a second
+  (`reads.rest`). What wakes it early is one direct read: a batch has Kodi go over the
+  whole page to answer.
+- Compare Kodi's load at rest on the same card, with a title that fits: a long one
+  scrolls, and draws all the time. On Home, the helper off hides the rows.
+
 ## A row's title takes the room its columns leave
 
 **In lists, titles and columns overlap on purpose, and Kodi trims them.**

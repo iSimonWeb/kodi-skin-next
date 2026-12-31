@@ -11,6 +11,7 @@ import json
 import xbmc
 import xbmcgui
 
+from resources.lib import reads
 from resources.lib.recent import rpc
 
 HOME_WINDOW_ID = 10000
@@ -45,5 +46,5 @@ class PlayingChannel:
         self.tick(xbmcgui.Window(HOME_WINDOW_ID))
 
     def tick(self, win):
-        if win.getProperty(PROP) != self.id:
+        if reads.prop(win, PROP) != self.id:
             win.setProperty(PROP, self.id)

@@ -8,7 +8,7 @@ Continue watching does once its last item is played: the row after it closes
 up into its place, so we name that one, else the last before it, else none."""
 import time
 
-import xbmc
+from resources.lib import reads
 
 PAGES = (("Window.IsActive(home)", "Next.Home.Row", tuple(range(2100, 2800, 100))),
          ("Window.IsActive(1107)", "Next.Search.Row", tuple(range(4100, 4800, 100))))
@@ -40,13 +40,15 @@ class PageRow:
 
     def tick(self, home):
         for _, prop, rows in PAGES:
-            if not xbmc.getCondVisibility(HIDDEN[prop]):
+            if not reads.cond(HIDDEN[prop]):
                 self.since.pop(prop, None)
                 continue
             if time.monotonic() - self.since.setdefault(prop, time.monotonic()) < HIDDEN_S:
                 continue
+            if not reads.still(HIDDEN[prop]):   # the page has just moved
+                continue
             name = home.getProperty(prop)
-            row = stand_in(int(name), rows, lambda r: xbmc.getCondVisibility(
+            row = stand_in(int(name), rows, lambda r: reads.cond(
                 f"Control.IsVisible({r + 10})")) if name.isdigit() else None
             if row:
                 home.setProperty(prop, str(row))

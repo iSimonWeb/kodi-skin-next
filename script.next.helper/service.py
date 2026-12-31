@@ -74,7 +74,8 @@ from resources.lib.textures import cached_path, cached_texture  # noqa: E402
 from resources.lib.weather import Weather  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
-from resources.lib.art_settled import ArtSettled  # noqa: E402
+from resources.lib.art_settled import ArtSettled, WINDOW_KEY  # noqa: E402
+from resources.lib import reads  # noqa: E402
 from resources.lib import skin_switch  # noqa: E402
 from resources.lib import small_copies  # noqa: E402
 from resources.lib.search_fit import SearchFit  # noqa: E402
@@ -185,6 +186,7 @@ LOADING = (f"[Window.IsActive(home) + [{HOME_ROWS_LOADING}]]"
            f" | [{SEARCH_RESULTS} + [{SEARCH_LOADING}]] | Container.IsUpdating")
 
 POLL_S = 0.1
+WAIT_MIN_S = 0.02     # what a tick leaves for Kodi's notifications
 IDLE_S = 1.0          # another skin is active
 HOLD_S = 0.5          # a switch to our skin is going on (skin_switch.py)
 AWAY_S = 0.3          # none of FOLLOWED is active
@@ -357,9 +359,24 @@ class Store:
             log(f"cache save failed: {e}", xbmc.LOGWARNING)
 
 
-def window_file():
-    """The open window's xml file, whatever dialog is over it."""
-    return xbmc.getInfoLabel(f"Window({xbmcgui.getCurrentWindowId()}).Property(xmlfile)")
+class WindowFile:
+    """The open window's xml file, whatever dialog is over it. Never newer than
+    the art read after it: under a dialog, whose own the batch reads, it is what
+    we found a tick ago."""
+
+    def __init__(self):
+        self.file = ""
+
+    def read(self):
+        if not reads.cond("System.HasVisibleModalDialog"):
+            file = reads.label(WINDOW_KEY)
+            # A dialog that closed as the batch was read still names itself.
+            if not (self.file and file.startswith("Dialog")):
+                self.file = file
+            return self.file
+        last = self.file
+        self.file = xbmc.getInfoLabel(f"Window({xbmcgui.getCurrentWindowId()}).Property(xmlfile)")
+        return last or self.file
 
 
 def item_label():
@@ -368,38 +385,39 @@ def item_label():
     item. The containers named here read through a dialog over them; the
     plain focused item and the guide's programme may not under a modal
     dialog, so the caller keeps the art it has then (KEEP_ART)."""
-    if xbmc.getCondVisibility(INFO_DIALOGS):
+    if reads.cond(INFO_DIALOGS):
         return "ListItem"
-    if xbmc.getCondVisibility(PVR_GUIDES):
+    if reads.cond(PVR_GUIDES):
         # The guide's Container(50).ListItem is the channel, with what airs
         # now; plain ListItem is the selected programme, wherever the focus is.
         return "ListItem"
-    if xbmc.getCondVisibility(PVR_WINDOWS):
-        addons = xbmc.getCondVisibility(f"!String.IsEmpty(Window.Property({PROP_PVR_ADDONS}))")
+    if reads.cond(PVR_WINDOWS):
+        addons = reads.cond(f"!String.IsEmpty(Window.Property({PROP_PVR_ADDONS}))")
         return f"Container({ADDON_CHANNELS if addons else CHANNEL_VIEW}).ListItem"
-    if xbmc.getCondVisibility(PVR_LISTS):
+    if reads.cond(PVR_LISTS):
         return f"Container({CHANNEL_VIEW}).ListItem"
-    if xbmc.getCondVisibility(f"Window.IsActive(home) + {HERO_SHOWN}"):
+    if reads.cond(f"Window.IsActive(home) + {HERO_SHOWN}"):
         return "Container(3001).ListItem"
     return FOCUSED_ITEM
 
 
-def item_art():
-    """The focused item's art along ART_CHAIN, without blanks, repeats or the
-    skin's default icons, which Kodi never caches. The first entry is always
-    the fanart, empty without one; a channel's stands in with its programme's
-    picture."""
-    item = item_label()
+def item_art(item):
+    """An item's art along ART_CHAIN, without blanks, repeats or the
+    skin's default icons, which Kodi never caches, and its label and database
+    id. The first of the art is always the fanart, empty without one; a
+    channel's stands in with its programme's picture."""
+    label, dbid, event, *urls = reads.labels(
+        [f"{item}.Label", f"{item}.DBID", f"{item}.EpgEventIcon",
+         *(f"{item}.Art({kind})" for kind in ART_CHAIN)])
     found = []
-    for kind in ART_CHAIN:
-        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+    for kind, url in zip(ART_CHAIN, urls):
         if kind == "fanart" and not url:
-            url = xbmc.getInfoLabel(f"{item}.EpgEventIcon")
+            url = event
         if url and ("/" in url or "\\" in url) and url not in found:
             found.append(url)
         elif kind == "fanart":
             found.append("")
-    return tuple(found)
+    return tuple(found), (label, dbid)
 
 
 def colours_of(store, url):
@@ -524,24 +542,24 @@ class InfoLogo:
         self.gone_at = None
 
     def tick(self, win, now):
-        if xbmc.getCondVisibility(INFO_ON_TOP):
+        if reads.cond(INFO_ON_TOP):
             item = "ListItem"
-        elif xbmc.getCondVisibility(LIBRARY_ON_TOP):
+        elif reads.cond(LIBRARY_ON_TOP):
             item = "Container.ListItem"
         else:
             self.gone_at = None
             return
-        label = xbmc.getInfoLabel(f"{item}.Label")
+        label, dbid, dbtype, own, show = reads.labels(
+            [f"{item}.{field}" for field in ("Label", "DBID", "DBType", "Art(clearlogo)",
+                                             "Art(tvshow.clearlogo)")])
         # In Kodi's hop from a context menu to its submenu (Manage...) no modal
         # dialog is up, yet the focused item reads empty: an item without a
         # label is no item, so we leave the logo standing.
         if not label:
             self.gone_at = None
             return
-        key = (label, xbmc.getInfoLabel(f"{item}.DBID"))
-        show = f"String.IsEqual({item}.DBType,episode) | String.IsEqual({item}.DBType,season)"
-        kind = "tvshow.clearlogo" if xbmc.getCondVisibility(show) else "clearlogo"
-        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        key = (label, dbid)
+        url = show if dbtype in ("episode", "season") else own
         # And on the hop back the same item reads without its art for a moment:
         # its logo stands unless the art stays gone.
         if not url and self.url and key == self.key:
@@ -557,7 +575,7 @@ class InfoLogo:
             win.clearProperty(PROP_INFO_LOGO)
         if not url:
             return
-        if self.decided and win.getProperty(PROP_INFO_LOGO) != url:
+        if self.decided and reads.prop(win, PROP_INFO_LOGO) != url:
             self.publish(win, self.ink, self.shadow, self.size)    # a skin reload wiped our properties
         if not url.startswith(logos.MEASURED):
             if not self.decided:           # never measured: nothing to wait for
@@ -615,12 +633,10 @@ class InfoResume:
         self.next_try = 0.0
 
     def tick(self, win, now):
-        if not xbmc.getCondVisibility("Window.IsActive(movieinformation) + ListItem.IsResumable"):
+        if not reads.cond("Window.IsActive(movieinformation) + ListItem.IsResumable"):
             self.key = None
             return
-        kind = xbmc.getInfoLabel("ListItem.DBType")
-        dbid = xbmc.getInfoLabel("ListItem.DBID")
-        path = xbmc.getInfoLabel("ListItem.FileNameAndPath")
+        kind, dbid, path = reads.labels(("ListItem.DBType", "ListItem.DBID", "ListItem.FileNameAndPath"))
         key = (kind, dbid, path)
         if key == self.key or now < self.next_try:
             return
@@ -676,13 +692,14 @@ class GroupFollower:
         if self.sent_at is not None and now - self.sent_at >= GROUP_SYNC_CLEAR_S:
             xbmcgui.Window(self.window).clearProperty(PROP_GROUP_SYNC)
             self.sent_at = None
-        if not xbmc.getCondVisibility(GROUP_FOCUSED):
+        if not reads.cond(GROUP_FOCUSED):
             self.seen = self.sent = None
             return
-        path = xbmc.getInfoLabel(f"Container({GROUP_LIST}).ListItem.FolderPath")
         # The guide's grid has no folder path; its items carry the group's.
-        shown = (xbmc.getInfoLabel(f"Container({CHANNEL_VIEW}).FolderPath")
-                 or xbmc.getInfoLabel(f"Container({CHANNEL_VIEW}).ListItem.Path"))
+        path, folder, item_path = reads.labels(
+            (f"Container({GROUP_LIST}).ListItem.FolderPath", f"Container({CHANNEL_VIEW}).FolderPath",
+             f"Container({CHANNEL_VIEW}).ListItem.Path"))
+        shown = folder or item_path
         item, current = group_key(path), group_key(shown)
         if not item or item == current or item == self.sent:
             self.seen = None
@@ -691,7 +708,7 @@ class GroupFollower:
             self.seen, self.seen_at = item, now
             return
         if (now - self.seen_at < GROUP_SETTLE_S or self.sent_at is not None
-                or xbmc.getCondVisibility(f"Container({CHANNEL_VIEW}).IsUpdating")):
+                or reads.cond(f"Container({CHANNEL_VIEW}).IsUpdating")):
             return
         self.window = xbmcgui.getCurrentWindowId()
         xbmcgui.Window(self.window).setProperty(PROP_GROUP_SYNC, "1")
@@ -714,11 +731,11 @@ class InfoShowCast:
         self.next_try = 0.0
 
     def tick(self, win, now):
-        if not xbmc.getCondVisibility(
+        if not reads.cond(
                 "Window.IsActive(movieinformation) + String.IsEqual(ListItem.DBType,season)"):
             self.key = None
             return
-        dbid = xbmc.getInfoLabel("ListItem.DBID")
+        dbid = reads.label("ListItem.DBID")
         if dbid == self.key or now < self.next_try or not dbid.isdigit():
             return
         win.clearProperty(PROP_INFO_SHOW_CAST)
@@ -801,6 +818,7 @@ def main():
     art_settled = ArtSettled()
     search_fit = SearchFit()
     page_row = PageRow()
+    window_file = WindowFile()
     wheel.start()
     touch.start()
     last_pub = 0.0
@@ -828,20 +846,27 @@ def main():
     fontset_failed = False  # it failed, and we said so
 
     while True:
-        skin_switch.ours()
+        # Asked again after the batch, and below before the reads that can miss it:
+        # under another skin, or while ours loads, a tick reads nothing of the
+        # windows.
+        ours = skin_switch.ours()
         if skin_switch.holding():
             # Queued for Kodi's main thread, so even this reads nothing.
             xbmc.executebuiltin(f"SetProperty({PROP_RUNNING},1,home)")
             if monitor.waitForAbort(HOLD_S):
                 break
             continue
-        if not win.getProperty(PROP_RUNNING):   # set here, as a skin reload wipes it
+        asking = reads.refresh() if ours else 0.0
+        ours = ours and skin_switch.ours()   # the batch waits for Kodi's frames
+        if ours and reads.cond(wheel.POINTER):
+            wheel.pointer_shown()
+        if reads.wiped(win, PROP_RUNNING):   # set here, as a skin reload wipes it
             win.setProperty(PROP_RUNNING, "1")
         try:
             # System.Language names the language Kodi has loaded: reading it is
             # cheap, and fontset.follow reads the setting only when it changes.
-            if skin_switch.ours():
-                language = xbmc.getInfoLabel("System.Language")
+            if ours:
+                language = reads.label("System.Language")
                 if language != language_seen:
                     language_seen = language
                     fontset.follow()
@@ -852,13 +877,13 @@ def main():
                 log(f"fontset follow failed: {e}", xbmc.LOGWARNING)
             fontset_failed = True
         try:
-            if skin_switch.ours():
+            if ours:
                 bar_order.tick()    # the installed bar include holds the saved order
         except Exception as e:
             log(f"bar sync failed: {e}", xbmc.LOGWARNING)
         # The helper starts before the skin is chosen, so this isn't only at start.
         try:
-            if not skin_switch.ours():
+            if not ours:
                 zoom_reset = zoom_failed = False
             elif not zoom_reset:
                 look.reset_zoom()
@@ -869,90 +894,91 @@ def main():
                 log(f"zoom reset failed: {e}", xbmc.LOGWARNING)
             zoom_failed = True
         try:
-            if skin_switch.ours():   # it reads our skin's settings
+            if ours:   # it reads our skin's settings
                 auto.tick()
         except Exception as e:
             log(f"auto mode failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():   # the sentences are our skin's strings
+            if ours:   # the sentences are our skin's strings
                 sun.tick(auto.mode)
         except Exception as e:
             log(f"sun panel failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():
+            if ours:
                 live.tick()
         except Exception as e:
             log(f"live times failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():   # the picks are our skin's strings
+            if ours:   # the picks are our skin's strings
                 channels.tick()
         except Exception as e:
             log(f"channels failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():
+            if ours:
                 ROWS.tick(win, time.monotonic())
                 monitor.channel.tick(win)
         except Exception as e:
             log(f"row counts failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():
+            if ours:
                 games.tick()
         except Exception as e:
             log(f"game clients failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():
+            if ours:
                 weather.tick(time.monotonic())
         except Exception as e:
             log(f"weather failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():
+            if ours:
                 armed.tick(win)     # the card of a menu Kodi opens (menu_anchor.py)
         except Exception as e:
             log(f"armed menu note failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():
+            if ours:
                 keymap.install()
             else:
                 keymap.remove()
         except Exception as e:
             log(f"keymap failed: {e}", xbmc.LOGWARNING)
-        if not skin_switch.ours():
+        ours = ours and skin_switch.ours()
+        if not ours:
             wait = IDLE_S
             art_pending.clear(win)
-        elif not xbmc.getCondVisibility(FOLLOWED):
+        elif not reads.cond(FOLLOWED):
             wait = AWAY_S
             art_pending.clear(win)
-            if xbmc.getCondVisibility(f"{LAUNCHER} + {MINI_STRANDED}"):
+            if reads.still(f"{LAUNCHER} + {MINI_STRANDED}"):
                 xbmc.executebuiltin(f"SetFocus({MY_ADDONS})")
         else:
             wait = POLL_S
             now = time.monotonic()
-            home = xbmc.getCondVisibility("Window.IsActive(home)")
+            home = reads.cond("Window.IsActive(home)")
             page_row.tick(win)
-            if home and xbmc.getCondVisibility(HERO_EMPTY):
+            if home and reads.cond(HERO_EMPTY):
                 if hero_empty_at is None:
                     hero_empty_at = now
-                elif now - hero_empty_at >= HERO_EMPTY_S:
+                elif now - hero_empty_at >= HERO_EMPTY_S and reads.still(HERO_EMPTY):
                     hint = xbmc.getCondVisibility(f"Control.IsVisible({HOME_HINT})")
                     xbmc.executebuiltin(f"SetFocus({HINT_BUTTON if hint else first_pill()})")
                     hero_empty_at = None
             else:
                 hero_empty_at = None
-            if xbmc.getCondVisibility(MINI_STRANDED):
-                if xbmc.getCondVisibility(PVR_WINDOWS):
+            if reads.still(MINI_STRANDED):
+                if reads.cond(PVR_WINDOWS):
                     view = GROUP_LIST
-                elif xbmc.getCondVisibility(PVR_LISTS):
+                elif reads.cond(PVR_LISTS):
                     view = CHANNEL_VIEW
                 else:
                     view = LIBRARY_VIEW
                 xbmc.executebuiltin(f"SetFocus({SEARCH if home else view})")
-            if home and xbmc.getCondVisibility(HINT_STRANDED):
+            if home and reads.still(HINT_STRANDED):
                 xbmc.executebuiltin(f"SetFocus({first_pill()})")
-            if home and xbmc.getCondVisibility(OFF_STRANDED):
-                if xbmc.getCondVisibility(HERO_HAS_SLIDES):
+            if home and reads.still(OFF_STRANDED):
+                if reads.cond(HERO_HAS_SLIDES):
                     xbmc.executebuiltin(f"SetFocus({HERO_GROUP})")
                     off_stranded_at = None
-                elif not xbmc.getCondVisibility(HOME_SETTLED):
+                elif not reads.cond(HOME_SETTLED):
                     off_stranded_at = None
                 elif off_stranded_at is None:
                     off_stranded_at = now
@@ -994,20 +1020,20 @@ def main():
             # the guide's plain ListItem can read a dialog's own list, so the
             # backdrop keeps the item it shows; the other reads in
             # item_label() name their container and still read.
-            focused = item_label() == FOCUSED_ITEM
-            window = window_file()   # before the art, so never newer than it
+            item = item_label()
+            focused = item == FOCUSED_ITEM
+            window = window_file.read()
             held = False     # the item can't be read, and we keep the last one's art
             key = None
             if (seen is not None
-                    and (focused or xbmc.getCondVisibility(PVR_GUIDES))
-                    and xbmc.getCondVisibility(KEEP_ART)):
+                    and (focused or reads.cond(PVR_GUIDES))
+                    and reads.cond(KEEP_ART)):
                 art = seen
                 held = True
             else:
-                art = item_art()
-                if focused:
-                    key = (xbmc.getInfoLabel(f"{FOCUSED_ITEM}.Label"),
-                           xbmc.getInfoLabel(f"{FOCUSED_ITEM}.DBID"))
+                art, key = item_art(item)
+                if not focused:
+                    key = None
             if key is not None and any(art):
                 seen_key = key     # on every read: siblings can share one art tuple
                 blank_at = None
@@ -1022,12 +1048,12 @@ def main():
                 blank_at = None
             if art != seen:
                 seen, seen_at, tries, next_try, done = art, now, 0, 0.0, False
-            elif done and shown is not None and not win.getProperty(PROP_SLOT):
+            elif done and shown is not None and reads.wiped(win, PROP_SLOT):
                 done = False     # a skin reload wiped our properties
                 shown = None
             elif (not done and now - seen_at >= SETTLE_S and now >= next_try
                   and now - last_pub >= FADE_S
-                  and not xbmc.getCondVisibility("Container.Scrolling")):
+                  and not reads.cond("Container.Scrolling")):
                 # The first cached art with a hue gives the colours; the store
                 # keeps hueless results too, so none is measured twice. While
                 # art ahead of it is uncached we publish the best pair so far
@@ -1062,19 +1088,20 @@ def main():
                     last_pub = time.monotonic()
             # After the publish, so the skin never shows the last window's fanart.
             if (not held and shown is not None and shown[1] == art[0]
-                    and win.getProperty(PROP_BACKDROP_IN) != window):
+                    and reads.prop(win, PROP_BACKDROP_IN) != window):
                 win.setProperty(PROP_BACKDROP_IN, window)
 
         try:
-            if skin_switch.ours():
-                busy = art_pending.flagged or art_pending.unsure or xbmc.getCondVisibility(LOADING)
+            if ours:
+                loading = reads.cond(LOADING)    # each time, so it stays in the batch
+                busy = art_pending.flagged or art_pending.unsure or loading
                 art_settled.tick(win, time.monotonic(), busy)
             else:
                 art_settled.clear(win)
         except Exception as e:
             log(f"art settled failed: {e}", xbmc.LOGWARNING)
         try:
-            if skin_switch.ours():
+            if ours:
                 landed = pending.tick(win, time.monotonic())
                 # A fanart that landed after our retries was never measured:
                 # look again, so the glows take its colours.
@@ -1085,6 +1112,7 @@ def main():
                 pending.clear(win)   # another skin: nothing drifts, and nothing to look for
         except Exception as e:
             log(f"fanart pending failed: {e}", xbmc.LOGWARNING)
+        reads.direct()   # for the actions, and what Kodi calls while we wait
         run_actions(monitor)
         if bump_recent(monitor):
             titles.refresh()
@@ -1097,7 +1125,13 @@ def main():
                 or (store.dirty and wait != POLL_S and since_save >= IDLE_SAVE_MIN_S)):
             store.save()
             last_save = time.monotonic()
-        if monitor.waitForAbort(wait):
+        pause = max(wait - asking, WAIT_MIN_S)   # so ticks keep their pace
+        if not ours:
+            if monitor.waitForAbort(pause):
+                break
+        elif reads.rest(monitor, pause, lambda: (monitor.actions or art_pending.flagged
+                                                 or art_pending.unsure
+                                                 or (wait == POLL_S and not done))):
             break
 
     try:

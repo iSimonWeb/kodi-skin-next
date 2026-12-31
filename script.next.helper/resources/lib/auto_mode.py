@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 import xbmc
 import xbmcaddon
 
-from resources.lib import solar
+from resources.lib import reads, solar
 
 MODE = "Skin.String(Next.Mode)"
 LIGHT = "Skin.HasSetting(Next.Light)"
@@ -163,7 +163,7 @@ class AutoMode:
         self.next_check = 0.0
 
     def tick(self):
-        mode = xbmc.getInfoLabel(MODE)
+        mode = reads.label(MODE)
         mono = time.monotonic()
         if mode != self.mode:
             self.mode, self.next_check = mode, 0.0

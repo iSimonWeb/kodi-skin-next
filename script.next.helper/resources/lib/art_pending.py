@@ -12,9 +12,7 @@ pending, then of those whose art landed within LANDED_HOLD_S: such a card
 fades its art in even once the window has settled (NextCardLanding), so art
 downloaded later doesn't pop in beside cards whose art was cached. One path
 a slot, as the skin can only match a path whole: one can begin another."""
-import xbmc
-
-from resources.lib import canvas, small_copies, textures
+from resources.lib import canvas, reads, small_copies, textures
 from resources.lib.small_copies import first_art as _first
 from resources.lib.textures import cacheable
 
@@ -74,6 +72,16 @@ GRID_LAYOUTS = (
 STILL_KINDS = ("thumb", "tvshow.landscape", "tvshow.fanart")
 LANDSCAPE_KINDS = ("landscape", "fanart", "thumb")
 SPOILERS = "System.Setting(hideunwatchedepisodethumbs)"
+# What card_art reads of an item, beside its art, and what ArtPending does.
+CARD_LABELS = ("Label", "Icon", "FolderPath", "DBType", "DBID", "Playcount", "Property(Next.Glyph)",
+               "Property(node.type)", "Property(Next.Wide)")
+CARD_ART = {
+    THUMB: ("thumb",), ICON: (), SQUARE: ("thumb",),
+    POSTER: ("season.poster", "tvshow.poster", "poster", "thumb"),
+    GRID_POSTER: ("poster", "tvshow.poster", "thumb"),
+    LANDSCAPE: STILL_KINDS + LANDSCAPE_KINDS[:2],
+    GRID_LANDSCAPE: STILL_KINDS + LANDSCAPE_KINDS[:2],
+}
 IN_PLUGIN = "String.StartsWith(Container.FolderPath,plugin://)"
 
 
@@ -91,17 +99,17 @@ def followed():
     """The focused container's id, its shape and how many items it shows, or
     None when it isn't one we follow. On Home or Search with focus above the
     rows, the first row shown."""
-    cid = xbmc.getInfoLabel("System.CurrentControlId")
+    cid = reads.label("System.CurrentControlId")
     try:
         cid = int(cid)
     except ValueError:
         return None
-    rows = (HOME_ROWS if xbmc.getCondVisibility("Window.IsActive(home)")
-            else SEARCH_ROWS if xbmc.getCondVisibility(SEARCH) else None)
+    rows = (HOME_ROWS if reads.cond("Window.IsActive(home)")
+            else SEARCH_ROWS if reads.cond(SEARCH) else None)
     if rows is not None and cid not in rows:
         # Focus above the rows (the hero, the bar, the query): the first row
         # shown sits on screen beneath it (its group is the list's id + 10).
-        cid = next((r for r in rows if xbmc.getCondVisibility(f"Control.IsVisible({r + 10})")),
+        cid = next((r for r in rows if reads.cond(f"Control.IsVisible({r + 10})")),
                    None)
         if cid is None:
             return None
@@ -111,7 +119,7 @@ def followed():
     if cid != GRID:
         return None
     for condition, shape, _card, (w, h) in GRID_LAYOUTS:
-        if xbmc.getCondVisibility(condition):
+        if reads.cond(condition):
             return cid, shape, grid_count(canvas.size(), w, h)
     return None
 
@@ -119,15 +127,15 @@ def followed():
 def card_art(item, shape, spoilers=False):
     """The art the card for item (an info label prefix) shows, "" for none,
     or None for a glyph card, which shows no art."""
-    if (xbmc.getCondVisibility(f"{item}.IsParentFolder")
-            or xbmc.getInfoLabel(f"{item}.Property(Next.Glyph)")
-            or xbmc.getInfoLabel(f"{item}.Property(node.type)") == "target_folder"):
+    if (reads.cond(f"{item}.IsParentFolder")
+            or reads.label(f"{item}.Property(Next.Glyph)")
+            or reads.label(f"{item}.Property(node.type)") == "target_folder"):
         return None
     if shape in (THUMB, ICON):
-        return xbmc.getInfoLabel(f"{item}.Icon" if shape == ICON else f"{item}.Art(thumb)")
+        return reads.label(f"{item}.Icon" if shape == ICON else f"{item}.Art(thumb)")
     if shape == SQUARE:
-        return xbmc.getInfoLabel(f"{item}.Art(thumb)") or xbmc.getInfoLabel(f"{item}.Icon")
-    dbtype = xbmc.getInfoLabel(f"{item}.DBType")
+        return reads.label(f"{item}.Art(thumb)") or reads.label(f"{item}.Icon")
+    dbtype = reads.label(f"{item}.DBType")
     episode = dbtype == "episode"
     if shape == POSTER:
         if episode:
@@ -138,15 +146,15 @@ def card_art(item, shape, spoilers=False):
     # An unwatched episode's Playcount reads empty, which the skin's
     # Integer.IsEqual(ListItem.Playcount,0) takes as 0.
     if (shape == GRID_LANDSCAPE and episode and spoilers
-            and xbmc.getInfoLabel(f"{item}.Playcount") in ("", "0")):
+            and reads.label(f"{item}.Playcount") in ("", "0")):
         return _first(item, ("tvshow.fanart", "fanart"))   # else the skin's spoiler image
-    small = xbmc.getInfoLabel(f"{item}.Property(Next.Wide)")   # wide_art
+    small = reads.label(f"{item}.Property(Next.Wide)")   # wide_art
     if small:
         return small
     kinds = small_copies.KINDS.get(dbtype)
-    if kinds and not (shape == GRID_LANDSCAPE and xbmc.getCondVisibility(IN_PLUGIN)):
-        dbid = xbmc.getInfoLabel(f"{item}.DBID")
-        if dbid and small_copies.listed(_first(item, kinds), xbmc.getInfoLabel(small_copies.READY)):
+    if kinds and not (shape == GRID_LANDSCAPE and reads.cond(IN_PLUGIN)):
+        dbid = reads.label(f"{item}.DBID")
+        if dbid and small_copies.listed(_first(item, kinds), reads.label(small_copies.READY)):
             return small_copies.copy_path(dbtype, dbid)
     return _first(item, STILL_KINDS + LANDSCAPE_KINDS if episode else LANDSCAPE_KINDS)
 
@@ -175,7 +183,7 @@ class ArtPending:
 
     def _set(self, win, on):
         # Set again when missing: a skin reload wipes Home's properties.
-        if on and (not self.flagged or not win.getProperty(PROP_ART_PENDING)):
+        if on and (not self.flagged or reads.wiped(win, PROP_ART_PENDING)):
             win.setProperty(PROP_ART_PENDING, "1")
         elif not on and self.flagged:
             win.clearProperty(PROP_ART_PENDING)
@@ -188,7 +196,7 @@ class ArtPending:
             paths = [p for ps in self.paths.values() for p in ps] + list(self.landed)
             landing = list(dict.fromkeys(paths))[:LANDING_SLOTS]
         # Set again when missing: a skin reload wipes Home's properties.
-        if landing == self.landing and (not landing or win.getProperty(PROP_LANDING.format(1))):
+        if landing == self.landing and (not landing or not reads.wiped(win, PROP_LANDING.format(1))):
             return
         for n in range(max(len(landing), len(self.landing))):
             if n < len(landing):
@@ -230,17 +238,17 @@ class ArtPending:
             return
         cid, shape, shown = found
         container = f"Container({cid})"
-        if xbmc.getCondVisibility(f"{container}.Scrolling"):
+        if reads.cond(f"{container}.Scrolling"):
             return
         at = f"{container}.ListItemPosition("
         first = f"{at}0)"
-        seen = (cid, shape, xbmc.getInfoLabel(f"{container}.NumItems"),
-                xbmc.getInfoLabel(f"{first}.Label"), xbmc.getInfoLabel(f"{first}.DBID"))
+        seen = (cid, shape, *reads.labels(
+            (f"{container}.NumItems", f"{first}.Label", f"{first}.DBID")))
         if seen == self.seen and (not (self.flagged or self.landed) or now < self.next_look):
             return
         self.seen = seen
         self.next_look = now + PENDING_S
-        spoilers = shape == GRID_LANDSCAPE and xbmc.getCondVisibility(SPOILERS)
+        spoilers = shape == GRID_LANDSCAPE and reads.cond(SPOILERS)
         if len(self.cached) + len(self.given_up) > KNOWN_MAX:
             self.cached.clear()
             self.given_up.clear()
@@ -248,9 +256,12 @@ class ArtPending:
         waiting = {}
         paths = {}
         blank = False
+        fields = CARD_LABELS + tuple(f"Art({kind})" for kind in CARD_ART[shape])
+        reads.fetch([f"{at}{n}).{field}" for n in range(shown) for field in fields],
+                    [f"{at}{n}).IsParentFolder" for n in range(shown)])
         for n in range(shown):
             item = f"{at}{n})"
-            if not xbmc.getInfoLabel(f"{item}.Label") and not xbmc.getInfoLabel(f"{item}.Icon"):
+            if not reads.label(f"{item}.Label") and not reads.label(f"{item}.Icon"):
                 # Past the last item, or a window still opening, whose
                 # items don't read yet.
                 blank = blank or (n == 0 and seen[2] not in ("", "0"))
@@ -259,7 +270,7 @@ class ArtPending:
             blank = blank or url == ""
             if not cacheable(url) or url in self.cached or url in self.given_up:
                 continue
-            path = xbmc.getInfoLabel(f"{item}.FolderPath")
+            path = reads.label(f"{item}.FolderPath")
             if textures.cached_path(url):
                 self.cached.add(url)
                 if url in self.paths:     # landed since the last look

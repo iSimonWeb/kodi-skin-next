@@ -13,7 +13,7 @@ The window goes by its xml file: System.CurrentWindow is empty in custom
 windows such as Search, and an empty name would match before anything
 settled. We read the focused window's, and the skin its own, which agree
 for the cards that matter, the ones in the focused window."""
-import xbmc
+from resources.lib import reads
 
 PROP_SETTLED = "Next.Art.Settled"            # WINDOW_KEY, as the skin reads it
 PROP_SETTLED_PATH = "Next.Art.SettledPath"   # Container.FolderPath, likewise
@@ -49,10 +49,10 @@ class ArtSettled:
         """busy: the window is still loading what it shows, or art on screen
         is pending. Once named, busy no longer unnames: art landing later
         fades in through art_pending's landing list."""
-        key = xbmc.getInfoLabel(WINDOW_KEY)
+        key, path = reads.labels((WINDOW_KEY, "Container.FolderPath"))
         # No key, no name: Kodi stores an empty property as none, so it would
         # read as wiped by a skin reload on every tick.
-        target = (key, xbmc.getInfoLabel("Container.FolderPath")) if key else None
+        target = (key, path) if key else None
         if target != self.target:
             self.target, self.since = target, now
             self._name(win, None)
@@ -63,7 +63,7 @@ class ArtSettled:
             self.since = now
             return
         if self.named == target:
-            if win.getProperty(PROP_SETTLED):
+            if not reads.wiped(win, PROP_SETTLED):
                 return
             # A skin reload wiped Home's properties and opened the window
             # afresh: wait again, as for a new one.

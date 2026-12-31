@@ -30,6 +30,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+from resources.lib import reads
 from resources.lib import skin_switch
 from resources.lib import textures
 
@@ -54,6 +55,8 @@ USED_S = 86400             # how stale a copy's last use may get, to spare write
 KINDS = {"episode": ("thumb",),
          "tvshow": ("landscape", "fanart", "thumb"),
          "musicvideo": ("landscape", "fanart", "thumb")}
+# What we read of each item.
+READ = ("DBID", "DBType", *(f"Art({kind})" for kind in KINDS["tvshow"]))
 
 # The lists followed, all that show at once: when, the container, how many items
 # make a chunk (we look after the focused one's and its neighbours), a label that
@@ -103,7 +106,7 @@ def copy_path(dbtype, dbid):
 def first_art(item, kinds):
     """The first art of kinds that item, an info label prefix, has, else ""."""
     for kind in kinds:
-        url = xbmc.getInfoLabel(f"{item}.Art({kind})")
+        url = reads.label(f"{item}.Art({kind})")
         if url:
             return url
     return ""
@@ -314,7 +317,7 @@ class Copies:
         """Publishes the list. Whether it changed."""
         # Set again when missing: a skin reload wipes Home's properties.
         text = "\n".join(dict.fromkeys(self.ready.values()))
-        changed = text != self.text or bool(text and not win.getProperty(PROP_READY))
+        changed = text != self.text or bool(text and reads.wiped(win, PROP_READY))
         if changed:
             win.setProperty(PROP_READY, text)
             self.text = text
@@ -456,7 +459,7 @@ class Follower(threading.Thread):
                 log("thumbnails aren't on a local disk, cards keep their own art", xbmc.LOGINFO)
                 return
             wait = TICK_S
-            while not self.monitor.waitForAbort(wait):
+            while not self._rest(wait):
                 try:
                     wait = TICK_S if self.tick(time.monotonic()) else AWAY_S
                 except Exception as e:
@@ -470,13 +473,28 @@ class Follower(threading.Thread):
                 self.copies.close(self.win)
             self.win.clearProperty(PROP_READY)
 
+    def _rest(self, wait):
+        if wait != TICK_S:
+            return self.monitor.waitForAbort(wait)
+        return reads.rest(self.monitor, wait, lambda: (
+            self.library.is_set() or self.unlisted or self.makers.done or self.makers.under_way()))
+
     def tick(self, now):
         """False when another skin is on, or ours is still loading."""
         ours = skin_switch.ours()
         if skin_switch.holding():
             return False
+        if ours:
+            reads.refresh()
+        try:
+            self._look_after(ours, now)
+        finally:
+            reads.direct()
+        return ours
+
+    def _look_after(self, ours, now):
         self._collect(now)
-        self._find_lists([s for s in LISTS if ours and xbmc.getCondVisibility(s.shown)], now)
+        self._find_lists([s for s in LISTS if ours and reads.cond(s.shown)], now)
         if self.library.is_set():
             self.library.clear()
             self.copies.keep(self._names(), now)
@@ -490,7 +508,6 @@ class Follower(threading.Thread):
             self._list(now)
         else:
             self.copies.show(self.win)
-        return ours
 
     def _names(self):
         return {name for lst in self.lists for name in lst.names()}
@@ -500,7 +517,7 @@ class Follower(threading.Thread):
         known = {lst.source: lst for lst in self.lists}
         lists = [known.get(source) or Followed(source) for source in sources]
         if len(lists) > 1:
-            lists.sort(key=lambda lst: not xbmc.getCondVisibility(f"Control.HasFocus({lst.source.cid})"))
+            lists.sort(key=lambda lst: not reads.cond(f"Control.HasFocus({lst.source.cid})"))
         if lists == self.lists:
             return
         self.lists = lists
@@ -510,12 +527,12 @@ class Follower(threading.Thread):
 
     def _follow(self, lst, now):
         source = lst.source
-        count = xbmc.getInfoLabel(f"{lst.box}.NumItems")
+        count, current, content = reads.labels(
+            (f"{lst.box}.NumItems", f"{lst.box}.CurrentItem", source.content))
         if not count.isdigit():
             return       # a dialog hides it
-        current = xbmc.getInfoLabel(f"{lst.box}.CurrentItem")
         at = int(current) if current.isdigit() else 0
-        place = (xbmc.getInfoLabel(source.content), count, at // source.chunk)
+        place = (content, count, at // source.chunk)
         if at != lst.at:
             lst.at = at
             self.unlisted = True     # other cards are on screen now
@@ -531,7 +548,7 @@ class Follower(threading.Thread):
             lst.settled_by = now + SETTLING_MAX_S
         if now < lst.next_read or now < lst.quiet_until:
             return
-        if xbmc.getCondVisibility(f"{lst.box}.IsUpdating"):
+        if reads.cond(f"{lst.box}.IsUpdating"):
             lst.next_read = now + SETTLING_S     # it still shows its old items
             lst.settled_by = now + SETTLING_MAX_S
             return
@@ -558,19 +575,20 @@ class Follower(threading.Thread):
         """How many of the items at offsets from the focused one, at, read, the
         places of their (name, url) pairs, and whether each has its art. Focus
         can move under us: an item that isn't the same one after its art is
-        read is left out."""
+        read is left out, unless they were all read at once."""
         read, pairs, filled = 0, {}, True
-        for offset in sorted(offsets, key=abs):
-            item = f"{box}.ListItemNoWrap({offset})"
-            dbid = xbmc.getInfoLabel(f"{item}.DBID")
+        items = {offset: f"{box}.ListItemNoWrap({offset})" for offset in sorted(offsets, key=abs)}
+        at_once = reads.fetch([f"{item}.{field}" for item in items.values() for field in READ])
+        for offset, item in items.items():
+            dbid = reads.label(f"{item}.DBID")
             if not dbid.isdigit():
                 continue
             read += 1
-            dbtype = xbmc.getInfoLabel(f"{item}.DBType")
+            dbtype = reads.label(f"{item}.DBType")
             if dbtype not in KINDS:
                 continue
             url = first_art(item, KINDS[dbtype])
-            if url and xbmc.getInfoLabel(f"{item}.DBID") == dbid:
+            if url and (at_once or xbmc.getInfoLabel(f"{item}.DBID") == dbid):
                 pairs[(copy_name(dbtype, dbid), url)] = at + offset
             else:
                 filled = False

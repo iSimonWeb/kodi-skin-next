@@ -16,6 +16,7 @@ import urllib.parse
 
 import xbmc
 
+from resources.lib import reads
 from resources.lib.recent import rpc
 
 ACTIVE = "Window.IsActive(favouritesbrowser)"
@@ -241,8 +242,8 @@ def resolve(path):
 
 def focused_path():
     for view in VIEWS:
-        if xbmc.getCondVisibility(f"Control.IsVisible({view})"):
-            return xbmc.getInfoLabel(f"Container({view}).ListItem.FolderPath")
+        if reads.cond(f"Control.IsVisible({view})"):
+            return reads.label(f"Container({view}).ListItem.FolderPath")
     return ""
 
 
@@ -287,7 +288,7 @@ class FavouriteDetails:
         self.shown = True
 
     def tick(self, win):
-        if not xbmc.getCondVisibility(ACTIVE):
+        if not reads.cond(ACTIVE):
             if self.path is not None:
                 self.clear(win)
                 self.path = None
@@ -295,13 +296,13 @@ class FavouriteDetails:
                     self.cache = {}
                     self.generation += 1
             return
-        if xbmc.getCondVisibility(COVERED):
+        if reads.cond(COVERED):
             return
         path = focused_path()
         if path != self.path:
             self.clear(win)
             self.path = path
-        elif self.shown and not win.getProperty(PROP_PATH):
+        elif self.shown and reads.wiped(win, PROP_PATH):
             self.shown = False      # a skin reload wiped what we set
         if self.shown or not path.startswith(PREFIX):
             return

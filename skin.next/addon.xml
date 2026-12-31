@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.next" version="0.91.8" name="Next" provider-name="madebysimon">
+<addon id="skin.next" version="0.91.9" name="Next" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
-		<import addon="script.next.helper" version="0.41.3"/>
+		<import addon="script.next.helper" version="0.41.4"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
@@ -35,7 +35,8 @@
 		</assets>
 		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
 		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
-		<news>0.91.8: "Home's bar and the rail" works by touch and mouse: tap an entry to show or hide it, tap its handle and then where it goes to move it, and tap beside the panel to close it. Accent colours can be tapped one after another.
+		<news>0.91.9: Moving around is much smoother on Android TV and other slow devices, in Lite mode too.
+0.91.8: "Home's bar and the rail" works by touch and mouse: tap an entry to show or hide it, tap its handle and then where it goes to move it, and tap beside the panel to close it. Accent colours can be tapped one after another.
 0.91.6: Opening a library from Home no longer goes through an empty screen, and Home works much less while a film plays behind it. Lite mode is now instant, for slower devices: pages, cards and menus change at once, without fades or slides, and the picture behind them no longer flashes. With Reduce motion on, dialogs and menus no longer zoom. In light mode, cast members without a photo show their icon.
 0.91.1: On CoreELEC and other Linux systems, the power menu can restart Kodi, and on CoreELEC also reboot from eMMC/NAND. Under Settings, Interface, Skin, "Open skin settings" is a real button, for a finger too: with a remote, press Right, then OK.
 0.90.3: In lists, long names use all the room their row has: files, folders, songs, albums, films and episodes.

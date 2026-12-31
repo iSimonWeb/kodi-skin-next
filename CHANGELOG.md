@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.9] - 2026-12-31
+
+### Fixed
+
+- **Moving around is much smoother on Android TV.** Our helper asked Kodi some 80 small
+  questions ten times a second, and each one waited for the lock Kodi draws under. On a
+  slow box that froze the picture in the middle of an animation, in Lite mode as well. The
+  helper now asks them all in one go.
+- Measured on a TV with Kodi 21.2, a 32-bit system with four cores: in the Movies library,
+  the typical gap between two frames after a key went from 95 ms to 22, against 20 with
+  the helper off. Gaps over 60 ms went from about half of them to 2 in 249. Home is as
+  smooth (21 ms). On our PC the calls went from about 900 a second to 52 on Home, and from
+  610 to 57 in Movies.
+- When nothing goes on, the helper asks once a second and otherwise only whether a key
+  came. At rest in Movies, Kodi took 28 % of one core on that TV, against 24 % with the
+  helper off.
+- A title too long for its card scrolls without a stutter now. It keeps Kodi drawing, 83 %
+  of a core there with the helper off, which the old helper hid by holding it up.
+
 ## [0.91.8] - 2026-12-31
 
 ### Changed

@@ -15,6 +15,8 @@ import os
 import xbmc
 import xbmcvfs
 
+from resources.lib import reads
+
 PATH = "special://profile/keymaps/script.next.helper.xml"
 MARKER = "<!-- Written by the Next helper; it removes this file when another skin is active. -->"
 WINDOWS = ("Music", "MusicPlaylist", "RadioChannels", "RadioGuide",
@@ -92,7 +94,7 @@ def _paging():
 
 def _kodi_major():
     try:
-        return int(xbmc.getInfoLabel("System.BuildVersion").split(".")[0])
+        return int(reads.label("System.BuildVersion").split(".")[0])
     except ValueError:
         return 0
 

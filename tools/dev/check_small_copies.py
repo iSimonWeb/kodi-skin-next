@@ -13,6 +13,7 @@ reloads, library changes, other skins and Kodi 22 are handled; and the folder
 keeps to its limit without dropping what a card shows.
 Run: python3 -I tools/dev/check_small_copies.py (needs Pillow)
 """
+import json
 import os
 import re
 import shutil
@@ -74,11 +75,22 @@ def get_cond(cond):
     return STATE["grid"]
 
 
+def rpc(text):
+    """The helper's batched reads (reads.py), which count as one."""
+    reads = STATE["reads"]
+    reply = [{"id": call["id"], "result": {key: read(key) for key in call["params"][kind]}}
+             for call in json.loads(text)
+             for kind, read in (("booleans", get_cond), ("labels", get_label)) if kind in call["params"]]
+    STATE["reads"] = reads + 1
+    return json.dumps(reply)
+
+
 xbmc = types.ModuleType("xbmc")
 xbmc.LOGDEBUG = xbmc.LOGINFO = xbmc.LOGWARNING = 0
 xbmc.log = lambda *a: None
 xbmc.getInfoLabel = get_label
 xbmc.getCondVisibility = get_cond
+xbmc.executeJSONRPC = rpc
 xbmc.getSkinDir = lambda: STATE["skin"]
 xbmc.Monitor = lambda: None
 

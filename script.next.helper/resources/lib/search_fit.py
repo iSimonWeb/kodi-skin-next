@@ -10,6 +10,8 @@ steps; the skin picks the pill's cap from it as it loads the window
 import xbmc
 import xbmcgui
 
+from resources.lib import reads
+
 WINDOW_ID = 11107          # Custom_1107_Search.xml, as Kodi numbers custom windows
 CLEAR = 9002
 # The right-aligned grouplist, in order: the add-on pills, a spacer and the
@@ -57,10 +59,10 @@ class SearchFit:
         self.measured = False
 
     def tick(self, home):
-        if not xbmc.getCondVisibility(f"Window.IsActive({WINDOW_ID})"):
+        if not reads.cond(f"Window.IsActive({WINDOW_ID})"):
             self.measured = False
             return
-        if self.measured or not home.getProperty(PROP_QUERY):
+        if self.measured or not reads.prop(home, PROP_QUERY):
             return
         space = room()
         if space is None:

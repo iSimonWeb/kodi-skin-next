@@ -11,6 +11,7 @@ import time
 import xbmc
 import xbmcgui
 
+from resources.lib import reads
 from resources.lib.recent import rpc
 
 HOME_WINDOW_ID = 10000
@@ -31,7 +32,7 @@ class GameClients:
 
     def tick(self):
         now = time.monotonic()
-        in_settings = xbmc.getCondVisibility(SETTINGS_OPEN)
+        in_settings = reads.cond(SETTINGS_OPEN)
         opened = in_settings and not self.in_settings
         self.in_settings = in_settings
         if now < self.next_look and not opened:
