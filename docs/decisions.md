@@ -100,6 +100,8 @@ a few milliseconds per new image.
 
 How it works (`script.next.helper/service.py`, `resources/lib/colours.py`,
 `SpikeBackdrop` in `xml/Includes_Spike.xml`):
+This is the spike's design. Since then the glows are baked into one picture, and the
+fanart has its own slots and no longer crossfades ("What Home costs at rest").
 
 - Once focus has held on a Home item for 0.15 s, the service reads the fanart
   from Kodi's texture cache. It never downloads. It extracts a dominant hue
@@ -1004,6 +1006,12 @@ generated numbers where edges can't say it.**
   layer whose tint moves, as its two glows would still blend on every frame, and
   `fadediffuse` takes its colours when the window loads; and smaller layers, as each
   glow reaches across some 70 % of the screen.
+- Two fanarts never show at once, for the same reason: the old one fades out, then the new one in,
+  and the glow alone shows between them. The fanart has its own slots
+  (`Next.Fanart.Slot`) beside the glows', as the helper publishes a title twice
+  when its fanart is still downloading, the second time for its colours. That
+  flip moved the same picture to the other slot, which a crossfade hid and turns
+  showed as a second fade.
 - Lightness and saturation are pinned, so a pair is two hues. In steps of 15 degrees
   they are finite, and most titles find their picture already baked. The pictures go
   in `special://temp`, which Kodi never copies into its own image cache

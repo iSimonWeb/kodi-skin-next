@@ -195,7 +195,7 @@ AWAY_S = 0.3          # none of FOLLOWED is active
 SETTLE_S = 0.15       # the fanart must hold this long before we extract
 RETRY_S = 0.3         # between looks at the texture cache
 RETRIES = 5
-FADE_S = 0.5          # outlasts the skin's 400 ms slot crossfade and 300 ms backdrop fade; never publish sooner
+FADE_S = 0.5          # outlasts the skin's 450 ms fanart turn and 400 ms glow crossfade; never publish sooner
 SAVE_EVERY_S = 300
 IDLE_SAVE_MIN_S = 5   # least gap between idle saves
 CACHE_MAX = 4000
@@ -204,6 +204,7 @@ CACHE_FILE = CACHE_DIR + "colours.json"
 CACHE_VERSION = 3     # 2: art with no hue gives the empty pair; 3: hues in steps
 
 PROP_SLOT = "Next.Bias.Slot"
+PROP_FANART_SLOT = "Next.Fanart.Slot"
 PROP_MS = "Next.Bias.Ms"
 PROP_BACKDROP = "Next.Backdrop"
 # The file of the window whose item the backdrop shows, never a dialog's, which
@@ -443,7 +444,9 @@ def colours_of(store, url):
 def publish(pair, ms, url):
     """A visible backdrop crossfades to the idle slot. Before our first publish,
     or after a skin reload wipes our properties, it is hidden: we fill the
-    active slot, so it fades in once, already showing the new art."""
+    active slot, so it fades in once, already showing the new art. The fanart
+    has slots of its own: one that stays while its colours arrive, as for a
+    picture still downloading, mustn't fade out and in again."""
     win = xbmcgui.Window(HOME_WINDOW_ID)
     active = win.getProperty(PROP_SLOT) or "A"   # the skin shows A while it's empty
     if win.getProperty(PROP_BACKDROP):
@@ -452,10 +455,14 @@ def publish(pair, ms, url):
         slot = active
     win.setProperty(f"Next.Bias.{slot}", pair[0])
     win.setProperty(f"Next.Bias2.{slot}", pair[1])
-    win.setProperty(f"Next.Fanart.{slot}", url)
+    fanart_slot = win.getProperty(PROP_FANART_SLOT) or "A"
+    if win.getProperty(PROP_BACKDROP) and win.getProperty(f"Next.Fanart.{fanart_slot}") != url:
+        fanart_slot = "B" if fanart_slot == "A" else "A"
+    win.setProperty(f"Next.Fanart.{fanart_slot}", url)
     win.setProperty(PROP_MS, ms)
     win.setProperty(PROP_BACKDROP, "1")
     win.setProperty(PROP_SLOT, slot)
+    win.setProperty(PROP_FANART_SLOT, fanart_slot)
 
 
 class Monitor(xbmc.Monitor):

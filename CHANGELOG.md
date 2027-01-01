@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.15] - 2027-01-01
+
+### Changed
+
+- **The backdrop's fanarts take turns**: the old one fades out in 200 ms, then the new one
+  in over 250, with the glow alone between them, where the two blended for 400 ms. A TV no
+  longer draws two full-screen pictures at once: on ours, with Kodi 21.2, a frame of the
+  change takes its graphics chip 19 ms in place of 22. At rest nothing looks different.
+- A title whose fanart was still downloading had its backdrop sent twice, and the second
+  time, for its colours, moved the same picture to the other slot. The blend hid it. Now
+  the glow alone changes and the fanart stays.
+
 ## [0.91.14] - 2027-01-01
 
 ### Fixed

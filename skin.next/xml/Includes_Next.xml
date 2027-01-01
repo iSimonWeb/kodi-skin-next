@@ -2,8 +2,9 @@
 <!-- Next's own includes and variables, alongside Estuary's. -->
 <includes>
 	<!-- Gradient backdrop in the helper's colours, under translucent fanart, over
-	     the room its window draws. Two slots crossfade: the helper writes the idle
-	     one, then flips Bias.Slot (empty reads as A). Until its first publish the
+	     the room its window draws. The glows have two slots and so has the
+	     fanart: the helper writes the idle one, then flips Bias.Slot or
+	     Fanart.Slot (empty reads as A). Until its first publish the
 	     backdrop is hidden, and that publish fills the active slot, so it arrives
 	     with the group's fade alone. While the hero holds
 	     the screen the slots carry its slide's colours and only the glows show,
@@ -35,11 +36,13 @@
 				<include content="NextBiasSlot">
 					<param name="slot" value="A" />
 					<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
+					<param name="fanart_active" value="!String.IsEqual(Window(Home).Property(Next.Fanart.Slot),B)" />
 					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
 				</include>
 				<include content="NextBiasSlot">
 					<param name="slot" value="B" />
 					<param name="active" value="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
+					<param name="fanart_active" value="String.IsEqual(Window(Home).Property(Next.Fanart.Slot),B)" />
 					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
 				</include>
 				<include content="NextLiteBackdrop">
@@ -139,18 +142,17 @@
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
 	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
 	     pair from the helper (no art) draws the accent's default glow. A flip
-	     crossfades the two slots over 400 ms (the prototype's FLIP_MS), glows
-	     and fanart together, so nothing dips. The glows drift while the fanart
-	     downloads. -->
+	     crossfades the glows over 400 ms (the prototype's FLIP_MS), and the
+	     fanarts take turns over them. Colours that come after their fanart flip
+	     the glows alone. The glows drift while the fanart downloads. -->
 	<include name="NextBiasSlot">
 		<definition>
 			<control type="group">
 				<depth>DepthBackground</depth>
 				<visible>!Skin.HasSetting(Next.Lite)</visible>
-				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-				<animation effect="fade" start="100" end="0" time="0" condition="![$PARAM[active]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<control type="group">
 					<visible>!$EXP[NextGlowBaked]</visible>
+					<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 					<animation effect="fade" start="55" end="55" time="0" reversible="false" condition="Skin.HasSetting(Next.Light)">Conditional</animation>
 					<control type="image">
@@ -173,6 +175,10 @@
 					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
 					<visible>$PARAM[fanart_shown]</visible>
 					<include>NextHandoffFadeIn</include>
+					<!-- In turns: the old one is gone before the new one comes, so a
+					     TV never blends two full screens at once. -->
+					<animation effect="fade" start="100" end="0" time="200" reversible="false" condition="![$PARAM[fanart_active]]">Conditional</animation>
+					<animation effect="fade" start="0" end="100" time="250" delay="200" reversible="false" condition="$PARAM[fanart_active]">Conditional</animation>
 					<!-- Hides the slot's last picture while the new one loads; alpha still loads it. -->
 					<animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<animation effect="fade" start="100" end="0" time="0" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + Skin.HasSetting(Next.Lite)">Conditional</animation>
@@ -203,7 +209,7 @@
 		</definition>
 	</include>
 	<variable name="NextLiteFanart">
-		<value condition="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)">$INFO[Window(Home).Property(Next.Fanart.B)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(Next.Fanart.Slot),B)">$INFO[Window(Home).Property(Next.Fanart.B)]</value>
 		<value>$INFO[Window(Home).Property(Next.Fanart.A)]</value>
 	</variable>
 
