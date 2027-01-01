@@ -51,7 +51,7 @@
 					<animation effect="fade" start="100" end="0" time="0" condition="$EXP[NextVideoInfoMenuOpen] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 					<control type="grouplist">
 						<left>95</left>
-						<top>38</top>
+						<top>18</top>
 						<width>1025</width>
 						<height>600</height>
 						<orientation>vertical</orientation>
@@ -104,16 +104,12 @@
 						</control>
 						<include>NextPVRInfoBar</include>
 						<!-- The plot, four lines at most, fading out past them. -->
-						<include content="NextInfoPlotBox">
-							<param name="id" value="5150" />
+						<include content="NextPlot">
+							<param name="slot" value="Info" />
 							<param name="left" value="25" />
 							<param name="width" value="780" />
 							<param name="full" value="136" />
-							<param name="rise" value="-136" />
-							<param name="less1" value="102" />
-							<param name="head" value="85" />
-							<param name="label" value="$INFO[ListItem.Plot]" />
-							<param name="ink" value="$VAR[NextVideoInfoPlotInk]" />
+							<param name="melt" value="68" />
 							<param name="visible" value="!String.IsEmpty(ListItem.Plot)" />
 						</include>
 					</control>

@@ -485,17 +485,21 @@
 	     NextPVRProgrammeDetails for the PVR lists. The PVR lists put the
 	     channel and the kind on a second row of tokens, each capped so both
 	     fit, and leave out what comes next: that is the channel's, not the
-	     item's. -->
+	     item's.
+	     The column reaches lower than the library's: a title on two lines
+	     over six of plot, with the bar and what comes next, must fit at 1080,
+	     or the grouplist slices what is last. -->
 	<include name="NextPVRNow">
 		<param name="meta5_visible">false</param>
 		<param name="meta6_visible">false</param>
 		<param name="next_visible">true</param>
 		<param name="plot_id">5291</param>
+		<param name="slot">Channel</param>
 		<definition>
 			<control type="group">
 				<include>NextListPanelPlace</include>
 				<top>176</top>
-				<bottom>176</bottom>
+				<bottom>60</bottom>
 				<visible>$PARAM[visible] + !String.IsEmpty($PARAM[item].Label) + !$PARAM[item].IsParentFolder</visible>
 				<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 				<control type="grouplist">
@@ -618,15 +622,12 @@
 					</control>
 					<!-- The plot, six lines at most, fading where it is cut as the
 					     library panel's does; none takes no room. -->
-					<include content="NextInfoPlotBox">
+					<include content="NextPlot">
+						<param name="slot" value="$PARAM[slot]" />
 						<param name="id" value="$PARAM[plot_id]" />
 						<param name="width" value="100%" />
 						<param name="full" value="204" />
-						<param name="rise" value="-204" />
-						<param name="less1" value="170" />
-						<param name="head" value="153" />
-						<param name="label" value="$INFO[$PARAM[item].Plot]" />
-						<param name="ink" value="$VAR[NextPVRPlotInk]" />
+						<param name="melt" value="136" />
 						<param name="visible" value="!String.IsEmpty($PARAM[item].Plot)" />
 					</include>
 					<control type="grouplist">
@@ -665,12 +666,6 @@
 			</control>
 		</definition>
 	</include>
-	<!-- The plot's flow box, hidden while it is cut (NextInfoPlotBox): the
-	     channels window has one per list, the PVR lists one. -->
-	<variable name="NextPVRPlotInk">
-		<value condition="$EXP[NextInfoPlotFades] + [[Control.IsVisible(5291) + Container(5291).HasNext] | [Control.IsVisible(5292) + Container(5292).HasNext]]">00FFFFFF</value>
-		<value>$VAR[NextScreen]</value>
-	</variable>
 	<!-- A channel's programme now, with its times and genre, how far
 	     through it is, and what comes next; for an add-on channel, its name,
 	     add-on and art. item is the list whose channel it follows. -->
@@ -679,6 +674,7 @@
 			<include content="NextPVRNow">
 				<param name="item" value="$PARAM[item]" />
 				<param name="plot_id" value="$PARAM[plot_id]" />
+				<param name="slot" value="$PARAM[slot]" />
 				<param name="visible" value="$PARAM[visible]" />
 				<param name="picture" value="$VAR[NextPVRNowPicture]" />
 				<param name="logo" value="$VAR[NextPVRNowLogo]" />
@@ -995,7 +991,7 @@
 			<control type="grouplist">
 				<left>440</left>
 				<right>0</right>
-				<height>232</height>
+				<height>236</height>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
@@ -1040,14 +1036,15 @@
 						<reveal>true</reveal>
 					</control>
 				</control>
-				<control type="textbox">
-					<top>18</top>
-					<width>100%</width>
-					<height max="104">auto</height>
-					<font>next_body26</font>
-					<textcolor>$VAR[NextScreen]</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-				</control>
+				<!-- The plot, three lines at most, fading out past them. -->
+				<include content="NextPlot">
+					<param name="slot" value="Guide" />
+					<param name="top" value="17" />
+					<param name="width" value="100%" />
+					<param name="full" value="102" />
+					<param name="melt" value="34" />
+					<param name="visible" value="!String.IsEmpty(ListItem.Plot)" />
+				</include>
 			</control>
 		</control>
 	</include>

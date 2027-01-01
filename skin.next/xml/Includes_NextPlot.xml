@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plots that fade out over their last line and a half when they run past their
+     box, so they never stop abruptly; a plot that fits shows in full. Kodi can't
+     fade text, so the end is drawn in thin slices, each a grouplist that clips a
+     copy of the last two lines raised to its place, at an alpha stepping down to
+     nought at the box's foot. The slices take next_body26's 34 px line at 1080p;
+     FreeType's rounding at other sizes moves a line by a pixel or two.
+     The helper breaks the text into the lines (plots.py), and labels draw them,
+     as Kodi wraps a textbox's again for each copy. -->
+<includes>
+	<!-- A plot in a vertical grouplist. slot names the helper's lines
+	     (Next.Plot.<slot>.*) and the expressions and the variable below. full is
+	     the box's height, whole lines of 34 px, and melt is full less two lines.
+	     The lines hang from a 1 px group at top, text_top under it, over the
+	     textbox at room_top that holds their room with a blank text as tall.
+	     Without lines to show, that textbox has the plot itself, cut flat. Kodi
+	     wraps a textbox's text while it is hidden too, so there is only that one. -->
+	<include name="NextPlot">
+		<param name="id">0</param>
+		<param name="left">0</param>
+		<param name="top">23</param>
+		<param name="text_top">1</param>
+		<param name="room_top">0</param>
+		<param name="colour">$VAR[NextScreen]</param>
+		<param name="fadein">false</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>1</height>
+				<visible>$PARAM[visible]</visible>
+				<animation effect="fade" start="0" end="100" time="220" condition="[$PARAM[fadein]] + !Skin.HasSetting(Next.Lite)">Visible</animation>
+				<control type="group">
+					<top>$PARAM[text_top]</top>
+					<visible>![$EXP[NextPlotPlain$PARAM[slot]]] + [$EXP[NextPlotKnown$PARAM[slot]]]</visible>
+					<animation effect="fade" start="0" end="100" time="160" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+					<include content="NextPlotLines">
+						<param name="width" value="$PARAM[width]" />
+						<param name="full" value="$PARAM[full]" />
+						<param name="melt" value="$PARAM[melt]" />
+						<param name="colour" value="$PARAM[colour]" />
+						<param name="body" value="$INFO[Window(Home).Property(Next.Plot.$PARAM[slot].Body)]" />
+						<param name="end" value="$INFO[Window(Home).Property(Next.Plot.$PARAM[slot].End)]" />
+						<param name="cut" value="String.IsEqual(Window(Home).Property(Next.Plot.$PARAM[slot].Kind),cut)" />
+					</include>
+				</control>
+			</control>
+			<control type="textbox" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[room_top]</top>
+				<width>$PARAM[width]</width>
+				<height max="$PARAM[full]">auto</height>
+				<font>next_body26</font>
+				<textcolor>$PARAM[colour]</textcolor>
+				<label>$VAR[NextPlotRoom$PARAM[slot]]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The lines themselves: body in full colour, and a cut plot's last two,
+	     end, in full colour to the middle of the first and fading from there. -->
+	<include name="NextPlotLines">
+		<param name="colour">$VAR[NextScreen]</param>
+		<definition>
+			<include content="NextPlotLabel">
+				<param name="height" value="$PARAM[full]" />
+				<param name="colour" value="$PARAM[colour]" />
+				<param name="label" value="$PARAM[body]" />
+			</include>
+			<control type="grouplist">
+				<top>$PARAM[melt]</top>
+				<width>$PARAM[width]</width>
+				<height>68</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$PARAM[cut]</visible>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="height" value="17" /><param name="top" value="0" /><param name="alpha" value="100" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-17" /><param name="alpha" value="97" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-20" /><param name="alpha" value="91" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-23" /><param name="alpha" value="85" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-26" /><param name="alpha" value="79" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-29" /><param name="alpha" value="74" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-32" /><param name="alpha" value="68" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-35" /><param name="alpha" value="62" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-38" /><param name="alpha" value="56" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-41" /><param name="alpha" value="50" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-44" /><param name="alpha" value="44" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-47" /><param name="alpha" value="38" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-50" /><param name="alpha" value="32" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-53" /><param name="alpha" value="26" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-56" /><param name="alpha" value="21" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-59" /><param name="alpha" value="15" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-62" /><param name="alpha" value="9" /></include>
+					<include content="NextPlotSlice"><param name="lines" value="$PARAM[end]" /><param name="colour" value="$PARAM[colour]" /><param name="width" value="$PARAM[width]" /><param name="top" value="-65" /><param name="alpha" value="3" /></include>
+			</control>
+		</definition>
+	</include>
+	<!-- Wider than any line, as a label too wide for its box ends in dots, and
+	     as tall as its lines, as it draws only those that fit. -->
+	<include name="NextPlotLabel">
+		<param name="top">0</param>
+		<definition>
+			<control type="label">
+				<top>$PARAM[top]</top>
+				<width>1920</width>
+				<height>$PARAM[height]</height>
+				<font>next_body26</font>
+				<textcolor>$PARAM[colour]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- A window on the last two lines, raised to top, at alpha. A grouplist
+	     draws only a child that fits it, so it holds a group its own height,
+	     which the label overhangs. -->
+	<include name="NextPlotSlice">
+		<param name="height">3</param>
+		<definition>
+			<control type="grouplist">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<usecontrolcoords>true</usecontrolcoords>
+				<animation effect="fade" start="$PARAM[alpha]" end="$PARAM[alpha]" time="0" condition="true">Conditional</animation>
+				<control type="group">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<include content="NextPlotLabel">
+						<param name="top" value="$PARAM[top]" />
+						<param name="height" value="68" />
+						<param name="colour" value="$PARAM[colour]" />
+						<param name="label" value="$PARAM[lines]" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- The helper measures our own faces only. -->
+	<expression name="NextPlotFades">String.IsEqual(Skin.Font,Default)</expression>
+	<!-- No lines to come, from no helper or in another fontset. -->
+	<expression name="NextPlotAlone">!System.AddonIsEnabled(script.next.helper) | String.IsEmpty(Window(Home).Property(Next.Helper.Running)) | !$EXP[NextPlotFades]</expression>
+	<!-- By slot: whether the lines are the shown item's, whether the plot shows
+	     as it is, and what the textbox holds. -->
+	<expression name="NextPlotKnownPanel">[!String.IsEmpty(ListItem.Plot) + String.IsEqual(Window(Home).Property(Next.Plot.Panel.Of),ListItem.Plot)] | [String.IsEmpty(ListItem.Plot) + !String.IsEmpty(ListItem.FolderPath) + String.IsEqual(Window(Home).Property(Next.Plot.Panel.Of),ListItem.FolderPath)]</expression>
+	<expression name="NextPlotPlainPanel">$EXP[NextPlotAlone] | [String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.FolderPath)] | [[$EXP[NextPlotKnownPanel]] + String.IsEqual(Window(Home).Property(Next.Plot.Panel.Kind),plain)]</expression>
+	<variable name="NextPlotRoomPanel">
+		<value condition="$EXP[NextPlotPlainPanel]">$VAR[NextInfoPlot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Panel.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownInfo">[!String.IsEmpty(ListItem.Plot) + String.IsEqual(Window(Home).Property(Next.Plot.Info.Of),ListItem.Plot)] | [String.IsEmpty(ListItem.Plot) + !String.IsEmpty(ListItem.FolderPath) + String.IsEqual(Window(Home).Property(Next.Plot.Info.Of),ListItem.FolderPath)]</expression>
+	<expression name="NextPlotPlainInfo">$EXP[NextPlotAlone] | [String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.FolderPath)] | [[$EXP[NextPlotKnownInfo]] + String.IsEqual(Window(Home).Property(Next.Plot.Info.Kind),plain)]</expression>
+	<variable name="NextPlotRoomInfo">
+		<value condition="$EXP[NextPlotPlainInfo]">$VAR[NextInfoPlot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Info.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownAlbum">[!String.IsEmpty(ListItem.Plot) + String.IsEqual(Window(Home).Property(Next.Plot.Album.Of),ListItem.Plot)] | [String.IsEmpty(ListItem.Plot) + !String.IsEmpty(ListItem.FolderPath) + String.IsEqual(Window(Home).Property(Next.Plot.Album.Of),ListItem.FolderPath)]</expression>
+	<expression name="NextPlotPlainAlbum">$EXP[NextPlotAlone] | [String.IsEmpty(ListItem.Plot) + String.IsEmpty(ListItem.FolderPath)] | [[$EXP[NextPlotKnownAlbum]] + String.IsEqual(Window(Home).Property(Next.Plot.Album.Kind),plain)]</expression>
+	<variable name="NextPlotRoomAlbum">
+		<value condition="$EXP[NextPlotPlainAlbum]">$VAR[NextInfoPlot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Album.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownAddon">[!String.IsEmpty(ListItem.AddonDescription) + String.IsEqual(Window(Home).Property(Next.Plot.Addon.Of),ListItem.AddonDescription)] | [String.IsEmpty(ListItem.AddonDescription) + String.IsEqual(Window(Home).Property(Next.Plot.Addon.Of),ListItem.AddonSummary)]</expression>
+	<expression name="NextPlotPlainAddon">$EXP[NextPlotAlone] | [[$EXP[NextPlotKnownAddon]] + String.IsEqual(Window(Home).Property(Next.Plot.Addon.Kind),plain)]</expression>
+	<variable name="NextPlotRoomAddon">
+		<value condition="$EXP[NextPlotPlainAddon]">$VAR[NextAddonInfoPlot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Addon.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownPlayer">String.IsEqual(Window(Home).Property(Next.Plot.Player.Of),VideoPlayer.Plot)</expression>
+	<expression name="NextPlotPlainPlayer">$EXP[NextPlotAlone] | [[$EXP[NextPlotKnownPlayer]] + String.IsEqual(Window(Home).Property(Next.Plot.Player.Kind),plain)]</expression>
+	<variable name="NextPlotRoomPlayer">
+		<value condition="$EXP[NextPlotPlainPlayer]">$INFO[VideoPlayer.Plot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Player.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownChannel">String.IsEqual(Window(Home).Property(Next.Plot.Channel.Of),Container(50).ListItem.Plot)</expression>
+	<expression name="NextPlotPlainChannel">$EXP[NextPlotAlone] | [[$EXP[NextPlotKnownChannel]] + String.IsEqual(Window(Home).Property(Next.Plot.Channel.Kind),plain)]</expression>
+	<variable name="NextPlotRoomChannel">
+		<value condition="$EXP[NextPlotPlainChannel]">$INFO[Container(50).ListItem.Plot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Channel.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownAddonChannel">String.IsEqual(Window(Home).Property(Next.Plot.AddonChannel.Of),Container(5300).ListItem.Plot)</expression>
+	<expression name="NextPlotPlainAddonChannel">$EXP[NextPlotAlone] | [[$EXP[NextPlotKnownAddonChannel]] + String.IsEqual(Window(Home).Property(Next.Plot.AddonChannel.Kind),plain)]</expression>
+	<variable name="NextPlotRoomAddonChannel">
+		<value condition="$EXP[NextPlotPlainAddonChannel]">$INFO[Container(5300).ListItem.Plot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.AddonChannel.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownFavourite">String.IsEqual(Window(Home).Property(Next.Plot.Favourite.Of),Window(Home).Property(Next.Fav.Plot))</expression>
+	<expression name="NextPlotPlainFavourite">$EXP[NextPlotAlone] | [[$EXP[NextPlotKnownFavourite]] + String.IsEqual(Window(Home).Property(Next.Plot.Favourite.Kind),plain)]</expression>
+	<variable name="NextPlotRoomFavourite">
+		<value condition="$EXP[NextPlotPlainFavourite]">$INFO[Window(Home).Property(Next.Fav.Plot)]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Favourite.Shape)]</value>
+	</variable>
+	<expression name="NextPlotKnownGuide">String.IsEqual(Window(Home).Property(Next.Plot.Guide.Of),ListItem.Plot)</expression>
+	<expression name="NextPlotPlainGuide">$EXP[NextPlotAlone] | [[$EXP[NextPlotKnownGuide]] + String.IsEqual(Window(Home).Property(Next.Plot.Guide.Kind),plain)]</expression>
+	<variable name="NextPlotRoomGuide">
+		<value condition="$EXP[NextPlotPlainGuide]">$INFO[ListItem.Plot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Guide.Shape)]</value>
+	</variable>
+</includes>

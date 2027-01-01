@@ -18,6 +18,20 @@
 			<control type="group">
 				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
 				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+				<!-- The room and the glows baked into one picture by the helper
+				     (glows.py), as two layers that blend cost a TV most of its
+				     frame. Kodi holds the last one until the next has loaded, and
+				     crossfades them itself. -->
+				<control type="image">
+					<depth>DepthBackground</depth>
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<fadetime>400</fadetime>
+					<include content="NextFanartPendingDrift"><param name="center" value="50%,50%" /></include>
+					<texture background="true">$INFO[Window(Home).Property(Next.Glow)]</texture>
+					<visible>$EXP[NextGlowBaked] + !Skin.HasSetting(Next.Lite)</visible>
+					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+				</control>
 				<include content="NextBiasSlot">
 					<param name="slot" value="A" />
 					<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
@@ -121,6 +135,7 @@
 			<animation effect="zoom" start="100" end="112" time="8000" tween="sine" easing="inout" center="$PARAM[center]" pulse="true" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 		</definition>
 	</include>
+	<expression name="NextGlowBaked">!String.IsEmpty(Window(Home).Property(Next.Glow)) + [[Skin.HasSetting(Next.Light) + String.IsEqual(Window(Home).Property(Next.Glow.Mode),light)] | [!Skin.HasSetting(Next.Light) + String.IsEqual(Window(Home).Property(Next.Glow.Mode),dark)]]</expression>
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
 	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
 	     pair from the helper (no art) draws the accent's default glow. A flip
@@ -135,6 +150,8 @@
 				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<animation effect="fade" start="100" end="0" time="0" condition="![$PARAM[active]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<control type="group">
+					<visible>!$EXP[NextGlowBaked]</visible>
+					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 					<animation effect="fade" start="55" end="55" time="0" reversible="false" condition="Skin.HasSetting(Next.Light)">Conditional</animation>
 					<control type="image">
 						<include>FullScreenDimensions</include>
@@ -3485,37 +3502,39 @@
 					<include content="NextHeroMeta"><param name="n" value="5" /></include>
 					<include content="NextHeroMeta"><param name="n" value="6" /></include>
 				</control>
-				<!-- Two lines of plot, fading where it is cut (NextInfoPlotBox). -->
-				<control type="grouplist">
+				<!-- Two lines of plot, fading where it is cut. The slide carries its
+				     lines (the helper's plots.py), or else shows the plot, cut flat. -->
+				<control type="group">
 					<top>41</top>
 					<width>700</width>
 					<height>68</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<include content="NextInfoPlotBox">
-						<param name="id" value="312$PARAM[index]" />
-						<param name="top" value="0" />
+					<visible>$EXP[NextHeroPlotLines]</visible>
+					<include content="NextPlotLines">
 						<param name="width" value="700" />
 						<param name="full" value="68" />
-						<param name="rise" value="-68" />
-						<param name="less1" value="34" />
-						<param name="head" value="17" />
-						<param name="label" value="$INFO[Container(3001).ListItem.Plot]" />
-						<param name="ink" value="$VAR[NextHeroPlotInk]" />
-						<param name="visible" value="!String.IsEmpty(Container(3001).ListItem.Plot)" />
+						<param name="melt" value="0" />
+						<param name="body" value="$INFO[Container(3001).ListItem.Property(Next.Plot.Body)]" />
+						<param name="end" value="$INFO[Container(3001).ListItem.Property(Next.Plot.End)]" />
+						<param name="cut" value="String.IsEqual(Container(3001).ListItem.Property(Next.Plot.Kind),cut)" />
 					</include>
+				</control>
+				<control type="group">
+					<top>41</top>
+					<width>700</width>
+					<height>68</height>
+					<visible>!$EXP[NextHeroPlotLines]</visible>
+					<control type="textbox">
+						<width>700</width>
+						<height>68</height>
+						<font>next_body26</font>
+						<textcolor>$VAR[NextScreen]</textcolor>
+						<label>$INFO[Container(3001).ListItem.Plot]</label>
+					</control>
 				</control>
 			</control>
 		</definition>
 	</include>
-	<!-- The plot's flow box, hidden while it is cut (NextInfoPlotBox). It asks
-	     for the slide on screen, not Control.IsVisible: that stays true for a
-	     box in a hidden slide, whose cut plot then hid the shown one. -->
-	<variable name="NextHeroPlotInk">
-		<value condition="$EXP[NextInfoPlotFades] + [[Integer.IsEqual(Container(3001).CurrentItem,1) + Container(3121).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,2) + Container(3122).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,3) + Container(3123).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,4) + Container(3124).HasNext] | [Integer.IsEqual(Container(3001).CurrentItem,5) + Container(3125).HasNext]]">00FFFFFF</value>
-		<value>$VAR[NextScreen]</value>
-	</variable>
+	<expression name="NextHeroPlotLines">$EXP[NextPlotFades] + !String.IsEmpty(Container(3001).ListItem.Property(Next.Plot.Kind))</expression>
 	<include name="NextHeroMeta">
 		<definition>
 			<control type="label">

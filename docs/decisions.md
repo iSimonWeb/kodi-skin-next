@@ -997,6 +997,48 @@ generated numbers where edges can't say it.**
   the GPU 4 ms in place of 25, where 60 a second leave 16.7. The cards' own
   layers don't show in the figures. A full-screen layer that blends costs 2 to
   5 ms, and twice that during a crossfade, which draws both slots.
+- So the room and the two bias glows are one picture, baked by the helper for each
+  pair of colours (`glows.py`; `tools/dev/check_glows.py` holds it to the skin's own
+  layers). It stretches from 480x270 without showing. Three things we turned down:
+  baking the fanart in as well (a decode per title, and a softer fanart); one glow
+  layer whose tint moves, as its two glows would still blend on every frame, and
+  `fadediffuse` takes its colours when the window loads; and smaller layers, as each
+  glow reaches across some 70 % of the screen.
+- Lightness and saturation are pinned, so a pair is two hues. In steps of 15 degrees
+  they are finite, and most titles find their picture already baked. The pictures go
+  in `special://temp`, which Kodi never copies into its own image cache
+  (`CTextureCache::IsCachedImage`, 21 and 22): anywhere else they would pile up there.
+- Kodi wraps a textbox's text again for every copy of it, on the thread that
+  draws. A long plot takes a TV about 18 ms a copy, so our first
+  fade, 17 slices with a copy each, froze it for a third of a second as focus
+  reached a title.
+  On Kodi 21 it measures the line again from its start at every character, over
+  the whole text, shown or not (`CGUITextLayout::WrapText`); 22 goes word by word.
+  A label without `<wrapmultiline>` never wraps: it breaks at `[CR]` alone and
+  measures each line once. So a copy costs next to nothing when its lines are
+  already known.
+- So the helper finds the lines of each plot that fades (`plots.py`) and labels draw them
+  (`Includes_NextPlot.xml`). `tools/dev/check_plots.py` holds it to a port of Kodi 21's
+  wrapping: each letter's width in the font, rounded to a whole pixel of what Kodi draws, and no
+  kerning. We preferred it to ending the cut in "...", which needs the same lines and
+  loses the melt. A label draws only as many lines as its own height holds. The
+  rounding follows the size Kodi draws at (`xbmcgui.getScreenHeight()`), as
+  `System.ScreenHeight` names the screen's: a 4K TV's Kodi often draws at 1080p.
+- Each place has its own slot of properties, as a dialog and the page under it can show
+  the same item at two widths. The info pages' is filled from the focused item, before
+  the page opens. Home's slides carry theirs, as the helper builds them.
+- Kodi wraps a hidden textbox's text too, unless a group around it is hidden
+  (`CGUIControl::UpdateVisibility` ends in `UpdateInfo`). So a fallback beside the lines
+  must share their textbox or sit in a hidden group.
+- The helper takes the plot's width from the canvas, never from the control: reading it
+  with `xbmcgui.Window(id).getControl(id)` as focus reached a title hung Kodi 21, each of
+  the three times we tried, and it then closed. We didn't look for why.
+- Kodi 23's `groupmask` (`CGUIControlGroupMask`, read on master, 23.0 alpha 1)
+  clips to a rectangle with hard edges, turned or not. It can't fade a text; it
+  could only replace the grouplists that cut the fade's slices.
+- A control inside a hidden group keeps the visibility it had: Kodi doesn't ask
+  its condition again until the group shows, so for that frame others read the
+  old answer from `Control.IsVisible`.
 - Compare CPU, not `System.FPS`: the label keeps its last value when nothing
   is drawn. Where something always moves, as under the hero, the label stays
   current, and on a fast display it tells two versions apart.

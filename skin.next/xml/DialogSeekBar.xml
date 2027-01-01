@@ -199,19 +199,16 @@
 					<!-- Three lines at most, fading out when it runs past them,
 					     16 px under the line: the top pulls the grouplist's gap
 					     in, and the fade's windows rise past it. -->
-					<include content="NextInfoPlotBox">
-						<param name="id" value="5150" />
-						<param name="top" value="-4" />
+					<include content="NextPlot">
+						<param name="slot" value="Player" />
+						<param name="top" value="-20" />
+						<param name="text_top" value="16" />
+						<param name="room_top" value="-5" />
+						<param name="colour" value="$VAR[NextDimDark]" />
+						<param name="fadein" value="true" />
 						<param name="width" value="760" />
 						<param name="full" value="102" />
-						<param name="rise" value="-122" />
-						<param name="pull" value="-20" />
-						<param name="less1" value="68" />
-						<param name="head" value="51" />
-						<param name="label" value="$INFO[VideoPlayer.Plot]" />
-						<param name="ink" value="$VAR[NextPlayerPlotInk]" />
-						<param name="colour" value="$VAR[NextDimDark]" />
-						<param name="fadein" value="!Skin.HasSetting(Next.Lite)" />
+						<param name="melt" value="34" />
 						<param name="visible" value="Player.Paused + !String.IsEmpty(VideoPlayer.Plot)" />
 					</include>
 				</control>

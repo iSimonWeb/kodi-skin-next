@@ -139,6 +139,9 @@ first when the skin needs the new one. Without `--tv` it only leaves the zip in
   give each layer a `<visible>` on `Skin.String(Next.Test)`, and set that from
   here with `Settings.SetSkinSettingValue`, under its lower-case name. The GPU's
   time per frame is in `dumpsys SurfaceFlinger --latency`.
+- Reload the skin before comparing: a switch turned on and off can leave a
+  control drawn that should be hidden. Look at single frames after a key too: a
+  freeze doesn't show in a median.
 - Install a clean build after that, and leave the TV as it was.
 
 ## Releasing

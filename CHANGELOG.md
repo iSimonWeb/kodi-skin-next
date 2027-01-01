@@ -4,6 +4,67 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.13] - 2027-01-01
+
+### Fixed
+
+- **Every plot that melts away is drawn from ready lines**, as the libraries' are since
+  0.91.12: Home's hero, the info pages of films, programmes and add-ons, the paused
+  player, the TV and radio lists and favourites. Each of them had Kodi lay out the whole
+  text 19 times. They look the same: no pixel differed on a film's info on Kodi 21.
+- Home's slides bring their lines with them, and an info page's are ready from when its
+  title is focused, so neither waits for them. An add-on's first line is bold, which the
+  helper measures as Kodi widens it.
+- On a TV with Kodi 21.2, Home's slides had no freeze to lose, as their plots are two
+  lines. Opening a film's info still stops the picture for 230 to 340 ms, where it was 230
+  to 540: most of that is not the plot, and is still to be found.
+- A plot's lines are told apart by the plot itself rather than the item's path, so one
+  that changes under the same path is never shown with the old text.
+- **The plot under the TV guide and the text on a music info page fade out too** where they
+  are cut. They stopped dead.
+- **The TV and radio lists no longer slice the last line of a programme's plot.** A title on
+  two lines over six lines of plot needed 53 px more than the panel had. It reaches lower
+  now, and what comes next shows under a long plot too.
+- A programme's info page leaves as much room over its buttons as a film's, 32 px for 12.
+
+## [0.91.12] - 2027-01-01
+
+### Fixed
+
+- **A long plot in the libraries no longer makes Kodi lay it out 19 times.** Its end melts
+  away in 17 thin slices, and each one wrapped the whole plot again to draw 3 px of it. On
+  our TV that froze the picture for a third of a second as focus reached a title. The
+  helper now finds the lines once, with the widths in the skin's own font, and the slices
+  draw the last two as they are. The melt looks the same: on Kodi 21 we compared the two
+  on one title and no pixel differed.
+- Measured on a TV with Kodi 21.2, moving between two titles eight times: reaching the one
+  with the longer plot froze the picture for 339 to 347 ms, and the other for 230 to 243.
+  Now one gap of 45 ms is the only one over 40.
+- The text fades in with its melt, typically 182 ms after the key on that TV and 89 on our
+  PC. With the helper off, or for a text with styles or letters the font lacks, the
+  plot shows as it is and is cut off flat.
+- Home, the info pages and the player still draw their plots the old way. A few titles
+  still hold the TV up for 120 to 420 ms on a first visit, with short plots too, so that
+  has another cause.
+
+## [0.91.11] - 2027-01-01
+
+### Changed
+
+- **The glows behind every page are one picture now, for a TV's sake.** The room's colour
+  and the two glows in the artwork's colours were three full-screen layers, blended again on
+  every frame. The helper paints them into one small picture as a title settles, and the skin
+  stretches that. Without the helper, or for art with no colour of its own, the layers are
+  drawn as before.
+- Measured on a TV with Kodi 21.2: in Movies a frame took the graphics chip 20 ms while the
+  cards move and takes 15 now, and 22 in place of 30 while the backdrop changes. A film's
+  info went from 21 to 16. The picture is within 2 levels of 255 of the layers it replaces.
+- The glows' colours go in steps of 15 degrees of hue, so titles can share a picture. Painting
+  one takes that TV about 110 ms, in the helper, and the new backdrop waits for it. Over the
+  237 titles with a colour in our test library, seen once each, 66 % find theirs already
+  painted, against 12 % before the steps. We keep the latest 200 in Kodi's temp folder, 14 MB
+  at most, and Kodi makes no copies of them.
+
 ## [0.91.10] - 2026-12-31
 
 ### Changed

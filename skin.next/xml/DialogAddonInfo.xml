@@ -144,16 +144,12 @@
 								<label>$VAR[AddonLifecycleType]</label>
 								<visible>$EXP[NextAddonInfoLifecycle]</visible>
 							</control>
-							<include content="NextInfoPlotBox">
-								<param name="id" value="5150" />
+							<include content="NextPlot">
+								<param name="slot" value="Addon" />
 								<param name="left" value="25" />
 								<param name="width" value="780" />
 								<param name="full" value="136" />
-								<param name="rise" value="-136" />
-								<param name="less1" value="102" />
-								<param name="head" value="85" />
-								<param name="label" value="$VAR[NextAddonInfoPlot]" />
-								<param name="ink" value="$VAR[NextVideoInfoPlotInk]" />
+								<param name="melt" value="68" />
 								<param name="visible" value="!String.IsEmpty(ListItem.AddonSummary) | !String.IsEmpty(ListItem.AddonDescription)" />
 							</include>
 							<control type="label">

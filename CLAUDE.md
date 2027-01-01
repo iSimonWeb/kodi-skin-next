@@ -110,6 +110,11 @@ Things that must change together but aren't linked in code:
 - Add an animation that never ends (`pulse`, `loop`, a long `time`), then put it
   in a group that hides when it can't be seen, because Kodi draws the whole
   screen again on every frame while one runs, faded out or not.
+- Add a place whose plot fades, or change one's width, lines or ids, then do it in
+  `PLACES` in `script.next.helper/resources/lib/plots.py` and in the slots at the end of
+  `xml/Includes_NextPlot.xml` too, because the helper breaks the lines for a width and
+  a count it can't read. `tools/dev/check_plots.py` compares widths and lines, not ids
+  or windows. Add a source to `$VAR[NextInfoPlot]`, then to `OTHERS` there.
 - Add or move a Home row, then its `far` param, because it names the rows
   between it and the page's own.
 - Change a card include's params (`NextPosterCard`, `NextLandscapeCard`,
