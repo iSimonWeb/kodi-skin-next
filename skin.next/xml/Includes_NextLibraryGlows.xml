@@ -11,12 +11,16 @@
      from the bottom. The video, album and song info dialogs draw their own
      backdrop over this, and Lite mode drops the glows as it does the bias
      backdrop's. They drift with the bias glows while the fanart downloads, each
-     swelling from its own outer corner. -->
+     swelling from its own outer corner.
+     They are three layers over a full screen, dear on a TV, so they show only
+     while the helper has no picture of the glows: otherwise they are in that
+     picture and in the fanart's mask, which tools/brand/build_room_masks.py
+     draws from the places and textures here. -->
 <includes>
 	<include name="NextLibraryGlows">
 		<control type="group">
 			<depth>DepthBackground</depth>
-			<visible>!Skin.HasSetting(Next.Lite)</visible>
+			<visible>!Skin.HasSetting(Next.Lite) + !$EXP[NextGlowBaked]</visible>
 			<visible>!Window.IsVisible(movieinformation) + !Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation)</visible>
 			<animation effect="fade" time="200" condition="!Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 			<control type="image">

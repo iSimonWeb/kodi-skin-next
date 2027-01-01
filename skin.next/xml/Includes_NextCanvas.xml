@@ -124,6 +124,18 @@
 			<include content="NextWidth" condition="$EXP[NextCanvasWide2560]"><param name="w" value="2240" /></include>
 		</definition>
 	</include>
+	<include name="NextBiasFanartPooled">
+		<definition>
+			<include content="NextBiasFanartPools" condition="![String.IsEqual(Skin.AspectRatio,4:3) | String.IsEqual(Skin.AspectRatio,3:2) | String.IsEqual(Skin.AspectRatio,16:10) | String.IsEqual(Skin.AspectRatio,17:9) | String.IsEqual(Skin.AspectRatio,21:9) | String.IsEqual(Skin.AspectRatio,19.5:9) | String.IsEqual(Skin.AspectRatio,18:9)]"><param name="canvas" value="1920x1080" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+			<include content="NextBiasFanartPools" condition="String.IsEqual(Skin.AspectRatio,4:3)"><param name="canvas" value="1920x1440" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+			<include content="NextBiasFanartPools" condition="String.IsEqual(Skin.AspectRatio,3:2)"><param name="canvas" value="1920x1280" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+			<include content="NextBiasFanartPools" condition="String.IsEqual(Skin.AspectRatio,16:10)"><param name="canvas" value="1920x1200" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+			<include content="NextBiasFanartPools" condition="String.IsEqual(Skin.AspectRatio,17:9)"><param name="canvas" value="2040x1080" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+			<include content="NextBiasFanartPools" condition="String.IsEqual(Skin.AspectRatio,21:9)"><param name="canvas" value="2560x1080" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+			<include content="NextBiasFanartPools" condition="String.IsEqual(Skin.AspectRatio,19.5:9)"><param name="canvas" value="2338x1080" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+			<include content="NextBiasFanartPools" condition="String.IsEqual(Skin.AspectRatio,18:9)"><param name="canvas" value="2160x1080" /><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /></include>
+		</definition>
+	</include>
 	<include name="NextGuideHeight">
 		<definition>
 			<include content="NextHeight" condition="String.IsEqual(Skin.AspectRatio,17:9) | String.IsEqual(Skin.AspectRatio,16:9) | String.IsEqual(Skin.AspectRatio,21:9) | String.IsEqual(Skin.AspectRatio,19.5:9) | String.IsEqual(Skin.AspectRatio,18:9)"><param name="h" value="568" /></include>

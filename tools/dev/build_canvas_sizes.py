@@ -9,7 +9,9 @@ Most of the skin follows the canvas by itself. These need numbers:
   panel that takes the rest;
 - the weather's strips, which end on a whole column, and the TV guide, which
   ends on a whole channel;
-- the jump bar, which shows whole entries.
+- the jump bar, which shows whole entries;
+- the library's fanart, whose mask is drawn for the canvas
+  (tools/brand/build_room_masks.py).
 
 --check fails if the file on disk differs.
 """
@@ -53,6 +55,15 @@ def heights():
     for height, aspect in re.findall(r'<res width="\d+" height="(\d+)" aspect="([^"]+)"', text):
         out.setdefault(int(height), []).append(f"String.IsEqual(Skin.AspectRatio,{aspect})")
     return {h: " | ".join(c) for h, c in sorted(out.items())}
+
+
+def shapes():
+    """{"WxH": condition}, from addon.xml, the base's for any other shape."""
+    text = (ROOT / "skin.next" / "addon.xml").read_text()
+    found = re.findall(r'<res width="(\d+)" height="(\d+)" aspect="([^"]+)" default="(\w+)"', text)
+    out = {f"{w}x{h}": f"String.IsEqual(Skin.AspectRatio,{a})" for w, h, a, base in found if base == "false"}
+    base = next(f"{w}x{h}" for w, h, _, base in found if base == "true")
+    return {base: f"![{' | '.join(out.values())}]"} | out
 
 
 def guide_height(height):
@@ -128,6 +139,10 @@ def build():
     lines += include("NextWeatherStripWidth", sized(
         "NextWidth", widths, lambda w: {"w": (w - 2 * SAFE) // HOUR * HOUR}))
 
+    passed = "".join(f'<param name="{p}" value="$PARAM[{p}]" />' for p in ("slot", "fanart_active", "fanart_shown"))
+    lines += include("NextBiasFanartPooled", [
+        f'<include content="NextBiasFanartPools" condition="{cond}"><param name="canvas" value="{shape}" />{passed}</include>'
+        for shape, cond in shapes().items()])
     for name, sized_height in (("NextGuideHeight", guide_height), ("NextJumpHeight", jump_height)):
         lines += include(name, [
             f'<include content="NextHeight" condition="{cond}"><param name="h" value="{sized_height(h)}" /></include>'
