@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.14] - 2027-01-01
+
+### Fixed
+
+- **A 4K TV whose Kodi draws at 1080p gets small copies of wide art in the right size**, 432
+  by 243 in place of 864 by 486. The helper asked how tall the screen was, not what Kodi
+  draws at. The copies are for Kodi 21 alone, so its episodes, music videos and our own
+  rows load a quarter of the pixels. Those already made are made again.
+- We take back two figures from 0.91.12 and 0.91.13: opening a film's info doesn't stop the
+  picture for 230 to 340 ms, nor do some titles in Movies for 120 to 420. We had counted
+  the time Kodi draws nothing because nothing changes. Counted by what Kodi computes,
+  on the same TV, the info page takes 117 to 133 ms to start moving, 83 to 133 when we empty
+  it, and often drops two frames as it opens. In Movies 5 moves of 20 stuttered, for 50 to
+  217 ms. How to tell the two apart is in docs/development.md, "Test builds on a TV".
+
 ## [0.91.13] - 2027-01-01
 
 ### Fixed

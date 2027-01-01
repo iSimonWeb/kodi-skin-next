@@ -40,8 +40,6 @@ def get_label(info):
     STATE["reads"] += 1
     if info == "System.BuildVersion":
         return STATE["version"]
-    if info == "System.ScreenHeight":
-        return "1080"
     if info == "Container.FolderPath":
         return STATE["folder"]
     if info.startswith("Window(Home).Property("):
@@ -125,6 +123,7 @@ xbmcvfs.File = open_image
 xbmcgui = types.ModuleType("xbmcgui")
 xbmcgui.Window = Window
 xbmcgui.getCurrentWindowId = lambda: 10000
+xbmcgui.getScreenHeight = lambda: 1080
 sys.modules.update(xbmc=xbmc, xbmcvfs=xbmcvfs, xbmcgui=xbmcgui)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script.next.helper"))

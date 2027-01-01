@@ -4,6 +4,7 @@ and never download."""
 import urllib.parse
 
 import xbmc
+import xbmcgui
 import xbmcvfs
 
 THUMBS = "special://thumbnails/"
@@ -38,10 +39,12 @@ def small_box():
     playing video can change the screen's size for a while."""
     global _box
     if _box is None:
-        height = xbmc.getInfoLabel("System.ScreenHeight")
-        if not height.isdigit():
+        # What Kodi draws at: System.ScreenHeight is the screen's, and a 4K
+        # TV's Kodi often draws at 1080p.
+        height = xbmcgui.getScreenHeight()
+        if height <= 0:
             return TALL_BOX
-        _box = SMALL_BOX if int(height) <= BASE_HEIGHT else TALL_BOX
+        _box = SMALL_BOX if height <= BASE_HEIGHT else TALL_BOX
     return _box
 
 

@@ -425,13 +425,16 @@ def check_wide_art(variables):
         if want != got:
             failures.append(f"own_art drifted: {item}: skin {want!r}, helper {got!r}")
             break
-    for height, box in (("1080", textures.SMALL_BOX), ("720", textures.SMALL_BOX),
-                        ("2160", textures.TALL_BOX), ("", textures.TALL_BOX)):
-        STATE["labels"]["System.ScreenHeight"] = height
+    # A 4K screen whose Kodi draws at 1080p takes the small ones.
+    STATE["labels"]["System.ScreenHeight"] = "2160"
+    for height, box in ((1080, textures.SMALL_BOX), (720, textures.SMALL_BOX),
+                        (2160, textures.TALL_BOX), (0, textures.TALL_BOX)):
+        textures.xbmcgui.getScreenHeight = lambda: height
         textures._box = None    # it keeps the first height it reads
         if textures.small_box() != box:
             failures.append(f"small_box() at {height!r}: {textures.small_box()}")
-    STATE["labels"]["System.ScreenHeight"] = "1080"
+    textures.xbmcgui.getScreenHeight = lambda: 1080
+    textures._box = None
     size = "/transform?width={}&height={}".format(*textures.small_box())
     url = "http://x/A b@2~(é).jpg"
     encoded = "http%3a%2f%2fx%2fA%20b%402%7e(%c3%a9).jpg"
