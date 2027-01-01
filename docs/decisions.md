@@ -997,6 +997,17 @@ generated numbers where edges can't say it.**
   the GPU 4 ms in place of 25, where 60 a second leave 16.7. The cards' own
   layers don't show in the figures. A full-screen layer that blends costs 2 to
   5 ms, and twice that during a crossfade, which draws both slots.
+- So the room and the two bias glows are one picture, baked by the helper for each
+  pair of colours (`glows.py`; `tools/dev/check_glows.py` holds it to the skin's own
+  layers). It stretches from 480x270 without showing. Three things we turned down:
+  baking the fanart in as well (a decode per title, and a softer fanart); one glow
+  layer whose tint moves, as its two glows would still blend on every frame, and
+  `fadediffuse` takes its colours when the window loads; and smaller layers, as each
+  glow reaches across some 70 % of the screen.
+- Lightness and saturation are pinned, so a pair is two hues. In steps of 15 degrees
+  they are finite, and most titles find their picture already baked. The pictures go
+  in `special://temp`, which Kodi never copies into its own image cache
+  (`CTextureCache::IsCachedImage`, 21 and 22): anywhere else they would pile up there.
 - Kodi wraps a textbox's text again for every copy of it, on the thread that
   draws. A long plot takes a TV about 18 ms a copy, so the plot's fade
   (`NextInfoPlotSlice`, a copy per slice) freezes it for a third of a second as

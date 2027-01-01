@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.11] - 2027-01-01
+
+### Changed
+
+- **The glows behind every page are one picture now, for a TV's sake.** The room's colour
+  and the two glows in the artwork's colours were three full-screen layers, blended again on
+  every frame. The helper paints them into one small picture as a title settles, and the skin
+  stretches that. Without the helper, or for art with no colour of its own, the layers are
+  drawn as before.
+- Measured on a TV with Kodi 21.2: in Movies a frame took the graphics chip 20 ms while the
+  cards move and takes 15 now, and 22 in place of 30 while the backdrop changes. A film's
+  info went from 21 to 16. The picture is within 2 levels of 255 of the layers it replaces.
+- The glows' colours go in steps of 15 degrees of hue, so titles can share a picture. Painting
+  one takes that TV about 110 ms, in the helper, and the new backdrop waits for it. Over the
+  237 titles with a colour in our test library, seen once each, 66 % find theirs already
+  painted, against 12 % before the steps. We keep the latest 200 in Kodi's temp folder, 14 MB
+  at most, and Kodi makes no copies of them.
+
 ## [0.91.10] - 2026-12-31
 
 ### Changed

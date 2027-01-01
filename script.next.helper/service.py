@@ -72,6 +72,7 @@ from resources.lib.live_times import LiveTimes  # noqa: E402
 from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
 from resources.lib.weather import Weather  # noqa: E402
+from resources.lib.glows import Glows  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
 from resources.lib.art_settled import ArtSettled, WINDOW_KEY  # noqa: E402
@@ -199,7 +200,7 @@ IDLE_SAVE_MIN_S = 5   # least gap between idle saves
 CACHE_MAX = 4000
 CACHE_DIR = "special://profile/addon_data/script.next.helper/"
 CACHE_FILE = CACHE_DIR + "colours.json"
-CACHE_VERSION = 2     # 2: art with no hue gives the empty pair
+CACHE_VERSION = 3     # 2: art with no hue gives the empty pair; 3: hues in steps
 
 PROP_SLOT = "Next.Bias.Slot"
 PROP_MS = "Next.Bias.Ms"
@@ -814,6 +815,7 @@ def main():
     done = True
     shown = None         # the pair and fanart in the active slot
     pending = FanartPending()
+    glows = Glows()
     art_pending = ArtPending()
     art_settled = ArtSettled()
     search_fit = SearchFit()
@@ -1083,9 +1085,12 @@ def main():
                     # The flag first: it fades the slot's fanart out, so the
                     # flip never shows the slot's last picture.
                     pending.shown(win, fanart, time.monotonic())
+                    glows.show(win, pair)
                     publish(pair, ms, fanart)
                     shown = (pair, fanart)
                     last_pub = time.monotonic()
+            if shown is not None:
+                glows.tick(win, shown[0])
             # After the publish, so the skin never shows the last window's fanart.
             if (not held and shown is not None and shown[1] == art[0]
                     and reads.prop(win, PROP_BACKDROP_IN) != window):

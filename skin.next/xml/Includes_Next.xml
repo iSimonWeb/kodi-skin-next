@@ -18,6 +18,20 @@
 			<control type="group">
 				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
 				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+				<!-- The room and the glows baked into one picture by the helper
+				     (glows.py), as two layers that blend cost a TV most of its
+				     frame. Kodi holds the last one until the next has loaded, and
+				     crossfades them itself. -->
+				<control type="image">
+					<depth>DepthBackground</depth>
+					<include>FullScreenDimensions</include>
+					<aspectratio>scale</aspectratio>
+					<fadetime>400</fadetime>
+					<include content="NextFanartPendingDrift"><param name="center" value="50%,50%" /></include>
+					<texture background="true">$INFO[Window(Home).Property(Next.Glow)]</texture>
+					<visible>$EXP[NextGlowBaked] + !Skin.HasSetting(Next.Lite)</visible>
+					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+				</control>
 				<include content="NextBiasSlot">
 					<param name="slot" value="A" />
 					<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
@@ -121,6 +135,7 @@
 			<animation effect="zoom" start="100" end="112" time="8000" tween="sine" easing="inout" center="$PARAM[center]" pulse="true" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.ReduceMotion) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 		</definition>
 	</include>
+	<expression name="NextGlowBaked">!String.IsEmpty(Window(Home).Property(Next.Glow)) + [[Skin.HasSetting(Next.Light) + String.IsEqual(Window(Home).Property(Next.Glow.Mode),light)] | [!Skin.HasSetting(Next.Light) + String.IsEqual(Window(Home).Property(Next.Glow.Mode),dark)]]</expression>
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
 	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
 	     pair from the helper (no art) draws the accent's default glow. A flip
@@ -135,6 +150,8 @@
 				<animation effect="fade" start="100" end="0" time="400" condition="![$PARAM[active]] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<animation effect="fade" start="100" end="0" time="0" condition="![$PARAM[active]] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<control type="group">
+					<visible>!$EXP[NextGlowBaked]</visible>
+					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
 					<animation effect="fade" start="55" end="55" time="0" reversible="false" condition="Skin.HasSetting(Next.Light)">Conditional</animation>
 					<control type="image">
 						<include>FullScreenDimensions</include>

@@ -22,6 +22,11 @@ glow() {
 
 glow bias_glow_tr $((w - 1)) 0
 glow bias_glow_bl 0 $((h - 1))
+# The top-right one's alpha alone, small, for the helper to bake the glows in a
+# title's colours into one picture (script.next.helper's glows.py), which turns
+# it round for the other corner.
+convert "$out/bias_glow_tr.png" -alpha extract -resize 480x270! -depth 8 -strip \
+  "$out/../../../script.next.helper/resources/media/glow-mask.png"
 
 # The hero fanart's diffuse mask: opaque right of centre, falling to `hero_floor`
 # under the text column on the left, to `hero_top` under the top bar and to

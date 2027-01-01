@@ -24,6 +24,9 @@ NEUTRAL_MIN_WEIGHT = 0.02  # mean S*V per pixel under which the art has no hue
 SECONDARY_MIN_DEGREES = 40
 SECONDARY_MIN_SHARE = 0.15  # of the primary bin's weight, so noise doesn't win
 SECONDARY_SHIFT_DEGREES = 25
+# Hues go in steps this wide, so that the pairs are finite and titles share the
+# pictures glows.py bakes of them.
+HUE_STEP_DEGREES = 15
 
 PRIMARY_LIGHTNESS = 0.40
 PRIMARY_SATURATION = 0.60
@@ -67,6 +70,10 @@ SHADOW_BLUR = 6
 def _argb(hue_degrees, lightness, saturation):
     r, g, b = colorsys.hls_to_rgb((hue_degrees % 360) / 360, lightness, saturation)
     return "FF{:02X}{:02X}{:02X}".format(round(r * 255), round(g * 255), round(b * 255))
+
+
+def _step(hue_degrees):
+    return round(hue_degrees / HUE_STEP_DEGREES) * HUE_STEP_DEGREES % 360
 
 
 def _hue_distance(a, b):
@@ -128,8 +135,8 @@ def pair_from_bytes(data):
     if far:
         secondary = _mean_hue(bins, [max(far, key=lambda i: bins[i][0])])
 
-    return (_argb(primary, PRIMARY_LIGHTNESS, PRIMARY_SATURATION),
-            _argb(secondary, SECONDARY_LIGHTNESS, SECONDARY_SATURATION))
+    return (_argb(_step(primary), PRIMARY_LIGHTNESS, PRIMARY_SATURATION),
+            _argb(_step(secondary), SECONDARY_LIGHTNESS, SECONDARY_SATURATION))
 
 
 def _logo_shares(img, size):
