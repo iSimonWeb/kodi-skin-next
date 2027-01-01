@@ -1001,6 +1001,14 @@ generated numbers where edges can't say it.**
   draws. A long plot takes a TV about 18 ms a copy, so the plot's fade
   (`NextInfoPlotSlice`, a copy per slice) freezes it for a third of a second as
   focus reaches a title. Copies that must be there come in one a frame.
+  On Kodi 21 it measures the line again from its start at every character, over
+  the whole text, shown or not (`CGUITextLayout::WrapText`); 22 goes word by word.
+  A label without `<wrapmultiline>` never wraps: it breaks at `[CR]` alone and
+  measures each line once. So a copy costs next to nothing when its lines are
+  already known.
+- Kodi 23's `groupmask` (`CGUIControlGroupMask`, read on master, 23.0 alpha 1)
+  clips to a rectangle with hard edges, turned or not. It can't fade a text; it
+  could only replace the grouplists that cut the fade's slices.
 - A control inside a hidden group keeps the visibility it had: Kodi doesn't ask
   its condition again until the group shows, so for that frame others read the
   old answer from `Control.IsVisible`.
