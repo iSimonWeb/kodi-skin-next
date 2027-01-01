@@ -15,9 +15,7 @@
 		<email>hello@madebysimon.dev</email>
 		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.41.7: Long plots no longer freeze a TV on Home, the info pages, live TV and the paused player either.
-0.41.6: Breaks long plots into lines for the skin, so a TV no longer freezes on them in the libraries.
-0.41.5: Prepares the coloured glows behind the pages as one picture, so a TV has less to draw.
+		<news>0.41.10: Breaks long plots into lines for the skin and paints the coloured glows behind its pages as one picture, so a TV no longer freezes on long plots and has less to draw. On a 4K TV, pictures for the wide cards are made in the right size.
 0.41.4: No longer holds Kodi up while it draws, so the skin moves smoothly on slow devices.
 0.41.3: Home's bar can be changed by touch and mouse. Waits for Home to load when you switch to the skin, which may prevent a crash.
 0.41.1: Tells the skin which page the picture behind it belongs to, so Lite mode no longer shows the last one.

@@ -8,13 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- **The library costs a TV less to draw.** The pools of room that keep its text readable were
+- **The libraries move more smoothly on a TV.** The pools of room that keep its text readable were
   three layers over the whole screen. They are now part of the glow and of the fanart's
   mask, drawn for each shape of screen, light and dark. On our TV, with Kodi 21.2, a frame
   of Movies takes its graphics chip 13.3 ms in place of 15.7 while moving between titles, and
   the slower quarter 14.6 in place of 17.4, where 60 a second leave 16.7. At rest the page is
   about one level of 255 from what it was.
-- **One glow changes to the next without letting the dark room through halfway**, on Home too.
+- **The colours behind a page no longer dim for a moment as they change**, on Home too: one
+  glow comes in over the last, where the dark room showed through halfway.
 - The accent's glow, which shows for what has no art, is one picture as well, so leaving a
   folder for a title no longer switches from one way of drawing to the other.
 
@@ -31,8 +32,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- **The backdrop's fanarts take turns**: the old one fades out in 200 ms, then the new one
-  in over 250, with the glow alone between them, where the two blended for 400 ms. A TV no
+- **The picture behind a page fades out before the next one fades in**: 200 ms, then 250,
+  with the glow alone between them, where the two blended for 400 ms. A TV no
   longer draws two full-screen pictures at once: on ours, with Kodi 21.2, a frame of the
   change takes its graphics chip 19 ms in place of 22. At rest nothing looks different.
 - A title whose fanart was still downloading had its backdrop sent twice, and the second
@@ -43,8 +44,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- **A 4K TV whose Kodi draws at 1080p gets small copies of wide art in the right size**, 432
-  by 243 in place of 864 by 486. The helper asked how tall the screen was, not what Kodi
+- **On a 4K TV, Kodi 21 has less to load for the wide cards.** Where it draws at 1080p, their
+  small copies are 432 by 243 in place of 864 by 486. The helper asked how tall the screen was, not what Kodi
   draws at. The copies are for Kodi 21 alone, so its episodes, music videos and our own
   rows load a quarter of the pixels. Those already made are made again.
 - We take back two figures from 0.91.12 and 0.91.13: opening a film's info doesn't stop the
@@ -58,8 +59,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- **Every plot that melts away is drawn from ready lines**, as the libraries' are since
-  0.91.12: Home's hero, the info pages of films, programmes and add-ons, the paused
+- **Long plots are quicker to draw everywhere else too.** Their lines come ready, as the
+  libraries' do since 0.91.12: Home's hero, the info pages of films, programmes and add-ons, the paused
   player, the TV and radio lists and favourites. Each of them had Kodi lay out the whole
   text 19 times. They look the same: no pixel differed on a film's info on Kodi 21.
 - Home's slides bring their lines with them, and an info page's are ready from when its
@@ -72,7 +73,7 @@ All notable changes to this project are documented here. The format follows
   that changes under the same path is never shown with the old text.
 - **The plot under the TV guide and the text on a music info page fade out too** where they
   are cut. They stopped dead.
-- **The TV and radio lists no longer slice the last line of a programme's plot.** A title on
+- **The TV and radio lists no longer cut the last line of a programme's plot in half.** A title on
   two lines over six lines of plot needed 53 px more than the panel had. It reaches lower
   now, and what comes next shows under a long plot too.
 - A programme's info page leaves as much room over its buttons as a film's, 32 px for 12.
@@ -81,8 +82,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- **A long plot in the libraries no longer makes Kodi lay it out 19 times.** Its end melts
-  away in 17 thin slices, and each one wrapped the whole plot again to draw 3 px of it. On
+- **A long plot in the libraries no longer freezes a TV.** Its end melts away in 17 thin
+  slices, and each one had Kodi wrap the whole plot again to draw 3 px of it. On
   our TV that froze the picture for a third of a second as focus reached a title. The
   helper now finds the lines once, with the widths in the skin's own font, and the slices
   draw the last two as they are. The melt looks the same: on Kodi 21 we compared the two
@@ -101,7 +102,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- **The glows behind every page are one picture now, for a TV's sake.** The room's colour
+- **The colours behind every page take a TV less work.** They are one picture now. The room's colour
   and the two glows in the artwork's colours were three full-screen layers, blended again on
   every frame. The helper paints them into one small picture as a title settles, and the skin
   stretches that. Without the helper, or for art with no colour of its own, the layers are
