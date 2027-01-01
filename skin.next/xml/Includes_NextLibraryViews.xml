@@ -1810,7 +1810,9 @@
 	</variable>
 
 	<!-- One of the panel's logo boxes. No fadetime and not a background
-	     texture: either held the last item's logo over the new one. -->
+	     texture: either held the last item's logo over the new one. Nor do the
+	     fades rewind: a logo that is ready at once would come in half lit,
+	     ahead of the plot. -->
 	<include name="NextInfoPanelLogo">
 		<param name="visible">true</param>
 		<definition>
@@ -1820,8 +1822,8 @@
 				<aspectratio align="left" aligny="bottom">keep</aspectratio>
 				<texture>$VAR[NextInfoLogo]</texture>
 				<colordiffuse>$VAR[NextInfoPanelLogoTint]</colordiffuse>
-				<animation effect="fade" start="0" end="100" time="160" condition="$EXP[NextInfoPanelLogoReady] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-				<animation effect="fade" start="0" end="100" time="0" condition="$EXP[NextInfoPanelLogoReady] + Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="160" reversible="false" condition="$EXP[NextInfoPanelLogoReady] + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="0" reversible="false" condition="$EXP[NextInfoPanelLogoReady] + Skin.HasSetting(Next.Lite)">Conditional</animation>
 				<visible>$EXP[NextInfoHasLogo] + [$PARAM[visible]]</visible>
 			</control>
 		</definition>

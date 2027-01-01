@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.16] - 2027-01-01
+
+### Fixed
+
+- **A title's logo fades in with its plot.** Moving between titles looked like a short dimming
+  of the backdrop on our TV. Kodi was rewinding the last logo's fade, so the next one,
+  ready at once, came in almost fully lit: on film it was whole by 100 ms, where the plot
+  takes 250. Its fade starts from nothing now. No film shows the backdrop itself changing.
+
 ## [0.91.15] - 2027-01-01
 
 ### Changed
