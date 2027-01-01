@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.13] - 2027-01-01
+
+### Fixed
+
+- **Every plot that melts away is drawn from ready lines**, as the libraries' are since
+  0.91.12: Home's hero, the info pages of films, programmes and add-ons, the paused
+  player, the TV and radio lists and favourites. Each of them had Kodi lay out the whole
+  text 19 times. They look the same: no pixel differed on a film's info on Kodi 21.
+- Home's slides bring their lines with them, and an info page's are ready from when its
+  title is focused, so neither waits for them. An add-on's first line is bold, which the
+  helper measures as Kodi widens it.
+- On a TV with Kodi 21.2, Home's slides had no freeze to lose, as their plots are two
+  lines. Opening a film's info still stops the picture for 230 to 340 ms, where it was 230
+  to 540: most of that is not the plot, and is still to be found.
+- A plot's lines are told apart by the plot itself rather than the item's path, so one
+  that changes under the same path is never shown with the old text.
+- **The plot under the TV guide and the text on a music info page fade out too** where they
+  are cut. They stopped dead.
+- **The TV and radio lists no longer slice the last line of a programme's plot.** A title on
+  two lines over six lines of plot needed 53 px more than the panel had. It reaches lower
+  now, and what comes next shows under a long plot too.
+- A programme's info page leaves as much room over its buttons as a film's, 32 px for 12.
+
 ## [0.91.12] - 2027-01-01
 
 ### Fixed

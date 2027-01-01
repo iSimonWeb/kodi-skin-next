@@ -47,7 +47,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
-from resources.lib import (channels, hero, inprogress, logos, recent, search, streams, suggest,
+from resources.lib import (channels, hero, inprogress, logos, plots, recent, search, streams, suggest,
                            wide_art)
 
 BASE = "plugin://script.next.helper/"
@@ -159,6 +159,7 @@ def list_recent(handle):
 def list_hero(handle):
     started = time.monotonic()
     entries = hero.pick(recent.group(recent.fetch()))
+    measure = plots.Measure()
     items = []
     for (kind, data), extra in zip(entries, hero.details(entries)):
         if kind == "album":
@@ -168,6 +169,8 @@ def list_hero(handle):
         if kind == "show" and extra.get("plot"):
             li.getVideoInfoTag().setPlot(extra["plot"])
         li.setProperties(hero.slide_properties(kind, data, extra))
+        if kind != "album":
+            li.setProperties(plots.slide(li.getVideoInfoTag().getPlot(), measure))
         items.append((url, li, folder))
     _mark_logos([(li, li.getArt("clearlogo")) for _, li, _ in items
                  if li.getArt("clearlogo")])

@@ -1009,21 +1009,27 @@ generated numbers where edges can't say it.**
   in `special://temp`, which Kodi never copies into its own image cache
   (`CTextureCache::IsCachedImage`, 21 and 22): anywhere else they would pile up there.
 - Kodi wraps a textbox's text again for every copy of it, on the thread that
-  draws. A long plot takes a TV about 18 ms a copy, so the plot's fade
-  (`NextInfoPlotSlice`, a copy per slice) freezes it for a third of a second as
-  focus reaches a title. Copies that must be there come in one a frame.
+  draws. A long plot takes a TV about 18 ms a copy, so our first
+  fade, 17 slices with a copy each, froze it for a third of a second as focus
+  reached a title.
   On Kodi 21 it measures the line again from its start at every character, over
   the whole text, shown or not (`CGUITextLayout::WrapText`); 22 goes word by word.
   A label without `<wrapmultiline>` never wraps: it breaks at `[CR]` alone and
   measures each line once. So a copy costs next to nothing when its lines are
   already known.
-- So the helper finds the lines of the library panel's plot (`plots.py`) and labels draw
-  them (`NextPanelPlot`). `tools/dev/check_plots.py` holds it to a port of Kodi 21's
+- So the helper finds the lines of each plot that fades (`plots.py`) and labels draw them
+  (`Includes_NextPlot.xml`). `tools/dev/check_plots.py` holds it to a port of Kodi 21's
   wrapping: each letter's width in the font, rounded to a whole pixel of what Kodi draws, and no
   kerning. We preferred it to ending the cut in "...", which needs the same lines and
   loses the melt. A label draws only as many lines as its own height holds. The
   rounding follows the size Kodi draws at (`xbmcgui.getScreenHeight()`), as
   `System.ScreenHeight` names the screen's: a 4K TV's Kodi often draws at 1080p.
+- Each place has its own slot of properties, as a dialog and the page under it can show
+  the same item at two widths. The info pages' is filled from the focused item, before
+  the page opens. Home's slides carry theirs, as the helper builds them.
+- Kodi wraps a hidden textbox's text too, unless a group around it is hidden
+  (`CGUIControl::UpdateVisibility` ends in `UpdateInfo`). So a fallback beside the lines
+  must share their textbox or sit in a hidden group.
 - The helper takes the plot's width from the canvas, never from the control: reading it
   with `xbmcgui.Window(id).getControl(id)` as focus reached a title hung Kodi 21, each of
   the three times we tried, and it then closed. We didn't look for why.

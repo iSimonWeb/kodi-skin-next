@@ -174,26 +174,22 @@
 							<include>NextMusicInfoMeta</include>
 							<!-- The description, four lines at most: an artist's at video
 							     info's measure, an album's or song's at the column's. -->
-							<control type="textbox">
-								<left>25</left>
-								<top>24</top>
-								<width>780</width>
-								<height max="138">auto</height>
-								<font>next_body26</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$VAR[NextInfoPlot]</label>
-								<visible>$EXP[NextMusicInfoArtist] + $EXP[NextMusicInfoHasText]</visible>
-							</control>
-							<control type="textbox">
-								<left>25</left>
-								<top>24</top>
-								<width>600</width>
-								<height max="138">auto</height>
-								<font>next_body26</font>
-								<textcolor>$VAR[NextScreen]</textcolor>
-								<label>$VAR[NextInfoPlot]</label>
-								<visible>!$EXP[NextMusicInfoArtist] + $EXP[NextMusicInfoHasText]</visible>
-							</control>
+							<include content="NextPlot">
+								<param name="slot" value="Info" />
+								<param name="left" value="25" />
+								<param name="width" value="780" />
+								<param name="full" value="136" />
+								<param name="melt" value="68" />
+								<param name="visible" value="$EXP[NextMusicInfoArtist] + $EXP[NextMusicInfoHasText]" />
+							</include>
+							<include content="NextPlot">
+								<param name="slot" value="Album" />
+								<param name="left" value="25" />
+								<param name="width" value="600" />
+								<param name="full" value="136" />
+								<param name="melt" value="68" />
+								<param name="visible" value="!$EXP[NextMusicInfoArtist] + $EXP[NextMusicInfoHasText]" />
+							</include>
 							<control type="label">
 								<left>25</left>
 								<top>16</top>

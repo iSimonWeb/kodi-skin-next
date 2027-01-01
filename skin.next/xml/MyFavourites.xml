@@ -103,16 +103,12 @@
 							<include content="NextInfoMeta"><param name="label" value="$INFO[Window(Home).Property(Next.Fav.Meta4)]" /><param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Meta4))" /></include>
 						</control>
 						<!-- Four lines at most, cut with the info panel's fade. -->
-						<include content="NextInfoPlotBox">
-							<param name="id" value="5195" />
-							<param name="top" value="20" />
+						<include content="NextPlot">
+							<param name="slot" value="Favourite" />
+							<param name="top" value="19" />
 							<param name="width" value="516" />
 							<param name="full" value="136" />
-							<param name="rise" value="-136" />
-							<param name="less1" value="102" />
-							<param name="head" value="85" />
-							<param name="label" value="$INFO[Window(Home).Property(Next.Fav.Plot)]" />
-							<param name="ink" value="$VAR[NextFavPlotInk]" />
+							<param name="melt" value="68" />
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(Next.Fav.Plot))" />
 						</include>
 					</control>

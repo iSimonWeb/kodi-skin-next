@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Checks how script.next.helper's plots.py breaks the library panel's plot into
-lines, on the host, without Kodi: against Kodi 21's own way of wrapping, with the
-widths of the skin's font, and that its boxes match the skin's.
+"""Checks how script.next.helper's plots.py breaks the skin's plots into lines, on the host, without Kodi: against Kodi 21's own way of wrapping, with the
+widths of the skin's font, and that its places match the skin's.
 Run: python3 tools/dev/check_plots.py
 """
 import random
@@ -61,7 +60,7 @@ def check_wrap(ems):
         for _ in range(150):
             text = " ".join(random.choices(WORDS, k=random.randint(1, 200)))
             room = random.choice((440, 516, 700, 860))
-            kodi = [line.rstrip() for line in kodi_wrap(text, widths, room)]
+            kodi = [line.rstrip() for line in kodi_wrap(text, widths[0], room)]
             ours = plots.wrap(text, widths, room, 999)
             assert ours == kodi, f"{scale} {room}\n{ours}\n{kodi}"
             assert plots.wrap(text, widths, room, 3)[:3] == kodi[:3]
@@ -69,38 +68,54 @@ def check_wrap(ems):
     long = "x" * 200
     assert "".join(plots.wrap(long, widths, 300, 99)) == long
     assert plots.wrap("One.[CR]Two.\n\nThree.", widths, 500, 10) == ["One.", "Two.", "", "Three."]
+    bold = plots.wrap("[B]" + "Summary words " * 9 + "[/B][CR]Then text.", widths, 300, 99)
+    assert bold[-1] == "Then text." and all(re.fullmatch(r"\[B\][^\[]+\[/B\]", line) for line in bold[:-1]), bold
     for odd in ("a [B]bold[/B] word", "[COLOR red]x[/COLOR]", "日本語", "שלום"):
         assert plots.wrap(odd, widths, 500, 10) is None, odd
 
 
 def check_parts():
     lines = [str(i) for i in range(12)]
-    assert plots.parts(lines[:10], 10) == (plots.FITS, "[CR]".join(lines[:10]), "", "[CR]".join("." * 10))
+    assert plots.parts(lines[:10], 10) == (plots.FITS, "[CR]".join(lines[:10]), "", "[CR]".join("\u00a0" * 10))
     kind, body, end, shape = plots.parts(lines[:11], 10)
     assert (kind, body, end) == (plots.CUT, "[CR]".join(lines[:8]), "8[CR]9")
-    assert shape.count(".") == 10
+    assert shape.count("\u00a0") == 10
 
 
 def check_skin():
-    views = (SKIN / "xml" / "Includes_NextLibraryViews.xml").read_text()
-    full = {}
-    for box in re.findall(r'<include content="NextPanelPlot">(.*?)</include>', views, re.S):
+    """Each place's width and lines against the skin's, by slot."""
+    xml = {path.name: path.read_text() for path in (SKIN / "xml").glob("*.xml")}
+    views = "".join(xml.values())
+    found = {}
+    for box in re.findall(r'<include content="NextPlot">(.*?)</include>', views, re.S):
         params = dict(re.findall(r'name="(\w+)" value="([^"]*)"', box))
-        full[re.fullmatch(r"\$PARAM\[(\w+)\]", params["id"])[1]] = int(params["full"])
         assert int(params["melt"]) == int(params["full"]) - plots.MELTING * LINE, params
-    ids = {}
-    for name in full:
-        ids.update({int(cid): full[name] // LINE for cid in re.findall(rf'name="{name}" value="(\d+)"', views)})
-    assert ids == plots.BOXES, f"the skin's boxes: {ids}"
-    places = (SKIN / "xml" / "Includes_NextCanvas.xml").read_text()
+        slot = {"$PARAM[slot]": "Channel"}.get(params["slot"], params["slot"])
+        found.setdefault(slot, set()).add((params["width"], int(params["full"]) // LINE))
+    found["AddonChannel"] = found["Channel"]
+    ours = {}
+    for place in plots.PLACES:
+        width = {"Panel": "$PARAM[width]"}.get(place.slot, "100%" if isinstance(place.room, dict) else str(place.room))
+        ours.setdefault(place.slot, set()).add((width, place.most))
+    assert ours == found, f"ours {ours}\nthe skin's {found}"
+    for slot in ours:
+        for name in (f"NextPlotKnown{slot}", f"NextPlotPlain{slot}", f"NextPlotRoom{slot}"):
+            assert f'name="{name}"' in xml["Includes_NextPlot.xml"], name
+    guide = xml["Includes_NextPVR.xml"].split('<include name="NextPVRGuideDetails">')[1]
+    left, right = (int(re.search(rf"<{side}>(\d+)</{side}>", guide)[1]) for side in ("left", "right"))
+    column = int(re.search(r'<control type="grouplist">\s*<left>(\d+)</left>\s*<right>0</right>', guide)[1])
+    assert left + column + right == plots.GUIDE_SIDES, (left, column, right)
+    hero = re.search(r'<include content="NextPlotLines">\s*<param name="width" value="(\d+)" />\s*'
+                     r'<param name="full" value="(\d+)"', xml["Includes_Next.xml"])
+    assert (int(hero[1]), int(hero[2]) // LINE) == (plots.SLIDE_ROOM, plots.SLIDE_MOST)
     for name, room in (("NextGridPanelPlace", plots.GRID_ROOM), ("NextListPanelPlace", plots.LIST_ROOM)):
-        body = places.split(f'<include name="{name}">')[1].split("</definition>")[0]
+        body = xml["Includes_NextCanvas.xml"].split(f'<include name="{name}">')[1].split("</definition>")[0]
         widths = re.findall(r'NextCanvasWide(\d+)\]">.*?name="w" value="(\d+)"', body)
         assert {int(canvas): int(width) for canvas, width in widths} == room, f"{name}: {widths}"
     font = re.search(r"<name>next_body26</name>\s*<filename>(.*?)</filename>\s*<size>(\d+)</size>",
-                     (SKIN / "xml" / "Font.xml").read_text())
+                     xml["Font.xml"])
     assert (font[1], int(font[2])) == (Path(plots.FONT).name, plots.SIZE)
-    fades = re.search(r'<expression name="NextInfoPlotFades">(.*?)</expression>', views)[1]
+    fades = re.search(r'<expression name="NextPlotFades">(.*?)</expression>', views)[1]
     assert fades == plots.OUR_FONTS
 
 
