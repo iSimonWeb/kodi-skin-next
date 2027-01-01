@@ -73,6 +73,7 @@ from resources.lib.sun_panel import SunPanel  # noqa: E402
 from resources.lib.textures import cached_path, cached_texture  # noqa: E402
 from resources.lib.weather import Weather  # noqa: E402
 from resources.lib.glows import Glows  # noqa: E402
+from resources.lib.plots import Plots  # noqa: E402
 from resources.lib.fanart_pending import FanartPending, PROP_FANART_PENDING  # noqa: E402
 from resources.lib.art_pending import ArtPending, PROP_ART_PENDING  # noqa: E402
 from resources.lib.art_settled import ArtSettled, WINDOW_KEY  # noqa: E402
@@ -816,6 +817,8 @@ def main():
     shown = None         # the pair and fanart in the active slot
     pending = FanartPending()
     glows = Glows()
+    plots = Plots()
+    plots_failed = False  # the last tick's did, and we said so
     art_pending = ArtPending()
     art_settled = ArtSettled()
     search_fit = SearchFit()
@@ -883,6 +886,14 @@ def main():
                 bar_order.tick()    # the installed bar include holds the saved order
         except Exception as e:
             log(f"bar sync failed: {e}", xbmc.LOGWARNING)
+        try:
+            if ours:   # early in the tick: the panel waits for it
+                plots.tick(win)
+                plots_failed = False
+        except Exception as e:
+            if not plots_failed:
+                log(f"plot lines failed: {e!r}", xbmc.LOGWARNING)
+            plots_failed = True
         # The helper starts before the skin is chosen, so this isn't only at start.
         try:
             if not ours:

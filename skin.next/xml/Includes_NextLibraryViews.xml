@@ -1633,22 +1633,18 @@
 						<include content="NextInfoMeta"><param name="label" value="$VAR[NextInfoChannels]" /><param name="visible" value="Integer.IsGreaterOrEqual(ListItem.AudioChannels,6)" /></include>
 					</control>
 					<!-- A short plot, ten lines at most, three under a song's cover. -->
-					<include content="NextInfoPlotBox">
+					<include content="NextPanelPlot">
 						<param name="id" value="$PARAM[plot_id]" />
 						<param name="width" value="$PARAM[width]" />
 						<param name="full" value="340" />
-						<param name="rise" value="-340" />
-						<param name="less1" value="306" />
-						<param name="head" value="289" />
+						<param name="melt" value="272" />
 						<param name="visible" value="!String.IsEqual(ListItem.DBType,song) + $EXP[NextInfoHasPlot]" />
 					</include>
-					<include content="NextInfoPlotBox">
+					<include content="NextPanelPlot">
 						<param name="id" value="$PARAM[song_plot_id]" />
 						<param name="width" value="$PARAM[width]" />
 						<param name="full" value="102" />
-						<param name="rise" value="-102" />
-						<param name="less1" value="68" />
-						<param name="head" value="51" />
+						<param name="melt" value="34" />
 						<param name="visible" value="String.IsEqual(ListItem.DBType,song) + $EXP[NextInfoHasPlot]" />
 					</include>
 					<!-- The foot: progress through it, an episode count, or watched,
@@ -1835,7 +1831,6 @@
 		<param name="top">24</param>
 		<param name="pull">0</param>
 		<param name="label">$VAR[NextInfoPlot]</param>
-		<param name="ink">$VAR[NextInfoPlotInk]</param>
 		<param name="colour">$VAR[NextScreen]</param>
 		<param name="fadein">false</param>
 		<definition>
@@ -1928,12 +1923,113 @@
 			</control>
 		</definition>
 	</include>
-	<expression name="NextInfoPlotFades">String.IsEqual(Skin.Font,Default)</expression>
-	<!-- The flow's plot, hidden while it is cut. -->
-	<variable name="NextInfoPlotInk">
-		<value condition="$EXP[NextInfoPlotFades] + [[Control.IsVisible(5191) + Container(5191).HasNext] | [Control.IsVisible(5192) + Container(5192).HasNext] | [Control.IsVisible(5193) + Container(5193).HasNext] | [Control.IsVisible(5194) + Container(5194).HasNext]]">00FFFFFF</value>
-		<value>$VAR[NextScreen]</value>
+	<!-- The library panel's plot, in the lines the helper broke it into
+	     (plots.py), which fades in with them as they come. Labels draw them, as
+	     they never wrap: full is the box's height, and from melt down a cut
+	     plot's last two lines fade out as NextInfoPlotBox's do. They hang from
+	     a 1 px group, which also keeps the gap over the plot, over the textbox that holds their room with as many dots.
+	     Without the lines, that textbox shows the plot itself, cut flat. -->
+	<include name="NextPanelPlot">
+		<definition>
+			<control type="group">
+				<top>23</top>
+				<width>$PARAM[width]</width>
+				<height>1</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="group">
+					<visible>!$EXP[NextPanelPlotPlain] + $EXP[NextPanelPlotKnown]</visible>
+					<animation effect="fade" start="0" end="100" time="160" condition="!Skin.HasSetting(Next.Lite)">Visible</animation>
+					<include content="NextPanelPlotLines">
+						<param name="top" value="1" />
+						<param name="height" value="$PARAM[full]" />
+						<param name="label" value="$INFO[Window(Home).Property(Next.Plot.Body)]" />
+					</include>
+					<control type="grouplist">
+						<top>$PARAM[melt]</top>
+						<width>$PARAM[width]</width>
+						<height>69</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>String.IsEqual(Window(Home).Property(Next.Plot.Kind),cut)</visible>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="height" value="18" /><param name="top" value="1" /><param name="alpha" value="100" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-17" /><param name="alpha" value="97" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-20" /><param name="alpha" value="91" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-23" /><param name="alpha" value="85" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-26" /><param name="alpha" value="79" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-29" /><param name="alpha" value="74" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-32" /><param name="alpha" value="68" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-35" /><param name="alpha" value="62" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-38" /><param name="alpha" value="56" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-41" /><param name="alpha" value="50" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-44" /><param name="alpha" value="44" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-47" /><param name="alpha" value="38" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-50" /><param name="alpha" value="32" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-53" /><param name="alpha" value="26" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-56" /><param name="alpha" value="21" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-59" /><param name="alpha" value="15" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-62" /><param name="alpha" value="9" /></include>
+						<include content="NextPanelPlotSlice"><param name="width" value="$PARAM[width]" /><param name="top" value="-65" /><param name="alpha" value="3" /></include>
+					</control>
+				</control>
+			</control>
+			<control type="textbox" id="$PARAM[id]">
+				<width>$PARAM[width]</width>
+				<height max="$PARAM[full]">auto</height>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextPanelPlotInk]</textcolor>
+				<label>$VAR[NextPanelPlotRoom]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- Wider than any line, as a label too wide for its box ends in dots, and
+	     as tall as its lines, as it draws only those that fit. -->
+	<include name="NextPanelPlotLines">
+		<definition>
+			<control type="label">
+				<top>$PARAM[top]</top>
+				<width>1920</width>
+				<height>$PARAM[height]</height>
+				<font>next_body26</font>
+				<textcolor>$VAR[NextScreen]</textcolor>
+				<label>$PARAM[label]</label>
+			</control>
+		</definition>
+	</include>
+	<!-- A window on the last two lines, raised to top, at alpha. -->
+	<include name="NextPanelPlotSlice">
+		<param name="height">3</param>
+		<definition>
+			<control type="grouplist">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<usecontrolcoords>true</usecontrolcoords>
+				<animation effect="fade" start="$PARAM[alpha]" end="$PARAM[alpha]" time="0" condition="true">Conditional</animation>
+				<control type="group">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<include content="NextPanelPlotLines">
+						<param name="top" value="$PARAM[top]" />
+						<param name="height" value="68" />
+						<param name="label" value="$INFO[Window(Home).Property(Next.Plot.End)]" />
+					</include>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<expression name="NextPanelPlotKnown">String.IsEqual(Window(Home).Property(Next.Plot.Of),ListItem.FolderPath)</expression>
+	<!-- No lines to come: no helper, another fontset, or a text it can't measure. -->
+	<expression name="NextPanelPlotPlain">String.IsEmpty(ListItem.FolderPath) | !System.AddonIsEnabled(script.next.helper) | String.IsEmpty(Window(Home).Property(Next.Helper.Running)) | !$EXP[NextInfoPlotFades] | [$EXP[NextPanelPlotKnown] + String.IsEqual(Window(Home).Property(Next.Plot.Kind),plain)]</expression>
+	<variable name="NextPanelPlotRoom">
+		<value condition="$EXP[NextPanelPlotPlain]">$VAR[NextInfoPlot]</value>
+		<value>$INFO[Window(Home).Property(Next.Plot.Shape)]</value>
 	</variable>
+	<variable name="NextPanelPlotInk">
+		<value condition="$EXP[NextPanelPlotPlain]">$VAR[NextScreen]</value>
+		<value>00FFFFFF</value>
+	</variable>
+	<expression name="NextInfoPlotFades">String.IsEqual(Skin.Font,Default)</expression>
 	<!-- One of the panel's logo boxes. No fadetime and not a background
 	     texture: either held the last item's logo over the new one. -->
 	<include name="NextInfoPanelLogo">

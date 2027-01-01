@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.next.helper" version="0.41.5" name="Next Helper" provider-name="madebysimon">
+<addon id="script.next.helper" version="0.41.6" name="Next Helper" provider-name="madebysimon">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="script.module.pil" version="1.1.7"/>
@@ -15,7 +15,8 @@
 		<email>hello@madebysimon.dev</email>
 		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
 		<summary lang="en_GB">Helper for the Next skin.</summary>
-		<news>0.41.5: Prepares the coloured glows behind the pages as one picture, so a TV has less to draw.
+		<news>0.41.6: Breaks long plots into lines for the skin, so a TV no longer freezes on them in the libraries.
+0.41.5: Prepares the coloured glows behind the pages as one picture, so a TV has less to draw.
 0.41.4: No longer holds Kodi up while it draws, so the skin moves smoothly on slow devices.
 0.41.3: Home's bar can be changed by touch and mouse. Waits for Home to load when you switch to the skin, which may prevent a crash.
 0.41.1: Tells the skin which page the picture behind it belongs to, so Lite mode no longer shows the last one.

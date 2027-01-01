@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.12] - 2027-01-01
+
+### Fixed
+
+- **A long plot in the libraries no longer makes Kodi lay it out 19 times.** Its end melts
+  away in 17 thin slices, and each one wrapped the whole plot again to draw 3 px of it. On
+  our TV that froze the picture for a third of a second as focus reached a title. The
+  helper now finds the lines once, with the widths in the skin's own font, and the slices
+  draw the last two as they are. The melt looks the same: on Kodi 21 we compared the two
+  on one title and no pixel differed.
+- Measured on a TV with Kodi 21.2, moving between two titles eight times: reaching the one
+  with the longer plot froze the picture for 339 to 347 ms, and the other for 230 to 243.
+  Now one gap of 45 ms is the only one over 40.
+- The text fades in with its melt, typically 182 ms after the key on that TV and 89 on our
+  PC. With the helper off, or for a text with styles or letters the font lacks, the
+  plot shows as it is and is cut off flat.
+- Home, the info pages and the player still draw their plots the old way. A few titles
+  still hold the TV up for 120 to 420 ms on a first visit, with short plots too, so that
+  has another cause.
+
 ## [0.91.11] - 2027-01-01
 
 ### Changed

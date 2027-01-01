@@ -1017,6 +1017,16 @@ generated numbers where edges can't say it.**
   A label without `<wrapmultiline>` never wraps: it breaks at `[CR]` alone and
   measures each line once. So a copy costs next to nothing when its lines are
   already known.
+- So the helper finds the lines of the library panel's plot (`plots.py`) and labels draw
+  them (`NextPanelPlot`). `tools/dev/check_plots.py` holds it to a port of Kodi 21's
+  wrapping: each letter's width in the font, rounded to a whole pixel of what Kodi draws, and no
+  kerning. We preferred it to ending the cut in "...", which needs the same lines and
+  loses the melt. A label draws only as many lines as its own height holds. The
+  rounding follows the size Kodi draws at (`xbmcgui.getScreenHeight()`), as
+  `System.ScreenHeight` names the screen's: a 4K TV's Kodi often draws at 1080p.
+- The helper takes the plot's width from the canvas, never from the control: reading it
+  with `xbmcgui.Window(id).getControl(id)` as focus reached a title hung Kodi 21, each of
+  the three times we tried, and it then closed. We didn't look for why.
 - Kodi 23's `groupmask` (`CGUIControlGroupMask`, read on master, 23.0 alpha 1)
   clips to a rectangle with hard edges, turned or not. It can't fade a text; it
   could only replace the grouplists that cut the fade's slices.
