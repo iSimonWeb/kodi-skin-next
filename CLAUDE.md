@@ -188,6 +188,9 @@ Briefs and workers follow these rules:
 - Check state as text first: `k.sh lbl Container.ListItem.Label` and
   `k.sh bool 'Control.HasFocus(50)'`. Take a screenshot only when the answer
   needs your eyes: layout, colour, spacing, motion end states.
+- Before writing or trusting a timing script, read docs/development.md, "Test
+  builds on a TV": a gap between frames is a freeze only if Kodi's render
+  thread was busy in it, as Kodi draws nothing while nothing changes.
 - Batch screenshots: `k.sh sheet OUT "home:" "row 2: down" "info: info"`
   walks the states in order and joins them into one contact sheet. Read the
   sheet once instead of several shots.

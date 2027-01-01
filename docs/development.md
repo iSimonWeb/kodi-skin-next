@@ -142,6 +142,15 @@ first when the skin needs the new one. Without `--tv` it only leaves the zip in
 - Reload the skin before comparing: a switch turned on and off can leave a
   control drawn that should be hidden. Look at single frames after a key too: a
   freeze doesn't show in a median.
+- **A gap between frames isn't a freeze by itself**: Kodi draws none while
+  nothing on screen changes. Count a gap only by how long the render thread ran in
+  it (`/proc/PID/task/TID/schedstat`, sampled on the TV every few ms; the
+  thread is the one of Kodi's with the most CPU time). Even then it can be Kodi
+  ticking over at rest, a few ms in every 25, so look for a gap it filled. We
+  took still screens for freezes of 120 to 420 ms this way.
+- Measure an emptied page beside the whole one: what stays is Kodi's own, or
+  the script's mistake. And check in `kodi.log` ("Loading skin file") that the
+  page was loaded again after each change, or every variant measures the same.
 - Install a clean build after that, and leave the TV as it was.
 
 ## Releasing
