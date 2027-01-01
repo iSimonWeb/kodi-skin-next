@@ -15,35 +15,50 @@
 	<include name="ColourBackdrop">
 		<param name="shown">$EXP[NextHomeInRows] | $EXP[NextHeroHasSlides]</param>
 		<param name="fanart_shown">$EXP[NextHomeInRows] | !$EXP[NextHeroHasSlides]</param>
+		<param name="glow">Next.Glow</param>
+		<param name="other_glow">Next.Glow.Room</param>
+		<param name="fanart">NextBiasFanartPlain</param>
 		<definition>
 			<control type="group">
 				<visible>[$PARAM[shown]] + !String.IsEmpty(Window(Home).Property(Next.Backdrop))</visible>
 				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+				<!-- The pictures of the page that may open next, loaded and not
+				     drawn: loading them as it opens would leave it without its
+				     glow for its first frames. -->
+				<include content="NextGlowKept"><param name="picture" value="$PARAM[other_glow].A" /></include>
+				<include content="NextGlowKept"><param name="picture" value="$PARAM[other_glow].B" /></include>
 				<!-- The room and the glows baked into one picture by the helper
 				     (glows.py), as two layers that blend cost a TV most of its
-				     frame. Kodi holds the last one until the next has loaded, and
-				     crossfades them itself. -->
-				<control type="image">
-					<depth>DepthBackground</depth>
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<fadetime>400</fadetime>
-					<include content="NextFanartPendingDrift"><param name="center" value="50%,50%" /></include>
-					<texture background="true">$INFO[Window(Home).Property(Next.Glow)]</texture>
-					<visible>$EXP[NextGlowBaked] + !Skin.HasSetting(Next.Lite)</visible>
-					<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
-				</control>
+				     frame. B lies over A and fades in and out on it: two that
+				     crossfaded would let the room through halfway. A steps out
+				     once it is covered. -->
+				<include content="NextGlowSlot">
+					<param name="picture" value="$PARAM[glow].A" />
+					<param name="condition" value="String.IsEqual(Window(Home).Property(Next.Glow.Slot),B)" />
+					<param name="time" value="1" />
+					<param name="delay" value="450" />
+					<param name="reversible" value="false" />
+				</include>
+				<include content="NextGlowSlot">
+					<param name="picture" value="$PARAM[glow].B" />
+					<param name="condition" value="!String.IsEqual(Window(Home).Property(Next.Glow.Slot),B)" />
+					<param name="time" value="400" />
+					<param name="delay" value="0" />
+					<param name="reversible" value="true" />
+				</include>
 				<include content="NextBiasSlot">
 					<param name="slot" value="A" />
 					<param name="active" value="!String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
 					<param name="fanart_active" value="!String.IsEqual(Window(Home).Property(Next.Fanart.Slot),B)" />
 					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
+					<param name="fanart" value="$PARAM[fanart]" />
 				</include>
 				<include content="NextBiasSlot">
 					<param name="slot" value="B" />
 					<param name="active" value="String.IsEqual(Window(Home).Property(Next.Bias.Slot),B)" />
 					<param name="fanart_active" value="String.IsEqual(Window(Home).Property(Next.Fanart.Slot),B)" />
 					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
+					<param name="fanart" value="$PARAM[fanart]" />
 				</include>
 				<include content="NextLiteBackdrop">
 					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
@@ -88,7 +103,10 @@
 	     rather than hiding: Kodi draws nothing of a group at zero opacity, but
 	     keeps its pictures loaded and its slots in step for when the dialog
 	     closes. Not while something plays behind, when the dialog's scrim lets
-	     it through. Those dialogs pass covered false. -->
+	     it through. Those dialogs pass covered false. The library's pools of
+	     room are in its glow and its fanart (build_room_masks.py); the film,
+	     album and song dialogs, which have washes of their own, take the
+	     plain ones. -->
 	<expression name="NextUnderInfoDialog">[Window.IsActive(movieinformation) | Window.IsActive(musicinformation) | Window.IsActive(songinformation) | Window.IsActive(addoninformation) | Window.IsActive(pvrguideinfo) | Window.IsActive(pvrrecordinginfo)] + !$EXP[NextPlaysBehind]</expression>
 	<expression name="NextPlaysBehind">[Player.HasVideo | [Player.HasAudio + Visualisation.Enabled + !String.IsEmpty(Visualisation.Name)]] + String.IsEmpty(Window(Videos).Property(PlayingBackgroundMedia))</expression>
 	<include name="NextCoveredStepsOut">
@@ -98,6 +116,9 @@
 	</include>
 	<include name="NextLibraryBackground">
 		<param name="covered">$EXP[NextUnderInfoDialog]</param>
+		<param name="glow">Next.Glow.Room</param>
+		<param name="other_glow">Next.Glow</param>
+		<param name="fanart">NextBiasFanartPooled</param>
 		<definition>
 			<control type="videowindow">
 				<depth>DepthBackground</depth>
@@ -122,6 +143,9 @@
 				<include content="ColourBackdrop">
 					<param name="shown" value="!$EXP[NextPlaysBehind]" />
 					<param name="fanart_shown" value="true" />
+					<param name="glow" value="$PARAM[glow]" />
+					<param name="other_glow" value="$PARAM[other_glow]" />
+					<param name="fanart" value="$PARAM[fanart]" />
 				</include>
 				<include>NextLibraryGlows</include>
 			</control>
@@ -140,11 +164,11 @@
 	</include>
 	<expression name="NextGlowBaked">!String.IsEmpty(Window(Home).Property(Next.Glow)) + [[Skin.HasSetting(Next.Light) + String.IsEqual(Window(Home).Property(Next.Glow.Mode),light)] | [!Skin.HasSetting(Next.Light) + String.IsEqual(Window(Home).Property(Next.Glow.Mode),dark)]]</expression>
 	<!-- One backdrop slot: two corner glows and the fanart at 30%, in light mode
-	     the glows at 55% and the fanart at 15%, so room stays pale. An empty
-	     pair from the helper (no art) draws the accent's default glow. A flip
-	     crossfades the glows over 400 ms (the prototype's FLIP_MS), and the
-	     fanarts take turns over them. Colours that come after their fanart flip
-	     the glows alone. The glows drift while the fanart downloads. -->
+	     the glows at 55% and the fanart at 15%, so room stays pale. These
+	     glows show only while the helper has none baked (NextGlowSlot), and
+	     crossfade over 400 ms (the prototype's FLIP_MS); an empty pair (no art)
+	     draws them in the accent. The fanarts take turns. Colours that come
+	     after their fanart flip the glows alone. The glows drift while the fanart downloads. -->
 	<include name="NextBiasSlot">
 		<definition>
 			<control type="group">
@@ -168,21 +192,73 @@
 						<texture colordiffuse="$VAR[NextBias2$PARAM[slot]]">next/bias_glow_bl.png</texture>
 					</control>
 				</control>
-				<control type="image">
-					<include>FullScreenDimensions</include>
-					<aspectratio>scale</aspectratio>
-					<colordiffuse>$VAR[NextBiasFanart]</colordiffuse>
-					<texture background="true">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
-					<visible>$PARAM[fanart_shown]</visible>
-					<include>NextHandoffFadeIn</include>
-					<!-- In turns: the old one is gone before the new one comes, so a
-					     TV never blends two full screens at once. -->
-					<animation effect="fade" start="100" end="0" time="200" reversible="false" condition="![$PARAM[fanart_active]]">Conditional</animation>
-					<animation effect="fade" start="0" end="100" time="250" delay="200" reversible="false" condition="$PARAM[fanart_active]">Conditional</animation>
-					<!-- Hides the slot's last picture while the new one loads; alpha still loads it. -->
-					<animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
-					<animation effect="fade" start="100" end="0" time="0" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + Skin.HasSetting(Next.Lite)">Conditional</animation>
-				</control>
+				<include content="$PARAM[fanart]">
+					<param name="slot" value="$PARAM[slot]" />
+					<param name="fanart_active" value="$PARAM[fanart_active]" />
+					<param name="fanart_shown" value="$PARAM[fanart_shown]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="NextGlowSlot">
+		<definition>
+			<control type="image">
+				<depth>DepthBackground</depth>
+				<include>FullScreenDimensions</include>
+				<aspectratio>scale</aspectratio>
+				<include content="NextFanartPendingDrift"><param name="center" value="50%,50%" /></include>
+				<texture background="true">$INFO[Window(Home).Property($PARAM[picture])]</texture>
+				<visible>$EXP[NextGlowBaked] + !Skin.HasSetting(Next.Lite)</visible>
+				<animation effect="fade" time="300" condition="!Skin.HasSetting(Next.Lite)">VisibleChange</animation>
+				<animation effect="fade" start="100" end="0" time="$PARAM[time]" delay="$PARAM[delay]" reversible="$PARAM[reversible]" condition="$PARAM[condition]">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+	<include name="NextGlowKept">
+		<definition>
+			<control type="image">
+				<width>1</width>
+				<height>1</height>
+				<texture background="true">$INFO[Window(Home).Property($PARAM[picture])]</texture>
+				<visible>!Skin.HasSetting(Next.Lite)</visible>
+				<animation effect="fade" start="0" end="0" time="0" condition="true">Conditional</animation>
+			</control>
+		</definition>
+	</include>
+	<!-- A slot's fanart as it is, and with the library's pools of room taken off
+	     it by a mask. The mask follows the canvas (Includes_NextCanvas.xml) and
+	     the mode, and Kodi reads a mask's name only once, so each mode has its
+	     own picture. scalediffuse keeps it on the screen: otherwise Kodi fits it
+	     to the whole fanart, cropped parts and all. The mask stays when
+	     NextLibraryGlows steps in for a glow that isn't baked, so the fanart is
+	     fainter under it until the next bake. -->
+	<include name="NextBiasFanartPlain">
+		<definition>
+			<include content="NextBiasFanart"><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="$PARAM[fanart_shown]" /><param name="mask" value="" /></include>
+		</definition>
+	</include>
+	<include name="NextBiasFanartPools">
+		<definition>
+			<include content="NextBiasFanart"><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="[$PARAM[fanart_shown]] + !Skin.HasSetting(Next.Light)" /><param name="mask" value="next/room/$PARAM[canvas]_dark.png" /></include>
+			<include content="NextBiasFanart"><param name="slot" value="$PARAM[slot]" /><param name="fanart_active" value="$PARAM[fanart_active]" /><param name="fanart_shown" value="[$PARAM[fanart_shown]] + Skin.HasSetting(Next.Light)" /><param name="mask" value="next/room/$PARAM[canvas]_light.png" /></include>
+		</definition>
+	</include>
+	<include name="NextBiasFanart">
+		<definition>
+			<control type="image">
+				<include>FullScreenDimensions</include>
+				<aspectratio scalediffuse="false">scale</aspectratio>
+				<colordiffuse>$VAR[NextBiasFanart]</colordiffuse>
+				<texture background="true" diffuse="$PARAM[mask]">$INFO[Window(Home).Property(Next.Fanart.$PARAM[slot])]</texture>
+				<visible>$PARAM[fanart_shown]</visible>
+				<include>NextHandoffFadeIn</include>
+				<!-- In turns: the old one is gone before the new one comes, so a
+				     TV never blends two full screens at once. -->
+				<animation effect="fade" start="100" end="0" time="200" reversible="false" condition="![$PARAM[fanart_active]]">Conditional</animation>
+				<animation effect="fade" start="0" end="100" time="250" delay="200" reversible="false" condition="$PARAM[fanart_active]">Conditional</animation>
+				<!-- Hides the slot's last picture while the new one loads; alpha still loads it. -->
+				<animation effect="fade" start="100" end="0" time="300" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + !Skin.HasSetting(Next.Lite)">Conditional</animation>
+				<animation effect="fade" start="100" end="0" time="0" condition="!String.IsEmpty(Window(Home).Property(Next.Fanart.Pending)) + Skin.HasSetting(Next.Lite)">Conditional</animation>
 			</control>
 		</definition>
 	</include>
@@ -4765,8 +4841,9 @@
 		<value>4DFFFFFF</value>
 	</variable>
 	<!-- The wash over the top of Home: room, solid behind the bar and gone by
-	     the hero's text, so the bar's labels hold over bright fanart. It also
-	     tints the library's glows (NextLibraryGlows). -->
+	     the hero's text, so the bar's labels hold over bright fanart. It is
+	     also the strength of the library's pools of room: change it, then run
+	     tools/brand/build_room_masks.py. -->
 	<variable name="NextRoomWash">
 		<value condition="Skin.HasSetting(Next.Light)">D9EDEFF3</value>
 		<value>B314151B</value>

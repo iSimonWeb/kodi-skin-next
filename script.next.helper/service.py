@@ -179,7 +179,7 @@ ART_CHAIN = ("fanart", "poster", "landscape", "thumb", "icon", "clearlogo")
 HERO_SHOWN = (f"[ControlGroup({HERO_GROUP}).HasFocus"
               + "".join(f" | ControlGroup({g}).HasFocus" for g in BAR_GROUPS)
               + "] + Integer.IsGreater(Container(3001).NumItems,0)")
-# With no art, or none with a hue, the skin draws its default glow.
+# With no art, or none with a hue, the glows take the accent (glows.py).
 DEFAULT_PAIR = NO_HUE
 
 # What a window shows is still loading, so its art still fades (art_settled).

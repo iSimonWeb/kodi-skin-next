@@ -85,6 +85,7 @@ Things that must change together but aren't linked in code:
   Kodi then loses track of focus (decisions.md, same entry).
 - Change a card's width in a row, the Grid's, the guide's or the jump bar's
   sizes, or a `<res>` in addon.xml, then rerun `tools/dev/build_canvas_sizes.py`,
+  `tools/brand/build_room_masks.py`,
   `tools/brand/build_seek_offset.py` and
   `tools/dev/build_menu_placement.py` (all take `--check`) and update `SIZES`
   in `script.next.helper/resources/lib/canvas.py`, because the right pager
@@ -96,6 +97,10 @@ Things that must change together but aren't linked in code:
   id, and each scrim dims what comes before it (`jump.py`; decisions.md, "The
   jump bar reads the list on show"). The playlists go without, as Kodi
   never sorts them.
+- Change the library's pools of room (`Includes_NextLibraryGlows.xml`, its textures,
+  `NextRoomWash`), then rerun `tools/brand/build_room_masks.py`, because they are
+  drawn into the fanart's masks and the helper's glows, and the include itself
+  shows only when a glow couldn't be baked (decisions.md, "What Home costs at rest").
 - Put a grouplist over something that scrolls, or widen one, then give it a
   `<hitrect>` that leaves the rest free, because it claims every drag that
   starts in its box (decisions.md, "Touch"; `.scratch/touch/drag.ps1` drags a

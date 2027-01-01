@@ -1006,8 +1006,22 @@ generated numbers where edges can't say it.**
   layer whose tint moves, as its two glows would still blend on every frame, and
   `fadediffuse` takes its colours when the window loads; and smaller layers, as each
   glow reaches across some 70 % of the screen.
-- Two fanarts never show at once, for the same reason: the old one fades out, then the new one in,
-  and the glow alone shows between them. The fanart has its own slots
+- The library's three pools of room were layers over everything else. They are in the
+  pictures under them now (`tools/brand/build_room_masks.py`): the helper mixes room,
+  at its share w, into the library's glow, and the fanart's mask takes w off its light.
+  The glow has to stay solid: a mask on it, with room showing from below, cost more than
+  the three layers. With a fanart at alpha a, the glow mixed that way is exact where none
+  shows, and so halfway between two. Taking all of w off the fanart's alpha leaves
+  a·w·(1-w) too much glow; taking it all off its colour leaves a·w too little room. Dark splits it
+  60 to 40, where the two cancel out on our hues; light takes it all off the alpha, as
+  its room is bright. `tools/dev/check_glows.py` compares both ways on every canvas.
+- The glows have two slots, the second over the first. Crossfaded, both are see-through
+  halfway and a quarter of the room shows through, which dims the page for a moment.
+- Every page keeps the other kind of glow loaded too (`NextGlowKept`), as Home and the
+  info dialogs show one and the library the other. Loaded only as the page opened, it
+  was missing from the first frames.
+- Two fanarts never show at once, so a TV never blends two full screens: the old one
+  fades out, then the new one in, and the glow alone shows between them. The fanart has its own slots
   (`Next.Fanart.Slot`) beside the glows', as the helper publishes a title twice
   when its fanart is still downloading, the second time for its colours. That
   flip moved the same picture to the other slot, which a crossfade hid and turns

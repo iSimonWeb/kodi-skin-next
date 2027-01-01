@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions live in
 `skin.next/addon.xml`.
 
+## [0.91.17] - 2027-01-01
+
+### Fixed
+
+- **The library costs a TV less to draw.** The pools of room that keep its text readable were
+  three layers over the whole screen. They are now part of the glow and of the fanart's
+  mask, drawn for each shape of screen, light and dark. On our TV, with Kodi 21.2, a frame
+  of Movies takes its graphics chip 13.3 ms in place of 15.7 while moving between titles, and
+  the slower quarter 14.6 in place of 17.4, where 60 a second leave 16.7. At rest the page is
+  about one level of 255 from what it was.
+- **One glow changes to the next without letting the dark room through halfway**, on Home too.
+- The accent's glow, which shows for what has no art, is one picture as well, so leaving a
+  folder for a title no longer switches from one way of drawing to the other.
+
 ## [0.91.16] - 2027-01-01
 
 ### Fixed
