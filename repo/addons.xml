@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<addons><addon id="script.next.helper" version="0.41.10" name="Next Helper" provider-name="madebysimon">
+	<requires>
+		<import addon="xbmc.python" version="3.0.0" />
+		<import addon="script.module.pil" version="1.1.7" />
+	</requires>
+	<extension point="xbmc.python.script" library="default.py" />
+	
+	<extension point="xbmc.python.pluginsource" library="plugin.py" />
+	<extension point="xbmc.service" library="service.py" />
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-only</license>
+		<website>https://madebysimon.dev</website>
+		<email>hello@madebysimon.dev</email>
+		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
+		<summary lang="en_GB">Helper for the Next skin.</summary>
+		<news>0.41.10: Breaks long plots into lines for the skin and paints the coloured glows behind its pages as one picture, so a TV no longer freezes on long plots and has less to draw. On a 4K TV, pictures for the wide cards are made in the right size.
+0.41.4: No longer holds Kodi up while it draws, so the skin moves smoothly on slow devices.
+0.41.3: Home's bar can be changed by touch and mouse. Waits for Home to load when you switch to the skin, which may prevent a crash.
+0.41.1: Tells the skin which page the picture behind it belongs to, so Lite mode no longer shows the last one.
+0.41.0: Finds the letters and years for the skin's new jump bar.
+0.40.6: On touch screens, a long press lights the item under your finger, a second one opens its menu, and a flick turns the pages of long texts.
+0.40.4: Knows how many cards wide and tall screens show, and stops waiting for pictures that never arrive.
+0.40.2: Lets the skin work with a mouse and a trackpad.
+0.39.0: Finds the next episode of the series you are watching, and which channel is playing.
+0.37.5: Waits for the skin after an update, so your accent stays.
+0.37.4: The picture shown during an update no longer stops it on Windows.
+0.37.3: Ready for the Next Repository, which keeps it up to date along with the skin.</news>
+		<description lang="en_GB">Colour service, feeds and actions for the Next skin. It picks a colour pair from the focused fanart for the Home backdrop, serves a mixed recently-added feed for Home rows and its hero, and a channel feed of PVR and picked add-ons for its Live TV and Radio rows, switches light and dark at sunrise and sunset for a city found by name with Open-Meteo's geocoding or the weather add-on's location, or at default times without one, publishes the sun panel and the clock for the skin settings, takes a custom accent from the keyboard, suggests library titles as the keyboard types, and reloads the skin during development.</description>
+	</extension>
+</addon><addon id="skin.next" version="0.91.17" name="Next" provider-name="madebysimon">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0" />
+		<import addon="script.next.helper" version="0.41.10" />
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1440" aspect="4:3" default="false" folder="xml" />
+		<res width="1920" height="1280" aspect="3:2" default="false" folder="xml" />
+		<res width="1920" height="1200" aspect="16:10" default="false" folder="xml" />
+		<res width="2040" height="1080" aspect="17:9" default="false" folder="xml" />
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+		<res width="2560" height="1080" aspect="21:9" default="false" folder="xml" />
+		<res width="2338" height="1080" aspect="19.5:9" default="false" folder="xml" />
+		<res width="2160" height="1080" aspect="18:9" default="false" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-only, CC-BY-SA-4.0</license>
+		<website>https://madebysimon.dev</website>
+		<email>hello@madebysimon.dev</email>
+		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+			<screenshot>resources/screenshot-01.jpg</screenshot>
+			<screenshot>resources/screenshot-02.jpg</screenshot>
+			<screenshot>resources/screenshot-03.jpg</screenshot>
+			<screenshot>resources/screenshot-04.jpg</screenshot>
+			<screenshot>resources/screenshot-05.jpg</screenshot>
+			<screenshot>resources/screenshot-06.jpg</screenshot>
+			<screenshot>resources/screenshot-07.jpg</screenshot>
+			<screenshot>resources/screenshot-08.jpg</screenshot>
+			<screenshot>resources/screenshot-09.jpg</screenshot>
+		</assets>
+		<summary lang="en_GB">A content-driven revamp of Estuary for Kodi 21 and 22.</summary>
+		<description lang="en_GB">Next puts recently added films and episodes up front and lets their artwork colour the interface. Based on Estuary by phil65 and Ichabod Fletchman.</description>
+		<news>0.91.17: Smoother still on Android TV and other slow devices: long plots no longer freeze the picture, and every page with artwork behind it takes less work to draw. The picture behind a page now fades out before the next one fades in, and a title's logo and plot appear together. Long texts under the TV guide and on music info pages fade out where they are cut, and the TV and radio lists no longer slice their last line.
+0.91.9: Moving around is much smoother on Android TV and other slow devices, in Lite mode too.
+0.91.8: "Home's bar and the rail" works by touch and mouse: tap an entry to show or hide it, tap its handle and then where it goes to move it, and tap beside the panel to close it. Accent colours can be tapped one after another.
+0.91.6: Opening a library from Home no longer goes through an empty screen, and Home works much less while a film plays behind it. Lite mode is now instant, for slower devices: pages, cards and menus change at once, without fades or slides, and the picture behind them no longer flashes. With Reduce motion on, dialogs and menus no longer zoom. In light mode, cast members without a photo show their icon.
+0.91.1: On CoreELEC and other Linux systems, the power menu can restart Kodi, and on CoreELEC also reboot from eMMC/NAND. Under Settings, Interface, Skin, "Open skin settings" is a real button, for a finger too: with a remote, press Right, then OK.
+0.90.3: In lists, long names use all the room their row has: files, folders, songs, albums, films and episodes.
+0.90.2: The side menu's More and Actions lists always show when they open. With Reduce motion on, so does the side menu itself.
+0.90.1: Long libraries have a jump bar. Press Right at the edge of the grid or anywhere in the list, or use the tab at the right edge of the screen, and pick a letter, or a year when sorting by year. On a touch screen, a tap beside the open side menu now only closes it.
+0.89.10: On a phone or tablet, libraries, the rows of info pages and long texts scroll under your finger, and settings keep a single row lit. A long press lights the item under your finger, and a second one opens its menu beside it.
+0.89.6: New screenshots, in full HD.
+0.89.5: Next fills every screen shape, from 4:3 to 21:9: more posters and channels where there is room, and menus and player controls where they belong. Home rests while you browse its rows. A card whose picture is missing no longer looks as if it were still loading.
+0.89.2: On the Add-ons page, the Updates tab grows to fit its count, and the entries that install updates have an icon of their own.
+0.89.1: Next now works with a mouse and a trackpad. Point at a card and the page stays still, scroll to move from row to row, and right-click a card for its menu. Settings, Weather, Add-ons, Search and the pages under them have a button in their top bar that takes you back. Touch screens get a first step too.
+0.87.2: Continue watching offers the next episode of the series you are watching, and Home marks the TV or radio channel now playing.
+0.85.8: Notifications, the miniplayer, long plots on Home, the last row of search results and the weather at sunset look right.
+0.85.2: An update keeps your accent colour.
+0.85.1: Updates install on Windows too.
+0.85.0: The first public release. Installed from the Next Repository, the skin and its helper now update themselves.
+
+What Next brings:
+- Home opens on a hero of recently added films, shows and albums, with rows for what you were watching, Live TV and radio.
+- The artwork you focus colours the whole room, in dark, in light, or switching with the sun where you live.
+- Search, the library, Live TV and its guide, the player and the weather are all redrawn to match.
+- Your own accent colour, a lighter mode for slower devices, and less motion if you prefer.</news>
+	</extension>
+</addon><addon id="repository.next" version="1.0.2" name="Next Repository" provider-name="madebysimon">
+	<requires>
+		<import addon="xbmc.addon" version="12.0.0" />
+	</requires>
+	
+	<extension point="xbmc.addon.repository">
+		<dir>
+			<info>https://kodi.madebysimon.dev/repo/addons.xml</info>
+			<checksum verify="sha256">https://kodi.madebysimon.dev/repo/addons.xml.sha256</checksum>
+			<datadir>https://kodi.madebysimon.dev/repo</datadir>
+			<hashes>sha256</hashes>
+		</dir>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-only</license>
+		<website>https://madebysimon.dev</website>
+		<email>hello@madebysimon.dev</email>
+		<source>https://github.com/iSimonWeb/kodi-skin-next</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+		</assets>
+		<summary lang="en_GB">Keeps the Next skin up to date.</summary>
+		<description lang="en_GB">Install Next from here, and Kodi updates the skin and its helper by itself when a new version is out.</description>
+		<disclaimer lang="en_GB">An independent project, not affiliated with or endorsed by Team Kodi.</disclaimer>
+	</extension>
+</addon></addons>
